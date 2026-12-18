@@ -1,0 +1,101 @@
+{
+ "ok": true,
+ "problems": [],
+ "errors": [],
+ "report": {
+  "paysage": {
+   "minimap": {
+    "right": 16,
+    "bottom": 14,
+    "width": 160,
+    "height": 160,
+    "hidden": false
+   },
+   "dot": {
+    "px": 271,
+    "py": 106,
+    "red": 255,
+    "green": 90,
+    "blue": 60,
+    "found": true
+   },
+   "ground": {
+    "drawn": 10428,
+    "total": 64308
+   },
+   "large": {
+    "width": 1180,
+    "height": 820,
+    "expanded": "true"
+   },
+   "fps": "11",
+   "measure": "Sur 3 s : 12 en moyenne, pire seconde 12, 3 seconde(s) sous 30 : pas assez fluide.",
+   "atelier": {
+    "over": 0
+   },
+   "voyages": [
+    "Aller : Village Côte d'Opale"
+   ],
+   "after": {
+    "space": "opal-coast-village",
+    "x": 52,
+    "y": 18
+   },
+   "inside": {
+    "interior": true,
+    "hidden": true
+   },
+   "scroll": {
+    "x": 0,
+    "y": 0
+   }
+  },
+  "portrait": {
+   "minimap": {
+    "right": 16,
+    "bottom": 14,
+    "width": 160,
+    "height": 160,
+    "hidden": false
+   },
+   "dot": {
+    "px": 271,
+    "py": 106,
+    "red": 255,
+    "green": 90,
+    "blue": 60,
+    "found": true
+   },
+   "ground": {
+    "drawn": 10428,
+    "total": 64308
+   },
+   "large": {
+    "width": 820,
+    "height": 1180,
+    "expanded": "true"
+   },
+   "fps": "13",
+   "measure": "Sur 3 s : 14 en moyenne, pire seconde 13, 3 seconde(s) sous 30 : pas assez fluide.",
+   "atelier": {
+    "over": 0
+   },
+   "voyages": [
+    "Aller : Village Côte d'Opale"
+   ],
+   "after": {
+    "space": "opal-coast-village",
+    "x": 52,
+    "y": 18
+   },
+   "inside": {
+    "interior": true,
+    "hidden": true
+   },
+   "scroll": {
+    "x": 0,
+    "y": 0
+   }
+  }
+ }
+}

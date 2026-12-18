@@ -1,0 +1,214 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>BMC — Côte d'Opale</title>
+<meta name="claude:search" content="BMC, le jeu : le village de la Côte d'Opale et ses cinq intérieurs, jouables en entier — marcher, parler aux habitants, pêcher.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Mise en page : la carte occupe tout l'écran ; l'interface flotte par-dessus comme les instruments d'une carte marine. */
+:root {
+  color-scheme: dark;
+  --abysse: #0b1720;                       /* fond, hors de la carte */
+  --verre: rgba(11, 23, 32, 0.82);         /* panneaux posés sur la scène */
+  --verre-fort: rgba(9, 19, 27, 0.94);
+  --filet: rgba(176, 219, 226, 0.18);      /* traits fins */
+  --texte: #eaf2f1;
+  --sourdine: #9fb6bb;
+  --sable: #f0d79b;                        /* accent : le sable de la berge */
+  --ecume: #bfe7ea;
+  --alerte: #ff8a73;
+  --accord: #86d6a0;
+  --titre: 'Bricolage Grotesque', 'Avenir Next', 'Segoe UI', system-ui, sans-serif;
+  --corps: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --g: max(16px, env(safe-area-inset-left, 0px));
+  --d: max(16px, env(safe-area-inset-right, 0px));
+}
+html, body { height: 100%; }
+html { background: var(--abysse); }
+body { margin: 0; overflow: hidden; background: var(--abysse); color: var(--texte); font: 14px/1.45 var(--corps); -webkit-tap-highlight-color: transparent; }
+#app { position: relative; height: 100%; overflow: hidden; padding-left: var(--g); padding-right: var(--d); padding-block: 0; box-sizing: border-box; user-select: none; -webkit-user-select: none; touch-action: none; }
+#jeu, #calque { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+#calque { pointer-events: none; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--sable); outline-offset: 2px; }
+.mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+
+#entete { position: absolute; top: 12px; left: var(--g); right: var(--d); display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; pointer-events: none; }
+.marque { background: var(--verre); border: 1px solid var(--filet); border-radius: 10px; padding: 8px 12px 9px; backdrop-filter: blur(6px); min-width: 0; }
+.marque h1 { margin: 0; font: 700 17px/1.15 var(--titre); letter-spacing: 0.01em; }
+.marque p { margin: 3px 0 0; font-size: 11.5px; color: var(--ecume); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#ouvrir { pointer-events: auto; flex: none; background: var(--sable); color: #1c2a2f; border: 0; border-radius: 10px; padding: 9px 14px; font: 700 14px/1 var(--titre); box-shadow: 0 2px 0 rgba(0, 0, 0, 0.35); }
+#ouvrir[aria-expanded="true"] { background: var(--verre-fort); color: var(--sable); box-shadow: inset 0 0 0 1px var(--sable); }
+
+#atelier { position: absolute; top: 62px; right: var(--d); bottom: 12px; width: min(350px, calc(100% - var(--g) - var(--d))); background: var(--verre-fort); border: 1px solid var(--filet); border-radius: 14px; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; user-select: text; -webkit-user-select: text; display: flex; flex-direction: column; gap: 0; }
+#atelier section { padding: 10px 16px 11px; border-bottom: 1px solid var(--filet); display: flex; flex-direction: column; gap: 8px; }
+#atelier section:last-child { border-bottom: 0; }
+#atelier h2 { margin: 0; font: 700 12px/1.2 var(--titre); letter-spacing: 0.09em; text-transform: uppercase; color: var(--sable); }
+#atelier p { margin: 0; color: var(--sourdine); font-size: 12.5px; text-wrap: pretty; }
+#atelier p strong { color: var(--texte); font-weight: 600; }
+/* L'Atelier (D18) : la position du joueur, et le bouton du catalogue de la carte. */
+.position { display: flex; gap: 6px; }
+.position span { flex: 1; display: flex; align-items: baseline; gap: 7px; padding: 3px 10px; background: rgba(0, 0, 0, 0.32); border: 1px solid var(--filet); border-radius: 9px; font: 500 12px var(--mono); color: var(--sourdine); }
+.position b { font: 500 19px var(--mono); color: var(--texte); font-variant-numeric: tabular-nums; }
+#atelier #playerPlace { color: var(--texte); font-size: 13.5px; }
+.mesure { flex: 1; font: 500 12px var(--mono); color: var(--sourdine); }
+.mesure b { font: 500 19px var(--mono); color: var(--texte); font-variant-numeric: tabular-nums; }
+#openCatalogue { min-height: 44px; border: 0; border-radius: 10px; background: var(--sable); color: #1c2a2f; font: 700 14px/1.2 var(--titre); box-shadow: 0 2px 0 rgba(0, 0, 0, 0.35); }
+#openCatalogue:disabled { background: rgba(176, 219, 226, 0.08); color: var(--sourdine); box-shadow: none; }
+
+/* Le catalogue d'un biome (D18), par-dessus le jeu : onglets, planche, légende. La place de la planche est celle
+   qu'outils/catalogue.py suppose (VIEWS) : l'écran moins 52 points d'onglets, la légende et 8 points de marge. */
+#catalogue { position: fixed; inset: 0; z-index: 10; display: grid; grid-template-rows: 52px 1fr 92px; background: var(--abysse); touch-action: none; }
+#catalogue[hidden] { display: none; }
+#catalogueTabs { display: flex; gap: 4px; padding: 4px; overflow: hidden; }
+#catalogueTabs button { flex: 1; min-width: 0; min-height: 44px; border: 0; border-radius: 8px; padding: 0 2px; background: rgba(176, 219, 226, 0.08); color: var(--ecume); font: 700 15px/1 var(--titre); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#catalogueTabs button[aria-pressed="true"] { background: var(--sable); color: #1c2a2f; }
+#catalogueTabs #catalogueClose { flex: none; padding: 0 14px; background: var(--verre-fort); color: var(--sable); box-shadow: inset 0 0 0 1px var(--sable); }
+#catalogueSheet { position: relative; overflow: hidden; background: #15242d; }
+#catalogueView { position: absolute; }
+#catalogueMark { position: absolute; border: 2px solid var(--sable); border-radius: 3px; pointer-events: none; }
+#catalogueFooter { padding: 8px 14px 12px; display: flex; align-items: center; justify-content: center; }
+#catalogueCaption { margin: 0; max-width: 900px; font-size: 17px; line-height: 1.35; text-align: center; text-wrap: pretty; }
+#catalogueCaption b { color: var(--sable); }
+@media (orientation: portrait) { #catalogue { grid-template-rows: 52px 1fr 116px; } #catalogueTabs button { font-size: 13px; } }
+.rangee { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.puce { background: rgba(176, 219, 226, 0.06); border: 1px solid var(--filet); border-radius: 999px; padding: 5px 9px; font-size: 12.5px; }
+.puce[aria-pressed="true"] { border-color: var(--sable); color: var(--sable); background: rgba(240, 215, 155, 0.13); }
+.heure { display: flex; align-items: center; gap: 10px; }
+.heure input { flex: 1; min-width: 0; accent-color: var(--sable); }
+.heure output { font: 500 13px var(--mono); color: var(--texte); min-width: 5ch; text-align: right; }
+#rapport { margin: 0; padding: 10px 11px; background: rgba(0, 0, 0, 0.32); border: 1px solid var(--filet); border-radius: 9px; font: 11.5px/1.5 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; color: var(--texte); }
+#rapport.refus { border-color: var(--alerte); }
+#rapport.accord { border-color: var(--accord); }
+
+#dialogue { position: absolute; left: 50%; transform: translateX(-50%); bottom: 18px; width: min(620px, calc(100% - var(--g) - var(--d))); box-sizing: border-box; background: var(--verre-fort); border: 2px solid var(--sable); border-radius: 12px; padding: 12px 34px 14px 16px; pointer-events: none; }
+#dialogue .qui { margin: 0 0 3px; font: 700 12px/1.2 var(--titre); letter-spacing: 0.08em; text-transform: uppercase; color: var(--sable); }
+#dialogue .texte { margin: 0; font-size: 16px; line-height: 1.4; min-height: 2.8em; text-wrap: pretty; }
+#dialogue .suite { position: absolute; right: 13px; bottom: 9px; color: var(--sable); animation: rebond 0.9s ease-in-out infinite; }
+@keyframes rebond { 50% { transform: translateY(3px); } }
+#annonce { position: absolute; left: 50%; transform: translateX(-50%); top: 70px; background: var(--verre); border: 1px solid var(--filet); border-radius: 999px; padding: 6px 16px; font: 700 14px/1.2 var(--titre); pointer-events: none; white-space: nowrap; }
+#aide { position: absolute; left: var(--g); bottom: 14px; background: var(--verre); border: 1px solid var(--filet); border-radius: 9px; padding: 6px 11px; font-size: 12px; color: var(--sourdine); pointer-events: none; max-width: calc(100% - var(--g) - var(--d) - 24px); }
+#aide kbd { font: 500 11px var(--mono); color: var(--texte); border: 1px solid var(--filet); border-radius: 4px; padding: 0 4px; }
+
+#manette { position: absolute; inset: auto 0 0 0; height: 0; }
+.croix { position: absolute; left: calc(var(--g) + 4px); bottom: 22px; width: 138px; height: 138px; }
+.croix button, .boutons button { position: absolute; background: var(--verre); border: 1px solid var(--filet); color: var(--texte); border-radius: 12px; touch-action: none; font: 700 15px/1 var(--titre); }
+.croix button { width: 46px; height: 46px; }
+.croix button.actif, .boutons button.actif { background: rgba(240, 215, 155, 0.3); border-color: var(--sable); }
+.croix [data-dir="1"] { left: 46px; top: 0; } .croix [data-dir="0"] { left: 46px; bottom: 0; } .croix [data-dir="2"] { left: 0; top: 46px; } .croix [data-dir="3"] { right: 0; top: 46px; }
+.boutons { position: absolute; right: calc(var(--d) + 4px); bottom: 30px; width: 132px; height: 112px; }
+.boutons button { width: 62px; height: 62px; border-radius: 50%; }
+#btnA { right: 0; top: 0; background: rgba(240, 215, 155, 0.22); border-color: var(--sable); color: var(--sable); }
+#btnB { left: 0; bottom: 0; }
+
+/* La mini-carte (D19), en bas à droite ; sur écran tactile, au-dessus des boutons d'action. Agrandie, elle prend
+   tout l'écran. */
+#minimap { position: absolute; right: var(--d); bottom: 14px; width: 160px; height: 160px; padding: 0; border: 1px solid var(--filet); border-radius: 10px; background: var(--verre); overflow: hidden; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35); }
+#minimap canvas { display: block; width: 100%; height: 100%; }
+#minimap.grand { position: fixed; inset: 0; width: auto; height: auto; border-radius: 0; border: 0; z-index: 9; background: var(--abysse); }
+#minimap.cache { visibility: hidden; }
+#app.atelier-ouvert #minimap:not(.grand) { display: none; }
+@media (pointer: coarse) { #minimap { bottom: 154px; } }
+#panne { position: absolute; inset: 0; display: grid; place-items: center; padding: 24px var(--d) 24px var(--g); text-align: center; background: var(--abysse); }
+#panne p { max-width: 46ch; margin: 0; font-size: 15px; }
+
+@media (pointer: fine) { #manette { display: none; } }
+#app.atelier-ouvert #manette, #app.atelier-ouvert #aide { display: none; }
+@media (pointer: coarse) { #aide { display: none; } #dialogue { bottom: 176px; } }
+@media (max-width: 560px) {
+  #atelier { top: auto; left: var(--g); right: var(--d); width: auto; max-height: 62%; bottom: 10px; }
+  .marque h1 { font-size: 15px; }
+}
+@media (prefers-reduced-motion: reduce) { #dialogue .suite { animation: none; } }
+</style>
+
+<div id="app">
+  <canvas id="jeu" aria-label="Le village de la Côte d'Opale, jouable"></canvas>
+  <canvas id="calque" aria-hidden="true"></canvas>
+  <button id="minimap" type="button" aria-label="Mini-carte : la toucher pour l'agrandir" aria-expanded="false"><canvas></canvas></button>
+
+  <div id="entete">
+    <div class="marque">
+      <h1 id="nomCarte">Côte d'Opale</h1>
+      <p id="lecture" class="mono">case (10, 5) · étage 3 · sol</p>
+    </div>
+    <button id="ouvrir" type="button" aria-expanded="false" aria-controls="atelier">Atelier</button>
+  </div>
+
+  <aside id="atelier" hidden aria-label="Atelier">
+    <section>
+      <h2>Le joueur · case X, Y · étage Z</h2>
+      <div class="position"><span>X <b id="playerX"></b></span><span>Y <b id="playerY"></b></span><span>Z <b id="playerZ"></b></span></div>
+      <p id="playerPlace"></p>
+      <div class="rangee" id="voyages"></div>
+    </section>
+    <section>
+      <h2>Heure</h2>
+      <div class="heure"><input id="heure" type="range" min="0" max="24" step="0.25" value="15.5" aria-label="Heure du jour"><output id="heureLue" for="heure">15 h 30</output></div>
+      <div class="rangee">
+        <button class="puce" type="button" data-heure="6.4">Aube</button>
+        <button class="puce" type="button" data-heure="12.5">Midi</button>
+        <button class="puce" type="button" data-heure="18.6">Soir</button>
+        <button class="puce" type="button" data-heure="23">Nuit</button>
+        <button class="puce" type="button" id="cours" aria-pressed="true" aria-label="Le temps passe">Il défile</button>
+      </div>
+    </section>
+    <section>
+      <h2>Fluidité · images par seconde</h2>
+      <div class="rangee"><span class="mesure"><b id="fps">–</b> images/s</span><button class="puce" type="button" id="mesurer">Mesurer une minute</button></div>
+      <p id="mesureLue"></p>
+    </section>
+    <section>
+      <h2>Catalogue de la carte</h2>
+      <button id="openCatalogue" type="button">Ouvrir le catalogue</button>
+    </section>
+    <section>
+      <h2>Images de contrôle</h2>
+      <div class="rangee" id="calques">
+        <button class="puce" type="button" data-calque="blocage" aria-pressed="false">Blocage</button>
+        <button class="puce" type="button" data-calque="etages" aria-pressed="false">Étages</button>
+        <button class="puce" type="button" data-calque="types" aria-pressed="false">Types</button>
+        <button class="puce" type="button" data-calque="zones" aria-pressed="false" aria-label="Zones de pêche">Pêche</button>
+        <button class="puce" type="button" data-calque="objets" aria-pressed="false">Objets</button>
+      </div>
+    </section>
+    <section>
+      <h2>D'où peut-on pêcher ?</h2>
+      <div class="rangee" id="reglePeche">
+        <button class="puce" type="button" data-stricte="0" aria-pressed="true">Règle proposée</button>
+        <button class="puce" type="button" data-stricte="1" aria-pressed="false">Règle de Saphir</button>
+      </div>
+      <p id="regleLue"></p>
+    </section>
+    <section>
+      <h2>Vérificateur · chaque carte relue</h2>
+      <pre id="rapport" class="accord"></pre>
+    </section>
+  </aside>
+
+  <section id="catalogue" hidden aria-label="Catalogue">
+    <nav id="catalogueTabs"><button id="catalogueClose" type="button">Fermer</button></nav>
+    <div id="catalogueSheet"><canvas id="catalogueView"></canvas><div id="catalogueMark" hidden></div></div>
+    <footer id="catalogueFooter"><p id="catalogueCaption"></p></footer>
+  </section>
+
+  <div id="annonce" hidden></div>
+  <div id="dialogue" hidden><p class="qui"></p><p class="texte"></p><span class="suite" aria-hidden="true">▼</span></div>
+  <div id="aide"><kbd>←↑↓→</kbd> ou <kbd>ZQSD</kbd> marcher · <kbd>Espace</kbd> agir, pêcher face à l'eau · <kbd>Maj</kbd> courir · clic : y aller</div>
+
+  <div id="manette">
+    <div class="croix">
+      <button type="button" data-dir="1" aria-label="Haut">▲</button>
+      <button type="button" data-dir="2" aria-label="Gauche">◀</button>
+      <button type="button" data-dir="3" aria-label="Droite">▶</button>
+      <button type="button" data-dir="0" aria-label="Bas">▼</button>
+    </div>
+    <div class="boutons">
+      <button type="button" id="btnA" aria-label="Agir">A</button>
+      <button type="button" id="btnB" aria-label="Courir">B</button>
+    </div>
+  </div>
+
+  <div id="panne" hidden><p>Ce jeu a besoin de WebGL2, que ce navigateur ne fournit pas. Il fonctionne dans les versions récentes de Chrome, Firefox, Edge et Safari.</p></div>
+</div>
+<script>

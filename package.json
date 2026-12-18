@@ -1,0 +1,13 @@
+{
+  "name": "bmc-jeu",
+  "private": true,
+  "description": "BMC, le jeu : le marais audomarois et le village de la Côte d'Opale, jouables dans le navigateur (moteur WebGL2 fait main).",
+  "scripts": {
+    "fabriquer": "python3 -I art/build.py && python3 -I outils/assembler.py",
+    "tests": "python3 -I art/test_build.py && python3 -I art/kit/test_kit.py && python3 -I art/maps/test_generate.py && node outils/replay.mjs",
+    "controles-page": "node outils/run_page.cjs outils/check_pieces.js && node outils/run_page.cjs outils/check_relief.js && node outils/run_page.cjs outils/walk_village.js && node outils/run_page.cjs outils/check_catalogue.js 2 && node outils/run_page.cjs outils/check_hud.js 2 && node outils/run_page.cjs outils/walk_marsh.js 2"
+  },
+  "devDependencies": {
+    "playwright": "1.66.0"
+  }
+}

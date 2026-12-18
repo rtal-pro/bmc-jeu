@@ -1,0 +1,4 @@
+# Le générateur des pièces (art/) et le catalogue (outils/catalogue.py). Versions avec lesquelles tout a été fabriqué
+# et contrôlé le 17/12/2026.
+numpy==2.3.5
+Pillow==12.1.1

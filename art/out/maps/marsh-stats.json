@@ -1,0 +1,176 @@
+{
+ "parts (%)": {
+  "eau (libre, profonde, canaux et fossés)": 32.0,
+  "roselières": 12.6,
+  "prairie": 24.6,
+  "bois": 13.2,
+  "gadoue": 0.9,
+  "îlot fleuri": 0.1,
+  "potagers": 1.2,
+  "chemins": 6.4,
+  "pontons et passerelles": 1.3,
+  "rues pavées": 6.9,
+  "remparts": 0.5
+ },
+ "praticable atteint depuis le départ (%)": 100.0,
+ "départ": [
+  79,
+  102
+ ],
+ "portes de la ville": 4,
+ "tours": 20,
+ "ponts": 12,
+ "pontons de pêche": 9,
+ "îlots secrets reliés": 6,
+ "constructions posées": [
+  [
+   "Moulin à vent sur pivot",
+   50,
+   37,
+   "déplacée de 11 cases"
+  ],
+  [
+   "Moulin à eau du canal ouest",
+   28,
+   74,
+   "déplacée de 8 cases"
+  ],
+  [
+   "Moulin de pompage du canal est",
+   162,
+   106,
+   "déplacée de 4 cases"
+  ],
+  [
+   "Cabane du pêcheur de Flotte",
+   56,
+   120,
+   "déplacée de 14 cases"
+  ],
+  [
+   "Cabane du passeur de bacôves",
+   116,
+   54,
+   "déplacée de 8 cases"
+  ],
+  [
+   "Cabane du garde",
+   164,
+   49,
+   "déplacée de 11 cases"
+  ],
+  [
+   "Cabane abandonnée",
+   38,
+   186,
+   "déplacée de 6 cases"
+  ],
+  [
+   "Cabane du ramasseur de gadoue",
+   158,
+   147,
+   "déplacée de 3 cases"
+  ],
+  [
+   "Abri du potager",
+   27,
+   46,
+   "déplacée de 5 cases"
+  ],
+  [
+   "Abri du potager",
+   139,
+   46,
+   "déplacée de 5 cases"
+  ],
+  [
+   "Abri du potager",
+   23,
+   108,
+   "déplacée de 5 cases"
+  ],
+  [
+   "Abri du potager",
+   145,
+   92,
+   "déplacée de 5 cases"
+  ],
+  [
+   "Abri du potager",
+   79,
+   148,
+   "déplacée de 5 cases"
+  ],
+  [
+   "Abri du potager",
+   111,
+   146,
+   "déplacée de 5 cases"
+  ]
+ ],
+ "panneaux": 23,
+ "barques": 12,
+ "longueur de chemin en pente de 30 à 60° (%)": 3.34,
+ "flore et ouvrages (cases)": {
+  "marsh_alder": 2155,
+  "marsh_arrowhead": 365,
+  "marsh_beans": 18,
+  "marsh_bridge": 45,
+  "marsh_bridge_eo": 90,
+  "marsh_bulrush": 246,
+  "marsh_bur_reed": 53,
+  "marsh_carrots": 24,
+  "marsh_cauliflowers": 10,
+  "marsh_curtain_00": 13,
+  "marsh_curtain_01": 17,
+  "marsh_curtain_10": 19,
+  "marsh_curtain_11": 17,
+  "marsh_curtain_inner_00": 11,
+  "marsh_curtain_inner_01": 18,
+  "marsh_curtain_inner_10": 17,
+  "marsh_curtain_inner_11": 10,
+  "marsh_curtain_inner_corner_ne": 2,
+  "marsh_curtain_inner_corner_nw": 2,
+  "marsh_curtain_inner_lip_e": 2,
+  "marsh_curtain_inner_lip_w": 2,
+  "marsh_flowering_rush": 80,
+  "marsh_frogbit": 134,
+  "marsh_gate_north": 1,
+  "marsh_gate_south": 1,
+  "marsh_hemp_agrimony": 132,
+  "marsh_iris": 148,
+  "marsh_leeks": 16,
+  "marsh_lettuces": 9,
+  "marsh_loosestrife": 62,
+  "marsh_meadowsweet": 171,
+  "marsh_pier": 242,
+  "marsh_pier_end_e": 3,
+  "marsh_pier_end_n": 5,
+  "marsh_pier_end_w": 1,
+  "marsh_pier_eo": 103,
+  "marsh_pollard_willow": 72,
+  "marsh_pumpkins": 13,
+  "marsh_rampart": 1027,
+  "marsh_soft_rush": 315,
+  "marsh_stone_bridge": 40,
+  "marsh_tower_corner": 8,
+  "marsh_tower_gate_e": 2,
+  "marsh_tower_gate_n": 2,
+  "marsh_tower_gate_s": 2,
+  "marsh_tower_gate_w": 2,
+  "marsh_tower_redan": 4,
+  "marsh_tussock": 22,
+  "marsh_wall_top_moat_corner_se": 2,
+  "marsh_wall_top_moat_corner_sw": 2,
+  "marsh_wall_top_moat_e": 30,
+  "marsh_wall_top_moat_w": 35,
+  "marsh_wall_top_town_e": 29,
+  "marsh_wall_top_town_n": 4,
+  "marsh_wall_top_town_ne": 3,
+  "marsh_wall_top_town_nw": 3,
+  "marsh_wall_top_town_w": 34,
+  "marsh_watering_can": 6,
+  "marsh_white_lily": 94,
+  "marsh_yellow_lily": 76
+ }
+}

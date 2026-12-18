@@ -1,0 +1,95 @@
+# BMC — le jeu
+
+Le marais audomarois (200 × 200 cases, le départ) et le village de la Côte d'Opale, jouables dans le navigateur. Le
+jeu tient dans **une seule page HTML**, qui marche hors ligne : c'est elle qu'on ouvre sur l'iPad.
+
+- **Le moteur** est fait main, en WebGL2 (`src/`). Une carte s'écrit en types de case : une grille, une légende et des
+  objets (D1). Le moteur pose ensuite les pièces du jeu de tuiles.
+- **Le jeu de tuiles** de la Côte d'Opale est dessiné par du code Python (`art/`). Il compte les sols, la falaise, les
+  plantes, le rivage, les maisons, le marché, les intérieurs, les meubles et les habitants (D12, D15, D16).
+- **La carte du marais** est fabriquée par du code Python (`art/maps/`) depuis son plan de masse,
+  `art/maps/marsh_plan.py` : c'est là qu'on la retouche (D19). Son habillage est provisoire (tuiles de la côte)
+  jusqu'aux lots 2 à 8 du cahier des charges, `docs/conception/2026-12-18-marais-audomarois.md`.
+- Une seule direction artistique : **Pixel HD**, 32 points par case.
+
+## Ce qu'il faut
+
+- Python 3, avec `pip install -r requirements.txt` (numpy, Pillow). Contrôlé avec Python 3.14.
+- Node, pour le rejeu des règles. Contrôlé avec Node 22.23.
+- Pour les contrôles dans le navigateur : `npm install`, qui installe Playwright, et Google Chrome.
+
+## Fabriquer
+
+```sh
+python3 -I art/build.py          # les pièces : art/out/*.png, src/da/pieces_index.js, src/da/painted_light.js
+python3 -I art/maps/generate.py  # la carte du marais et son plan (marsh.png) ; l'assemblage le relance aussi
+python3 -I outils/assembler.py   # la page du jeu, avec le catalogue de chaque biome : dist/bmc-jeu.html
+```
+
+`art/out/` et `dist/` sont fabriqués, et identiques d'une fabrication à l'autre : ils ne sont pas suivis par git.
+
+## Contrôler
+
+```sh
+python3 -I art/test_build.py      # les pièces : tailles, couleurs, raccords, portes, lumière peinte
+python3 -I art/kit/test_kit.py    # les outils de dessin
+python3 -I art/maps/test_generate.py  # la carte du marais : tout s'atteint, chemins larges et sans escalier, parts
+node outils/replay.mjs            # les règles de la côte rejouées, comparées à outils/references/empreinte-rejeu.txt,
+                                  # six cartes faussées que le vérificateur doit refuser, et le marais accepté
+node outils/run_page.cjs outils/check_pieces.js        # chaque pièce est dans la planche, avec son image
+node outils/run_page.cjs outils/check_relief.js        # image et lumière en relief (références : outils/references/)
+node outils/run_page.cjs outils/walk_village.js        # la promenade : escaliers, pontons, 5 intérieurs, panneaux
+node outils/run_page.cjs outils/check_catalogue.js 2   # l'Atelier et le catalogue, aux deux tailles de l'iPad
+node outils/run_page.cjs outils/check_hud.js 2         # mini-carte, images par seconde, voyages entre biomes
+node outils/run_page.cjs outils/walk_marsh.js 2        # le marais : de la maison de Quinquin à chaque lieu
+```
+
+Après un changement **voulu** :
+- des règles : `node outils/replay.mjs --record` réécrit l'empreinte ;
+- de l'image : effacer `outils/references/relief*`, puis relancer `check_relief.js`, qui reprend les références.
+
+## Jouer
+
+Ouvrir `dist/bmc-jeu.html`. Réglages dans l'adresse, utiles pour les essais :
+
+| Réglage | Effet |
+|---|---|
+| `h=22` | l'heure du jour |
+| `fige=1` | l'heure ne tourne pas |
+| `pause=1` | rien ne bouge |
+| `t=0` | l'horloge des animations, en secondes |
+| `carte=opal-coast-village` | la carte où commence la partie (par défaut : le marais) |
+| `x=15&y=33&d=1&z=4` | la case, la direction et l'étage du héros |
+| `mesure=60` | la durée, en secondes, de la mesure des images par seconde de l'Atelier |
+| `calques=blocage,etages,types,zones,objets` | les calques de lecture de la carte |
+| `relief=0` | la lumière plate, sans relief (D11) |
+| `atelier=1` | ouvre l'Atelier |
+
+Le bouton **Atelier**, en haut à droite, sert au développement (D18) :
+- la position du joueur : X, Y, sa case sur la grille de la carte, Z son étage, et s'il est dehors ou dans quelle maison ;
+- l'heure ;
+- le catalogue de la carte : toutes les pièces dessinées du biome, par famille ; toucher une pièce donne son nom ;
+- les calques de lecture, la règle de pêche, le vérificateur ;
+- les images par seconde, et les voyages d'un biome à l'autre.
+
+La **mini-carte**, en bas à droite, montre toute la carte et le héros ; la toucher l'agrandit (D19).
+
+## Où est quoi
+
+| Dossier | Contenu |
+|---|---|
+| `src/core/` | la grammaire des cartes, les règles, les chemins, le vérificateur |
+| `src/rendu/` | le rendu WebGL2 : pose des pièces, lumière, eau, heure du jour |
+| `src/da/` | la planche d'images et l'index des pièces |
+| `src/tilesets/` | les jeux de tuiles : la côte, les intérieurs |
+| `src/biomes/` | les biomes : le marais (réglages ; sa carte est fabriquée), le village et ses 5 intérieurs |
+| `src/app/` | la boucle de jeu, l'interface |
+| `src/page/` | l'enveloppe HTML ; `src/ordre.json` dit l'ordre d'assemblage |
+| `art/` | le générateur des pièces : `kit/` dessine, `pieces/` dit quoi dessiner ; `charte.md` est la charte graphique |
+| `art/maps/` | le générateur des cartes : le plan de masse du marais, le terrain, la pose, le plan en image |
+| `outils/` | assemblage, catalogue, rejeu et contrôles |
+| `docs/conception/` | la conception du village et du marais (cahier des charges, plan des lots) |
+| `.claude/DECISIONS.md` | les décisions (D1 à D19) ; le code les cite (« voir D11 ») |
+
+Ce dépôt a été tiré le 17/12/2026 du bac à sable des essais, rangé hors du dépôt dans `archives-2026-12-17.tar.gz`
+(voir D17).

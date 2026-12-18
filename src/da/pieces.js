@@ -1,0 +1,86 @@
+  // src/da/pieces.js
+  // Les pièces dessinées une fois par art/build.py (D12). Chaque entrée de PIECE_INDEX devient un emplacement
+  // de la planche, comme un dessin du moteur. Les images arrivent par le bloc « piece-images » que
+  // outils/assembler.py met dans la page. Une image manquante se dessine en gris : la page démarre quand même.
+  // Le relief de chaque pièce (D11) : une deuxième image, posée aux mêmes places sur la planche de relief.
+  var PIECE_IMAGES = {}, PIECE_RELIEFS = {};
+  // La lanterne des pièces qui éclairent (un réverbère) : [x, y] en cases depuis le bord ouest et le pied.
+  var PIECE_LAMPS = {};
+  // Le jet d'une fontaine (D21), écrit dans sa pièce : sa lèvre, ses coupes, la bouche de son jet, en cases.
+  var PIECE_SPOUTS = {};
+  // Un sol peint n'a qu'une entrée dans l'index, { terrain, coins } : ses carreaux s'en déduisent (D15 ; la même
+  // règle côté Python, et sa description : art/piece_index.py). Un sol à coins a 16 carreaux pleins 15_0 à 15_15.
+  var PLAIN_SUFFIXES = [...Array.from({ length: 15 }, (_, i) => String(i + 1)), "15b", "15c", "15d"];
+  var CORNER_SUFFIXES = [...Array.from({ length: 14 }, (_, i) => String(i + 1)), ...Array.from({ length: 16 }, (_, k) => `15_${k}`)];
+  // { coins, bords } : les carreaux de bord aussi portent les matières de leurs coins, m_k avec k inclus dans m.
+  var EDGE_CORNER_SUFFIXES = Array.from({ length: 15 }, (_, i) => i + 1).flatMap((m) => Array.from({ length: 16 }, (_, k) => k).filter((k) => !(k & ~m)).map((k) => `${m}_${k}`));
+  // { coins, parite: n } (D20) : les 14 carreaux de bord d'un sol à coins et ses pleins 15_k_p, p la parité de la case ;
+  // le plein sans matière (k = 0) a n tirages par parité, p = parité + 2 × tirage.
+  var paritySuffixes = (draws) => [...Array.from({ length: 14 }, (_, i) => String(i + 1)),
+    ...Array.from({ length: 16 }, (_, labels) => labels).flatMap((labels) => Array.from({ length: labels ? 2 : 2 * draws }, (_, side) => `15_${labels}_${side}`))];
+  var groundSuffixes = (piece) => piece.coins && piece.parite ? paritySuffixes(piece.parite) : piece.coins && piece.bords ? EDGE_CORNER_SUFFIXES : piece.coins ? CORNER_SUFFIXES : PLAIN_SUFFIXES;
+  // Un personnage peint (D16) n'a qu'une entrée, { figure, poses: { animation: nombre d'images }, canne } : ses images
+  // <nom>_<direction>_<animation><numéro> s'en déduisent (la même règle côté Python : art/piece_index.py).
+  var FIGURE_VIEWS = ["s", "n", "o", "e"];
+  var FIGURES = {};
+  var figureFrames = (piece) => FIGURE_VIEWS.flatMap((view) => Object.entries(piece.poses).flatMap(([animation, count]) =>
+    Array.from({ length: count }, (_, index) => ({ nom: `${piece.figure}_${view}_${animation}${index}`, l: piece.l, h: piece.h, ax: piece.ax, ay: piece.ay, jointif: false }))));
+  for (const piece of PIECE_INDEX) if (piece.figure) FIGURES[piece.figure] = { poses: piece.poses, canne: piece.canne ?? null };
+  // Un sol à parité (D20) se lit dans l'index, pas dans son jeu de tuiles : une seule source.
+  // Les sols à parité (D20) et les tirages de leur plein sans matière.
+  var PARITY_GROUNDS = new Map(PIECE_INDEX.filter((piece) => piece.terrain && piece.parite).map((piece) => [piece.terrain, piece.parite]));
+  var PIECE_ENTRIES = PIECE_INDEX.flatMap((piece) => piece.terrain
+    ? groundSuffixes(piece).map((suffix) => ({ nom: `${piece.terrain}_${suffix}`, l: 1, h: 1, ax: 0, ay: 0, jointif: true }))
+    : piece.figure ? figureFrames(piece) : [piece]);
+  for (const piece of PIECE_ENTRIES) {
+    if (piece.lampe) PIECE_LAMPS[piece.nom] = piece.lampe;
+    if (piece.jaillit) PIECE_SPOUTS[piece.nom] = piece.jaillit;
+    liste.push({ nom: piece.nom, l: piece.l, h: piece.h, ax: piece.ax, ay: piece.ay, jointif: piece.jointif, dessin: (style) => drawPiece(piece, style), relief: (style) => drawPieceRelief(piece, style) });
+  }
+  function drawPieceRelief(piece, style) {
+    const image = PIECE_RELIEFS[piece.nom];
+    if (!image) return null;
+    const reliefCanvas = document.createElement("canvas");
+    reliefCanvas.width = Math.round(piece.l * style.tuile);
+    reliefCanvas.height = Math.round(piece.h * style.tuile);
+    const context = reliefCanvas.getContext("2d");
+    context.imageSmoothingEnabled = false;
+    context.drawImage(image, 0, 0, reliefCanvas.width, reliefCanvas.height);
+    return reliefCanvas;
+  }
+  function drawPiece(piece, style) {
+    const pieceCanvas = document.createElement("canvas");
+    pieceCanvas.width = Math.round(piece.l * style.tuile);
+    pieceCanvas.height = Math.round(piece.h * style.tuile);
+    const context = pieceCanvas.getContext("2d");
+    context.imageSmoothingEnabled = false;
+    const image = PIECE_IMAGES[piece.nom];
+    if (image) context.drawImage(image, 0, 0, pieceCanvas.width, pieceCanvas.height);
+    else {
+      context.fillStyle = "#8a8a96";
+      context.fillRect(0, 0, pieceCanvas.width, pieceCanvas.height);
+    }
+    return pieceCanvas;
+  }
+  // Décode les images de la page avant le démarrage. Hors navigateur (outils/replay.mjs), il n'y a rien à faire.
+  async function loadPieceImages() {
+    if (typeof document === "undefined") return;
+    const load = async (blockId, target, failure) => {
+      const dataBlock = document.getElementById(blockId);
+      if (!dataBlock) return;
+      const sources = JSON.parse(dataBlock.textContent);
+      await Promise.all(Object.entries(sources).map(async ([name, source]) => {
+        const image = new Image();
+        image.src = source;
+        try {
+          await image.decode();
+          target[name] = image;
+        } catch {
+          console.warn(`pièce ${name} : ${failure}`);
+        }
+      }));
+    };
+    await load("piece-images", PIECE_IMAGES, "image illisible, dessinée en gris");
+    await load("piece-reliefs", PIECE_RELIEFS, "relief illisible, lumière plate");
+  }
+

@@ -1,0 +1,840 @@
+# Décisions — projet BMC
+
+Une décision qui contraint du code s'écrit ici ; le code qui en dépend la cite (« voir D1 »).
+Un désaccord remonte à ce fichier, jamais à une version de plus du code.
+Les chemins `bac-a-sable/…` et `bmc_squelette/…` cités ici sont rangés depuis le 17/12/2026 dans `projet-l/archives-2026-12-17.tar.gz`
+(D17) : `tar -xzf archives-2026-12-17.tar.gz bac-a-sable` les rend.
+
+**D1 — Le moteur graphique est en carrelage, sur la base du 14 décembre. (16/12/2026, choisi par Rodolphe)** — *depuis le 17/12/2026, le jeu n'a plus qu'une DA, Pixel HD (D17).*
+
+Une carte s'écrit en types de case, jamais en image peinte : une grille de lettres, une
+légende (lettre → sol, décor, étage) et une liste d'objets (départ, bâtiment, porte,
+personnage, déclencheur, zones de pêche, liens vers les cartes voisines). Le moteur lit ce
+plan et pose les carreaux du catalogue choisi.
+
+- Base : la grammaire du « Jalon 1 » (`Jalon 1 la grammaire des cartes.pdf`, huit décisions,
+  onze types de case) et le moteur de la « Carte de test HD »
+  (https://claude.ai/artifact/4hoSWHbwNgC5itkuMGShiC), dans le navigateur.
+- Un biome est un catalogue de carreaux, au même titre qu'une direction artistique (DA) :
+  changer de catalogue rejoue le même plan dans un autre lieu.
+- Les images peintes du marais (B00 et ses masques, dans `bmc_squelette` et
+  `wetransfer_bmc_godot_v001_…`) ne sont pas utilisées, ni comme base ni comme référence
+  (précisé par Rodolphe le 16/12). La base visuelle est la Carte de test HD : ses DA
+  interchangeables (HD, automne, rétro…), son heure du jour, ses dix zones d'essai et ses
+  étages. Le « Non tranché : décors en tuiles ou en images peintes » de
+  `bmc_squelette/.claude/DECISIONS.md` (D4) est tranché par D1.
+- Reste ouvert : Phaser 4 (recommandé par le document « Fondations ») ou le moteur maison de
+  la Carte de test HD. Le format de carte n'en dépend pas.
+
+Écartés le 16/12 : Godot + carrelage (rien de visible sur l'iPad sans export web), Godot +
+décors peints (40 biomes = 40 séries de peintures, un plan ne se rejoue pas ailleurs),
+mélange carrelage invisible + fresque peinte (deux façons de faire à entretenir, non chiffré).
+
+Ne vaut plus si : la DA exige un décor unique peint pour chaque lieu. On rouvre alors le
+mélange : le carrelage porte les règles, la fresque se pose par-dessus.
+
+**D2 — Les biomes se mélangent dans une même carte. (16/12/2026, choisi par Rodolphe)**
+
+Le plan peut dire le biome case par case : une plage peut devenir port industriel sans
+changer d'écran. Le moteur ne suppose donc jamais « un catalogue par carte ».
+
+- Conséquence : deux biomes qui se touchent demandent un raccord. 40 biomes font 780 paires
+  possibles (40 × 39 / 2) ; on ne fournit que celles qui se touchent dans une vraie carte,
+  et le vérificateur refuse une frontière sans raccord.
+- Comment raccorder sans dessiner des centaines de paires : le moteur de la Carte de test HD
+  pose déjà les terrains en couches par priorité (sable, roche, herbe, haute), chaque
+  terrain ne se raccordant qu'au vide (16 carreaux). Proposé dans le document de conception
+  du bac à sable : garder ce principe, l'ordre de priorité devient une donnée du biome.
+
+Écartés le 16/12 : un catalogue commun + un seul biome par carte (à la Saphir) ; laisser la
+question ouverte.
+
+**D3 — Vingt et un biomes, choisis pour être très différents les uns des autres. (16/12/2026, Rodolphe)** — *ses cinq biomes de bac à sable (Moria, Profondeurs, Forêt, Jungle, The Shire) sont retirés du jeu le 17/12/2026 (D17) ; ils restent dans l'archive `bac-a-sable/`.*
+
+D'abord « quarante », puis douze, puis neuf de plus demandés par Rodolphe : terres en feu
+post-apocalyptiques, jungle, autoroute, boîte de nuit, stade de foot, et quatre dans l'esprit
+de Tolkien (Mordor, The Shire, Minas Tirith, la Moria). L'écart compte plus que le nombre.
+Les douze premiers partent des huit populations de la bible ; la liste est à valider.
+Tous les biomes sont présents et mélangés dans la carte du chapitre bac à sable.
+
+- Mordor, The Shire, Minas Tirith, Moria et Balrog sont des NOMS DE TRAVAIL : on les emploie
+  entre nous et dans le bac à sable, ils ne vont jamais dans le jeu publié. Les paysages s'en
+  inspirent franchement : un paysage ou une ambiance ne se protègent pas (Rodolphe, 16/12,
+  qui corrige ma première version, trop large). Seule limite : ne pas recopier trait pour
+  trait un dessin précis d'un film (une tour, une créature telle qu'elle y apparaît).
+- Le Balrog demandé n'est pas un biome mais une créature (« le géant de feu ») : il entre en
+  conflit avec la décision 041 de la bible (légendaires « exclusivement inspirés du patrimoine
+  nordiste ») ; à trancher.
+
+**D4 — Un bâtiment s'ajoute par une seule fiche, sans toucher au moteur. (16/12/2026, Rodolphe)**
+
+Exemple donné : « aujourd'hui j'ai envie d'ajouter un stade de foot dans la carte ». Une fiche
+de bâtiment dit son emprise, ce qui bloque et ce qui se traverse, ses portes, ses lumières et
+son dessin ; le vérificateur refuse une fiche incomplète. Aujourd'hui le moteur ne connaît
+qu'un bâtiment (`maison`), et un nom inconnu donne un bâtiment invisible mais bloquant, que
+le vérificateur ne signale pas : c'est ce que D4 interdit.
+
+**D5 — Le bac à sable jouable prolonge le code du 14/12, découpé en modules. (16/12/2026, découle de D1)** — *le bac à sable est archivé le 17/12/2026 ; le jeu continue dans `bmc-jeu/`, sans la carte du 14/12 ni son empreinte (D17).*
+
+Rodolphe a demandé la sandbox jouable « biome par biome, 5 par 5, en commençant par les 5
+premiers » (Moria, Profondeurs, Forêt, Jungle, The Shire), sur la base qu'il a choisie en D1 :
+la version jouable du 14/12. Son moteur est le moteur maison (WebGL2) ; le bac à sable le
+prolonge donc, ce qui tranche *de fait* « Phaser 4 ou moteur maison » pour le bac à sable.
+À confirmer par Rodolphe avant le jeu lui-même : le format des cartes n'en dépend pas.
+
+- Code : `bac-a-sable/src/`, un module par fichier (aucun au-delà de 600 lignes), assemblé en
+  une seule page par `bac-a-sable/outils/assembler.py` (l'iPad lit une page seule, hors ligne).
+  Le découpage a été prouvé neutre : la page réassemblée est identique à l'octet près à
+  `bac-a-sable/origine/carte-de-test-hd.html` (version en ligne 1797281366-1db5).
+- Un biome = un fichier `src/biomes/<id>.js` : ses couleurs (rampes), ses terrains, ses
+  décors, son eau, son ambiance et sa parcelle de carte. Le moteur lit des registres
+  (`BIOMES`, `TERRAINS`, `MOTIFS`, `BATIMENTS`) et ne nomme plus aucun biome.
+- Chaque case porte son biome ; l'eau prend la couleur, la clarté, le courant et l'écume du
+  biome de la case, lissés d'une case à l'autre ; le courant suit la méthode des cartes de
+  flux à deux phases (Valve, Vlachos 2010), qui ne se déchire pas avec le temps.
+- Un bâtiment est une fiche du registre `BATIMENTS` (dessin, lueur, lampes, cheminée) : D4.
+  Le vérificateur refuse un bâtiment dont la fiche n'existe pas.
+- Non-régression : la carte du 14/12 reste jouable dans le bac à sable et doit poser
+  exactement les mêmes carreaux, décors et lampes qu'avant (empreinte
+  `bac-a-sable/outils/empreinte-origine.json`).
+
+Ne vaut plus si : Rodolphe choisit Phaser 4 pour le jeu. Les fichiers de biome (données et
+dessins) se portent ; le rendu WebGL est à réécrire.
+
+**D6 — Vue isométrique, comme Dofus. (17/12/2026, choisi par Rodolphe)** — *remplacée par D9 le 17/12/2026.*
+
+Remplace la vue de dessus du 14/12. Le plan des cartes (D1) ne change pas : la case (x, y)
+se dessine en losange deux fois plus large que haut, au point écran
+((x − y) · L/2, (x + y) · L/4), L étant la largeur d'un losange.
+
+- Se garde : grille, légende, objets, étages, règles de déplacement, chemin, vérificateur.
+- Se refait : le rendu (projection, ordre de dessin de l'arrière vers l'avant, falaises en
+  faces verticales, eau, lumières), et le clic écran → case (projection inverse).
+- À trancher au moment du rendu : quelles touches pour quelles directions (en isométrique,
+  les axes de la grille sont des diagonales de l'écran).
+
+Ne vaut plus si : sur l'iPad, on perd des cases cachées derrière les arbres ou les falaises
+au point de gêner le jeu (pêcher, trouver un passage).
+
+**D7 — Les noms du code sont en anglais et suivent les conventions du métier. (17/12/2026, Rodolphe)**
+
+Rodolphe : « C'est pas possible d'avoir une variable qui s'appelle R. Le code a des
+conventions, surtout dans le jeu vidéo. » Il a choisi l'anglais.
+
+- Variables et fonctions en camelCase, classes en PascalCase, constantes en
+  UPPER_SNAKE_CASE ; chaque nom dit ce qu'il contient (`settings`, pas `R`).
+- Noms d'une lettre permis seulement pour : `i`, `j` (indices de boucle), `x`, `y`, `z`,
+  `dx`, `dy` (coordonnées), `dt` (durée d'une image).
+- Vocabulaire du métier : tile, tileset, atlas, sprite, layer, `update()` / `draw()`.
+- Le code du 14/12 sort d'une compilation TypeScript (`__publicField`, `var X = class`,
+  `/* @__PURE__ */`) : il est réécrit en classes JavaScript ordinaires.
+- Restent en français : commentaires, décisions, textes affichés au joueur.
+- Le renommage est prouvé neutre par l'empreinte (D5) : mêmes carreaux, décors et lampes.
+
+**D8 — Les dessins sont des fichiers SVG (vectoriels), à l'essai. (17/12/2026, Rodolphe)** — *essai clos le 17/12/2026, voir D9.*
+
+Le dessin par code (aplats, puis flou pour la DA « peinte ») plafonne loin de la finition
+visée, celle de Dofus. Essai choisi : un coin de Forêt en isométrique, dessiné en SVG
+(courbes, dégradés, contours colorés), jugé par Rodolphe sur l'iPad. Un fichier SVG s'ouvre
+dans un logiciel de dessin : un illustrateur peut reprendre ou remplacer chaque dessin.
+
+Ne vaut plus si : l'essai ne se voit pas nettement plus beau que la DA « peinte ». On passe
+alors à un illustrateur, à partir d'un cahier des charges.
+
+**D9 — Pas d'isométrique : un diorama 3D en plongée, style « HD-2D » (type Octopath Traveler), dessiné par le code. (17/12/2026, Rodolphe)** — *essai clos le 17/12/2026, voir D10.*
+
+Le village de la Côte d'Opale en SVG isométrique (essai D8) : « je trouve ça très moche »,
+« trop peu de détail », « pas d'isométrique en tout cas ». La sortie prévue par D8
+(un illustrateur) est fermée : « je pourrais jamais payer un illustrateur ». Pas d'IA d'images
+extérieure non plus : « c'est toi qui le fais, avec mon quota ».
+
+- Vue : plongée en perspective, mise en scène en diorama (décor 3D, flou de profondeur façon
+  maquette, lumière chaude, halos). Rodolphe a d'abord demandé « ce qui se fait de mieux
+  actuellement », puis précisé : « type Octopath Traveler ».
+- Les volumes (terrain, falaises, mer, murs, toits) sont en 3D, construits depuis le plan en
+  cases (D1 tient toujours) ; les matières, façades, habitants et objets sont en pixel art,
+  écrit pixel par pixel ou calculé par le code (pas de peinture : Claude ne sait pas peindre).
+- On s'inspire du style, jamais des dessins, personnages ou décors de ce jeu (même règle que
+  pour les paysages inspirés).
+- À l'essai sur un seul coin du village (place du marché, épicerie, falaise), dans
+  `bac-a-sable/essais/diorama-cote-opale/`, budget d'environ deux heures.
+
+Ne vaut plus si : Rodolphe ne trouve pas l'essai nettement plus beau que l'isométrique SVG.
+Dans ce cas, le dessin par le code a montré sa limite ; on en reparle avant tout autre essai.
+
+**D10 — Le village de la Côte d'Opale entre dans le bac à sable jouable : en cases, vu de dessus. (17/12/2026, Rodolphe)**
+
+Le diorama de D9 : « un peu plus jolie… mais pas très jouable », puis « je trouve pas le village
+très grand, dans Rubis c'est pas pareil ». Ce n'est pas « nettement » plus beau : la sortie de D9
+joue. Trois suites ont été proposées : rendre le diorama jouable (c'était ma recommandation),
+repasser au moteur en cases, agrandir le plan d'abord. Rodolphe a choisi le moteur en cases.
+
+- Vue : celle du moteur du 14/12 (D1, D5), de dessus, avec une caméra qui suit le héros. D6
+  (isométrique) et D9 (diorama) ne s'appliquent plus au jeu.
+- Le village devient une carte au format D1 (grille, légende, objets). Elle a ses portes vers
+  des intérieurs, ses habitants et leurs répliques.
+- Les essais `essais/iso-cote-opale` et `essais/diorama-cote-opale` sont jetables. Ils restent
+  pour mémoire, et le bac à sable n'importe rien d'eux.
+- La finition du dessin reste ouverte : on fait d'abord un jeu jouable.
+- Suite décidée le 17/12 : le biome « Village Côte d'Opale » commence par une vitrine finie
+  (`bac-a-sable/conception/2026-12-17-vitrine-cote-opale.md`), en Pixel HD et en Peinte.
+  La référence de finition est **Sea of Stars**, choisie par Rodolphe. On reprend ses techniques
+  (lumière, eau, couleurs chatoyantes), jamais ses dessins, ses personnages ni ses lieux.
+
+Ne vaut plus si : une fois dans le village, avec Quinquin au milieu de l'écran, Rodolphe trouve
+encore que « ce n'est pas comme dans Rubis ». Il faudra alors savoir si c'est la taille du plan
+ou le dessin des carreaux, et on en reparle.
+
+**D11 — Chaque dessin porte sa couleur, son relief et sa hauteur ; la lumière les éclaire en direct, et l'eau est transparente sur un fond dessiné. (17/12/2026, Rodolphe)**
+
+C'est la base de Sea of Stars. Leur page Kickstarter (mars 2020, lue le 17/12) annonce « fully dynamic
+lighting of sprites including normal mapping, pixel depth writing and shadow receiving ». Elle annonce aussi
+une eau avec « transparency, refraction, reflection, absorption ». Rodolphe : « si on n'utilise pas les
+mêmes techniques, on n'aura pas le même résultat ». La recherche est dans
+`recherche/2026-12-17-rendu-2d-eau-lumiere-batiments.md`.
+
+- Un dessin produit deux images, alignées point pour point :
+  - sa couleur ;
+  - son relief, c'est-à-dire la direction vers laquelle chaque point est tourné, et sa hauteur au-dessus du sol.
+
+  C'est le code qui dessine, donc il connaît la forme : un mur est tourné vers le sud, une pente de toit
+  vers le haut et le sud, un buisson est bombé.
+- Un dessin sans relief garde exactement la lumière plate d'avant. Les biomes déjà faits et la carte
+  du 14/12 ne changent donc pas.
+- La lumière du soleil (selon l'heure) et celle des lampes se calcule à partir de ce relief et de la
+  hauteur de chaque point.
+- Sous l'eau, le fond est dessiné. L'eau le laisse voir près du bord et l'assombrit avec la profondeur.
+- On passe d'abord par une preuve d'environ une journée : une maison et un bout de plage, montrés avant et
+  après. Si elle convainc, la vitrine est dessinée sur cette base.
+
+Ne vaut plus si : la capture avant/après ne montre pas de gain net, ou si l'iPad ne suit pas. Dans ces
+deux cas, on retombe sur la lumière plate et on soigne seulement les palettes.
+
+Portée, tranchée au lot 2 (17/12/2026, plan `bac-a-sable/conception/2026-12-17-lot2-rue-temoin-plan.md`,
+approuvé par Rodolphe) : la planche de relief n'est fabriquée que pour Pixel HD, où vit le village ; les autres
+habillages restent en lumière plate et ne doublent pas leur mémoire. Mise en œuvre : `src/da/habillages.js`
+(`plancheRelief`), `src/rendu/shaders.js` (`FS_LUMIERE`), `src/rendu/monde.js` ; la lumière peinte de
+référence n'a qu'une source, `LIGHT` de `art/kit/charter.py`, recopiée par `art/build.py` dans
+`src/da/painted_light.js`.
+
+Verdict, réception du lot 2 (17/12/2026, Rodolphe, sur `bac-a-sable/conception/lot2-comparaison.html` et le jeu) :
+le relief est gardé, l'iPad est « fluide » (sans chiffre relevé). Réglages tranchés à la relecture du lot 2 :
+- le soleil de l'heure garde la direction opposée aux ombres portées, mais à la hauteur de la lumière peinte
+  (`monde.js`) : un sol à relief garde la luminosité d'un sol plat à toute heure, seuls les côtés varient.
+  Sinon, à midi, tout le relief s'éclaircissait de 7 à 9 % ; contrôle : `check_relief.js` §4 ;
+- un point à relief compte la distance à une lampe dans l'espace aussi, et garde la plus favorable des deux
+  (`shaders.js`), ce qui éclaire le relief à hauteur de lanterne ; contrôle : `check_relief.js` §3 ;
+- la lanterne d'une maison peinte est déclarée par sa pièce (`lamp` dans `art/pieces/`), jamais recopiée
+  dans la carte ;
+- l'image de relief de la scène n'existe qu'avec une planche de relief ; contrôle : `check_relief.js` §5.
+
+Gains : soleil 0,5, enveloppe des lampes 0,4 (`monde.js`), réglés à l'œil.
+
+**D12 — Le village de la Côte d'Opale se fabrique en pièces dessinées une fois par des scripts : carreaux de sol à raccords, pièces uniques, détails semés à la main. (17/12/2026, Rodolphe)**
+
+Cette décision vient après les essais de finesse (`bac-a-sable/essais/finesse/`). Rodolphe : « On sait qu'on
+arrive à plutôt bien travailler. Et c'est ce genre de résultat qu'on veut. » Il veut un village type Pokémon
+Rubis, entièrement jouable, sans avoir à « tout le temps repasser dessus ». La conception est dans
+`bac-a-sable/conception/2026-12-17-village-cote-opale.md`.
+
+- Il avait le choix entre trois méthodes :
+  - A, de grandes images peintes par zone ;
+  - B, tout en pièces détachées ;
+  - C, les deux à la fois.
+
+  Il a choisi **C** :
+  - les sols en carreaux à raccords, en plusieurs variantes ;
+  - les gros éléments en pièces uniques ;
+  - des détails semés à la main.
+
+  Déplacer une maison ne demande qu'une ligne dans la carte.
+- Chaque pièce sort d'un script Python qui produit une image fixe (PNG) et son relief, comme les essais.
+  Tous les scripts partagent une seule boîte à outils et une seule charte : palettes, lumière, contours.
+  Une retouche générale se fait donc à un seul endroit, puis on relance les scripts.
+- La lumière reste peinte dans la couleur, venue d'en haut à gauche comme dans les essais validés. Le relief
+  (D11) ne sert qu'aux variations : l'heure, les lampes, la météo.
+- Le village n'existe qu'en Pixel HD (32 points par case). Rodolphe a dit « Pixel HD seul ».
+- Seuls 5 bâtiments s'ouvrent : l'épicerie, l'atelier des récupérateurs, le refuge, le phare et la maison
+  du chef. Les autres maisons restent fermées.
+- La vitrine de ce matin (`conception/2026-12-17-vitrine-cote-opale*.md`) est remplacée.
+
+Ne vaut plus si : au lot 2 (la rue témoin), les carreaux font « quadrillé » malgré les variantes et les
+détails. On passe alors les sols de la zone en grande image (méthode A). Elle ne vaut plus non plus si les
+images fixes font ramer l'iPad.
+
+Réception du lot 1 (17/12/2026, Rodolphe) : « c'est une sandbox, elle a pour but de calibrer ce que l'on veut, ce n'est pas une map définitive… uniquement un showcase ». Le plan du village n'est pas retouché pour lui-même : ce qui doit durer, ce sont la charte, le générateur de maisons et la lumière.
+
+**D13 — La maison du père est l'image de Rodolphe, posée telle quelle comme sol d'une carte où l'on se promène ; l'effet maquette est adouci. (17/12/2026, Rodolphe)** — *la maison du père est retirée le 17/12/2026 (« on annule le truc de la maison du père », Rodolphe) ; l'effet maquette adouci reste (D17).*
+
+Rodolphe : « je veux la maison à l'identique », puis « la maison en objectif est rouge de face et je veux pouvoir me balader dans l'image ». Ses choix : « Décalquer votre image », flou « L'adoucir », herbe « testons ».
+
+- L'image de la mission 01 (BMC_Histoire_01_V05, « Le poisson aux écailles médicinales », `art/sources/father_scene.png`) devient une seule pièce, `father_scene`, de 18 × 10 cases. Elle est ramenée à la grille du jeu sur une palette commune de 96 couleurs (`art/pieces/father_scene.py`) ; rien n'est redessiné. C'est une exception à D12 (« dessiné par des scripts »), pour cette scène seulement. L'image est à Rodolphe : la règle des dessins originaux n'est pas en jeu.
+- Le biome `father_house` (`src/biomes/father_house.js`) : la grille dit seulement où l'on marche. Le père est peint (pas de tenue) et parle avec les mots du document ; la rivière se pêche depuis la berge et le ponton.
+- Moteur : un objet `painted_ground` (une image posée à plat sous les personnages). Trois champs de biome : `zoom` (1,5 ici : l'image vue à peu près à sa taille), `cameraMargin` (0 : la caméra ne sort pas du cadre), `tiltShift` (0 : pas d'effet maquette). La planche prend la largeur de la pièce la plus large. Un personnage sans tenue n'est pas dessiné.
+- L'effet maquette (D9, flou du haut et du bas de l'écran) passe de 0,7 à 0,35 en Peinte, Pixel HD et Automne. Mesure : sans lui, le haut de l'écran est 53 % plus net.
+- `outils/check_relief.js` masque l'interface pendant ses captures ; ses références ont été reprises le 17/12. Preuve que la lumière n'avait pas bougé : les écarts étaient la barre des biomes (un bouton de plus) et des bords de troncs d'un pixel (planche élargie). Une saturation faussée de 2 points fait toujours échouer les 4 scènes Pixel HD.
+- L'essai d'herbe en touffes (« testons ») reste à faire pour le village : ici, l'herbe est celle de l'image.
+
+La scène vit (17/12, Rodolphe : « Faire vivre la scène »). L'image est découpée en morceaux, tous tirés de la même image réduite (`art/pieces/father_scene.py`) :
+- le sol est évidé sur l'eau de la rivière, et seulement dans les cases ~ de la grille (lue dans `father_house.js`, sa seule source) : bleu franc et reflets blancs entourés d'eau. L'eau du jeu coule dessous (courant de haut en bas) et reflète ; nénuphars, roseaux, barque et ponton restent peints ;
+- deux morceaux debout, les herbes hautes du bas à gauche et le buisson du bas : posés à leur place, ils recouvrent exactement le sol d'où ils viennent ; triés par leur pied (le bas de l'image), le héros passe derrière. La case derrière le buisson devient praticable ;
+- la lueur des trois vitres, ajoutée la nuit, sans bleu (une lueur qui s'ajoute ne retire pas le bleu du verre) ; deux lampes au pied de la façade, force 0,45 (posées dans la fenêtre, elles éclairaient la façade comme en plein jour) ;
+- des canards sur la rivière, des feuilles qui volent, des lucioles la nuit. Essayés et retirés : les papillons (jaune pâle sur herbe jaune-vert, des taches carrées) et la fumée (la cheminée est coupée par le bord haut de l'image).
+Moteur : une pièce peut porter `scene_part` (sa pièce de sol, son rôle `standing` ou `night`, sa place) ; `src/da/pieces.js` en fait `SCENE_PARTS`, `src/rendu/pose.js` les pose. Un bâtiment sans dessin ne pose que ses lampes.
+
+Limites connues : les saules, les poteaux du ponton et le buisson aux fleurs blanches restent à plat — le héros ne peut pas aller derrière eux (cases fermées ou trop loin), un morceau debout n'y changerait rien. Sur une case des herbes hautes, le héros disparaît jusqu'au chapeau. La lumière est plate (l'heure teinte l'image). La page passe de 392 à 860 Ko.
+
+Ne vaut plus si : Rodolphe veut cette maison redessinée au style du village, ou veut aller derrière la maison (il faudrait l'image de l'arrière).
+
+**D14 — Les objets du village sont cernés de presque noir, leurs couleurs sont plus franches, et leurs ombres ont des tons intermédiaires. (17/12/2026, Rodolphe)**
+
+Rodolphe trouvait le village « terne » et « géométrique » à côté de son image de la maison du père : les cagettes de l'épicerie sont « des blocs marrons » sans clous, et les volets sont pauvres. Mesuré le 17/12 au même nombre de points par case :
+
+- nos cagettes avaient 14 couleurs et aucun point sombre, contre 81 couleurs et 14 % de points sombres pour sa caisse ;
+- notre volet avait 14 couleurs, contre 38 pour le sien ;
+- la vivacité de l'épicerie était de 0,33, contre 0,76 pour son image.
+
+Il a choisi « Cerne + couleurs » parmi trois pistes. Pendant le travail, il a ajouté : « il faut augmenter le nombre de couleurs ».
+
+Ce qui change, en un seul endroit pour tout le village (`art/kit/charter.py`) :
+
+- **Le cerne.** Un contour est presque noir. C'est la couleur voisine, réduite au cinquième et tirée vers le violet (`OUTLINE_FACTOR` (0,2, 0,18, 0,28) ; avant, (0,45, 0,42, 0,6), « jamais noir »). Il ne cerne plus seulement la silhouette d'une pièce, mais chaque objet d'une façade : encadrements, volets, porte, lanterne, jardinières, cageots et chaque légume (`art/kit/house_parts.py`).
+- **Les couleurs franches.** `ramp()` multiplie par `VIVIDNESS` = 1,3 l'écart de chaque ton à son canal le plus fort. La saturation est multipliée d'autant, sans changer la valeur ni la teinte.
+- **Les tons intermédiaires.** `canvas.to_ramp` ajoute deux tons mêlés entre deux tons voisins de la rampe (`RAMP_SUBSTEPS` = 3). `rampe[i]` désigne toujours le même ton, donc les pièces qui nomment un ton gardent le leur.
+- **Les objets redessinés.** Les cageots ont trois planches avec des jours sombres, des montants cloués, le fil du bois et une étiquette ; dedans, des choux, des carottes ou des pommes, un par un et chacun cerné. Les cageots alternent. Les volets ont des planches, des traînées de peinture, deux traverses claires, des pentures et la lumière qui tombe du haut.
+
+Résultat : cagettes 90 couleurs et 29 % de points sombres ; volet 25 couleurs et 22 % ; vivacité de l'épicerie 0,43, de la maison rouge 0,78 (son image : 0,76). Le test `test_village_objects_are_outlined_vivid_and_detailed` tient ces seuils. Les mesures sont dans `bac-a-sable/art/MESURES.md` ; la planche est `bac-a-sable/essais/maison_du_pere/cerne_couleurs_avant_apres.png`.
+
+Limites connues :
+
+- l'herbe, les chemins et les pavés du moteur ne passent pas par la charte, donc ils n'ont pas changé : ce sont eux qui restent flous à côté des objets cernés ;
+- la vivacité de l'épicerie reste loin de son image, parce qu'un mur blanc ne se sature pas ;
+- nos cageots font quinze points de large, donc le cerne y pèse deux fois plus que sur sa grande caisse ;
+- la page passe de 860 à 888 Ko, parce que plus de couleurs se compressent moins bien.
+
+Ne vaut plus si : Rodolphe trouve le cerne trop lourd ou les couleurs criardes (ce ne sont que trois réglages de `charter.py`), ou si le village passe en images peintes par une IA d'images.
+
+**D15 — Un jeu de tuiles est un catalogue réutilisable, rangé à part des cartes. (17/12/2026, Rodolphe)**
+
+Rodolphe, le 17/12 : « Le but, c'est qu'on réutilise les tilesets. » Plus tard, il veut un créateur de carte, où l'on pose des chemins, des bâtiments et des objets décoratifs « déjà avec leurs propriétés physiques, type un lampadaire, ça fait de la lumière et ça a une ombre ». Il a dit que ce n'était pas encore la demande.
+
+Ce que cela impose :
+
+- **Le catalogue.** Un jeu de tuiles est un fichier à lui : `src/tilesets/<nom>.js` pour ce que le moteur en connaît, et `art/pieces/<nom>_*.py` pour les dessins. Il déclare :
+  - ses sols peints (18 tuiles, 30 avec les coins, 80 avec les coins sur les bords : voir plus bas) ;
+  - ses décors (herbes hautes, escaliers, pontons) ;
+  - ses bâtiments ;
+  - ses tuiles de falaise.
+- **La carte.** Une carte (`src/biomes/<carte>.js`) ne dessine rien. Elle nomme le jeu de tuiles, puis donne sa grille de lettres et sa liste d'objets.
+- **Une nouvelle carte du même chapitre** ne demande aucun dessin.
+- **Les propriétés physiques** vont avec l'élément, dans le catalogue, et pas dans la carte : ce qui bloque, la lumière, l'ombre, le vent.
+
+Cas qui l'a fait trancher : la maison du père (D13), une image entière posée comme sol. Elle n'était réutilisable nulle part, et Rodolphe l'a abandonnée le 17/12.
+
+Limites connues :
+
+- la place au sol d'un meuble (`l`, `h`) est encore écrite dans la carte ;
+- la lumière des maisons non peintes est encore dans leur fiche.
+
+Elles passeront au catalogue avec le créateur de carte.
+
+Ne vaut plus si : une carte a vraiment besoin d'un décor unique (une scène de cinématique), qui peut alors être une pièce unique du catalogue, jamais un sol entier.
+
+*Complément du 17/12, sols de la Côte d'Opale.* Rodolphe : « la diversité des blocs pleins sont pas assez diverses. C'est trop répété », puis « j'ai l'impression qu'il n'y a que deux types de sable ».
+
+- **Les tuiles à coins.** Un sol peut déclarer `coins: true`. Chaque case pleine reçoit alors l'une de 16 tuiles. Chaque coin de la case porte l'une de deux matières, tirée par `hacher(x, y, 7)` sur le coin de la grille. Deux cases voisines partagent donc leurs coins, et leurs tuiles se raccordent sans couture. Avec `bords: true` en plus, les tuiles de bord ont aussi leurs coins : 80 tuiles. C'est le cas de la craie, dont les bandes de falaise font toutes deux cases de haut. Règle de tirage : `src/rendu/pose.js` (`matieresDesCoins`) ; noms des tuiles : `art/piece_index.py` ; dessin : `corner_tile` dans `art/kit/terrain.py`.
+- **Deux tirages d'une même recette.** Les deux matières d'un sol sont deux tirages, à graines différentes, de la même recette de dessin : mêmes couleurs, mêmes réglages. Deux recettes différentes donnaient « deux types de sable ».
+- **Peu de contraste dans la tuile.** Tout détail isolé dans une tuile reste peu contrasté, sinon il revient au même endroit à chaque tuile et dessine un quadrillage. Le fort contraste vient des objets que le moteur sème au hasard : coquillages, fleurs, touffes.
+- **Le bruit qui glisse.** Un bruit lissé a une pente nulle sur les lignes de sa grille, qui tombent au même endroit pour toutes les graines. Éclairé, il fait des bandes plates toutes les 32 points. `noise_2d(..., drift=True)` et `fbm(..., drift=True)` décalent cette grille selon la graine. Le bruit point par point ne glisse pas, car l'interpolation effacerait ses grains rares.
+- **Plus de couleurs sans plus de bruit.** `to_ramp` et `to_ramps` prennent `substeps`, des dégradés plus fins. C'est ce qui porte les sols au-dessus de 60 couleurs.
+
+Coût : la page passe de 888 Ko à 1 691 Ko, surtout à cause des 80 tuiles de craie (266 Ko) et des 90 tuiles des trois sols. Aucun budget de poids n'est fixé, faute d'une mesure du chargement sur l'iPad.
+
+Limites connues :
+
+- deux matières seulement par sol : sur une grande étendue, l'œil peut encore retrouver un motif ;
+- les pavés n'ont pas de coins (`cobble_square`, 18 tuiles) ;
+- le chemin et le sable restent proches en teinte, et c'est la lumière qui les sépare.
+
+Ne vaut plus si : Rodolphe trouve encore les sols répétés à l'échelle du jeu (alors trois matières, ou des tuiles de 2 × 2 cases), ou si le poids de la page gêne le chargement sur l'iPad.
+
+*Complément du 17/12, le jeu de tuiles complet de la Côte d'Opale.* Rodolphe : « il nous faut tout les tilsets COMPLETS et niquel ».
+
+- **Tout ce qui est peint passe le seuil de 60 couleurs, test à l'appui.** `test_opal_pieces_have_sixty_colours` (`art/test_build.py`) compte les couleurs de chaque élément du jeu de tuiles. Il couvre les pièces de la côte, les 11 maisons et le phare de la carte, et toutes les pièces des trois modules d'intérieur, sols et murs compris. Les petites pièces semées (fleurs, coquillages) se comptent par famille.
+- **La finition des petits objets.** `kit/finish.py` (`finish`) réchauffe le haut d'un objet, refroidit son bas et assombrit le contact au sol. Elle s'applique avant le cerne. Elle a fait passer le réverbère, les cagettes, les tonneaux, le banc, la pompe et la rambarde du ponton de 21–49 couleurs à 99–277.
+- **Le phare est une pièce peinte** (`art/pieces/opal_lighthouse.py`). Ce n'est plus une maquette grise. Sa lanterne est une lampe (`lamp=`).
+- **Des décors de catalogue.** `opal_tree` (trois arbres), `opal_buckthorn` (argousier) et `opal_pier` (ponton, `pont: { tuile, rambarde }`) sont dans `src/tilesets/opal_coast.js`. Les arbres bordent la carte (`hors`).
+- **Le jeu de tuiles des intérieurs.** Il est réutilisable par toutes les maisons du chapitre : `src/tilesets/house_interior.js` pour le catalogue, `art/pieces/interior_room.py`, `interior_furniture.py` et `workshop_furniture.py` pour les dessins.
+  - Un sol d'intérieur déclare `carreaux` (quatre carreaux qui se raccordent dans n'importe quel ordre, tirés par `hacher(x, y, 5)`) et `seuil` (le carreau sous la porte, avec un paillasson).
+  - Un mur déclare `faces`, trois faces tirées par `hacher(x, 0, 6)` pour le fond de la pièce.
+  - La carte nomme ce sol et ce mur dans sa légende.
+  - Un meuble `mural: true` est accroché au mur du fond : il ne porte pas d'ombre.
+  - Le genre `tapis` se pose à plat, et on marche dessus : les règles ne le voient pas.
+  - Le rendu est dans `src/rendu/pose.js`. Sans motif peint, le moteur garde son plancher et sa cloison.
+- **L'index des pièces s'écrit sans espaces** (`art/build.py`, `separators`). C'est ce qui le garde sous les 10 000 octets de `test_index_is_small` (8 782 octets avec les intérieurs).
+
+Coût : la page passe à 2 162 Ko. Aucun budget n'est fixé, faute de mesure sur l'iPad.
+
+Limites connues :
+
+- les murs de côté des intérieurs ne sont pas dessinés, la pièce flotte sur le noir comme avant ;
+- l'escalier du phare monte au plafond sans mener nulle part : l'étage de la lanterne n'existe pas encore ;
+- une salle se meuble encore à la main dans la carte, cases comptées.
+
+Ne vaut plus si : Rodolphe veut des intérieurs vus d'un autre angle (murs de côté, profondeur), ou si le créateur de carte prend la pose des meubles.
+
+**D16 — Les personnages sont des pièces peintes, tirées d'une maquette en volumes vue de quatre côtés, et le moteur choisit leur image d'après leur mouvement. (17/12/2026, Rodolphe)**
+
+Rodolphe : « Ce que j'aimerais maintenant, c'est qu'on travaille les personnages. […] Les animations de déplacement […] Avoir quelque chose de qualité professionnelle. »
+
+- **Une maquette, quatre vues.** `art/kit/figure.py` pose une maquette en volumes : capsules pour les membres, ellipsoïdes pour la tête, tronc évasé pour le manteau. La maquette se règle par un corps (`Body`), une tenue (`Outfit`) et une pose (`Pose`). Elle est projetée vers le sud, le nord, l'ouest ou l'est, puis peinte avec la charte : lumière enveloppée et rebond du sol (`lighting`), reflet froid du ciel sur le bord à contre-jour, trait intérieur entre deux matières, cerne violet, ombre de contact. Le ciré et le caoutchouc brillent (`GLOSSY`).
+- **Les poses sont des données.** `art/kit/gait.py` les définit.
+  - Marche : 8 images pour deux pas.
+  - Course : 8 images, appui 36 % donc un temps de vol.
+  - Repos : 4 images de respiration où la tête et les mains suivent la poitrine avec une image de retard.
+  - Clignement : 1 image. Saut : 4 images. Choc : 2 images. Pêche : 1 image.
+  - Le chapeau et le sac traînent derrière le corps (`lagged`).
+- **Une image est une pièce.** Elle se nomme `<personnage>_<direction>_<animation><numéro>`, par exemple `heros_e_walk3`, et elle a son relief. `art/pieces/characters.py` donne les tenues : le héros a 7 animations, chaque habitant a le repos et le clignement.
+- **L'index n'a qu'une entrée par personnage** : `{"figure", "poses", "l", "h", "ax", "ay", "canne"}`. La règle qui en déduit les noms d'images existe deux fois, dans `art/piece_index.py` (`figure_frame_names`) et dans `src/da/pieces.js`. `art/build.py` vérifie que les noms déduits sont ceux des images peintes.
+- **Le moteur choisit l'image** (`src/da/figures.js`, `figureFrame`).
+  - Marche et course : d'après la distance parcourue (parité du compteur de pas + avancée du pas), jamais d'après l'horloge.
+  - Saut et choc : d'après l'avancée du mouvement.
+  - Repos : d'après l'heure, avec un décalage propre à chaque habitant (`figureSeed` de son id).
+  - Le bout de la canne vient de l'index (`FIGURES.heros.canne`).
+  - Un nom sans images peintes garde l'image unique d'avant (`<nom>_<direction>0`), comme la bestiole marine.
+- **L'ancien dessin vectoriel des personnages est retiré** : `TENUES`, `BOUT_CANNE` et `personnage()` de `src/da/motifs.js`, ainsi que `tenue()` de `src/biomes/registre.js` et ses quatre appels.
+- **La côte a ses tenues** : récupérateur, mécanicien, vieille dame. Le mineur et le forestier ne portent plus d'habitants de la côte, sauf le jardinier.
+- **La planche s'élargit par paliers de 16 cases** au-delà de 8 192 points de haut (`HAUTEUR_MAX`, `src/da/habillages.js`). Une planche qui ne change pas de largeur garde la place de chaque pièce. La référence `foret-peinte-10h` de `check_relief` a été reprise : ses 4 030 points d'écart tenaient tous dans le héros et son reflet.
+
+Coût :
+
+- 272 images de 64 × 64 points (112 pour le héros, 20 pour chacun des 8 habitants), de 295 à 466 couleurs chacune, 927 Ko avec leur relief ;
+- la page passe de 2 162 à 3 452 Ko ;
+- l'index passe à 9 667 octets, pour un plafond de 10 000.
+
+Limites connues :
+
+- les jambes sont courtes face à la vitesse du jeu (une case en 0,27 s), donc les pieds glissent sur le sol, surtout de profil ;
+- les habitants n'ont que le repos, car ils ne se déplacent pas encore ;
+- le relief des personnages n'est pas jugé par un contrôle à part.
+
+Ne vaut plus si :
+
+- un habitant doit marcher : il faudra des images de marche par tenue, soit 112 images au lieu de 20 ;
+- l'index dépasse son plafond : il faudra relever le plafond après mesure ;
+- Rodolphe veut des personnages dessinés à la main, ou plus grands qu'une case et demie.
+
+**D17 — Le jeu continue dans un dépôt propre, `bmc-jeu/`, qui ne garde que la Côte d'Opale ; le bac à sable devient une archive. (17/12/2026, Rodolphe)**
+
+Rodolphe : « clean le toolset code d'Opal et puis mettre ça dans un dossier proprement » ; « Tu peux retirer Moria,
+Profondeur, Forêt, Jungle, The Shire, Maison du Père et 14-12. […] tout ce qui est rétro, peinte, automne » ;
+« reconstituer […] en copiant dans le nouveau dossier uniquement ce qu'on a besoin et de rejouer uniquement dans […]
+le nouveau dossier ».
+
+- **Copié, pas déplacé.** `bmc-jeu/` reçoit le moteur, le jeu de tuiles de la côte et le générateur. `bac-a-sable/`
+  reste tel quel, en archive, à deux exceptions près, toutes deux déplacées avec un renvoi d'une ligne à l'ancienne
+  place :
+  - ce registre (venu de `projet-l/.claude/`) ;
+  - la conception du village (`docs/conception/`), que la carte cite.
+- **Retiré** :
+  - les biomes Moria, Profondeurs, Forêt, Jungle et The Shire ;
+  - la maison du père (D13) ;
+  - la carte du 14/12 et son empreinte (D5), le voyage entre biomes ;
+  - les directions artistiques Peinte, Rétro et Automne : il ne reste que Pixel HD ;
+  - le mineur ;
+  - les essais, et les fichiers de réglage qui servaient aux essais.
+- **Options du moteur retirées.** Elles n'étaient plus lues par la côte, ou ne faisaient rien en Pixel HD :
+  - l'échelle et le décalage au hasard des décors (`ech`, `jeu`) ;
+  - le ponton vertical, les parois, les pieds et les faces de rocher ;
+  - `releve`, `sousDecor`, `haute` ;
+  - le zoom, le souterrain, l'ombre douce et l'ombre tramée ;
+  - la cadence de l'eau, le gouffre.
+- **Gardé exprès** :
+  - les réglages `pixelNet` et `eauPaliers` : ce sont ceux de Pixel HD ;
+  - toutes les rampes de couleurs : le pinceau ramène chaque point d'un dessin du moteur à la plus proche de *toutes*
+    leurs couleurs, donc en retirer une change l'image.
+- **Les cartes faussées** (`CARTES_FAUSSES`) quittent le moteur pour le rejeu (`outils/replay.mjs`). Six cartes
+  faussées sur le village, chacune nommant sa faute.
+- **Ce qui a changé, prouvé** :
+  - Les cases autour d'un intérieur ont un sol nul au lieu de « cloison ». Cela change 22 relevés du rejeu sur
+    15 796 et aucun point de l'image : l'intérieur de l'épicerie est identique au point près.
+  - La planche d'images passe de 640 × 5 368 à 576 × 3 992 points, et toutes ses pièces y changent de place. Les 31
+    pièces immobiles du dehors rendent la même image au point près. Les 12 qui ondulent au vent changent de 84 à 140
+    points sur 967 600 selon la scène (écart moyen 0,013 niveau au plus) : c'est le point voisin de la planche, déjà
+    décrit dans le contrôle du relief (D11).
+- **Contrôles propres au dépôt** (commandes dans `README.md`), avec des références neuves prises dans le dépôt :
+  - le rejeu (empreinte `5135ec007ed9e0cb`) ;
+  - le relief (quatre scènes de la côte, `outils/references/relief/`) ;
+  - les pièces, la promenade du village et le catalogue.
+- **Le catalogue du jeu de tuiles** est une page : `outils/catalogue.py` → `dist/catalogue.html`. Il refuse de se
+  fabriquer si une pièce n'est rangée dans aucun onglet. *(Remplacé le soir même par D18 : le catalogue s'ouvre dans
+  la page du jeu, depuis l'Atelier.)*
+
+Ne vaut plus si : on rouvre un autre biome ou une autre direction artistique. On le reprend alors dans l'archive
+`bac-a-sable/`, rangée dans `projet-l/archives-2026-12-17.tar.gz` avec `bmc_squelette/` le soir même (choix de Rodolphe : un fichier
+compressé plutôt qu'une suppression ; contenu vérifié par décompression, 3 696 entrées identiques). Il entre par les
+registres (`BIOMES`, `TERRAINS`, `MOTIFS`) sans toucher au moteur (D4, D5).
+
+**D18 — L'Atelier est le tableau de bord du développement ; le catalogue du biome s'y ouvre, dans la page du jeu. (17/12/2026, Rodolphe)**
+
+Rodolphe : « garder ce petit bouton atelier dans BMC jeu, puisqu'on est encore en phase de développement. Celui-ci
+va pouvoir nous permettre de voir le catalogue lié à notre map, gérer l'heure […] avoir aussi la position du joueur
+en X, Y et Z […] ou s'il est dans une maison. »
+
+- **La position du joueur.** X, Y : sa case sur la grille de sa carte, les coordonnées de `src/biomes/*.js`. Z : son
+  étage. Le lieu : « Dehors » ou « Dans une maison », puis le nom de la carte. Calculée par `playerPosition`
+  (`src/app/ui.js`).
+- **Le catalogue** est celui du biome où se tient le joueur. Il s'ouvre par-dessus le jeu : sur « Sols » dehors, sur
+  « Intérieurs » dans une maison. Tant qu'il est ouvert, le jeu s'arrête : ni pas, ni image, ni clavier. « Fermer »
+  ramène à l'Atelier, la partie là où elle était.
+- **Une seule source par chose.**
+  - Les onglets et la place des pièces : `outils/catalogue.py` (`layout()`). L'assembleur les met dans la page, dans
+    le bloc `catalogue-layout`, sans image.
+  - Les images : celles du jeu (`PIECE_IMAGES`), donc aucun octet d'image en plus.
+  - L'assemblage s'arrête si une pièce fabriquée n'a pas d'onglet, ou si une pièce du catalogue n'a pas d'image dans
+    le jeu.
+- **La page autonome `dist/catalogue.html` disparaît.** Deux visionneuses auraient divergé.
+- **L'Atelier tient sur l'écran de l'iPad sans défiler** : 696 points de contenu pour 744 en paysage. Le Vérificateur
+  s'y résume en une ligne quand toutes les cartes sont acceptées ; le détail ne s'affiche que pour une carte refusée.
+- Contrôle : `outils/check_catalogue.js`.
+
+Écartés :
+- un lien vers une page catalogue à part : il ne marche pas dans le fichier envoyé sur l'iPad, et l'aller-retour perd
+  la partie ;
+- un Atelier sur deux colonnes en paysage : il cacherait le héros, au centre de l'écran.
+
+Ne vaut plus si :
+- le jeu sort de la phase de développement : l'Atelier quitte alors la page du joueur ;
+- un biome a besoin d'un catalogue par carte plutôt que par biome.
+
+**D19 — Le marais audomarois se fabrique par un plan de masse écrit à la main et un générateur ; la carte fine est une donnée, pas du code. Le jeu démarre dans le marais. (18/12/2026, Rodolphe)**
+
+Rodolphe : « ok vas-y, on part sur le plan de masse » ; puis, le cahier des charges complété (`docs/conception/2026-12-18-marais-audomarois.md`) : « Go full autonomie tu as tout ce qu'il faut ne me dérange pas ».
+
+- **Le plan de masse** (`art/maps/marsh_plan.py`) est la seule source de la carte : une grille grossière de 50 × 50 lettres (une lettre pour 4 × 4 cases), les tracés (chemins, canaux, pontons) par leurs points de passage, les objets posés à la main (bâtiments, portes, lieux, départ).
+- **Le générateur** (`art/maps/generate.py`, numpy) en tire la carte fine de 200 × 200 cases dans la grammaire de D1 : grille de lettres, légende, objets, zones. Il est déterministe : le même plan donne la même carte, octet pour octet. Il écrit `art/out/maps/marsh.json`, l'image du plan `art/out/maps/marsh.png` et ses chiffres `art/out/maps/marsh-stats.json` ; tous trois sont fabriqués, non suivis.
+- **Une retouche se fait dans le plan**, jamais dans la carte fine, puis on relance.
+- **La carte fine entre dans la page en bloc de données** (`map-data`), par l'assembleur, comme le catalogue (D18). Le registre la lit (`MAP_DATA`, `src/biomes/registre.js`) ; le fichier du biome (`src/biomes/marsh.js`) ne garde que ses réglages. Une carte sans grille n'est pas enregistrée : la page marche sans le marais.
+- **Les règles de jouabilité** (cahier, « Les règles qui gardent la carte jouable ») sont des tests du générateur (`art/maps/test_generate.py`) ; le vérificateur du jeu relit aussi la carte.
+- **Le jeu démarre dans le marais** : la Côte d'Opale n'est plus le biome de départ (D10). Pendant le développement, l'Atelier mène d'un biome à l'autre.
+- **La Côte d'Opale ne bouge pas** : le rejeu ne joue que ses cartes et garde son empreinte `5135ec007ed9e0cb` (D5, D17).
+- **Le moteur à l'échelle de 200 × 200** (lot 0) : le sol est rangé par carrés de 16 × 16 cases et une image ne dessine que les carrés à l'écran, couche par couche (l'ordre de recouvrement des sols ne change pas) ; les décors, les arêtes d'ombre et les pontons se lisent par fenêtre. `src/rendu/carres.js`.
+
+Écartés : la carte écrite lettre par lettre (40 000 cases, chaque retouche de forme à la main) ; un éditeur de carte sur l'iPad (un outil entier avant la première carte).
+
+Ne vaut plus si : un éditeur de carte arrive et la carte se retouche à la main case par case ; ou la carte fine doit porter des choses que le plan ne sait pas dire (alors le plan s'enrichit, la carte fine reste générée).
+
+**D20 — Les sols du marais ont 32 carreaux pleins « à parité » : jamais deux carreaux pleins pareils côte à côte. (18/12/2026, cahier du marais)**
+
+Le cahier du marais (« La variété des surfaces planes ») demande 16 carreaux pleins par sol, 32 pour les cinq plus vus,
+et qu'aucun carreau plein ne soit posé à côté du même.
+
+- **Un sol à parité** (`{"coins": true, "parite": true}` dans l'index) garde les 14 carreaux de bord d'un sol à coins
+  (D15) et a 32 pleins : `15_<k>_<p>`, k les matières des quatre coins (0 à 15), p la parité de la case (x + y) & 1.
+  Deux cases voisines (nord, sud, est, ouest) n'ont jamais la même parité : leurs pleins diffèrent toujours.
+- **Les deux parités d'un plein ont le même cadre** (3 points le long de chaque bord) : elles se raccordent à tous
+  leurs voisins comme un plein à coins. Elles ne diffèrent qu'au cœur du carreau, par des détails (cailloux, fleurs,
+  traces, flaques) tirés pour chaque (k, p) : la parité ne dessine pas de damier.
+- **Côté code** : `art/piece_index.py` et `src/da/pieces.js` (les noms), `art/kit/terrain.py` (`details`),
+  `src/rendu/pose.js` (le choix du plein). Les sols de la Côte d'Opale ne changent pas.
+
+Écartés : 32 pleins tirés au hasard (deux voisins identiques restent possibles, environ une case sur deux cents) ;
+trois matières par coin (81 pleins par sol, le triple du poids pour une variété que les détails donnent déjà).
+
+Ne vaut plus si : un sol a besoin d'une variété orientée (un dessin qui suit le sens d'une rue) que la parité ne sait
+pas porter ; ou le poids de la page force à revenir à 16 pleins.
+
+*Amendement (18/12/2026, lot 2, zone témoin)* — **le plein sans matière a 4 tirages par parité** : `15_0_<p>`, p de 0
+à 7, p = parité + 2 × tirage (le tirage : hasard de la case). Sur un ruban d'une ou deux cases (chemin, berge, rue,
+ponton), aucun coin n'est entouré de pleins : tous les pleins y sont `15_0`, et la parité seule n'en donnait que deux,
+en damier — mesuré sur la carte : 83 % des pleins de berge, 39 % des pleins de chemin ; vu sur la capture (les mêmes
+traces d'oiseau toutes les deux cases). Un sol à parité a donc 38 pleins. Le nombre de tirages est écrit dans l'index
+(`"parite": 4`, `piece_index.PLAIN_DRAWS`), lu par le moteur. Écarté : des décalcomanies posées par le moteur
+(variété sans limite, mais une couche et un dessin de plus à chaque case).
+
+*Amendement (18/12/2026, lot 2, T10)* — **une humeur est une variante d'un sol, posée par plaques sur lui**
+(`humeurDe` dans `src/tilesets/`). Le cahier veut qu'une grande surface change d'humeur par plaques sans marche entre
+elles (une prairie fleurie ici, fauchée là). Une case d'humeur porte aussi son sol de base : il est peint dessous sans
+bord (`src/rendu/pose.js`, `groundLayers`), et l'humeur s'y fond par un seuil brouillé point par point, sans liseré ni
+ombre (`art/kit/terrain.py`, `mood_cover`). Une humeur est déclarée après son sol (`registre.js` refuse l'inverse).
+Une humeur faite de pièces entières (dalles, plaques craquelées) peint son sol de base dessous : là où une pièce
+manque, le bord du carreau est celui du sol de base, que voit le voisin. Le générateur partage la surface par des
+bruits doux, en plaques de 9 cases au moins (`art/maps/soils.py`, `MOODS`, `test_moods_are_patches`).
+Écarté : une transition peinte entre chaque paire de sols (14 carreaux par paire, et chaque paire à dessiner).
+Ne vaut plus si : deux humeurs d'un même sol doivent se toucher avec un bord visible (une haie, une clôture) — c'est
+alors un décor, pas une humeur.
+
+*Amendement (18/12/2026, relecture du lot 2)* — **ce que la relecture a changé à l'humeur et aux rubans.**
+- *La relation est écrite une fois* : dans la pièce (`terrain_pieces(..., mood_of=base)`, `art/kit/terrain.py`). L'index
+  la porte (`"humeurDe"`), le moteur la lit dans `PIECE_INDEX` (`registre.js` refuse un `humeurDe` écrit dans un jeu
+  de tuiles), le générateur aussi (`soils.py`, `piece_index.moods`). Test : `test_mood_relation_is_written_once`.
+- *Une humeur ne peint jamais son sol de base* : elle prend les poids de coins de ce sol (même graine) et ne descend
+  jamais sous son seuil (`mood_cover(..., floor)`) ; une humeur faite de pièces (dalles, plaques) ne peint que ses
+  pièces, la base est posée dessous par le moteur. Peindre la base dessous mettait le bord de la base (terre qui
+  s'effrite, vase gorgée) au milieu de l'humeur. Tests : `test_moods_stay_inside_their_base`,
+  `test_mood_edges_are_cut_from_the_full_tile` (tous deux rouges sur l'ancien dessin, prouvé par mutation).
+- *Un pavé à cheval sur deux carreaux est entier ou absent des deux côtés* (`marsh_paving.laid`) : un morceau qui
+  franchit un bord est jugé sur ce bord, aux seules rangées où il le franchit ; un morceau qui en franchit deux, sur
+  le coin qu'ils partagent. L'ancien jugement coupait des pavés en deux au raccord, cour comprise
+  (`test_stones_are_whole_across_seams`, rouge sur l'ancien jugement).
+- *Ce qui revient à chaque case a peu de contraste* : l'image moyenne des pleins (au poids de leur fréquence sur la
+  carte), floutée sur 7 × 7 points, a un contraste d'au plus 9 pour un sol naturel, 12 pour un pavage irrégulier ;
+  les motifs réguliers (dalles, rues, place, briques, planches) n'ont pas de plafond (`test_marsh_grounds_hide_the_grid`).
+  Le contraste fort va aux détails, qui changent d'un plein à l'autre. Écarté : des plaques portées par la matière
+  des coins — vu sur l'aperçu, elles dessinent des carrés alignés sur la grille.
+- *Un sol en ruban a au moins deux cases de large* : berge à 2 ou 3 cases de l'eau, sol de roselière à 2 cases des
+  roseaux, talus à 2 cases du mur, et les bouts qui ne touchent aucun coin plein rendus à leur sol
+  (`soils.with_full_corners`). Sur un ruban d'une case, les quatre carreaux de chaque case sont des bords : ni
+  parité ni détails (`test_narrow_soils_get_full_tiles`, au moins 70 % des cases touchent un coin plein).
+Ne vaut plus si : le moteur pose des décalcomanies (des plaques posées à des places tirées, hors de la grille) —
+les plaques pourraient alors revenir dans le fond.
+
+**D21 — L'eau d'une case vient de son sol : un sol d'eau porte son style, la carte porte le courant de chaque case. (18/12/2026, cahier du marais, lot 3)**
+
+Le cahier veut huit eaux reconnaissables dans un même biome (mare claire, étang, canal, fossé, lentilles, eau trouble,
+source, fossés de la ville) et une eau qui coule du nord-ouest au sud-est en suivant les canaux. Jusqu'ici l'eau
+prenait son style au biome (une seule eau par biome) et son courant à la zone de pêche (une bande de 8 cases).
+
+- **Un sol d'eau** est déclaré par un jeu de tuiles avec `waterSoil(nom, { profond, eau })` (`src/biomes/registre.js`) :
+  il est liquide, du type « eau calme » ou « eau profonde », et son style `eau` (couleurs peu profonde et profonde,
+  clarté, écume) remplace celui du biome. Les sols `eau` et `eau_profonde` du moteur n'ont pas de style : la Côte
+  d'Opale garde celui de son biome, rien n'y change.
+- **Le courant de chaque case** est une donnée de la carte, écrit comme la grille : `courants: { legende, grille }`,
+  une lettre par case, la légende donnant `[x, y, remous]` (cases par seconde ; « . » : l'eau dort). Le générateur
+  le calcule (`art/maps/waters.py`) ; `src/core/carte.js` le pose sur les cases ; `src/rendu/pose.js` le préfère au
+  courant de la zone de pêche, qui reste pour les cartes écrites à la main.
+- **Le moteur ne nomme aucune eau** (D17) : il lit le style et le courant ; les noms sont ceux du jeu de tuiles.
+- **Le style porte aussi cinq réglages de 0 à 1** (relecture du lot 3) : `miroir` (le ciel, les nuages et les décors
+  du bord s'y reflètent), `herbier`, `lentilles`, `bulles`, `flotte` (`src/rendu/shaders.js`, FS_EAU). Absent, un
+  réglage vaut 0 : la mer de la côte, qui n'en déclare aucun, garde exactement son image (check_relief). Un décor ne
+  se reflète que dans une eau à miroir (`src/rendu/pose.js`), et un motif peut refuser son reflet (`reflet: false`).
+- **Une fontaine est un décor dont la pièce déclare son jet** (relecture du lot 3) : sa lèvre, ses coupes, la bouche
+  du jet, en cases, écrites une fois dans la pièce (`spout`, art/pieces/marsh_fountain.py) et passées par l'index
+  (`jaillit`, `PIECE_SPOUTS`) ; le jeu de tuiles ne les recopie pas (test_build). `src/app/ambiance.js` en sème les
+  gouttes et les rides quand elle est à l'écran ; l'eau de son bassin reste le style de son sol.
+- **Une eau qui ne déclare rien qui flotte n'a rien qui flotte, pas un point** ; ce qui flotte et les lentilles passent
+  d'une couche du courant à l'autre chacun à son heure, jamais toute la nappe ensemble (outils/check_water_shader.js,
+  qui rend les fonctions mêmes de FS_EAU).
+
+Écartés : un style d'eau par zone de pêche (les zones sont des rectangles grossiers, une mare et son canal s'y
+mêlent) ; le courant tiré à la volée des tracés de canaux par le moteur (la carte fine est une donnée, D19 : le moteur
+ne relit pas le plan).
+
+Ne vaut plus si : une eau doit changer d'aspect sans changer de sol (une crue, la nuit) — le style viendrait alors
+d'un état du monde, pas du sol.
+
+**D22 — Le décor d'une case peut venir d'une couche à part de la carte, comme son courant. (18/12/2026, cahier du marais, lot 4)**
+
+Le marais porte vingt végétaux, trois ouvrages de bois et six légumes, posés case par case par le générateur
+(art/maps/flora.py). Les écrire dans la légende demanderait une lettre par couple (sol, décor) : l'alphabet n'y suffit
+pas, et la légende deviendrait illisible.
+
+- **Une carte peut porter `decors`** : une légende (lettre → nom de décor) et une grille, une lettre par case, « . »
+  pour une case qui garde le décor de sa légende — la même grammaire que `courants` (D21). `src/core/carte.js` la lit :
+  le décor de la couche remplace celui de la légende, et son type fait celui de la case (un décor « mur » bloque).
+- **Le générateur ne pose une plante qui bloque que là où elle ne coupe aucun passage** (can_block : ses voisins
+  praticables restent reliés autour d'elle), jamais sur un chemin, une rue, un ponton, ni devant une porte, un lieu,
+  le départ ; le praticable reste atteint à 100 % (art/maps/test_generate.py).
+- **Le sens d'un ouvrage de bois est une donnée de la carte** : le générateur, qui connaît la tangente de chaque route
+  et le sens de chaque ponton de pêche, écrit `…_eo` pour une planche qu'on traverse d'est en ouest
+  (art/maps/flora.py, board_directions) ; un pont est un seul ouvrage, du sens du plus long côté de son cadre. Le
+  motif couché (`pont.couche`) porte la tuile et la rambarde couchées ; `src/rendu/pose.js` pose la rambarde
+  couchée au nord et au sud, debout à l'est et à l'ouest, et seulement face à l'eau (la case voisine a un sol
+  liquide et n'est d'aucun ouvrage) : une rambarde ne barre jamais un chemin (amendé après la relecture du lot 4 :
+  « où l'ouvrage s'arrête » en posait 279 face à la terre, dont une clôture à la porte est ; outils/check_works.js
+  le contrôle sur toute la carte). Le moteur ne devine pas le sens : compter les suites de cases échoue sur un pont de deux cases
+  de large ou sur un coin de route élargi (outils/check_works.js).
+- Les cartes écrites à la main (la côte) n'ont pas de couche : rien n'y change.
+
+Écartés : une lettre de légende par couple (sol, décor) (l'alphabet s'épuise : 31 lettres libres pour plus de 60
+couples) ; le sens d'un ouvrage deviné par le moteur (essayé : les ponts larges et les coins se posaient de
+travers) ; des objets « meuble » pour chaque plante (un objet par case, des dizaines de milliers d'objets, et un meuble
+bloque toujours : une plante sur l'eau ou qui se traverse ne pourrait pas en être un).
+
+Ne vaut plus si : un décor doit changer en jeu (une plante coupée, un potager récolté) — il deviendrait un état du
+monde, pas une donnée de la carte.
+
+**D23 — Le marais se range : un seul pavé en ville, des ouvrages droits, une flore clairsemée. (18/12/2026, Rodolphe en jouant la carte, lot 4 bis)**
+
+Rodolphe a joué la carte à la fin du lot 4 (docs/conception/2026-12-18-marais-avis-lot4.md) : « trop de mélange, très
+brouillon », « il faut rationaliser tout ça ». Ce qui en découle, et que le code cite :
+
+- **Un seul pavé dans la ville** : les pavés irréguliers (`marsh_yard`, choisi par Rodolphe sur planche) dans toutes
+  les rues, ruelles et cours ; la place garde son éventail (`marsh_square`), la fontaine sa rosace, le pied des murs
+  son talus. Les pavés en rangs (`marsh_street`) et les dalles (`marsh_slabs`) restent au catalogue, hors de la carte.
+- **Un ouvrage de bois est droit** : un platelage a 2 cases de large et tourne à angle droit ; un pont est un
+  rectangle en travers de son canal ; un ponton de pêche part droit de la rive et finit par une plateforme ; aucun
+  ouvrage ne touche un ouvrage d'une autre sorte. Le plancher d'un platelage est d'un seul tenant (ses longerons
+  seulement sur ses bords dehors).
+- **Les garde-corps sur les ponts seulement** (mon choix, Rodolphe n'a pas tranché : « pourquoi il y a des
+  rambardes ? ») : les pontons et les platelages sont des planches nues au ras de l'eau.
+- **Une flore clairsemée** : les nénuphars en petits groupes épars posés de travers (4 à 5 % de l'eau calme, jamais
+  à moins de 2 cases d'un potager) ; les roseaux et les hautes fleurs en touffes aux bords défaits ; la densité de
+  (122, 146) pour modèle ; autour des mares, une bordure d'herbe verte.
+- **La berge du Watergang** (les grands canaux) : une bande d'herbe rase de 2 cases, continue, où l'on marche.
+- **La berge des grandes mares** (Rodolphe, 18/12, après le lot 4 bis, à cocher : « toutes les grandes mares ») : chaque
+  mare de plus de 40 cases d'eau a, elle aussi, sa berge fauchée de 2 cases qu'on longe, reliée par un sentier fauché
+  si les roseaux l'enferment (art/maps/shores.py). Elle prend les roseaux de la rive : les roselières passent de 16 à
+  13 % de la carte (le cahier en visait environ 20 %) ; les îlots de roseaux au milieu de l'eau restent. L'herbe rase
+  reste nue ; ses bords fleurissent (hautes fleurs du côté de la terre, sagittaires et butomes dans l'eau du bord).
+- **La gadoue a un sens** : humide au cœur et au bord de l'eau, craquelée sur son pourtour sec, puis la terre d'à côté.
+- **Précisé à la relecture du lot 4 bis** : le bout d'un ponton de pêche regarde le large, un dessin par sens (la
+  poutre de tête et l'échelle du côté de l'eau ; aucun longeron entre deux planchers de la plateforme) ; la berge
+  brune ne borde que les canaux et les roseaux (autour d'une mare seule, la prairie va jusqu'à l'eau) ; « clairsemée »
+  se compte dans toute fenêtre de 8 × 8 cases, où qu'elle tombe : au plus 3 espèces d'accent sur la terre, 2 sur l'eau.
+
+Écartés : garder les cinq pavages du cahier (rue, place, ruelles, cours, quais) — Rodolphe : « c'est un village ou
+c'est une ville ? il faut de la cohérence » ; une rambarde de corde tenue par un pieu à chaque bout (proposée, non
+retenue faute de réponse ; elle reste possible).
+
+Ne vaut plus si : Rodolphe redemande des rues différenciées (le lot 5 peut rouvrir les seuils et les quais, d'une
+seule pierre).
+
+**D24 — Le potager est une parcelle travaillée, cernée d'un fossé net. (18/12/2026, Rodolphe en jouant la carte, avis 19 et 20)**
+
+Rodolphe : « le contour des potagers, j'aime pas du tout les planches ; il nous faudrait quelque chose de plus mode
+fossé qui départage bien » ; « un joli contour de la terre, même à gauche de la maison, comme si ça avait été
+travaillé » ; les nénuphars du bord « passent au-dessus de la terre du potager » ; « on pourrait marcher [sur les
+légumes], il va falloir pouvoir les cueillir ». Ce qui en découle, et que le code cite :
+
+- **Le fossé départage** : deux cases d'eau tout autour, nues (ni planche, ni nénuphar, ni morène, ni plante dressée).
+  Dedans, l'allée d'herbe rase d'une case qui fait le tour de la terre ; dehors, une berge d'herbe rase d'une case, qui
+  le sépare du marais (l'eau, les roseaux, le bois, la gadoue y deviennent pré fauché ; un canal, un chemin, un ouvrage
+  restent ce qu'ils sont).
+- **On passe le fossé à pied sec** : une levée de terre de 2 cases, droite, en travers, face à l'allée ; jamais de
+  planches (la passerelle des fossés quitte la carte et le jeu de tuiles). Un chemin qui longeait le fossé est rendu à
+  l'eau.
+- **La terre est coupée net** : un rectangle au milieu de l'allée, moins l'abri et son liseré d'herbe ; son bord suit
+  la case, droit, avec une lèvre de terre retournée, et elle est posée par-dessus l'herbe (src/tilesets/marsh.js) :
+  c'est elle qui dessine le contour. Sous l'abri et autour de lui, de l'herbe, jamais de terre à nu.
+- **Les légumes se traversent** (type `sol`) : on marche dans les rangs ; ils pourront se cueillir (un lot à venir).
+- **Rien de plat ne flotte contre une rive** : nulle part un décor posé à plat sur l'eau (nénuphar, morène) n'a de la
+  terre parmi ses 8 voisines — le bord d'une terre déborde sur la case d'eau voisine (art/pieces/marsh_earth.py,
+  `PATH_REACH`), le décor passerait dessus.
+
+Écartés : redessiner les passerelles (c'est la planche elle-même qu'il refuse) ; une bordure de planches ou de plessis
+(l'osier tressé des potagers) — le plessis reste à lui montrer sur planche ; un potager plus grand (les fossés de 14 ×
+12 cases tiennent entre les routes du plan ; l'allée prend sur la terre : 32 cases cultivées environ sur 80).
+
+Ne vaut plus si : la cueillette (lot à venir) demande un potager qui change en jeu ; Rodolphe veut des potagers qu'on
+n'atteint qu'en barque.
+
+**D25 — Un rempart est fait de pièces hautes posées case par case, comme un bâtiment, et non d'un sol peint. (18/12/2026, lot 5, mon choix)**
+
+Le cahier voulait que les remparts reprennent la mécanique de la falaise de craie (un sol peint qui dessine sa face
+dans sa case). Un sol ne dessine que dans sa case : sur un mur de 2 cases d'épaisseur, sa face ferait au plus
+2 cases, à peine plus haute que le héros (53 points), comme un muret. La charte a déjà la réponse : « l'image d'un
+bâtiment déborde vers le haut de son emprise ». Ce qui en découle, et que le code cite :
+
+- **La courtine** (un mur droit d'est en ouest) : sur chaque case de son rang sud, une colonne d'une case de large et
+  de 5 de haut (art/pieces/marsh_ramparts.py) : sa face de brique, de 3 cases (`WALL_FACE_CELLS`), qui sort de l'eau
+  sur un cordon de pierre, puis son dessus, le chemin de ronde, sur les 2 cases de l'épaisseur. Son pied est le bord
+  sud du mur : la face se reflète dans le fossé, le dessus recouvre les cases de la ville qui sont derrière.
+- **Les colonnes se raccordent comme les sols à coins** : chaque joint vertical entre deux colonnes porte l'une de deux
+  matières, tirée par le générateur ; une colonne est dessinée pour le couple de ses deux joints (4 couples), en
+  plusieurs tirages chacun. Une brique à cheval sur un joint a la même teinte des deux côtés.
+- **Les tours et les portes sont des pièces d'un tenant**, posées comme décor sur la case de leur pied ; leur emprise
+  reste celle du plan (les cases du rempart bloquent).
+- **Rien de praticable ne se cache derrière un rempart** : une case dont l'image d'une courtine, d'une tour ou d'une
+  porte couvre le sol en passant devant elle est bloquée, sauf le passage d'une porte, où le héros passe sous l'arche
+  (cahier : « le haut de la porte se dessine par-dessus lui »). C'est la règle de la charte pour les toits.
+- **La porte témoin est la porte du Marais, au sud**, et non la porte de la Côte : la vue de trois quarts ne montre
+  que les faces tournées vers le sud ; à l'ouest, un mur ne montre que son dessus et la porte de la Côte sa tranche.
+  Le mur du sud, vu du fossé, montre tout ce que la finition doit fixer : la brique, la pierre, le pied dans l'eau
+  et son reflet, les tours, la façade de la porte.
+
+Écartés : des murs plus épais sur le plan (4 cases : la face tiendrait dans le sol, mais la ville et les fossés
+reculeraient partout) ; une courtine dessinée d'un seul tenant par mur (une pièce par carte : le dessin dépendrait
+du plan, contre D19) ; une colonne tirée au hasard par le moteur (deux colonnes voisines ne se raccordent pas : une
+brique à cheval change de teinte au joint).
+
+Ne vaut plus si : le moteur apprend à dessiner un volume (une hauteur par case), ou si Rodolphe veut des murs bas.
+
+**D26 — Un rempart qui cache le héros s'ouvre autour de lui. (18/12/2026, lot 5, mon choix)**
+
+D25 laisse le héros passer derrière la porte, dans sa rue : le pignon, le toit et les tours le couvraient en entier sur
+4 à 6 cases de marche (capture du 18/12 en (101, 122) : rien du héros ne se voyait). Le moteur ne savait que dessiner
+par-dessus. Ce qui en découle, et que le code cite :
+
+- **Un motif « percee »** (`percee: true`, src/tilesets/marsh.js : les courtines, les tours, la porte) s'ouvre quand
+  son image cache plus du tiers du corps du héros (`PERCEE_COVER`, src/rendu/monde.js), posé au moins un quart de
+  case devant lui (`PERCEE_FRONT`). Le corps est la boîte que le générateur garde hors des remparts
+  (art/maps/ramparts.py : 0,6 case de large, 1,55 de haut).
+- **La fenêtre est une ellipse douce autour du corps** (src/rendu/shaders.js, `uPercee`) : ce qui se tient devant le
+  héros y descend au quart de son opacité, puis revient plein sur le bord ; ce qui est derrière lui, et le héros,
+  ne changent pas ; ni les ombres ni les reflets. Le relief du rempart ne s'écrit plus dans la fenêtre : le héros
+  garde sa lumière.
+- **Les grands décors sont cherchés à part** (src/rendu/pose.js, `grandsFixes`) : un décor plus haut que 4 cases ou
+  plus large que 3 de part et d'autre de son pied est rangé dans une liste à lui, cherchée dans une fenêtre à sa
+  mesure ; les autres gardent la fenêtre étroite. Mesuré : élargir la fenêtre pour tous faisait passer le calcul d'une
+  image de 1,4 à 2,2 ms en médiane (critère 3 : sous 2 ms) ; à part, 1,4 ms.
+
+Écartés : une silhouette du héros dessinée par-dessus tout (elle teinterait aussi ses parties visibles, faute d'un
+tampon de profondeur) ; le rempart entier rendu translucide (une porte de 8 cases qui pâlit d'un coup) ; une porte
+plus basse (la façade perdrait son pignon, que le cahier demande).
+
+Ne vaut plus si : Rodolphe trouve la fenêtre laide en jouant ; le moteur gagne un tampon de profondeur (la silhouette
+redevient possible) ; un autre décor qu'un rempart doit s'ouvrir (le marquer « percee » suffit).
+
+**D27 — Le mur de l'enceinte est un relief de 3 cases : une face au sud, un dessus partout ailleurs. (18/12/2026, lot 5, tâche 34, mon choix)**
+
+D25 posait le front sud en colonnes ; le reste de l'enceinte (les murs de l'ouest, de l'est et du nord, les redans)
+ne montre presque pas de face en vue de trois quarts. La bande du mur (2 cases, art/maps/ramparts.py `wall_plan`) se
+lit comme un relief, et chaque case reçoit ce que l'œil en voit. Ce qui en découle, et que le code cite :
+
+- **Une case de mur dont la voisine du sud n'est pas du mur montre sa face** : une colonne de 5 cases (3 de face, 2 de
+  dessus). Au pied mouillé si le sud est le fossé (`marsh_curtain_`, D25), au pied sec si c'est la ville
+  (`marsh_curtain_inner_`, art/pieces/marsh_walls.py). La case au nord d'une colonne est couverte par son dessus (le
+  rempart nu, `RAMPART_CORE`).
+- **Toute autre case porte un dessus de mur**, une case relevée de 3 (`haut: 3`, src/rendu/pose.js), sans ombre
+  portée. Son nom dit ses bords ouverts : nord, ouest, est (`moat_w`, `town_ne`…), tous sur le fossé ou tous sur la
+  ville ; sans bord ouvert, le coin qui touche le fossé (`moat_corner_sw`). La couvertine borde le fossé, la lèvre
+  d'herbe borde la ville, le chemin de ronde passe à mi-distance (distance de Tchebychev : la couvertine fait un angle
+  droit). Les dessus de l'est sont les miroirs de ceux de l'ouest (`retourne: true`, src/tilesets/marsh.js).
+- **Au coude d'un redan, le dessus d'une colonne continue le chemin de ronde** : la colonne du dedans dont le mur
+  continue au nord prend un coude (`corner_nw`/`corner_ne` : la couvertine au seul coin du fossé ; `lip_e`/`lip_w` :
+  la lèvre du côté de la ville), aux joints de matière 0 (`elbow_motif`, `curtain_motifs`).
+- **Une tour d'angle ou de redan est portée par la case au nord de son pied** (pos y entre 1 et 2) : la case du pied,
+  dessinée devant la tour, garde son dessus de mur. Les tours de porte gardent la case de leur pied (la porte témoin).
+- **Le mur passe sous les tours** : une case sous le disque d'une tour, dessinée avant elle, peut rester nue.
+
+Écartés : un sol « rempart » peint par le moteur pour les murs sans face (la falaise de craie de ce sol, sans
+couvertine ni chemin, ne raccorde pas avec le front sud) ; une colonne par case pour tout le mur (une face plein sud
+sur un mur qui court du nord au sud) ; des dessus peints par `finish()` (le dégradé de hauteur, repris à chaque case,
+y peignait des bandes : une teinte chaude uniforme à la place).
+
+Ne vaut plus si : Rodolphe rejette la porte témoin (le mur suit son verdict) ; le moteur apprend un volume par case ;
+une porte du nord, de l'ouest ou de l'est (tâche 35) pose un pied de tour sur la rue.
+
+**D28 — Une porte de l'ouest ou de l'est n'est que ses deux tours ; celle du nord se voit de la ville par une arche vide. (18/12/2026, lot 5, tâche 35, mon choix)**
+
+Les trois portes qui restaient, mécanique seule : leur style suit le verdict de Rodolphe sur la porte témoin (D25).
+Ce qui en découle, et que le code cite (art/maps/terrain.py, art/maps/ramparts.py, art/pieces/marsh_walls.py) :
+
+- **Le passage d'une porte traverse tout le mur, en rectangle** (`build_enclosure`) : un chemin qui arrivait en biais
+  ne mordait qu'une case du premier rang, et une colonne de mur se dressait dans le passage, en (65, 97) et (134, 100).
+- **Une porte de l'ouest ou de l'est n'a pas de pièce de porte** : son passage court d'est en ouest, ses arches font
+  face à l'ouest et à l'est, sans largeur à l'écran en trois quarts. Ce sont ses deux tours, la tour du sud devant le
+  passage : le héros y passe dans la fenêtre de D26. Le pont de bois reste (un pont de pierre vu de côté demande ses
+  pièces).
+- **Une tour de porte dont le pied tombe sur le mur est portée par la case au nord de son pied**, comme une tour
+  d'angle (D27) : `marsh_tower_gate_n` (pos y 2) et `marsh_tower_gate_s` (pos y 1,2). Le mur sous une tour de porte
+  dont l'image se dessinerait avec elle ou après (son pied n'est pas plus au nord) reste nu : le rang au nord du
+  passage d'une porte de l'ouest ou de l'est.
+- **La porte du nord vue de la ville** (`marsh_gate_north`) : la face du dedans sur les 2 cases du passage, son dessus
+  qui continue le chemin de ronde, une arche vide. En trois quarts, tout ce que l'on voit par l'arche du mur sud d'une
+  voûte est son sol : le pavé du passage sous l'ombre de la voûte (le tapis de la porte du sud, posé sur 2 × 2 cases),
+  et le héros qui la passe.
+- **La rue d'une porte est son passage prolongé de 8 cases de part et d'autre** (`GATE_REACH`) : le héros y passe
+  caché, dans la fenêtre. Celle de la porte du sud n'est plus toute la colonne jusqu'au nord de la carte.
+- **Le pont des portes du nord et du sud est de pierre** sur les rangs de planches qui ont l'eau du fossé d'un côté au
+  moins, du passage vers le dehors (`lay`) ; au-delà, le ponton du nord continue.
+- **Le pied d'une tour dans la ville est pavé, et bloqué** : le sol des remparts y montrait sa falaise de craie.
+
+Écartés : une arche vue de côté pour les portes de l'ouest et de l'est (non chiffrée ; elle contredirait la
+projection de tous les autres murs) ; une voûte peinte dans l'arche du nord (on n'en voit que le sol) ; le pont de
+pierre sur tout le morceau de planches (au nord, il courait 9 rangs, sur le ponton et un canal).
+
+Ne vaut plus si : le verdict de Rodolphe sur la porte témoin change le style des portes ; une porte de l'ouest ou de
+l'est doit se reconnaître du dehors (alors une arche de côté, au prix de la projection) ; le moteur apprend un volume
+par case.
