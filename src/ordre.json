@@ -31,6 +31,8 @@
   "rendu/monde.js",
   "app/ui.js",
   "app/faune.js",
+  "app/lights.js",
+  "app/boats.js",
   "app/ambiance.js",
   "app/catalogue.js",
   "app/mesure.js",

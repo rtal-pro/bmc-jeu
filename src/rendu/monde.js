@@ -340,7 +340,8 @@
         gl.bindTexture(gl.TEXTURE_2D, this.tRelief);
         gl.uniform1i(u.uReliefAtlas, 2);
       };
-      // Dans l'image de la scène, seuls les dessins écrivent le relief ; l'eau et les ombres ne touchent qu'à la couleur.
+      // Dans l'image de la scène, seuls les dessins écrivent le relief ; les ombres ne touchent qu'à la couleur ; l'eau
+      // n'y écrit que l'éclat de la lune et des étoiles, son code lumière froid (lot 10, D37, FS_EAU).
       const hasReliefImage = Boolean(this.cScene.reliefTex);
       const reliefWritten = (written) => gl.drawBuffers([gl.COLOR_ATTACHMENT0, written && hasReliefImage ? gl.COLOR_ATTACHMENT1 : gl.NONE]);
       const vers = (c) => {
@@ -391,6 +392,8 @@
       lot(1, 0);
       lR.dessiner();
       vers(this.cScene);
+      reliefWritten(true);
+      if (hasReliefImage) gl.clearBufferfv(gl.COLOR, 1, [0, 0, 0, 0]);
       reliefWritten(false);
       gl.disable(gl.BLEND);
       if (e.interieur) {
@@ -420,10 +423,10 @@
         gl.uniform3fv(u.uEcume, hexVersRvb(R.ecume));
         gl.uniform3fv(u.uCiel, amb.ciel);
         gl.uniform3fv(u.uSoleil, amb.soleil);
+        reliefWritten(true);
         this.ecran();
       }
       reliefWritten(true);
-      if (hasReliefImage) gl.clearBufferfv(gl.COLOR, 1, [0, 0, 0, 0]);
       melange();
       lot(0, R.variationSol);
       this.solDessine = this.lotSol.drawVisible(cx, cy, cx + vl, cy + vhc);

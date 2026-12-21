@@ -3,10 +3,11 @@
   // et l'eau des fontaines (un décor dont la pièce déclare son jet, D21, PIECE_SPOUTS). Lit les drapeaux du biome (src/biomes/*.js)
   // et des décors ; ne nomme aucun biome. Et la fumée des cheminées d'un bâtiment (D31, PIECE_SMOKES), les ailes et
   // les roues qui tournent sur une construction (D32, PIECE_TURNS) ; ce qui bouge sur un bâtiment ou un décor, drapeau,
-  // store, enseigne, étendard (D33, PIECE_MOVES) ; la faune (D33, src/app/faune.js). Sorti de main.js pour qu'il reste sous 600 lignes. Noms selon D7 (en anglais) ;
+  // store, enseigne, étendard (D33, PIECE_MOVES) ; la faune (D33, src/app/faune.js) ; les lumières et les barques du
+  // lot 10 (D37, src/app/lights.js, src/app/boats.js). Sorti de main.js pour qu'il reste sous 600 lignes. Noms selon D7 (en anglais) ;
   // l'interface avec main.js (creerAmbiance, pas, image) et les clés des particules (semer) restent celles du moteur.
   function creerAmbiance(rendu, semer) {
-    const fauna = createFauna(semer);
+    const fauna = createFauna(semer), lights = createLights(rendu), boats = createBoats(rendu, semer);
     const biomeAt = (space, x, y) => BIOMES[caseEn(space, Math.floor(x), Math.floor(y))?.biome] ?? BIOMES[space.biome] ?? {};
     // Les fontaines et les cheminées d'un espace : relevées une fois, à la première image passée dans cet espace (un
     // décor ne bouge pas). Une bouche de cheminée se place comme la lanterne d'un bâtiment (src/rendu/pose.js).
@@ -99,13 +100,16 @@
       for (const chimney of chimneys) {
         if (chimney.x > view.camX - 4 && chimney.x < view.camX + view.l + 2 && chimney.y > view.camY - 1 && chimney.y < view.camY + view.h + 4) puff(chimney, frames, ambience);
       }
-      fauna.step(space, frames, view);
+      fauna.step(space, frames, view, heroX, heroY);
+      boats.step(space, frames, view, ambience);
     }
-    // Les ailes et les roues qui tournent, près du champ ; la nuit, le héros porte sa lampe.
-    function image(space, ambience, time, heroX, heroY, sprites, glows, lamps) {
+    // Les ailes et les roues qui tournent, près du champ ; la nuit, le héros porte sa lampe. Les lumières (lot 10)
+    // valent aussi dans une maison : le rai de ses fenêtres.
+    function image(space, ambience, time, heroX, heroY, sprites, glows, lamps, traits) {
+      const view = rendu.vue, frames = Math.floor(time * 60);
+      lights.image(space, ambience, time, view, sprites, glows);
       if (space.interieur) return;
       survey(space);
-      const view = rendu.vue, frames = Math.floor(time * 60);
       for (const turn of turning) {
         if (turn.x < view.camX - 5 || turn.x > view.camX + view.l + 5 || turn.y < view.camY - 5 || turn.y > view.camY + view.h + 5) continue;
         sprites.push({ nom: `${turn.name}_turn${Math.floor(frames / turn.cadence) % turn.images}`, x: turn.x, y: turn.y, tri: turn.foot });
@@ -116,9 +120,24 @@
         if (move.lift) sprite.haut = move.lift;
         sprites.push(sprite);
       }
-      fauna.image(space, ambience, frames, view, sprites);
+      fauna.image(space, ambience, frames, view, sprites, glows, heroX, heroY);
+      boats.image(space, ambience, frames, view, sprites, traits);
       if (ambience.nuit <= 0.3) return;
       lamps.push({ x: heroX, y: heroY - 0.5, rayon: 3.4, force: ambience.nuit * 0.72, coul: [1, 0.84, 0.6] });
     }
-    return { pas, image };
+    // Les pas du héros dans un sol qui les garde (lot 10, D37 ; le réglage « traces » d'un sol, src/tilesets/*.js) :
+    // sombres, lents à s'effacer ; en courant, la boue gicle.
+    function footprint(space, step) {
+      const tint = TERRAINS[caseEn(space, step.x, step.y)?.sol]?.traces;
+      if (!tint) return;
+      // Plus grande et plus appuyée que la trace du sable (main.js) : la boue garde l'empreinte, et la vase craquelée
+      // mangerait une trace fine (a au-delà de 1 : l'opacité de l'image, 0,5, portée à 0,8).
+      semer({ nom: "trace", x: step.x + 0.5, y: step.y + 0.62, duree: 900, ech0: 1.5, ech1: 1.5, a: 1.6, couche: "sol", teinte: tint });
+      if (!step.course) return;
+      for (let i = 0; i < 4; i++) {
+        semer({ nom: "goutte", x: step.x + 0.5 + (i - 1.5) * 0.12, y: step.y + 0.6, vx: (i - 1.5) * 0.012, vy: -0.03 - hacher(i, step.x, step.y) * 0.02,
+          grav: 5e-3, duree: 16, a: 0.95, teinte: tint.map((value) => value * 0.8), tri: step.y + 0.66, ech0: 1.1, ech1: 0.9 });
+      }
+    }
+    return { pas, image, footprint };
   }

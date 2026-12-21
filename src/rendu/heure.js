@@ -26,6 +26,7 @@
       ombre: [a.ox + (b.ox - a.ox) * k, 0.36],
       forceOmbre: a.force + (b.force - a.force) * k,
       teinteOmbre: [0.36 - nuit * 0.12, 0.38 - nuit * 0.1, 0.62],
+      heure: h,                      // l'heure du jour, de 0 à 24 (les lampes des maisons, lot 10)
       jour: 1 - nuit,
       nuit,
       nuages: 0.2 * (1 - nuit),

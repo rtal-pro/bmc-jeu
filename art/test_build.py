@@ -42,8 +42,10 @@ def test_index_is_small():
     les quelque 160 meubles, sols et murs des intérieurs ajoutent une ligne chacun, D31), puis à 48 000 au lot 8
     (mesuré : 41 783 ; 37 709 au lot 7 ; les 32 objets posés et les 18 images de la faune ajoutent une ligne chacun,
     D33), puis à 64 000 avec ce qui bouge sur les bâtiments (mesuré : 60 765 ; les 172 images des maisons et les 8 de
-    l'étendard ajoutent une ligne chacune, D33)."""
-    assert INDEX.stat().st_size < 64_000, INDEX.stat().st_size
+    l'étendard ajoutent une ligne chacune, D33), puis à 72 000 au lot 10 (mesuré : 65 910 ; 63 190 avant lui ; les 15
+    images allumées des bâtiments, les 3 lumières, les 7 images des bêtes dérangées et les 4 bateliers ajoutent une ligne
+    chacun, D37)."""
+    assert INDEX.stat().st_size < 72_000, INDEX.stat().st_size
 
 
 def test_no_duplicate_piece_names():
@@ -1159,8 +1161,10 @@ def test_names_follow_d7():
 
 # Les fichiers du moteur qui suivent D7 : le moteur d'avant D7 en a encore des centaines (pose.js, monde.js…) ; un
 # fichier neuf entre dans cette liste et n'en sort plus (un cliquet : la dette ne grossit pas).
-# Les contrôles neufs du lot 4 du marais y entrent (relecture du lot 4 : `b` dans check_works.js).
-D7_CLEAN_JS = ("src/app/ambiance.js", "src/app/faune.js", "outils/check_works.js", "outils/check_leaf_underside.js")
+# Les contrôles neufs du lot 4 du marais y entrent (relecture du lot 4 : `b` dans check_works.js) ; les lumières et
+# les barques du lot 10 (D37) aussi.
+D7_CLEAN_JS = ("src/app/ambiance.js", "src/app/faune.js", "outils/check_works.js", "outils/check_leaf_underside.js",
+               "src/app/lights.js", "src/app/boats.js")
 
 
 def single_letter_js_names(text):

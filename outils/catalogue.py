@@ -40,13 +40,15 @@ def marsh_tabs(modules):
     """Les onglets du marais audomarois : ses 20 sols peints, à parité (D20, lot 2) ; sa fontaine (lot 3) ; ses plantes,
     ses potagers et ses ouvrages de bois (lot 4) ; ses remparts et sa porte témoin (lot 5) ; ses bâtiments, leurs sols,
     leurs murs et leurs meubles (lot 6, D31) ; ses constructions et les repères de ses lieux (lot 7, D32) ; ses
-    objets posés et sa faune (lot 8, D33) ; ses habitants et leur marche (lot 9, D35)."""
+    objets posés et sa faune (lot 8, D33) ; ses habitants et leur marche (lot 9, D35) ; ses lumières, ses bêtes
+    dérangées et ses bateliers (lot 10, D37)."""
     terrain = terrain_of(modules)
     grounds = lambda *names: [terrain(name) for name in names]
     plain = lambda module: [[piece.name] for piece in modules[module]]
     family = lambda *prefixes: [plain(name) for name in modules if modules[name]   # un module d'aides n'a pas de pièce
                                 and any(name == prefix or name.startswith(prefix + "_") for prefix in prefixes)]
     people = list(dict.fromkeys(piece.figure[0] for piece in modules["marsh_characters"]))
+    boatmen = list(dict.fromkeys(piece.figure[0] for piece in modules["marsh_boatmen"]))
     walk_frames = {piece.figure[0]: piece.figure[1]["walk"] for piece in modules["marsh_characters"]}   # art/kit/gait.py
     return [
         ("terres", "Terres", "Les sols nus du marais : gadoue (et son humeur craquelée), berge, sol de roselière, chemin "
@@ -126,13 +128,22 @@ def marsh_tabs(modules):
          "curage, borne), la ville et les trouvailles des îlots secrets.",
          family("marsh_objects")),
         ("faune", "Faune", "Les bêtes qui bougent (lot 8, D33) : libellules, papillons, canards, poisson qui saute ; "
-         "chaque image de leur mouvement.",
+         "chaque image de leur mouvement. Celles que le héros dérange (lot 10, D37) : le colvert et la cane qui "
+         "s'envolent, la grenouille verte assise, la gorge gonflée, en plein saut.",
          family("marsh_fauna")),
         ("habitants", "Habitants", "Les vingt-quatre habitants du marais (lot 9, D35), de face, de profil, de dos : le "
          "curé, le maître et ses trois élèves, le maire, l'épicière, le charron et son apprenti, le boulanger, le patron "
          "de l'estaminet, la postière, l'herboriste, le fumeur d'anguilles, les deux maraîchers, le faiseur de bacôves, "
-         "la soigneuse, Pépère Marcel, le garde du marais et les quatre gardes des portes.",
-         [[[f"{figure}_{direction}_idle0" for direction in DIRECTIONS] for figure in people]]),
+         "la soigneuse, Pépère Marcel, le garde du marais et les quatre gardes des portes. Les quatre bateliers des "
+         "bacôves (lot 10, D37) : Désiré le passeur, Zoé la maraîchère, Baptiste le pêcheur d'anguilles, Mémé Rosalie la "
+         "vannière.",
+         [[[f"{figure}_{direction}_idle0" for direction in DIRECTIONS] for figure in people],
+          [[f"{figure}_{direction}_idle0" for direction in DIRECTIONS] for figure in boatmen]]),
+        ("lumieres", "Lumières", "Les lumières du lot 10 (D37) : l'image allumée de chaque bâtiment, posée sur lui la "
+         "nuit — ses vitres à la couleur de la lampe ; autour, invisible ici, le code qui éclaire le mur et le sol "
+         "devant les baies ; la chapelle reste sombre. Le point doux des lucioles et de la poussière, le rai de soleil "
+         "du matin, le rai d'une fenêtre d'intérieur et la tache de sa croisée sur le plancher.",
+         [plain("marsh_house_lights"), plain("marsh_light_effects")]),
         ("marche", "Marche", "La marche de chaque habitant du marais (lot 9, D35), de profil : ses huit images, au pas.",
          [[[f"{figure}_e_walk{frame}" for frame in range(walk_frames[figure])] for figure in people]]),
     ]

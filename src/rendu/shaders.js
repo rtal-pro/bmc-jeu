@@ -55,11 +55,16 @@ vec3 reversArgente(vec3 couleur, float part) {
 }
 // Le relief du point (D11) : normale x, y et hauteur, lus sur la planche de relief. Un point couvert à moitié ou
 // plus remplace le relief d'en dessous ; R = G = 0 veut dire « sans relief » (lumière plate).
+// Le code lumière (lot 10, D37 ; art/pieces/marsh_house_lights.py) : R = G = 0 et la force dans B, sur un point qui
+// a un relief. Il s'écrit même là où l'image n'a pas de couleur (le mur et le sol autour d'une fenêtre allumée), sa
+// force réduite par l'opacité du dessin (la lampe qui s'allume, la flamme qui vacille).
 layout(location = 1) out vec4 oRelief;
 void main() {
   vec4 t = texture(uTex, vUV) * percee();
   vec4 relief = texture(uReliefAtlas, vUV);
-  oRelief = vec4(relief.rgb * step(0.5, relief.a), 1.0) * step(0.5, t.a * vCoul.a);
+  bool lightCode = relief.a > 0.5 && relief.r + relief.g < 0.004;
+  oRelief = lightCode ? vec4(0.0, 0.0, relief.b * vCoul.a, 1.0) * step(0.004, vCoul.a)
+                      : vec4(relief.rgb * step(0.5, relief.a), 1.0) * step(0.5, t.a * vCoul.a);
   if (uMode == 2) { o = vec4(t.a * vCoul.a); return; }
   if (vRevers > 0.0 && t.a > 0.0) {
     // Les feuilles se retournent par paquets : la rafale montante en retourne de plus en plus (bruit fixe du monde),
@@ -87,7 +92,10 @@ uniform sampler2D uChamp, uBruit, uReflet, uStyleA, uStyleB, uStyleC, uFlux;
 uniform float uNuages, uBrume;           // la part de nuages du ciel ; la brume du matin (0 à 1)
 uniform vec4 uChampRect;                 // zone couverte par le champ d'eau, en cases
 uniform vec3 uEcume, uCiel, uSoleil;
-out vec4 o;
+layout(location = 0) out vec4 o;
+// Le code lumière froid (lot 10, D37) : l'éclat de la lune et des étoiles, que la passe d'éclairage ne doit pas
+// éteindre avec la nuit (FS_LUMIERE) ; alpha 0,25 le distingue du code des vitres et du relief des dessins.
+layout(location = 1) out vec4 oRelief;
 // Les trois bruits de l'eau autour du point q ; la d\xE9rive lente est la m\xEAme partout (elle ne cisaille rien).
 vec3 bruits(vec2 q, float t) {
   vec2 c = vec2(-0.06, 0.02);
@@ -174,6 +182,28 @@ void main() {
   if (net) nuage = floor(nuage * 3.0 + 0.5) / 3.0;
   c = mix(c, uCiel, calme * (0.05 + 0.07 * (1.0 - prof)));
   c = mix(c, vec3(0.93, 0.95, 0.97) * (0.55 + 0.45 * uJour), calme * nuage * 0.2);
+  // La nuit (lot 10, D37) : les étoiles et le reflet de la lune dans l'eau qui dort, tremblés par ses rides. Les
+  // étoiles sont fixées au monde et scintillent. La lune n'est pas un disque mais un grand reflet brisé : une colonne
+  // de courtes lames de lumière sur un halo pâle. Il glisse deux fois moins vite que le décor, comme une chose loin
+  // (sa place dans le monde avance de la moitié du chemin de la caméra), et revient toutes les 30 × 22 cases pour
+  // qu'il y en ait un à portée. Première version, un disque fixé à l'écran : il suivait le héros, « on dirait un
+  // deuxième personnage » (relecture de Rodolphe). Les lentilles et les reflets du bord, peints ensuite, le couvrent.
+  float nuit = 1.0 - uJour, eclat = 0.0;
+  if (nuit > 0.3) {
+    vec2 q = m * 2.3 + (vec2(n1, n2) - 0.5) * 0.3, cellule = floor(q);
+    float tirage = hachage(cellule + 71.3);
+    vec2 place = fract(q) - 0.5 - (vec2(hachage(cellule + 3.1), hachage(cellule + 9.7)) - 0.5) * 0.6;
+    float etoile = step(0.9, tirage) * smoothstep(0.09, 0.0, length(place)) * (0.55 + 0.45 * sin(t * (1.3 + tirage * 3.0) + tirage * 40.0));
+    vec2 periode = vec2(30.0, 22.0);
+    vec2 lune = m - uCam * 0.5 - vec2(0.62, 0.32) * uVue;
+    lune = mod(lune + periode * 0.5, periode) - periode * 0.5;
+    lune.x += (n1 - 0.5) * 0.5 + sin(lune.y * 3.1 + t * 1.3) * 0.12;
+    float colonne = exp(-lune.x * lune.x / 1.6) * exp(-lune.y * lune.y / 9.0);
+    float lame = smoothstep(0.56, 0.72, texture(uBruit, vec2(m.x * 0.55, m.y * 3.2) + vec2(t * 0.012, t * 0.035)).r);
+    float reflet = colonne * (0.22 + 0.78 * lame);
+    eclat = clamp((etoile * 0.9 + reflet * 0.5) * calme * smoothstep(0.3, 0.85, nuit), 0.0, 1.0);
+    c += vec3(0.88, 0.92, 1.0) * eclat;
+  }
   float ride = sin(dot(m, vent) * 14.0 - t * 4.0 + n3 * 5.0);
   c += (step(0.7, ride) * 0.05 - step(ride, -0.85) * 0.04) * risee * miroir;
   float filet = clamp(1.0 - abs(n1 - n2) * 6.0, 0.0, 1.0); filet = filet * filet * filet;
@@ -217,6 +247,7 @@ void main() {
   float voile = texture(uBruit, m * 0.09 + vec2(t * 0.02, t * 0.006)).r;
   c = mix(c, vec3(0.9, 0.91, 0.92) * (0.7 + 0.3 * uJour), uBrume * miroir * (0.08 + 0.22 * smoothstep(0.4, 0.8, voile)));
   o = vec4(c, 1.0);
+  oRelief = vec4(0.0, 0.0, eclat, 0.25) * step(0.02, eclat);
 }`;
   var FS_OMBRE = `#version 300 es
 precision highp float; precision highp int;
@@ -244,6 +275,8 @@ uniform vec2 uLampOffsets[16];    // chaque lampe, en cases : x sa hauteur au-de
 uniform float uReliefOn, uSunGain, uDaylight, uLampWrap;
 uniform vec3 uSunDirection;       // vers le soleil de l'heure : le sens inverse des ombres portées, à la hauteur de la lumière peinte
 uniform vec3 uPaintedLight;       // la lumière peinte dans les pièces (LIGHT de art/kit/charter.py)
+const vec3 WINDOW_LIGHT = vec3(1.25, 0.95, 0.6);   // une lampe à huile derrière la vitre (lot 10, D37)
+const vec3 MOON_LIGHT = vec3(1.0, 1.04, 1.12);     // la lune et les étoiles dans l'eau (lot 10, D37)
 out vec4 o;
 void main() {
   vec2 m = uCam + vec2(vUV.x, 1.0 - vUV.y) * uVue;
@@ -278,6 +311,10 @@ void main() {
       L += uLampesCoul[i] * k * k * uLampes[i].w;
     }
   }
+  // Le code lumière (lot 10, D37) : la vitre d'une fenêtre allumée (force pleine) garde sa couleur peinte, celle de la
+  // lampe ; autour d'elle, le cadre, le mur et le sol tirent vers la lumière chaude de la lampe, selon la force.
+  if (relief.a > 0.5 && relief.r + relief.g < 0.004 && relief.b > 0.0) L = relief.b > 0.995 ? vec3(1.08) : mix(L, WINDOW_LIGHT, relief.b);
+  else if (relief.a > 0.15 && relief.a < 0.4) L = mix(L, MOON_LIGHT, relief.b);   // le code froid, écrit par l'eau (FS_EAU)
   o = vec4(s * L, 1.0);
 }`;
   var FS_REDUIRE = `#version 300 es

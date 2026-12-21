@@ -178,6 +178,7 @@
     const onde = (x, y, retard = 0, taille = 1) => semer({ nom: "onde", x, y, duree: 55, ech0: 0.25 * taille, ech1: 1.1 * taille, a: 0.8, couche: "sol", retard });
     function traiter(v) {
       if (v.t === "pas" && v.type === "sable") semer({ nom: "trace", x: v.x + 0.5, y: v.y + 0.62, duree: 480, a: 0.75, couche: "sol" });
+      else if (v.t === "pas") vie.footprint(espaceCourant(partie), v);
       else if (v.t === "atterri") for (let i = 0; i < 4; i++) semer({ nom: "fumee", x: v.x + 0.5 + (i - 1.5) * 0.16, y: v.y + 0.85, vx: (i - 1.5) * 8e-3, vy: -6e-3, duree: 26, ech0: 0.5, ech1: 1.1, a: 0.6 });
       else if (v.t === "herbe") rendu.froisse.set(v.y * 4096 + v.x, 24);
       else if (v.t === "carte") {
@@ -266,7 +267,7 @@
     }
     const lettre = (d) => "snoe"[d];
     // Dedans, la lumière de la maison ; dehors, celle de l'heure (voir rendu/heure.js).
-    const ambianceDe = (esp) => esp.interieur ? AMBIANCE_INTERIEUR : ambiance(heure);
+    const ambianceDe = (esp) => esp.interieur ? { ...AMBIANCE_INTERIEUR, heure } : ambiance(heure);   // dedans aussi, l'heure (les rais des fenêtres, lot 10)
     let dernierLecture = "", lastPosition = "";
     // L'Atelier suit le joueur : sa position, et le catalogue du biome où il se tient.
     const showPosition = (esp) => {
@@ -324,7 +325,7 @@
         const k = q2.vie / q2.duree, s = { nom: q2.nom, x: q2.x, y: q2.y, ech: q2.ech0 + (q2.ech1 - q2.ech0) * k, a: q2.a * (1 - k) * Math.min(1, q2.vie / 6 + 0.4), teinte: q2.teinte, tri: q2.tri ?? 1e5 };
         (q2.couche === "sol" ? decalques : q2.couche === "lueur" ? lueurs : sprites).push(s);
       }
-      vie.image(esp, amb, temps, hx, hy, sprites, lueurs, lampes);
+      vie.image(esp, amb, temps, hx, hy, sprites, lueurs, lampes, traits);
       const tr = partie.transition, fondu = tr ? 1 - Math.abs(1 - 2 * tr.t / tr.duree) : 0;
       // Le héros (son pied, sa hauteur d'étage) : un rempart qui le cache s'ouvre autour de lui (D26, rendu/monde.js).
       const heros = { x: hx, y: hy, haut: p.haut ?? 0 };

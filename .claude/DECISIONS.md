@@ -1170,3 +1170,44 @@ la fenêtre autour du héros le montre à travers un rempart. Ce qui en découle
 
 Ne vaut plus si : Rodolphe veut aussi passer sous les tours d'angle ; la fenêtre de D26 disparaît ; un habitant doit
 pouvoir s'y abriter (il faudrait la fenêtre pour lui aussi).
+
+**D37 — Le lot 10 : la nuit qui s'allume, les rayons, le marais qui réagit, les barques. (21/12/2026, choix de Rodolphe, les miens pour le reste)**
+
+Rodolphe veut « des choses qui se font sur les nouveaux jeux 2D HD » pour un effet waouh. Sur six propositions, il
+garde la nuit qui s'allume, les rayons et la poussière dorée, le marais qui réagit au héros et les barques sur les
+canaux ; les fenêtres s'allument « à l'heure, chacune la sienne » ; le lot se fait « tout d'un coup », une page de
+captures à la fin, sans test neuf ni suite (mémoire « valider par captures »). Ce qui en découle, et que le code cite :
+
+- **Tout est du décor sans état** : une fonction de l'heure, du temps et de `hacher`, comme la faune (D33). Rien ne
+  touche `p.alea` ni la partie ; la Côte d'Opale ne bouge pas (son rejeu `5135ec007ed9e0cb`). Seules les bêtes
+  effrayées et les grenouilles qui ont plongé gardent une date, dans le module de la faune, pour ne pas reparaître
+  aussitôt.
+- **La lumière ne prend aucune des 16 places des lampes.** Les rais, la poussière et les lucioles passent par la
+  couche des lueurs (ajoutée à l'image, `lotLueurs`, src/rendu/monde.js) ; les vitres, la lune et les étoiles par un
+  **code lumière** écrit dans l'image du relief, que la passe d'éclairage (FS_LUMIERE) lit à la place de la nuit :
+  R = G = 0 et la force dans B ; alpha 1 pour la lampe chaude d'une fenêtre (écrit par FS_LOT), alpha 0,25 pour
+  l'éclat froid de l'eau (écrit par FS_EAU). Un dessin posé devant écrase le code : les vitres cachées restent
+  cachées. La lune n'est pas un disque fixé à l'écran (il suivait le héros, « on dirait un deuxième personnage ») :
+  un grand reflet brisé, accroché au décor, qui glisse deux fois moins vite que lui et revient toutes les 30 × 22
+  cases.
+- **Les fenêtres** : plutôt qu'une liste de vitres par maison, chaque bâtiment a son **image allumée**
+  (`marsh_house_<id>_lit`, art/pieces/marsh_house_lights.py), trouvée dans le dessin même — la zone vitrée que rend
+  chaque fenêtre et chaque vitrine pendant qu'on la peint, et non la couleur exacte du verre (qui ne trouvait que
+  l'ombre du petit bois : « des barres de néon », relecture de Rodolphe) : ses vitres à la couleur égale de la lampe, et autour, en code lumière, le halo du mur et la flaque de lumière au sol devant les baies du
+  rez-de-chaussée. Elle se pose sur la maison (src/app/lights.js) au crépuscule et s'éteint à l'heure de la maison,
+  tirée entre 22 h et minuit ; l'estaminet veille jusqu'à 1 h 30, la boulangerie rallume à 3 h 30 ; la chapelle n'en
+  a pas (son clocher n'est pas une vitre).
+- **Les rais de soleil** tombent d'un arbre sur seize, le matin (6 h – 9 h 30, plus forts dans la brume) et le soir
+  (16 h 30 – 20 h, orangés, penchés de l'autre côté) ; dans les intérieurs, le rai de chaque fenêtre et la tache de
+  sa croisée sur le plancher, de 7 h à 19 h, pâlis vers midi.
+- **Le marais réagit** : à moins de 3,2 cases, le canard s'envole loin du héros ; à moins de 2, la grenouille
+  plonge (« ploc ») ; les insectes s'écartent ; les pas restent dans la boue (le réglage `traces` d'un sol,
+  src/tilesets/marsh.js), et le héros qui court y fait gicler la vase. Il ne peut pas entrer dans l'eau : pas
+  d'éclaboussure au gué.
+- **Les barques** (src/app/boats.js) suivent les plus longs biefs droits d'eau libre, trois rangées de large sans
+  pont ni décor, à dix rangées au moins l'une de l'autre : quatre dans le marais, chacune menée à la perche par son
+  batelier debout (art/pieces/marsh_boatmen.py), aucun habitant de la ville ; demi-tour au bout du bief ; la nuit,
+  amarrées sans lui.
+
+Ne vaut plus si : la fluidité de l'iPad tombe sous 55 images par seconde à cause de ces effets (alors les plafonner) ;
+Rodolphe veut monter dans une barque (elle devient une règle de la partie, et sort du décor).

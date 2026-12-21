@@ -164,7 +164,8 @@ def panel_door(canvas, centre, foot, ramp, fanlight=True, double=False, steps=1,
 
 def shopfront(canvas, x0, x1, foot, ramp, goods, rng, text=None):
     """Une devanture : boiserie peinte à pilastres, grande vitrine à petits bois du haut, l'étalage du métier
-    (`goods` : une fonction qui peint dans la vitrine), soubassement à panneaux, et le bandeau peint."""
+    (`goods` : une fonction qui peint dans la vitrine), soubassement à panneaux, et le bandeau peint. Rend la vitrine,
+    comme sash_window rend ses vitres : l'image allumée de la maison y cherche le verre (pieces/marsh_house_lights.py)."""
     colours = RAMPS[ramp]
     top = foot - 52
     frame = box(canvas, x0, top, x1, foot - 1)
@@ -192,7 +193,7 @@ def shopfront(canvas, x0, x1, foot, ramp, goods, rng, text=None):
     outline(canvas, frame | glass)
     if text:
         fascia(canvas, text, x0, x1, top, ramp)
-    return frame
+    return glass
 
 
 def awning(canvas, x0, x1, top, depth, stripes, rng, height=60, wave=0.0, phase=0.0):

@@ -10,10 +10,12 @@
 
   // Les sols peints, du plus bas au plus haut : chacun recouvre le bord de ceux d'avant (ORDRE_TERRAINS).
   // La gadoue est le fond du biome (src/biomes/marsh.js) : sous toute la terre ferme, sa frange paraît au bord de l'eau.
-  paintedTerrain("marsh_mud", { nom: "gadoue", coins: true });
-  paintedTerrain("marsh_cracked_mud", { nom: "gadoue craquelée", coins: true });
-  paintedTerrain("marsh_bank", { nom: "berge", coins: true, semis: { p: 0.12, noms: ["marsh_marigold", "marsh_marigold", "marsh_cuckooflower"], vent: 0.5 } });
-  paintedTerrain("marsh_reed_ground", { nom: "sol de roselière", coins: true, semis: { p: 0.1, noms: ["marsh_marigold"], vent: 0.5 } });
+  // « traces » (lot 10, D37) : le sol garde les pas du héros, de cette teinte (src/app/ambiance.js, footprint) — la boue
+  // mouillée, moitié plus sombre que le sol : à la teinte du sol, la trace se perdait dans la vase craquelée.
+  paintedTerrain("marsh_mud", { nom: "gadoue", coins: true, traces: [0.2, 0.16, 0.12] });
+  paintedTerrain("marsh_cracked_mud", { nom: "gadoue craquelée", coins: true, traces: [0.23, 0.19, 0.14] });
+  paintedTerrain("marsh_bank", { nom: "berge", coins: true, traces: [0.22, 0.18, 0.14], semis: { p: 0.12, noms: ["marsh_marigold", "marsh_marigold", "marsh_cuckooflower"], vent: 0.5 } });
+  paintedTerrain("marsh_reed_ground", { nom: "sol de roselière", coins: true, traces: [0.22, 0.19, 0.14], semis: { p: 0.1, noms: ["marsh_marigold"], vent: 0.5 } });
   paintedTerrain("marsh_path", { nom: "chemin de terre", coins: true });
   paintedTerrain("marsh_track", { nom: "chemin herbu", coins: true });
   paintedTerrain("marsh_wall_walk", { nom: "chemin de ronde", coins: true });
@@ -36,7 +38,7 @@
   paintedTerrain("marsh_pasture", { nom: "pâture", coins: true });
   // La terre du potager, coupée net à la bêche : posée par-dessus l'herbe de l'allée, c'est elle qui dessine son
   // contour (D24).
-  paintedTerrain("marsh_garden_soil", { nom: "terre de potager", coins: true });
+  paintedTerrain("marsh_garden_soil", { nom: "terre de potager", coins: true, traces: [0.27, 0.21, 0.16] });
 
   // Les huit eaux (lot 3, D21 ; cahier, « L'eau, le cœur du marais ») : le générateur les pose (art/maps/waters.py),
   // le moteur prend à chacune sa couleur et sa clarté (src/rendu/pose.js). Aucune ne fait d'écume : elles dorment ou

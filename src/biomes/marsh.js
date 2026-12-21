@@ -17,6 +17,8 @@
     feuilles: 20,
     // Libellules, papillons, canards, poisson qui saute (lot 8, D33, src/app/faune.js).
     faune: true,
+    // Les bacôves menées par leur batelier sur les longs biefs (lot 10, D37, src/app/boats.js).
+    barques: true,
     // Ses habitants (lot 9, D35) : la distribution, src/biomes/marsh_people.js ; le moteur, src/core/residents.js.
     habitants: MARSH_PEOPLE,
     // Les intérieurs des seize bâtiments de la ville (lot 6, D31), deux niveaux chacun : art/maps/marsh_interiors.py.
