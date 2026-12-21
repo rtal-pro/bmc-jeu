@@ -20,7 +20,13 @@ CROPS = ("marsh_carrots", "marsh_cauliflowers", "marsh_leeks", "marsh_lettuces",
 # Là où flottent les nénuphars ; le fossé d'un potager (« marsh_ditch ») reste nu (D24).
 CALM_WATERS = ("marsh_pond", "marsh_moat", "marsh_duckweed")
 EDGE_WATERS = CALM_WATERS + ("marsh_canal", "marsh_spring")                       # là où poussent sagittaire et butome
-LETTERS = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"   # les chiffres depuis l'enceinte (lot 5)
+# Une lettre par décor posé : les chiffres depuis l'enceinte (lot 5) ; des signes depuis D29 (plus de 62 décors), choisis pour
+# passer tels quels dans le JSON de la carte et dans la balise <script> de la page (outils/assembler.py) : ni guillemet,
+# ni barre, ni < > &, ni le « . » réservé à la case qui garde le décor de sa légende.
+# Depuis le lot 8 (D33, les objets posés), les lettres latines accentuées de À à ÿ, sans × ni ÷ : une seule unité de
+# code chacune en JavaScript (src/core/carte.js lit decors.grille[y][x]).
+LETTERS = ("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!#$%()*+,-:;=?@[]^_{|}~"
+           + "".join(chr(code) for code in range(0xC0, 0x100) if chr(code) not in "×÷"))
 PIER_END_HEADINGS = {(0, -1): "n", (0, 1): "s", (1, 0): "e", (-1, 0): "w"}     # le sens d'un ponton de pêche
 
 
@@ -198,7 +204,7 @@ def place_flora(zone, soils, walk, keep_clear, can_block, walls_clear):
     reed_species = [("marsh_bulrush", (zone == REEDS) & (terrain.smooth_noise(3, 61) > 0.84)),
                     ("marsh_iris", reed_shore & (terrain.smooth_noise(3, 62) > 0.66)),
                     ("marsh_bur_reed", reed_open & (terrain.smooth_noise(3, 63) > 0.8)),
-                    ("marsh_tussock", reed_open & (chance < 0.04))]
+                    ("marsh_tussock", reed_open & (chance < 0.05))]      # 5 % : 4 % n'en laissait que 18 après le lot 7
 
     # Au bois, des aulnes parmi les saules cendrés (le décor du bois, par défaut).
     names[(zone == WOOD) & (terrain.smooth_noise(5, 81) > 0.55)] = "marsh_alder"

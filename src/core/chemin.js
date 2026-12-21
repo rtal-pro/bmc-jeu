@@ -61,10 +61,12 @@
     };
   }
   function viser(p, cx, cy) {
-    const esp = espaceCourant(p), h = p.heros;
+    const esp = espaceCourant(p), h = p.heros, walking = pnjEn(p, cx, cy)?.mouv;
+    // Un habitant en marche (D35) : on vise la case où il va, il s'y arrête pour attendre le héros (residents.js).
+    if (walking?.cases) [cx, cy] = [walking.x0 + DX[walking.dir], walking.y0 + DY[walking.dir]];
     const c = caseEn(esp, cx, cy);
     if (!c) return null;
-    const exp = explorer(esp, h.x, h.y, h.etage, (x, y) => !!pnjEn(p, x, y));
+    const held = pnjCells(p, esp), exp = explorer(esp, h.x, h.y, h.etage, (x, y) => x >= 0 && x < esp.l && held.has(y * esp.l + x));
     const direct = pnjEn(p, cx, cy) ? null : exp.trajetVers(cx, cy);
     if (direct) return { dirs: direct, agir: false, dirFinale: null };
     const interactif = TYPES[c.type].eau || !!pnjEn(p, cx, cy) || objetsEn(esp, "panneau", cx, cy).length > 0;

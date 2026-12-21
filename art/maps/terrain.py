@@ -405,13 +405,13 @@ def islands(mask):
 # demi-case, pour que la tour dessinée, de rayon 2,6 autour de son centre, borde le passage sans mordre dessus (lot 5,
 # art/pieces/marsh_ramparts.py ; avant, 2,6 seulement : le héros passait à moitié derrière la tour).
 GATE_TOWER_OFFSET = 3.1
-GATE_TOWER_RADIUS = 2.6                  # une tour de porte ; celles des angles : 3,2 aux extrêmes, 2,7 aux redans
+GATE_TOWER_RADIUS, CORNER_TOWER_RADIUS = 2.6, 3.2   # une tour de porte, une tour de coin (D29) ; lus par les pièces
 
 
 def build_enclosure(zone, wall_rects, moat_box, square, fountain):
-    """L'enceinte en redans : murs droits de 2 cases, une tour à chaque angle saillant, une porte flanquée de deux
-    tours là où un chemin traverse le mur. Tout l'intérieur est pavé ; les murs sortent de l'eau des fossés, que chaque
-    chemin franchit par un pont. Rend les tours (x, y, rayon) et les portes (x, y)."""
+    """L'enceinte en redans : murs droits de 2 cases, une tour par coin (D29 : à l'angle saillant ni au x ni au y
+    extrêmes), une porte flanquée de deux tours là où un chemin traverse le mur. L'intérieur est pavé, les murs sortent
+    de l'eau des fossés, que chaque chemin franchit par un pont. Rend les tours (x, y, rayon) et les portes (x, y)."""
     enclosure = np.zeros((SIZE, SIZE), dtype=bool)
     for x0, y0, x1, y1 in wall_rects:
         enclosure |= (grid_x >= x0) & (grid_x <= x1) & (grid_y >= y0) & (grid_y <= y1)
@@ -429,9 +429,9 @@ def build_enclosure(zone, wall_rects, moat_box, square, fountain):
     towers, outside = [], ~enclosure
     for corner_y, corner_x in zip(*np.nonzero(enclosure)):
         for step_x, step_y in ((-1, -1), (1, -1), (-1, 1), (1, 1)):
-            if outside[corner_y, corner_x + step_x] and outside[corner_y + step_y, corner_x]:
-                radius = 3.2 if (corner_x in extreme_x or corner_y in extreme_y) else 2.7
-                towers.append((float(corner_x - step_x * 0.5), float(corner_y - step_y * 0.5), radius))
+            if (outside[corner_y, corner_x + step_x] and outside[corner_y + step_y, corner_x]
+                    and corner_x not in extreme_x and corner_y not in extreme_y):
+                towers.append((float(corner_x - step_x * 0.5), float(corner_y - step_y * 0.5), CORNER_TOWER_RADIUS))
     gates, passages = [], []
     for gate_cells in islands(crossing):
         gate = np.array(gate_cells)

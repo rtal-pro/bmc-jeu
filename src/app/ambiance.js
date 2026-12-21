@@ -1,21 +1,55 @@
   // src/app/ambiance.js
   // Ce que le biome fait vivre autour du héros : les feuilles portées par le vent le jour, la lampe du héros la nuit ;
   // et l'eau des fontaines (un décor dont la pièce déclare son jet, D21, PIECE_SPOUTS). Lit les drapeaux du biome (src/biomes/*.js)
-  // et des décors ; ne nomme aucun biome. Sorti de main.js pour qu'il reste sous 600 lignes. Noms selon D7 (en anglais) ;
+  // et des décors ; ne nomme aucun biome. Et la fumée des cheminées d'un bâtiment (D31, PIECE_SMOKES), les ailes et
+  // les roues qui tournent sur une construction (D32, PIECE_TURNS) ; ce qui bouge sur un bâtiment ou un décor, drapeau,
+  // store, enseigne, étendard (D33, PIECE_MOVES) ; la faune (D33, src/app/faune.js). Sorti de main.js pour qu'il reste sous 600 lignes. Noms selon D7 (en anglais) ;
   // l'interface avec main.js (creerAmbiance, pas, image) et les clés des particules (semer) restent celles du moteur.
   function creerAmbiance(rendu, semer) {
+    const fauna = createFauna(semer);
     const biomeAt = (space, x, y) => BIOMES[caseEn(space, Math.floor(x), Math.floor(y))?.biome] ?? BIOMES[space.biome] ?? {};
-    // Les fontaines d'un espace : relevées une fois, à la première image passée dans cet espace (un décor ne bouge pas).
-    let fountains = [], spaceSeen = null;
-    function fountainsIn(space) {
-      if (spaceSeen === space) return fountains;
+    // Les fontaines et les cheminées d'un espace : relevées une fois, à la première image passée dans cet espace (un
+    // décor ne bouge pas). Une bouche de cheminée se place comme la lanterne d'un bâtiment (src/rendu/pose.js).
+    let fountains = [], chimneys = [], turning = [], moving = [], spaceSeen = null;
+    function survey(space) {
+      if (spaceSeen === space) return;
       spaceSeen = space;
       fountains = [];
-      if (!space.interieur) for (let y = 0; y < space.h; y++) for (let x = 0; x < space.l; x++) {
+      chimneys = [];
+      turning = [];
+      moving = [];
+      if (space.interieur) return;
+      for (let y = 0; y < space.h; y++) for (let x = 0; x < space.l; x++) {
         const decor = MOTIFS[caseEn(space, x, y)?.decor], spout = PIECE_SPOUTS[decor?.dessins?.[0]];
         if (spout) fountains.push({ ...spout, x: x + (decor.pos?.[0] ?? 0.5), y: y + (decor.pos?.[1] ?? 0.93) });
+        // Ce qui bouge sur un décor jamais vu en miroir (une tour de porte) : posé comme lui (src/rendu/pose.js, poserDecor).
+        const shown = decor?.dessins && decor.miroir === false && !decor.retourne && decor.dessins[Math.floor(hacher(x, y, 1) * decor.dessins.length)];
+        if (shown && PIECE_MOVES[shown]) addMoves(PIECE_MOVES[shown], shown, x + (decor.pos?.[0] ?? 0.5), y + (decor.pos?.[1] ?? 0.93), decor.haut ?? 0);
       }
-      return fountains;
+      for (const thing of space.objets) {
+        const vents = thing.genre === "batiment" && PIECE_SMOKES[BATIMENTS[thing.motif]?.dessin];
+        if (vents) for (const [ventX, ventY] of vents) chimneys.push({ x: thing.x + ventX, y: thing.y + thing.h - 0.04 + ventY, seed: chimneys.length });
+        const drawing = thing.genre === "batiment" && BATIMENTS[thing.motif]?.dessin, turn = drawing && PIECE_TURNS[drawing];
+        // L'image qui tourne se trie juste devant sa construction : le héros derrière le moulin passe sous les ailes.
+        if (turn) turning.push({ ...turn, name: drawing, x: thing.x + turn.x, y: thing.y + thing.h - 0.04 + turn.y, foot: thing.y + thing.h - 0.04 + 0.002 });
+        if (drawing && PIECE_MOVES[drawing]) addMoves(PIECE_MOVES[drawing], drawing, thing.x, thing.y + thing.h - 0.04, 0);
+      }
+    }
+    // Les parties qui bougent d'une pièce posée en (anchorX, anchorY) : leurs images s'y posent, triées juste devant elle.
+    function addMoves(moves, drawing, anchorX, anchorY, lift) {
+      for (const move of moves) {
+        moving.push({ frames: move.frames ?? `${drawing}_${move.name}`, images: move.images, cadence: move.cadence,
+          x: anchorX + move.x, y: anchorY + move.y, foot: anchorY + 0.002, lift });
+      }
+    }
+    // La fumée d'une cheminée : une bouffée toutes les SMOKE_EVERY images, qui monte, penche sous le vent d'ouest,
+    // gonfle et s'efface. Grise le jour, plus sombre la nuit (elle ne s'éclaire pas).
+    const SMOKE_EVERY = 8, SMOKE_FRAMES = 150;
+    function puff(chimney, frames, ambience) {
+      if ((frames + chimney.seed * 3) % SMOKE_EVERY) return;
+      const grey = 0.86 - 0.36 * ambience.nuit, swing = hacher(frames, chimney.seed, 41) - 0.5;
+      semer({ nom: "fumee", x: chimney.x + swing * 0.12, y: chimney.y, vx: 0.0045 + swing * 0.003, vy: -0.0105 - hacher(frames, chimney.seed, 43) * 0.003,
+        duree: SMOKE_FRAMES, ech0: 0.7, ech1: 2.6, a: 0.5, teinte: [grey, grey, grey * 1.03], ondule: 1.3, amp: 1.5e-3 });
     }
     // Une goutte tombe sous la pesanteur DROP_GRAVITY (cases par image²) ; elle est triée sur le point du sol au-dessus
     // duquel elle tombe (tri), devant ou derrière la vasque. Sa ride naît sur l'eau quand elle l'atteint (retard).
@@ -57,14 +91,33 @@
       if (here.feuilles && ambience.jour > 0.4 && frames % here.feuilles === 0) {
         semer({ nom: "feuille", x: view.camX - 1 + hacher(frames, 2, 5) * view.l, y: view.camY - 0.5 + hacher(frames, 3, 5) * view.h * 0.6, vx: 0.022, vy: 0.011, duree: 320, a: 0.95, ech0: 1, ech1: 1, ondule: 3 });
       }
-      // une fontaine ne jaillit que si on peut la voir (à trois cases près du champ).
-      for (const fountain of fountainsIn(space)) {
+      // une fontaine ne jaillit, une cheminée ne fume, que si on peut la voir (à quelques cases près du champ).
+      survey(space);
+      for (const fountain of fountains) {
         if (fountain.x > view.camX - 3 && fountain.x < view.camX + view.l + 3 && fountain.y > view.camY - 3 && fountain.y < view.camY + view.h + 4) gush(fountain, frames);
       }
+      for (const chimney of chimneys) {
+        if (chimney.x > view.camX - 4 && chimney.x < view.camX + view.l + 2 && chimney.y > view.camY - 1 && chimney.y < view.camY + view.h + 4) puff(chimney, frames, ambience);
+      }
+      fauna.step(space, frames, view);
     }
-    // La nuit, le héros porte sa lampe.
+    // Les ailes et les roues qui tournent, près du champ ; la nuit, le héros porte sa lampe.
     function image(space, ambience, time, heroX, heroY, sprites, glows, lamps) {
-      if (space.interieur || ambience.nuit <= 0.3) return;
+      if (space.interieur) return;
+      survey(space);
+      const view = rendu.vue, frames = Math.floor(time * 60);
+      for (const turn of turning) {
+        if (turn.x < view.camX - 5 || turn.x > view.camX + view.l + 5 || turn.y < view.camY - 5 || turn.y > view.camY + view.h + 5) continue;
+        sprites.push({ nom: `${turn.name}_turn${Math.floor(frames / turn.cadence) % turn.images}`, x: turn.x, y: turn.y, tri: turn.foot });
+      }
+      for (const move of moving) {
+        if (move.x < view.camX - 5 || move.x > view.camX + view.l + 5 || move.y < view.camY - 5 || move.y > view.camY + view.h + 8) continue;
+        const sprite = { nom: `${move.frames}${Math.floor(frames / move.cadence) % move.images}`, x: move.x, y: move.y, tri: move.foot };
+        if (move.lift) sprite.haut = move.lift;
+        sprites.push(sprite);
+      }
+      fauna.image(space, ambience, frames, view, sprites);
+      if (ambience.nuit <= 0.3) return;
       lamps.push({ x: heroX, y: heroY - 0.5, rayon: 3.4, force: ambience.nuit * 0.72, coul: [1, 0.84, 0.6] });
     }
     return { pas, image };

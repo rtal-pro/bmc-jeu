@@ -11,6 +11,8 @@ vers le sud, et le dessus. D'où deux sortes de pièces.
   rentrants des redans. Chaque dessus se peint par la distance au fossé et à la ville de son voisinage : la couvertine
   le long du fossé, la lèvre d'herbe le long de la ville, le chemin de ronde à mi-chemin. Une distance de Tchebychev
   (la plus grande des deux), pour que la couvertine fasse un angle droit au coin d'un redan.
+- Depuis D29 (une tour par coin), les angles saillants sans tour : les dessus de leur coin, et les deux colonnes du
+  bout d'un front du fossé (`marsh_curtain_<end|turn>_<w|e>`), dont le dessus tourne le chemin de ronde.
 """
 import numpy as np
 from kit.canvas import darken, fbm, noise_2d, to_ramp
@@ -18,15 +20,13 @@ from kit.charter import CELL, RAMPS
 from kit.finish import WARM, finish
 from kit.house_parts import FACADE_NORMAL, UP
 from pieces import Piece
-from pieces.marsh_ramparts import (BOND, COLUMN_CELLS, COURSE, DETAILS, FACE, JOINT_SEEDS, LIP, TOP, paint_bricks,
-                                   paint_top, seam_weight, stone_band)
+from pieces.marsh_gates import gate_lantern, lantern_lamp
+from pieces.marsh_ramparts import (BOND, COLUMN_CELLS, COURSE, DETAIL_SPAN, DETAILS, FACE, JOINT_SEEDS, PLINTH_TOP,
+                                   CRACK, STRING_LOW, TOP, ivy, paint_bricks, paint_face, seam_weight, stair_crack,
+                                   stone_band)
+from pieces.marsh_wall_walk import FAR, paint_walk
 
 SOCLE_TOP = 10                       # le socle de pierre sèche au pied d'une face du dedans, en points
-INNER_DETAILS = DETAILS[:3]          # pas de fente de tir ni d'anneau d'amarrage côté ville
-COPING_WIDTH = 12                    # la couvertine du parapet, en points depuis le bord du fossé (comme le front sud)
-COPING_VALUES = np.array([0.92, 0.86, 0.8, 0.78, 0.76, 0.74, 0.72, 0.7, 0.66, 0.6, 0.5, 0.42])   # du chemin au fossé
-PATH_HALF_WIDTH = 7                  # le chemin de ronde, de part et d'autre du milieu du mur
-FAR = 10 * CELL                      # « loin » : un côté sans fossé ni ville dans le voisinage
 
 
 def paint_inner_face(canvas, west, east, weight):
@@ -42,7 +42,6 @@ def paint_inner_face(canvas, west, east, weight):
                west, east, weight)
     bricks = face & (up >= SOCLE_TOP)
     paint_bricks(canvas, bricks, up, west, east, SOCLE_TOP, weight, [RAMPS["brick_yellow"], RAMPS["brick_rose"]])
-    darken(canvas, face & (up >= FACE - 2), (0.8, 0.8, 0.88))                             # l'ombre sous la lèvre d'herbe
     dust = fbm(canvas, 10, 12, JOINT_SEEDS[west] + 41)
     darken(canvas, bricks & (up < SOCLE_TOP + 3 * COURSE) & (dust * 14 > up - SOCLE_TOP), (0.92, 0.9, 0.88))
     streaks = fbm(canvas, 6, 48, JOINT_SEEDS[east] + 13, octaves=3)
@@ -50,13 +49,27 @@ def paint_inner_face(canvas, west, east, weight):
     return face, up
 
 
-def paint_top_reversed(canvas, west, east, weight):
-    """Le dessus du front sud retourné du nord au sud : la couvertine au nord, la lèvre d'herbe au sud. Peint sur une
-    toile à part, puis recopié en miroir dans le haut de la colonne."""
-    flat = type(canvas)(canvas.width_px / CELL, TOP / CELL)
-    paint_top(flat, west, east, seam_weight(flat.xs))
-    for layer in ("rgba", "normal", "height", "relief", "occupied"):
-        getattr(canvas, layer)[:TOP] = getattr(flat, layer)[::-1]
+def paint_top_reversed(canvas, west, east, weight, seed):
+    """Le dessus d'un mur du nord vu de la ville (D30) : le parapet crénelé au nord, sur le fossé, les dalles, le muret
+    au sud, au-dessus de la face, dont il prolonge la brique."""
+    bricks = lambda mask, up: paint_bricks(canvas, mask, up, west, east, SOCLE_TOP, weight,
+                                           [RAMPS["brick_yellow"], RAMPS["brick_rose"]])
+    paint_walk(canvas, TOP, [(-FAR, -FAR, FAR, 0)], [(-FAR, TOP, FAR, FAR)], FACE, bricks, seed)
+
+
+def repair(canvas, up, rng):
+    """Un rapiéçage : 3 à 5 rangs de briques refaites, plus claires, en escalier d'un rang à l'autre (le cahier : « les
+    briques plus claires des réparations ») — le quatrième tirage du côté ville, qui n'a ni fente de tir ni anneau."""
+    low, high = DETAIL_SPAN
+    first = SOCLE_TOP + COURSE * int(rng.integers(4, 9))
+    courses = int(rng.integers(3, 6))
+    step = 2 * (((up - first) // COURSE) % 2)
+    patch = ((up >= first) & (up < first + courses * COURSE) & (canvas.xs >= low + step) & (canvas.xs < high - 2 + step)
+             & (canvas.ys >= TOP) & (canvas.rgba[..., 3] > 0))
+    canvas.rgba[patch, :3] = np.clip(canvas.rgba[patch, :3].astype(float) * (1.22, 1.15, 1.04), 0, 255).astype(np.uint8)
+
+
+INNER_DETAILS = DETAILS[:3] + (repair,)   # pas de fente de tir ni d'anneau d'amarrage côté ville : un rapiéçage
 
 
 def inner_curtain(west, east, draw):
@@ -64,48 +77,19 @@ def inner_curtain(west, east, draw):
     def paint(canvas):
         weight = seam_weight(canvas.xs)
         face, up = paint_inner_face(canvas, west, east, weight)
-        paint_top_reversed(canvas, west, east, weight)
+        paint_top_reversed(canvas, west, east, weight, 700 + 10 * draw + 4 * west + 2 * east)
         if INNER_DETAILS[draw]:
             INNER_DETAILS[draw](canvas, up, np.random.default_rng(700 + 10 * draw + 4 * west + 2 * east))
         finish(canvas, canvas.height_px, warmth=0.06, coolness=0.1, contact=2)
     return paint
 
 
-def distance_to(canvas, boxes):
-    """La distance de Tchebychev de chaque point de la toile au plus proche des rectangles `boxes` (x0, y0, x1, y1 en
-    points, depuis le coin haut gauche de la case ; une borne infinie pour un côté ouvert)."""
-    px, py = canvas.xs + 0.5, canvas.ys + 0.5
-    nearest = np.full(px.shape, float(FAR))
-    for x0, y0, x1, y1 in boxes:
-        across = np.maximum(np.maximum(x0 - px, px - x1), 0)
-        down = np.maximum(np.maximum(y0 - py, py - y1), 0)
-        nearest = np.minimum(nearest, np.maximum(across, down))
-    return nearest
-
-
-def paint_wall_top(canvas, moat, town):
-    """Un dessus de mur, dont le voisinage met le fossé dans les rectangles `moat` et la ville dans `town`."""
-    to_moat, to_town = distance_to(canvas, moat), distance_to(canvas, town)
-    grass_field = fbm(canvas, 8, 8, JOINT_SEEDS[0] + 17)
-    blades = noise_2d(canvas, 2, 5, JOINT_SEEDS[0] + 19)
-    wander = noise_2d(canvas, 16, 16, JOINT_SEEDS[0] + 23)
-    coping = to_moat < COPING_WIDTH
-    lip = (to_town < LIP) & ~coping
-    path = ~coping & ~lip & (np.abs((to_town - to_moat) / 2 - 8 * (wander - 0.5)) < PATH_HALF_WIDTH + 4 * (grass_field - 0.5))
-    grass = ~coping & ~path
-    grass_value = 0.5 + 0.25 * (grass_field - 0.5) + 0.18 * (blades - 0.5) + 0.12 * lip - 0.08 * (to_moat < COPING_WIDTH + 4)
-    canvas.paint(grass, to_ramp(grass_value, RAMPS["meadow"]), normal=UP, height=FACE)
-    earth = noise_2d(canvas, 4, 4, JOINT_SEEDS[0] + 29)
-    canvas.paint(path, to_ramp(0.5 + 0.3 * (earth - 0.5) - 0.1 * (blades < 0.25), RAMPS["path"]), normal=UP, height=FACE)
-    lichen = noise_2d(canvas, 3, 3, JOINT_SEEDS[0] + 31)
-    rows = np.clip(COPING_WIDTH - 1 - np.floor(to_moat).astype(int), 0, COPING_WIDTH - 1)
-    # Les joints de la couvertine coupent le parapet en travers : ils suivent le bord du fossé le plus proche.
-    along = np.where(distance_to(canvas, [(x0, -FAR, x1, FAR) for x0, _, x1, _ in moat]) <= to_moat, canvas.ys, canvas.xs)
-    value = COPING_VALUES[rows] + 0.05 * (lichen - 0.5) - 0.2 * ((along + 4) % BOND == BOND - 1)
-    canvas.paint(coping, to_ramp(value, RAMPS["stone"]), normal=UP, height=FACE)
-    canvas.paint(coping & (lichen > 0.82) & (rows > 1) & (rows < 9), RAMPS["gorse"][0])      # le lichen jaune
-    canvas.paint(to_town < 1, to_ramp(np.full(canvas.xs.shape, 0.18), RAMPS["meadow"]))       # le cerne contre la ville
-    darken(canvas, to_moat < 1, (0.7, 0.7, 0.78))                                             # l'arête sur le fossé
+def paint_wall_top(canvas, moat, town, seed=JOINT_SEEDS[0]):
+    """Un dessus de mur, dont le voisinage met le fossé dans les rectangles `moat` et la ville dans `town` (D30)."""
+    weight = seam_weight(canvas.xs)
+    bricks = lambda mask, up: paint_bricks(canvas, mask, up, 0, 0, PLINTH_TOP, weight,
+                                           [RAMPS["brick_yellow"], RAMPS["brick_rose"]])
+    paint_walk(canvas, canvas.height_px, moat, town, FACE, bricks, seed)
 
 
 def wall_top(moat, town):
@@ -139,6 +123,8 @@ def inner_elbow(moat, town):
 NORTH_ARCH_HALF, NORTH_ARCH_SPRING, NORTH_ARCH_RISE = 25, 36, 16     # demi-portée, naissance, flèche
 NORTH_VOUSSOIR = 6                   # l'épaisseur de l'arc de pierre
 NORTH_VOUSSOIRS = 6                  # les claveaux d'un quart d'arc, la clé comprise
+NORTH_LANTERN = (22, 73)             # sa lanterne (lot 8, D33) : le cœur de la vitre depuis le milieu du pied, à droite de
+                                     # l'arche, entre la fissure et la tour de l'est, à laquelle tient sa potence
 
 
 def gate_north(canvas):
@@ -148,7 +134,7 @@ def gate_north(canvas):
     trois quarts, tout ce que l'on voit par l'arche du mur sud d'une voûte est son sol."""
     weight = np.zeros(canvas.xs.shape)
     face, up = paint_inner_face(canvas, 0, 0, weight)
-    paint_top_reversed(canvas, 0, 0, weight)
+    paint_top_reversed(canvas, 0, 0, weight, 761)
     across = np.abs(canvas.xs + 0.5 - canvas.width_px / 2)
 
     def inside(grow):
@@ -163,6 +149,13 @@ def gate_north(canvas):
     value = 0.66 + 0.06 * (grain - 0.5) - 0.2 * joint + 0.1 * (on_curve & (turn > 1 - 0.5 / NORTH_VOUSSOIRS))   # la clé
     value = np.where(inside(1.5) & ~opening, 0.3, value)                    # le cerne de l'intrados
     canvas.paint(ring, to_ramp(value, RAMPS["stone"]), normal=FACADE_NORMAL, height=up + 1)
+    # D30 : la patine de la porte du nord, au pied sec sur le pavé : du lierre qui pend du muret sur le côté ouest de
+    # l'arche, une fissure en escalier au-dessus de son côté est.
+    patina = np.random.default_rng(769)
+    ivy(canvas, up, patina)
+    crack = stair_crack(canvas.xs, up, 47.0, int((NORTH_ARCH_SPRING + NORTH_ARCH_RISE + NORTH_VOUSSOIR + 2) // COURSE), 6, patina)
+    canvas.paint(face & crack & ~ring, np.array(CRACK), normal=FACADE_NORMAL, height=up + 1)
+    gate_lantern(canvas, canvas.width_px // 2 + NORTH_LANTERN[0], canvas.height_px - NORTH_LANTERN[1], canvas.height_px, side=1)
     finish(canvas, canvas.height_px, warmth=0.06, coolness=0.1, contact=2)
     canvas.rgba[opening] = 0
     canvas.normal[opening], canvas.height[opening] = 0, 0
@@ -179,6 +172,12 @@ TOPS = {
     "town_n": ([(CELL, 2 * CELL, INF, INF)], [(-INF, -INF, INF, 0), (-INF, -INF, -CELL, INF)]),   # angle rentrant, rang nord
     "town_nw": ([(2 * CELL, 2 * CELL, INF, INF)], [(-INF, -INF, INF, 0), (-INF, -INF, 0, INF)]),  # angle rentrant, coin de ville
     "moat_corner": ([(-INF, CELL, 0, INF)], [(-INF, -INF, INF, -CELL), (2 * CELL, -INF, INF, INF)]),  # angle rentrant, coin du fossé
+    # Les angles saillants sans tour (D29), au bout nord d'un mur : le coin du fossé (celui de l'ouest), sa voisine du
+    # rang nord et celle du rang suivant, qui ne touche la ville que par un coin. Ces deux-là, côté ville du mur,
+    # sont peintes pour le mur de l'est, à l'endroit comme son côté ville ; à l'ouest, retournées comme lui.
+    "moat_nw": ([(-INF, -INF, INF, 0), (-INF, -INF, 0, INF)], [(2 * CELL, 2 * CELL, INF, INF)]),
+    "moat_n": ([(-INF, -INF, INF, 0), (2 * CELL, -INF, INF, INF)], [(-INF, 2 * CELL, 0, INF)]),
+    "town_corner": ([(-INF, -INF, INF, -CELL), (2 * CELL, -INF, INF, INF)], [(-INF, CELL, 0, INF)]),
 }
 
 # Les coudes, en points depuis le coin haut gauche du dessus de la colonne (ses deux cases) : la ville au sud, sous la
@@ -190,10 +189,55 @@ ELBOWS = {
     "lip_w": ([(2 * CELL, -INF, INF, 0)], [(-INF, -INF, 0, INF), (-INF, 2 * CELL, INF, INF)]),
 }
 
+# Les bouts d'un front du fossé à un angle saillant sans tour (D29), en points depuis le coin haut gauche du dessus de
+# la colonne (ses deux cases) : le fossé au sud, sous la face, et du côté du bout ; la ville au nord, au-delà du mur
+# qui monte de l'angle. Le bout (end) a le fossé sur son côté ; le coude (turn) est sa voisine. Une colonne sous un
+# dessus retourné (le côté est d'un mur, src/tilesets/marsh.js) a son dessus peint retourné lui aussi : à chaque
+# raccord, les deux côtés lisent la même colonne du bruit (kit.canvas.noise_2d, périodique sur la case).
+END_TOP = ([(-INF, -INF, 0, INF), (-INF, 2 * CELL, INF, INF)], [(2 * CELL, -INF, INF, 0)])    # le fossé à l'ouest
+TURN_TOP = ([(2 * CELL, -INF, INF, INF), (-INF, 2 * CELL, INF, INF)], [(-INF, -INF, 0, 0)])   # la ville au nord-ouest
+OUTER_ENDS = {"end_w": (END_TOP, False), "turn_w": (TURN_TOP, True), "turn_e": (TURN_TOP, False), "end_e": (END_TOP, True)}
+QUOIN_WIDTHS = (11, 6)               # les pierres d'angle, longues et courtes tour à tour, deux rangs de briques de haut
+
+
+def paint_quoins(canvas, up, east):
+    """Les pierres d'angle sur l'arête d'un bout de front, entre le cordon du pied et celui du parapet : des blocs de
+    pierre claire, chacun cerné de son joint, le haut un rien plus clair."""
+    rise = up - PLINTH_TOP
+    block = np.floor(rise / (2 * COURSE)).astype(int)
+    from_edge = canvas.width_px - 1 - canvas.xs if east else canvas.xs
+    width = np.where(block % 2 == 0, *QUOIN_WIDTHS)
+    quoin = (rise >= 0) & (up < STRING_LOW) & (from_edge < width)
+    joint = (rise % (2 * COURSE) == 2 * COURSE - 1) | (from_edge == width - 1)
+    grain = noise_2d(canvas, 4, 4, JOINT_SEEDS[0] + 41)
+    value = 0.66 + 0.08 * (grain - 0.5) + 0.06 * (rise % (2 * COURSE) == 2 * COURSE - 2) - 0.2 * joint
+    canvas.paint(quoin, to_ramp(value, RAMPS["stone"]), normal=FACADE_NORMAL, height=up + 1)
+
+
+def outer_end(name, top, mirrored):
+    """Une colonne du bout d'un front du fossé : la face de la colonne ordinaire aux joints de matière 0, sans détail,
+    les pierres d'angle sur l'arête du bout ; son dessus peint comme un dessus de mur sur ses deux cases, qui tourne
+    le chemin de ronde vers le mur qui monte au nord."""
+    def paint(canvas):
+        _, up = paint_face(canvas, 0, 0, seam_weight(canvas.xs))
+        if name.startswith("end_"):
+            paint_quoins(canvas, up, name.endswith("_e"))
+        flat = type(canvas)(canvas.width_px / CELL, TOP / CELL)
+        paint_wall_top(flat, *top)
+        if mirrored:
+            flat.normal[..., 0] *= -1
+        for layer in ("rgba", "normal", "height", "relief", "occupied"):
+            getattr(canvas, layer)[:TOP] = getattr(flat, layer)[:, ::-1] if mirrored else getattr(flat, layer)
+        finish(canvas, canvas.height_px, warmth=0.06, coolness=0.1, contact=3)
+    return paint
+
+
 PIECES = [Piece(f"marsh_curtain_inner_{west}{east}_{draw}", 1, COLUMN_CELLS, 0.5, COLUMN_CELLS, False,
                 inner_curtain(west, east, draw))
           for west in (0, 1) for east in (0, 1) for draw in range(len(INNER_DETAILS))] + [
     Piece(f"marsh_wall_top_{name}", 1, 1, 0.5, 1, False, wall_top(moat, town)) for name, (moat, town) in TOPS.items()] + [
     Piece(f"marsh_curtain_inner_{name}", 1, COLUMN_CELLS, 0.5, COLUMN_CELLS, False, inner_elbow(moat, town))
     for name, (moat, town) in ELBOWS.items()] + [
-    Piece("marsh_gate_north", 2, COLUMN_CELLS, 1, COLUMN_CELLS, False, gate_north)]
+    Piece(f"marsh_curtain_{name}", 1, COLUMN_CELLS, 0.5, COLUMN_CELLS, False, outer_end(name, top, mirrored))
+    for name, (top, mirrored) in OUTER_ENDS.items()] + [
+    Piece("marsh_gate_north", 2, COLUMN_CELLS, 1, COLUMN_CELLS, False, gate_north, lamp=lantern_lamp(NORTH_LANTERN))]

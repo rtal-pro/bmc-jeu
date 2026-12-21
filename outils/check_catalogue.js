@@ -4,7 +4,9 @@
 //   quand on change d'onglet ou qu'on touche une pièce, et toucher une pièce affiche son nom ;
 // - catalogue ouvert, le jeu s'arrête : une touche de direction tenue ne fait pas marcher le héros ;
 // - le fermer ramène à l'Atelier, le héros à sa place ; dans une maison, il s'ouvre sur les intérieurs ;
-// - dans le marais, il s'ouvre sur ses sols (Terres) et ses huit onglets tiennent de même (Remparts depuis le lot 5).
+// - dans le marais, il s'ouvre sur ses sols (Terres) et ses dix-sept onglets tiennent de même (Remparts depuis le lot 5 ;
+//   Bâtiments, Intérieurs, Boutiques et Logis depuis le lot 6, D31 ; Constructions depuis le lot 7, D32 ; Objets et
+//   Faune depuis le lot 8, D33 ; Habitants et Marche depuis le lot 9, D35).
 // Usage : node outils/run_page.cjs outils/check_catalogue.js 2   (2 : la densité de l'écran de l'iPad)
 // Les captures sont écrites dans le dossier donné par CAPTURES (aucune sinon).
 async (page, site) => {
@@ -115,8 +117,9 @@ async (page, site) => {
     await page.locator("#openCatalogue").click();
     if ((await pressedTab()) !== "Terres") problems.push(`${orientation} : dans le marais, le catalogue s'ouvre sur ${await pressedTab()}`);
     const marshTabs = await walkTabs(orientation, "marsh");
-    // Remparts : les pièces du lot 5 (D25), courtines, tours, porte et pont de pierre.
-    if (marshTabs.join() !== "Terres,Herbes,Pavés,Eau,Plantes,Potagers,Pontons,Remparts") problems.push(`${orientation} : onglets du marais ${marshTabs}`);
+    // Remparts : les pièces du lot 5 (D25), courtines, tours, porte et pont de pierre. Les quatre du lot 6 (D31) : les
+    // façades, les sols et murs des intérieurs, les meubles des boutiques et ateliers, ceux des logis et des lieux publics.
+    if (marshTabs.join() !== "Terres,Herbes,Pavés,Eau,Plantes,Potagers,Pontons,Remparts,Bâtiments,Intérieurs,Boutiques,Logis,Constructions,Objets,Faune,Habitants,Marche") problems.push(`${orientation} : onglets du marais ${marshTabs}`);
     await page.locator("#catalogueClose").click();
   }
   // scales : l'agrandissement de chaque planche à l'écran (1 = un point de pièce par point CSS).

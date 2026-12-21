@@ -5,6 +5,7 @@ import math
 import pathlib
 import re
 import sys
+from collections import deque
 
 import numpy as np
 
@@ -13,6 +14,8 @@ sys.path.insert(0, str(MAPS))
 import generate                                       # noqa: E402
 import flora                                          # noqa: E402
 import marsh_plan                                     # noqa: E402
+import objects                                        # noqa: E402
+import ramparts                                       # noqa: E402
 import shores                                         # noqa: E402
 import soils as soil_rules                            # noqa: E402
 import terrain                                        # noqa: E402
@@ -31,12 +34,15 @@ def kinds_of_map():
 
 
 def blocked_by_objects():
+    """Comme le moteur (src/core/carte.js) : un bâtiment ou un meuble bloque son emprise, puis un panneau bloque sa case
+    et une porte ouvre la sienne, même posée sur l'emprise d'un bâtiment (la porte d'une maison, D31)."""
     blocked = np.zeros((SIZE, SIZE), dtype=bool)
     for thing in GAME_MAP["objets"]:
         if thing["genre"] in ("batiment", "meuble"):
             blocked[thing["y"]:thing["y"] + thing["h"], thing["x"]:thing["x"] + thing["l"]] = True
-        elif thing["genre"] == "panneau":
-            blocked[thing["y"], thing["x"]] = True
+    for thing in GAME_MAP["objets"]:
+        if thing["genre"] in ("panneau", "porte"):
+            blocked[thing["y"], thing["x"]] = thing["genre"] == "panneau"
     return blocked
 
 
@@ -91,9 +97,16 @@ def test_every_walkable_cell_is_reached():
 
 def test_landmarks_are_reached():
     problems = []
+    doors = {(thing["x"], thing["y"]) for thing in GAME_MAP["objets"] if thing["genre"] == "porte"}
     for thing in GAME_MAP["objets"]:
         if thing["genre"] == "batiment":
-            threshold_x, threshold_y = thing["x"] + thing["l"] // 2, thing["y"] + thing["h"]
+            # Le seuil : devant sa porte (une porte du moteur sur le rang du bas de son emprise, D31), à défaut devant
+            # son milieu ; la porte elle-même est atteinte aussi.
+            front_row = thing["y"] + thing["h"] - 1
+            door_x = next((x for x in range(thing["x"], thing["x"] + thing["l"]) if (x, front_row) in doors), None)
+            threshold_x, threshold_y = (thing["x"] + thing["l"] // 2 if door_x is None else door_x), front_row + 1
+            if door_x is not None and not REACHED[front_row, door_x]:
+                problems.append(f"porte de {thing['motif']} en ({door_x}, {front_row})")
             if not REACHED[threshold_y, threshold_x]:
                 problems.append(f"seuil de {thing['motif']} en ({threshold_x}, {threshold_y})")
     for letter, place_x, place_y, name, _ in marsh_plan.PLACES:
@@ -198,11 +211,12 @@ def test_water_is_below_land():
 def test_shares():
     """Le cahier (marais-audomarois.md) : environ 35 % d'eau, 20 % d'herbes de marais, 20 % de prairie. Les roselières
     descendent à 10 % au moins depuis la berge fauchée des grandes mares (D23, Rodolphe : « toutes les grandes mares »,
-    l'option disait « il y aura moins de roseaux sur les rives ») ; la prairie qui la remplace reste sous 25 %."""
+    l'option disait « il y aura moins de roseaux sur les rives ») ; la prairie qui la remplace reste sous 25 %.
+    Les jardins de la ville (D31), dans l'enceinte, ne sont pas de la prairie du marais : ils n'y comptent pas."""
     zone = RESULT["zone"]
     water = np.isin(zone, terrain.WET).mean() * 100
     reeds = (zone == terrain.REEDS).mean() * 100
-    meadow = np.isin(zone, (terrain.MEADOW, terrain.TALL_GRASS)).mean() * 100
+    meadow = (np.isin(zone, (terrain.MEADOW, terrain.TALL_GRASS)) & ~plan_enclosure()).mean() * 100
     assert 30 <= water <= 40 and 10 <= reeds <= 25 and 12 <= meadow <= 25, (round(water, 1), round(reeds, 1), round(meadow, 1))
 
 
@@ -229,7 +243,7 @@ def test_every_marsh_soil_is_laid():
     declared = re.findall(r'paintedTerrain\("([a-z_]+)"', tileset)
     later = {"marsh_planks", "marsh_wall_walk", "marsh_herringbone"} | {"marsh_street", "marsh_slabs"}
     laid = set(RESULT["soils"].ravel().tolist())
-    assert len(declared) == 21, declared                 # les 20 du lot 2 et le pavé herbu (lot 5, tâche 36)
+    assert len(declared) == 22, declared                 # les 20 du lot 2, le pavé herbu et son second rang (lot 5)
     assert not [soil for soil in declared if soil not in laid and soil not in later], sorted(set(declared) - laid - later)
 
 
@@ -239,7 +253,8 @@ def test_town_has_one_paving():
     pavés irréguliers ; seuls la place (l'éventail) et le pied des murs (le talus, et le pavé herbu qui le borde :
     les mêmes pierres, de la mousse dans les joints, tâche 36) ont leur sol."""
     town = RESULT["soils"][KINDS == terrain.STREET]
-    others = sorted(set(town.tolist()) - {"marsh_yard", "marsh_square", "marsh_rampart_bank", "marsh_weedy_yard"})
+    others = sorted(set(town.tolist()) - {"marsh_yard", "marsh_square", "marsh_rampart_bank", "marsh_weedy_yard",
+                                          "marsh_weedy_yard_light"})
     assert not others, {soil: int((town == soil).sum()) for soil in others}
 
 
@@ -961,12 +976,21 @@ def south_gate():
 
 def test_south_front_is_dressed():
     """D25 : chaque case du rang sud du mur sud porte une colonne de courtine, hors du passage de la porte ; deux
-    colonnes voisines ont la même matière à leur joint commun (marsh_curtain_<ouest><est>)."""
+    colonnes voisines ont la même matière à leur joint commun (marsh_curtain_<ouest><est>). Depuis D29, ses deux bouts
+    sont les colonnes d'un angle saillant sans tour (end, turn), aux joints de matière 0."""
     row, columns = south_front()
-    curtain = lambda x: re.fullmatch(r"marsh_curtain_([01])([01])", str(DECORS[row, x]))
-    bare = [x for x in columns if KINDS[row, x] != terrain.STREET and not curtain(x)]
+
+    def joints(x):
+        name = str(DECORS[row, x])
+        if re.fullmatch(r"marsh_curtain_(end|turn)_[ew]", name):
+            return "0", "0"
+        found = re.fullmatch(r"marsh_curtain_([01])([01])", name)
+        return found.groups() if found else None
+    bare = [x for x in columns if KINDS[row, x] != terrain.STREET and not joints(x)]
     assert not bare, (row, bare[:8], len(bare))
-    seams = [x for x in columns[:-1] if curtain(x) and curtain(x + 1) and curtain(x).group(2) != curtain(x + 1).group(1)]
+    ends = [str(DECORS[row, x]).removeprefix("marsh_curtain_") for x in (columns[0], columns[1], columns[-2], columns[-1])]
+    assert ends == ["end_w", "turn_w", "turn_e", "end_e"], ends
+    seams = [x for x in columns[:-1] if joints(x) and joints(x + 1) and joints(x)[1] != joints(x + 1)[0]]
     assert not seams, seams[:8]
 
 
@@ -978,7 +1002,7 @@ def test_south_towers_and_gate_stand_on_their_feet():
             for tower_x, tower_y, radius in RESULT["towers"] if abs(tower_y + 0.5 - row) < 1.5]
     gate_x, _ = south_gate()
     feet.append((gate_x + 0.5, row + 1.0, "marsh_gate_", (math.floor(gate_x + 0.5 + 1e-6), row)))
-    assert len(feet) == 5, feet
+    assert len(feet) == 3, feet                                           # D29 : les angles du front sud n'ont plus de tour
     problems = []
     for foot_x, foot_y, prefix, (cell_x, cell_y) in feet:                 # la case qui porte le décor : tower_anchor
         name = str(DECORS[cell_y, cell_x])
@@ -1016,16 +1040,28 @@ def in_gate_street(cell_x, cell_y):
     return any(x0 <= cell_x <= x1 and y0 <= cell_y <= y1 for x0, y0, x1, y1 in GATE_STREETS.values())
 
 
+def under_gate_tower_roof(drawing, left, foot, cell_x, cell_y):
+    """Sous une tour de porte, hors de son pied rond (le disque de son pavé, art/maps/ramparts.py) : on y passe, dans
+    la fenêtre de D26 (D36, demande de Rodolphe)."""
+    if not drawing.startswith("marsh_tower_gate"):
+        return False
+    radius = terrain.GATE_TOWER_RADIUS
+    tower_x, tower_y = left + PIECE_ENTRIES[drawing]["ax"] - 0.5, foot - 0.5 - radius
+    return (cell_x - tower_x) ** 2 + (cell_y - tower_y) ** 2 > radius ** 2
+
+
 def test_nothing_walkable_hides_behind_ramparts():
     """On ne marche pas où l'on ne se voit pas : aucune case praticable dont le héros, dessiné avant une image de rempart
     (son pied au nord de celui de l'image), serait couvert à plus de moitié par ses points opaques ; sauf dans la rue
-    d'une porte (GATE_STREETS). Toute l'enceinte depuis la tâche 34 : les colonnes du dedans, les dessus de mur
-    relevés de 3 cases, les tours de tous les angles ; et depuis la tâche 35, celles des quatre portes."""
+    d'une porte (GATE_STREETS) et sous une tour de porte hors de son pied (D36), où la fenêtre de D26 le montre. Toute
+    l'enceinte depuis la tâche 34 : les colonnes du dedans, les dessus de mur relevés de 3 cases, les tours de tous les
+    angles ; et depuis la tâche 35, celles des quatre portes. Sous les tours de porte, ces cases existent (la demande
+    est tenue), et la carte les porte toutes (`underTowers`) : aucun habitant ne s'y tient."""
     import ramparts
-    hidden = []
+    hidden, roofed = [], set()
     images = rampart_images()
     assert {drawing for drawing, *_ in images} >= {"marsh_curtain_00_0", "marsh_tower_gate", "marsh_gate_south", "marsh_tower_corner",
-                                                   "marsh_tower_redan", "marsh_curtain_inner_00_0", "marsh_wall_top_moat"}, images[:3]
+                                                   "marsh_curtain_inner_00_0", "marsh_wall_top_moat"}, images[:3]
     for drawing, left, top, foot, flipped in images:
         width = ramparts.opaque(drawing).shape[1] / CELL_POINTS
         for cell_y in range(math.floor(top), math.ceil(foot)):
@@ -1033,8 +1069,13 @@ def test_nothing_walkable_hides_behind_ramparts():
                 if not WALK[cell_y, cell_x] or cell_y + ramparts.HERO_FOOT >= foot or in_gate_street(cell_x, cell_y):
                     continue
                 if ramparts.hero_covered(drawing, left, top, cell_x, cell_y, flipped) > 0.5:
-                    hidden.append((cell_x, cell_y, drawing))
+                    if under_gate_tower_roof(drawing, left, foot, cell_x, cell_y):
+                        roofed.add((cell_x, cell_y))
+                    else:
+                        hidden.append((cell_x, cell_y, drawing))
     assert not hidden, (len(hidden), sorted(set(hidden))[:8])
+    listed = {tuple(cell) for cell in RESULT["map"]["underTowers"]}
+    assert roofed and roofed <= listed, (len(roofed), sorted(roofed - listed)[:8])
 
 
 def test_gate_passage_walks_through():
@@ -1151,6 +1192,26 @@ def test_grass_grows_in_the_joints_along_the_walls():
     assert touching.sum() > 100 and len(bare) <= 0.1 * touching.sum() and not stray, (int(touching.sum()), len(bare), bare[:6], stray[:6])
 
 
+def test_grass_fades_on_the_second_row():
+    """D29, tâche 41 (« deux rangs en dégradé ») : toute case de pavé à 2 cases du talus ou du mur, sans le toucher,
+    porte le second rang du pavé herbu (marsh_weedy_yard_light), sauf sur le parvis d'une porte et sur la place ; le
+    second rang borde le premier (une case du premier rang à une case au plus), et jamais plus loin que 2 cases."""
+    grid_y, grid_x = np.mgrid[0:SIZE, 0:SIZE]
+    forecourt = np.zeros((SIZE, SIZE), dtype=bool)
+    for gate_x, gate_y in RESULT["gates"]:
+        forecourt |= (np.abs(grid_x - gate_x) <= soil_rules.GATE_FORECOURT) & (np.abs(grid_y - gate_y) <= soil_rules.GATE_FORECOURT)
+    square_x, square_y, square_w, square_h = marsh_plan.SQUARE
+    square = (grid_x >= square_x) & (grid_x < square_x + square_w) & (grid_y >= square_y) & (grid_y < square_y + square_h)
+    first, second = SOILS == "marsh_weedy_yard", SOILS == "marsh_weedy_yard_light"
+    paved = first | second | (SOILS == "marsh_yard")
+    walls = (SOILS == "marsh_rampart_bank") | marsh_plan_band()
+    row = paved & soil_rules.near(walls, 2) & ~soil_rules.near(walls, 1) & ~forecourt & ~square
+    bare = [(int(x), int(y)) for y, x in zip(*np.nonzero(row & ~second))]
+    stray = [(int(x), int(y)) for y, x in zip(*np.nonzero(second & (forecourt | square | ~soil_rules.near(walls, 2)
+                                                                    | ~soil_rules.near(first, 1))))]
+    assert row.sum() > 100 and len(bare) <= 0.1 * row.sum() and not stray, (int(row.sum()), len(bare), bare[:6], stray[:6])
+
+
 def test_gate_passages_cross_the_whole_wall():
     """Tâche 35 : le passage d'une porte est un rectangle pavé de part en part du mur, de la largeur de son pont. Relevé
     sur le plan (x0, y0, x1, y1) ; avant, le chemin de l'ouest et de l'est ne mordait qu'une case du premier rang, et
@@ -1186,22 +1247,68 @@ def tower_anchor(tower_x, tower_y, radius):
     return (cell_x, cell_y) if radius == terrain.GATE_TOWER_RADIUS and not on_wall else (cell_x, cell_y - 1)
 
 
-def marsh_plan_band():
-    """La bande de 2 cases des murs, relue dans le plan de masse."""
+def plan_enclosure():
+    """L'emprise de l'enceinte, murs compris, relue dans le plan de masse."""
     grid_y, grid_x = np.mgrid[0:SIZE, 0:SIZE]
     enclosure = np.zeros((SIZE, SIZE), dtype=bool)
     for x0, y0, x1, y1 in marsh_plan.WALL_RECTS:
         enclosure |= (grid_x >= x0) & (grid_x <= x1) & (grid_y >= y0) & (grid_y <= y1)
+    return enclosure
+
+
+def marsh_plan_band():
+    """La bande de 2 cases des murs, relue dans le plan de masse."""
+    enclosure = plan_enclosure()
     return enclosure & ~terrain.erode(terrain.erode(enclosure))
 
 
+RAMPART_DECOR = re.compile(r"marsh_(rampart|curtain_\w+|wall_top_\w+|tower_\w+)")
+
+
+def inner_foot_ring(walk):
+    """Les cases praticables de la ville à 3 cases au plus d'une case du rempart posée sur la carte (son motif, ou le
+    rempart nu des cases que ses images cachent : au front sud, le dessus relevé couvre 3 rangs de plus que la bande
+    du plan), et l'intérieur de l'enceinte : (anneau, intérieur)."""
+    inside = plan_enclosure() & ~marsh_plan_band()
+    wall = np.vectorize(lambda name: bool(RAMPART_DECOR.fullmatch(str(name))))(DECORS)
+    near = np.zeros_like(wall)
+    for step_y in range(-3, 4):
+        for step_x in range(-3, 4):
+            near |= np.roll(np.roll(wall, step_y, axis=0), step_x, axis=1)
+    return walk & inside & near, inside
+
+
+def test_town_walks_around_inside_its_walls():
+    """Lot 5, tâche 34 (le plan : « on fait le tour de la ville au pied intérieur des murs sans être caché » ; écrit à
+    la relecture du lot, il manquait) : les cases praticables de la ville à 3 cases au plus des murs font une boucle
+    fermée autour de la ville — partie du centre de l'enceinte, une marche de case en case (diagonales comprises) qui
+    ne pose jamais le pied sur cet anneau ne sort pas de l'intérieur. Aucune n'est cachée par un rempart : c'est
+    test_nothing_walkable_hides_behind_ramparts."""
+    ring, inside = inner_foot_ring(WALK)
+    rows, columns = np.nonzero(inside)
+    start = (int(rows.mean()), int(columns.mean()))
+    assert not ring[start], start
+    seen, queue, escaped = {start}, deque([start]), None
+    while queue and escaped is None:
+        cell_y, cell_x = queue.popleft()
+        for step_y in (-1, 0, 1):
+            for step_x in (-1, 0, 1):
+                near = (cell_y + step_y, cell_x + step_x)
+                if near in seen or ring[near]:
+                    continue
+                if not inside[near]:
+                    escaped = near
+                    break
+                seen.add(near)
+                queue.append(near)
+    assert escaped is None and ring.sum() > 300, (escaped, int(ring.sum()))
+
+
 def test_tower_feet_keep_their_wall_top():
-    """Une tour d'angle ou de redan du nord a son pied sur le mur qui arrive du sud : la case de son pied, dessinée
-    devant la tour, garde son dessus de mur (sans lui, le corps de la tour se voyait par un trou du chemin de ronde).
-    Relevé sur le plan : les pieds des tours du nord ; celui de la tour d'angle nord-ouest (74, 80) est au nord de la
-    colonne du coude (74, 81), dont le dessus le couvre (le rempart nu)."""
-    expected = {(70, 83): "marsh_wall_top_town_e", (66, 91): "marsh_wall_top_town_e", (131, 83): "marsh_wall_top_moat_e",
-                (134, 91): "marsh_wall_top_moat_e", (74, 80): "marsh_rampart"}
+    """Une tour d'un coin du nord a son pied sur le mur qui arrive du sud : la case de son pied, dessinée devant la
+    tour, garde son dessus de mur (sans lui, le corps de la tour se voyait par un trou du chemin de ronde). Relevé sur
+    le plan : les pieds des deux tours des coins du nord (D29 : une tour par coin, rayon 3,2, pied en y 84,2)."""
+    expected = {(70, 84): "marsh_wall_top_town_e", (131, 84): "marsh_wall_top_moat_e"}
     found = {cell: str(DECORS[cell[1], cell[0]]) for cell in expected}
     assert found == expected, found
 
@@ -1241,7 +1348,7 @@ def test_every_wall_cell_is_dressed():
             expected = "marsh_rampart"
         elif column[cell_y, cell_x]:
             expected = (r"marsh_curtain_inner_([01]{2}|corner_n[we]|lip_[ew])" if enclosure[cell_y + 1, cell_x]   # les coudes : test_redan_elbows_turn_the_walkway
-                        else r"marsh_curtain_[01]{2}")
+                        else r"marsh_curtain_([01]{2}|end_[ew]|turn_[ew])")                    # D29 : les angles saillants sans tour
         elif column[cell_y + 1, cell_x]:
             expected = "marsh_rampart"
         else:
@@ -1250,7 +1357,7 @@ def test_every_wall_cell_is_dressed():
         if not re.fullmatch(expected, name):
             wrong.append(((int(cell_x), int(cell_y)), name, expected))
     assert not wrong, (len(wrong), wrong[:10])
-    assert column.sum() > 100 and len(feet) == 20, (int(column.sum()), len(feet))
+    assert column.sum() > 100 and len(feet) == 12, (int(column.sum()), len(feet))
 
 
 def test_wall_tops_face_the_moat_and_the_town():
@@ -1298,12 +1405,17 @@ def test_every_visible_column_top_matches_its_sides():
                  side(cell_x - 1, cell_y), side(cell_x + 1, cell_y))
         if sides == ("moat" if inner else "town", "wall", "wall", "wall", "wall"):
             continue
-        elbow = {("wall", "wall", "wall", "wall", "wall"): None,
-                 ("wall", "wall", "town", "wall", "town"): "lip_e", ("wall", "town", "wall", "town", "wall"): "lip_w"}
-        kind = elbow.get(sides, "")
-        if kind is None:
-            kind = "corner_nw" if side(cell_x - 1, cell_y - 2) == "moat" else "corner_ne"
-        if inner and kind and name == f"marsh_curtain_inner_{kind}":
+        if inner:
+            elbow = {("wall", "wall", "wall", "wall", "wall"): None,
+                     ("wall", "wall", "town", "wall", "town"): "lip_e", ("wall", "town", "wall", "town", "wall"): "lip_w"}
+            kind = elbow.get(sides, "")
+            if kind is None:
+                kind = "corner_nw" if side(cell_x - 1, cell_y - 2) == "moat" else "corner_ne"
+        else:       # D29 : un angle saillant sans tour, au pied mouillé : le bout d'un front, et son coude côté ville
+            kind = {("wall", "moat", "wall", "moat", "wall"): "end_w", ("wall", "wall", "moat", "wall", "moat"): "end_e"}.get(sides, "")
+            if sides == ("wall",) * 5:
+                kind = "turn_w" if side(cell_x + 1, cell_y - 2) == "town" else "turn_e"   # la ville au nord-est : le bout ouest
+        if kind and name == ("marsh_curtain_inner_" if inner else "marsh_curtain_") + kind:
             continue
         hidden = any((cell_x - tower_x) ** 2 + (cell_y - tower_y) ** 2 <= radius ** 2 and tower_y + 0.5 + radius > cell_y + 1
                      for tower_x, tower_y, radius in posed)
@@ -1327,21 +1439,24 @@ def test_every_wall_top_matches_its_sides():
         if opened:
             kinds = set(opened.values())
             expected = f"{kinds.pop()}_{''.join(opened)}" if len(kinds) == 1 and "s" not in opened else "?"
+            if expected == "moat_n":        # D29 : le bout d'un mur du nord à un angle saillant, la ville à l'est ou à l'ouest
+                expected = "moat_n_w" if side(cell_x + 1, cell_y + 2) == "town" else "moat_n_e"
         else:
-            corners = [letters for letters, (step_x, step_y) in (("sw", (-1, 1)), ("se", (1, 1)), ("nw", (-1, -1)), ("ne", (1, -1)))
-                       if side(cell_x + step_x, cell_y + step_y) == "moat"]
-            expected = f"moat_corner_{corners[0]}" if len(corners) == 1 else "?"
+            diagonals = (("sw", (-1, 1)), ("se", (1, 1)), ("nw", (-1, -1)), ("ne", (1, -1)))
+            corners = [letters for letters, (step_x, step_y) in diagonals if side(cell_x + step_x, cell_y + step_y) == "moat"]
+            towns = [letters for letters, (step_x, step_y) in diagonals if side(cell_x + step_x, cell_y + step_y) == "town"]
+            expected = (f"moat_corner_{corners[0]}" if len(corners) == 1 else
+                        f"town_corner_{towns[0]}" if not corners and len(towns) == 1 else "?")   # D29 : un angle saillant
         if str(DECORS[cell_y, cell_x]) != f"marsh_wall_top_{expected}":
             wrong.append(((int(cell_x), int(cell_y)), str(DECORS[cell_y, cell_x]), expected, edges))
     assert not wrong, (len(wrong), wrong[:6])
 
 
 def test_corner_towers_stand_on_their_feet():
-    """Lot 5, tâche 34 : chaque tour d'angle saillant est un décor posé sur la case au nord de son pied (tower_anchor),
-    son pied au bas de son disque, dessinée à son rayon (3,2 aux angles extrêmes de l'enceinte, 2,7 aux redans ; 2,6 :
-    les tours des portes)."""
-    corners = [tower for tower in RESULT["towers"] if tower[2] != 2.6]
-    assert len(corners) == 12, corners
+    """Lot 5, tâche 34 : chaque tour d'un coin est un décor posé sur la case au nord de son pied (tower_anchor), son pied
+    au bas de son disque, dessinée à son rayon (3,2 ; 2,6 : les tours des portes). Une par coin depuis D29."""
+    corners = [tower for tower in RESULT["towers"] if tower[2] != terrain.GATE_TOWER_RADIUS]
+    assert len(corners) == 4, corners
     problems = []
     for tower_x, tower_y, radius in corners:
         foot_x, foot_y = tower_x + 0.5, tower_y + 0.5 + radius
@@ -1352,6 +1467,242 @@ def test_corner_towers_stand_on_their_feet():
         if (not name.startswith("marsh_tower_") or pos_x is None or abs(cell_x + pos_x - foot_x) > 0.02
                 or abs(cell_y + pos_y - foot_y) > 0.02 or not widths or not all(2 * radius <= width <= 2 * radius + 0.6 for width in widths)):
             problems.append(((foot_x, foot_y, radius), name, (pos_x, pos_y), widths))
+    assert not problems, problems
+
+
+def test_one_tower_per_corner():
+    """Verdict de Rodolphe, 20/12 (D29) : « les tours des virages se superposent trop » → une tour par coin, les crans
+    gardés. Chaque coin de l'enceinte en redans a trois angles saillants ; seul celui du milieu porte une tour, au
+    dessin et au rayon d'une tour d'angle (3,2). Relevé sur le plan de masse : les coins des rectangles du milieu."""
+    corners = sorted((x, y, radius) for x, y, radius in RESULT["towers"] if radius != terrain.GATE_TOWER_RADIUS)
+    expected = [(69.5, 80.5, 3.2), (69.5, 120.5, 3.2), (130.5, 80.5, 3.2), (130.5, 120.5, 3.2)]
+    assert corners == expected, corners
+    assert len(RESULT["towers"]) == 12, len(RESULT["towers"])
+    names = {str(DECORS[tower_anchor(*tower)[::-1]]) for tower in corners}
+    assert names == {"marsh_tower_corner"}, names
+
+
+def test_corner_towers_are_not_hidden():
+    """D29 : une tour d'angle n'est cachée par aucune autre tour. La part des points opaques de son image que couvrent
+    les images des tours dessinées après elle (leur pied plus au sud) reste sous 5 %. Avant D29, au coin nord-ouest,
+    trois tours à moins de 9 cases s'empilaient."""
+    placed = []
+    for tower_x, tower_y, radius in RESULT["towers"]:
+        name = str(DECORS[tower_anchor(tower_x, tower_y, radius)[::-1]])
+        drawing = MOTIF_DRAWINGS[name][0]
+        entry, mask = PIECE_ENTRIES[drawing], ramparts.opaque(drawing)
+        foot_x, foot_y = tower_x + 0.5, tower_y + 0.5 + radius
+        left = round((foot_x - entry["ax"]) * CELL_POINTS)
+        top = round((foot_y - entry["ay"]) * CELL_POINTS)
+        placed.append((radius, foot_y, left, top, mask))
+    hidden = []
+    for radius, foot_y, left, top, mask in placed:
+        if radius == terrain.GATE_TOWER_RADIUS:
+            continue
+        covered = np.zeros(mask.shape, dtype=bool)
+        for _, other_foot, other_left, other_top, other in placed:
+            if other_foot <= foot_y:
+                continue
+            x0, y0 = max(left, other_left), max(top, other_top)
+            x1 = min(left + mask.shape[1], other_left + other.shape[1])
+            y1 = min(top + mask.shape[0], other_top + other.shape[0])
+            if x0 < x1 and y0 < y1:
+                covered[y0 - top:y1 - top, x0 - left:x1 - left] |= other[y0 - other_top:y1 - other_top, x0 - other_left:x1 - other_left]
+        share = (covered & mask).sum() / mask.sum()
+        if share > 0.05:
+            hidden.append((left, top, round(float(share), 3)))
+    assert not hidden, hidden
+
+
+# L'habillage des faces (D29, tâche 40) : une pièce posée sur la case devant une colonne de courtine, son pied au pied de
+# la face ; une nappe de lierre couvre sa colonne et les suivantes à l'est (marsh_wall_ivy_<largeur>), une fissure la
+# sienne ; « _eau » devant le fossé, « _sol » devant le talus.
+DRESSING = re.compile(r"marsh_wall_(?:ivy_([123])|crack)_(eau|sol)")
+
+
+def face_columns():
+    """Les colonnes de courtine posées sur la carte, chacune une face tournée vers le sud : (x, rang de son pied)."""
+    cells = np.nonzero(np.vectorize(lambda name: str(name).startswith("marsh_curtain_"))(DECORS))
+    return {(int(cell_x), int(cell_y)) for cell_y, cell_x in zip(*cells)}
+
+
+def dressings():
+    """Chaque pièce d'habillage posée : (motif, première colonne, rang du pied de la face, nombre de colonnes)."""
+    cells = np.nonzero(np.vectorize(lambda name: bool(DRESSING.fullmatch(str(name))))(DECORS))
+    found = []
+    for cell_y, cell_x in zip(*cells):
+        width = DRESSING.fullmatch(DECORS[cell_y, cell_x]).group(1)
+        found.append((str(DECORS[cell_y, cell_x]), int(cell_x), int(cell_y) - 1, int(width) if width else 1))
+    return found
+
+
+def test_ivy_covers_a_share_of_faces():
+    """D29, tâche 40 (« plus de lierre ») : les nappes de lierre couvrent de 25 à 40 % des colonnes de courtine de la
+    carte, et rien que des colonnes de courtine."""
+    faces = face_columns()
+    covered, astray = set(), []
+    for name, first, row, width in dressings():
+        if "_ivy_" in name:
+            columns = {(first + step, row) for step in range(width)}
+            astray += sorted(columns - faces)
+            covered |= columns
+    share = len(covered & faces) / len(faces)
+    assert not astray and 0.25 <= share <= 0.40, (round(share, 3), len(faces), astray[:6])
+
+
+def soil_types():
+    """Le type de case de chaque sol du jeu de tuiles du marais (src/biomes/registre.js) : une eau est calme, sauf
+    déclarée profonde ; un sol peint est « sol », sauf type écrit."""
+    types = {name: "eau_profonde" if "profond: true" in rest else "eau_calme"
+             for name, rest in re.findall(r'waterSoil\("([a-z_]+)", (\{[^\n]*)', TILESET)}
+    for name, rest in re.findall(r'paintedTerrain\("([a-z_]+)"([^\n]*)', TILESET):
+        declared = re.search(r'type: "([a-z_]+)"', rest)
+        types[name] = declared.group(1) if declared else "sol"
+    return types
+
+
+def test_tower_feet_are_dirty_only_in_the_water():
+    """Relecture du lot 5 (le plan, tâche 39 : « le pied d'une tour dans l'eau » ; « les faces au pied sec ne changent
+    pas ») : une tour dont le pied touche l'eau (une case d'eau sous son disque, au rang de son pied) garde le pied sale ;
+    une tour au pied sur la terre ou le pavé prend son motif « _dry », dessiné par marsh_tower_gate_dry (ou son second
+    dessin, marsh_tower_gate_dry_2, D30). Mesuré avant :
+    les deux tours de la porte du nord, sur le pavé de la ville, portaient la vase du fossé."""
+    drawings = dict(re.findall(r'motif\("(marsh_tower_[a-z_]+)", \{[^\n]*dessins: \["([a-z0-9_]+)"\]', TILESET))
+    wrong, dry = [], []
+    for cell_y, cell_x in zip(*np.nonzero(np.vectorize(lambda name: str(name).startswith("marsh_tower_"))(DECORS))):
+        motif = str(DECORS[cell_y, cell_x])
+        tower_x, tower_y, radius = min(RESULT["towers"], key=lambda tower: (tower[0] - cell_x) ** 2 + (tower[1] - cell_y) ** 2)
+        foot_x, foot_y = tower_x + 0.5, tower_y + 0.5 + radius
+        _, foot_row = ramparts.foot_cell(foot_x, foot_y)
+        under = KINDS[foot_row, int(np.floor(foot_x - radius)):int(np.floor(foot_x + radius)) + 1]
+        wet = bool(np.isin(under, (terrain.WATER, terrain.DEEP)).any())
+        dry += [] if wet else [motif]
+        if motif.endswith("_dry") == wet or (not wet and drawings.get(motif) not in ("marsh_tower_gate_dry", "marsh_tower_gate_dry_2")):
+            wrong.append((motif, int(cell_x), int(cell_y), "dans l'eau" if wet else "au sec", drawings.get(motif)))
+    assert not wrong and len(dry) == 2, (wrong, dry)
+
+
+def test_wall_dressing_keeps_cells():
+    """D29, tâche 40 : une pièce d'habillage ne change ni le type ni l'étage de sa case (l'étage suit le type,
+    src/core/carte.js) : elle est posée sur une case sans décor ni blocage (le générateur), et son motif est déclaré du
+    type du sol de la case — eau calme devant le fossé (« _eau »), sol devant le talus (« _sol »)."""
+    types = soil_types()
+    legend = GAME_MAP["legende"]
+    wrong = []
+    for name, first, row, _ in dressings():
+        entry = legend[GAME_MAP["grille"][row + 1][first]]
+        expected = types.get(entry["sol"])
+        family = "eau" if str(expected).startswith("eau") else "sol"
+        if (MOTIF_TYPES.get(name) != expected or not name.endswith(f"_{family}") or entry.get("decor")
+                or RESULT["blocked"][row + 1, first]):
+            wrong.append((name, first, row + 1, entry["sol"], expected, MOTIF_TYPES.get(name)))
+    assert dressings() and not wrong, wrong[:6]
+
+
+def test_wall_dressing_follows_its_rules():
+    """D29, tâche 40 : deux pièces d'habillage ne couvrent jamais la même colonne ; aucune à moins de 2 colonnes du
+    passage d'une porte ; le long d'une face (ses colonnes voisines sur un rang, hors des abords des portes et des
+    colonnes dont la case de devant n'est pas libre — un décor de la flore, une case cachée par une tour), une
+    fissure toutes les 6 à 10 colonnes — deux fissures voisines à 6 à 10 colonnes l'une de l'autre, et jamais plus de 10
+    colonnes sans fissure au bout d'une face. Sur tout un rang, même là où une face est coupée (un nénuphar, une case
+    cachée), deux fissures ne sont jamais à moins de 6 colonnes (relecture du lot 5 : 5 et 4 au front sud). Une pièce
+    ne couvre que des colonnes de courtine."""
+    passage = marsh_plan_band() & (KINDS == terrain.STREET)
+    near_gate = {(x, row) for x, row in face_columns()
+                 if passage[row - 1:row + 1, max(0, x - 2):x + 3].any()}
+    faces = face_columns()
+
+    def free(x, row):
+        """La case de devant pouvait recevoir une pièce : rien n'y est posé qu'une pièce d'habillage, rien ne la bloque."""
+        decor = str(DECORS[row + 1, x])
+        return (not decor or bool(DRESSING.fullmatch(decor))) and not RESULT["blocked"][row + 1, x]
+
+    usable = {(x, row) for x, row in faces - near_gate if free(x, row)}
+    seen, overlaps, by_gate, cracks = set(), [], [], {}
+    for name, first, row, width in dressings():
+        for step in range(width):
+            column = (first + step, row)
+            overlaps += [column] if column in seen or column not in faces else []
+            by_gate += [column] if column in near_gate else []
+            seen.add(column)
+        if "_crack_" in name:
+            cracks.setdefault(row, []).append(first)
+    gaps = []
+    for x, row in sorted(usable, key=lambda cell: (cell[1], cell[0])):
+        if (x - 1, row) in usable:
+            continue                                     # pas le début d'une face
+        end = x
+        while (end + 1, row) in usable:
+            end += 1
+        marks = [x - 1] + sorted(crack for crack in cracks.get(row, []) if x <= crack <= end) + [end + 1]
+        inner = list(zip(marks[1:-2], marks[2:-1]))
+        if any(after - before > 11 for before, after in zip(marks, marks[1:])) or \
+                any(not 6 <= after - before <= 10 for before, after in inner):
+            gaps.append((row, x, end, marks[1:-1]))
+    close = [(row, before, after) for row, columns in cracks.items()
+             for before, after in zip(sorted(columns), sorted(columns)[1:]) if after - before < 6]
+    assert not overlaps and not by_gate and not gaps and not close, (overlaps[:4], by_gate[:4], gaps[:4], close)
+
+
+def test_no_empty_screen():
+    """Lot 8 (D33 ; cahier : « le contrôle « pas d'écran vide » sur toute la carte ») : où que le héros se tienne dehors,
+    chacun de ses deux écrans de l'iPad (objects.VIEWS, mesurés en jeu, poussés dans la carte à ses bords) montre au
+    moins un objet posé ou une construction (un bâtiment, la fontaine, une tour, un panneau, une barque, un ouvrage de
+    l'eau), et au moins une chose qui bouge : de l'eau, une plante ou un arbre au vent, une cheminée qui fume, des ailes qui tournent."""
+    counted = set(objects.COUNTED_DECORS) | {marsh_plan.WRECK} | set(marsh_plan.SLUICE_PIECES.values())
+    shown = np.isin(DECORS, list(counted)) | np.vectorize(lambda name: name.startswith(objects.COUNTED_PREFIXES))(DECORS.astype(str))
+    shown |= KINDS == terrain.FOUNTAIN
+    for thing in GAME_MAP["objets"]:
+        if thing["genre"] in ("batiment", "meuble"):                  # une construction, une barque amarrée
+            shown[thing["y"]:thing["y"] + thing["h"], thing["x"]:thing["x"] + thing["l"]] = True
+        elif thing["genre"] == "panneau":
+            shown[thing["y"], thing["x"]] = True
+    # Ce qui bouge : l'eau, la fontaine, une plante ou un arbre au vent (`vent` au jeu de tuiles), une cheminée qui fume
+    # ou des ailes qui tournent (`fume`, `tourne` à l'index des pièces).
+    windy = set(re.findall(r'motif\("([a-z0-9_]+)", \{[^}]*?vent: [0-9.]+', TILESET)) | set(PLANT_ROLES)
+    moving = np.isin(KINDS, terrain.WET + (terrain.FOUNTAIN, terrain.REEDS, terrain.WOOD, terrain.TALL_GRASS))
+    moving |= np.isin(DECORS, list(windy))
+    drawings = dict(re.findall(r'batiment\("([a-z0-9_]+)", \{ dessin: "([a-z0-9_]+)"', TILESET))
+    for thing in (thing for thing in GAME_MAP["objets"] if thing["genre"] == "batiment"):
+        entry = PIECE_ENTRIES.get(drawings.get(thing["motif"], thing["motif"]), {})
+        if "fume" in entry or "tourne" in entry:
+            moving[thing["y"]:thing["y"] + thing["h"], thing["x"]:thing["x"] + thing["l"]] = True
+    empty = []
+    for mask, what in ((shown, "objet"), (moving, "mouvement")):
+        table = np.pad(mask.astype(int), ((1, 0), (1, 0))).cumsum(0).cumsum(1)
+        for columns, rows in objects.VIEWS:
+            for y, x in np.argwhere(REACHED):
+                top, left = min(max(0, y - rows // 2), SIZE - rows), min(max(0, x - columns // 2), SIZE - columns)
+                if table[top + rows, left + columns] - table[top, left + columns] - table[top + rows, left] + table[top, left] == 0:
+                    empty.append((what, columns, rows, int(x), int(y)))
+    assert not empty, (len(empty), empty[:8])
+
+
+def test_scenes_are_laid():
+    """Lot 8 (D33) : les objets vont par scènes, là où quelqu'un s'en sert — à chaque abri de potager ses outils et ses
+    cageots, au pied de chaque ponton de pêche un objet de pêche, et dans chaque îlot secret sa trouvaille, jamais la
+    même deux fois."""
+    garden_things = {name for group in objects.GARDEN_SETS for name in group}
+    fishing_things = {name for group in objects.PIER_SETS for name in group}
+    problems = []
+    for thing in RESULT["constructions"]:
+        if thing["motif"].startswith("marsh_shelter"):
+            x, y = thing["x"], thing["y"]
+            near = DECORS[max(0, y - 6):y + thing["h"] + 6, max(0, x - 6):x + thing["l"] + 6]
+            if len(set(near.ravel()) & garden_things) < 2:
+                problems.append(f"abri ({x}, {y}) : {sorted(set(near.ravel()) & garden_things)}")
+    for end_x, end_y, step_x, step_y in RESULT["jetties"]:
+        root_x, root_y = objects.jetty_root(KINDS, end_x, end_y, step_x, step_y)
+        if not set(DECORS[root_y - 3:root_y + 4, root_x - 3:root_x + 4].ravel()) & fishing_things:
+            problems.append(f"ponton ({end_x}, {end_y}) : rien de la pêche au pied, en ({root_x}, {root_y})")
+    finds = []
+    for islet_x, islet_y in RESULT["secret_islets"]:
+        found = set(DECORS[islet_y - 4:islet_y + 5, islet_x - 4:islet_x + 5].ravel()) & set(objects.ISLET_FINDS)
+        if len(found) != 1:
+            problems.append(f"îlot ({islet_x}, {islet_y}) : trouvailles {sorted(found)}")
+        finds += sorted(found)
+    if len(finds) != len(set(finds)):
+        problems.append(f"trouvailles répétées : {finds}")
     assert not problems, problems
 
 

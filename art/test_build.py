@@ -36,8 +36,14 @@ def test_index_is_small():
     """L'index ne porte que des noms et des tailles (les images sont ailleurs, en mégaoctets). Plafond relevé de
     10 000 à 12 000 octets au lot 2 du marais (mesuré : 10 123, les 20 sols ajoutent une ligne chacun), puis à 16 000
     au lot 4 (mesuré : 13 914, les 42 plantes, arbres, légumes et ouvrages de bois ajoutent une ligne chacun), puis à
-    20 000 au lot 5 (mesuré : 16 823, les 22 pièces des remparts et des portes ajoutent une ligne chacune)."""
-    assert INDEX.stat().st_size < 20_000, INDEX.stat().st_size
+    20 000 au lot 5 (mesuré : 16 823, les 22 pièces des remparts et des portes ajoutent une ligne chacune), puis à
+    24 000 à sa finition (mesuré : 20 469 ; 19 000 avant elle, les 18 pièces des angles saillants et de l'habillage des
+    faces ajoutent une ligne de 80 octets environ chacune), puis à 40 000 au lot 6 (mesuré : 34 709 ; les 16 façades et
+    les quelque 160 meubles, sols et murs des intérieurs ajoutent une ligne chacun, D31), puis à 48 000 au lot 8
+    (mesuré : 41 783 ; 37 709 au lot 7 ; les 32 objets posés et les 18 images de la faune ajoutent une ligne chacun,
+    D33), puis à 64 000 avec ce qui bouge sur les bâtiments (mesuré : 60 765 ; les 172 images des maisons et les 8 de
+    l'étendard ajoutent une ligne chacune, D33)."""
+    assert INDEX.stat().st_size < 64_000, INDEX.stat().st_size
 
 
 def test_no_duplicate_piece_names():
@@ -63,7 +69,7 @@ MARSH_FULL_TILES = {ground: 32 if ground in MOST_SEEN else 16 for ground in (
     "marsh_mud", "marsh_cracked_mud", "marsh_bank", "marsh_reed_ground", "marsh_path", "marsh_track", "marsh_garden_soil",
     "marsh_wall_walk", "marsh_yard", "marsh_slabs", "marsh_street", "marsh_herringbone", "marsh_square", "marsh_planks",
     "marsh_willow_floor", "marsh_rampart_bank", "marsh_meadow", "marsh_meadow_flowers", "marsh_meadow_mown",
-    "marsh_pasture", "marsh_weedy_yard")}
+    "marsh_pasture", "marsh_weedy_yard", "marsh_weedy_yard_light")}
 PARITY_FRAME = 3                     # le cadre commun aux deux parités d'un plein (D20), en points
 
 
@@ -73,7 +79,7 @@ PARITY_FRAME = 3                     # le cadre commun aux deux parités d'un pl
 # mesurés sur la côte : herbe 5,8, sable 5,2, chemin 2,9, pavé de la place 10,4. Les motifs réguliers par nature
 # (dalles, rues, place, briques, planches) n'ont pas de plafond.
 ORGANIC_REPEAT_LIMIT, PIECES_REPEAT_LIMIT = 9.0, 12.0
-PIECE_GROUNDS = ("marsh_yard", "marsh_weedy_yard", "marsh_cracked_mud")
+PIECE_GROUNDS = ("marsh_yard", "marsh_weedy_yard", "marsh_weedy_yard_light", "marsh_cracked_mud")
 REGULAR_GROUNDS = ("marsh_slabs", "marsh_street", "marsh_square", "marsh_herringbone", "marsh_planks")
 # Part des points d'un bord d'humeur autorisée à différer de tous ses pleins : le relief que la toile donne au bord de
 # ce qui est peint (mesuré : 3,4 % au plus, 3 points) ; un bord dessiné en fait 30 à 80 %.
@@ -120,7 +126,7 @@ def test_moods_stay_inside_their_base():
     ceux du carreau du sol de base de mêmes coins (sinon elle bave sur le sol voisin). La relation humeur → sol de
     base est écrite une seule fois, dans la pièce Python, et l'index la porte (« humeurDe »)."""
     moods = piece_index.moods(INDEX)
-    assert len(moods) == 7, moods                        # dont le pavé herbu (tâche 36)
+    assert len(moods) == 8, moods                        # dont le pavé herbu (tâche 36) et son second rang (tâche 41)
     kinds = piece_index.grounds(INDEX)
     spills = []
     for mood, base in moods.items():
@@ -196,6 +202,29 @@ def test_weedy_yard_is_the_yard_with_grass_in_its_joints():
     assert np.mean(weedy_green) >= 0.06 and np.mean(weedy_green) >= 4 * np.mean(yard_green), (np.mean(weedy_green), np.mean(yard_green))
     assert max(weedy_green) <= 0.35, max(weedy_green)
     assert min(kept) >= 0.5, min(kept)
+
+
+def test_weedy_yard_fades_in_two_rows():
+    """D29, tâche 41 (Rodolphe : « deux rangs en dégradé ») : le second rang est une humeur plus légère du même pavé
+    (D23 : un seul pavé), aux mêmes pierres, plein pour plein ; le vert décroît du premier rang au second puis au pavé
+    net, le second en a de 35 à 65 % du premier (« la moitié de la mousse ») ; il sème moitié moins de touffes."""
+    assert piece_index.moods(INDEX).get("marsh_weedy_yard_light") == "marsh_yard"
+    kinds = piece_index.grounds(INDEX)
+    load = lambda name: np.asarray(Image.open(build.OUT / f"{name}.png").convert("RGB")).astype(int)
+    green = lambda image: (image[..., 1] > image[..., 0] + 10) & (image[..., 1] > image[..., 2] + 10)
+    shares = {"marsh_yard": [], "marsh_weedy_yard": [], "marsh_weedy_yard_light": []}
+    kept = []
+    for yard_name in piece_index.full_tile_names("marsh_yard", *kinds["marsh_yard"]):
+        suffix = yard_name[len("marsh_yard"):]
+        for ground in shares:
+            shares[ground].append(green(load(ground + suffix)).mean())
+        kept.append((load(yard_name) == load("marsh_weedy_yard_light" + suffix)).all(-1).mean())
+    yard, first, second = (float(np.mean(shares[ground])) for ground in shares)
+    assert first > second > yard and 0.35 <= second / first <= 0.65 and min(kept) >= 0.5, (yard, first, second, min(kept))
+    tileset = (INDEX.parent.parent / "tilesets" / "marsh.js").read_text(encoding="utf-8")
+    sown = {ground: float(re.search(rf'paintedTerrain\("{ground}", \{{[^\n]*?semis: \{{ p: ([0-9.]+)', tileset).group(1))
+            for ground in ("marsh_weedy_yard", "marsh_weedy_yard_light")}
+    assert sown["marsh_weedy_yard_light"] == sown["marsh_weedy_yard"] / 2, sown
 
 
 def test_weedy_yard_sows_grass_tufts():
@@ -417,10 +446,13 @@ def test_curtain_columns_meet():
     assert seams[worst] <= 2 * in_brick, (worst, round(seams[worst], 2), round(float(in_brick), 2))
 
 
-WALL_PIECES = {**{f"marsh_curtain_inner_{joints}_{draw}": (1, 5) for joints in ("00", "01", "10", "11") for draw in range(3)},
-               **{f"marsh_wall_top_{name}": (1, 1) for name in ("moat", "town", "town_n", "town_nw", "moat_corner")},
+SALIENT_ENDS = ("end_w", "turn_w", "turn_e", "end_e")      # d'ouest en est, aux deux bouts d'un front du fossé
+WALL_PIECES = {**{f"marsh_curtain_inner_{joints}_{draw}": (1, 5) for joints in ("00", "01", "10", "11") for draw in range(4)},
+               **{f"marsh_wall_top_{name}": (1, 1) for name in ("moat", "town", "town_n", "town_nw", "moat_corner",
+                                                               "moat_n", "moat_nw", "town_corner")},   # D29 : les angles saillants
                **{f"marsh_curtain_inner_{elbow}": (1, 5) for elbow in ("corner_nw", "corner_ne", "lip_e", "lip_w")},
-               "marsh_tower_redan": None, "marsh_gate_north": (2, 5)}
+               **{f"marsh_curtain_{end}": (1, 5) for end in SALIENT_ENDS},
+               "marsh_gate_north": (2, 5)}
 
 
 def wall_pieces():
@@ -429,8 +461,9 @@ def wall_pieces():
 
 
 def test_wall_pieces_exist():
-    """Lot 5, tâche 34 : le reste de l'enceinte — 12 colonnes du dedans (4 couples de joints, 3 tirages), 5 dessus de
-    mur d'une case, les 4 colonnes des coudes des redans, la tour des redans ; chaque pièce de sa taille."""
+    """Lot 5, tâche 34 : le reste de l'enceinte — 12 colonnes du dedans (4 couples de joints, 3 tirages), 8 dessus de
+    mur d'une case, les 4 colonnes des coudes des redans ; depuis D29 (une tour par coin), les 4 colonnes des bouts de
+    front aux angles saillants, et plus de tour des redans. Chaque pièce de sa taille."""
     pieces = wall_pieces()
     wrong = {name: "absente" if name not in pieces else (pieces[name].cells_w, pieces[name].cells_h)
              for name, size in WALL_PIECES.items()
@@ -443,51 +476,182 @@ def greenness(image):
     return float((image[..., 1] - (image[..., 0] + image[..., 2]) / 2).mean())
 
 
+def curtain_alpha(piece):
+    from kit.canvas import Canvas
+    canvas = Canvas(piece.cells_w, piece.cells_h)
+    piece.draw(canvas)
+    return canvas.rgba[..., 3]
+
+
+def joint_step(images):
+    """D30 : le saut de lumière d'un joint de dalles dans un dessus de mur (le plus fort d'un rang au suivant, en
+    moyenne sur les dessus donnés). Un raccord entre deux dessus tombe sur un joint et doit lui ressembler."""
+    return float(np.mean([max(np.abs(image[row] - image[row + 1]).mean() for row in range(CELL - 1)) for image in images]))
+
+
 def test_inner_curtain_foot_is_dry():
     """La colonne du dedans a son pied sur le pavé : ses 5 points du bas sont de la pierre (sans vert), quand le pied de
-    la courtine du fossé porte ses algues (vert). Son dessus est retourné : la couvertine (pierre) au nord, la lèvre
-    d'herbe (verte) au sud, au-dessus de la face."""
+    la courtine du fossé porte ses algues (vert). Son dessus est retourné (D30) : le parapet crénelé au nord, où l'on
+    voit à travers les créneaux (points vides entre deux merlons pleins), et le muret de la ville au sud, au-dessus de
+    la face, plus clair que les dalles ; plus d'herbe sur aucun dessus. Mesuré : merlon plein, créneau vide sur les
+    12 rangs du haut ; muret 189 contre 112 sur les dalles ; vert moyen du dessus -4,6 et -7,3."""
     from pieces.marsh_ramparts import TOP
+    from pieces.marsh_wall_walk import MERLON_RISE
     pieces = wall_pieces()
     inner, outer = curtain_light(pieces["marsh_curtain_inner_00_0"]), curtain_light(pieces["marsh_curtain_00_0"])
+    alpha = curtain_alpha(pieces["marsh_curtain_inner_00_0"])
     measures = {"pied du dedans": greenness(inner[-5:]), "pied du fossé": greenness(outer[-5:]),
-                "nord du dessus": greenness(inner[1:8]), "sud du dessus": greenness(inner[TOP - 6:TOP])}
+                "dessus du dedans": greenness(inner[:TOP]), "dessus du fossé": greenness(outer[:TOP])}
     assert measures["pied du dedans"] < 0 < measures["pied du fossé"], measures
-    assert measures["nord du dessus"] < 0 < measures["sud du dessus"], measures
+    assert max(measures["dessus du dedans"], measures["dessus du fossé"]) < 0, measures
+    crenel = np.concatenate([alpha[:MERLON_RISE, :4], alpha[:MERLON_RISE, -4:]], axis=1)
+    assert crenel.max() == 0 and alpha[:MERLON_RISE, 9:23].min() > 0, (int(crenel.max()), int(alpha[:MERLON_RISE, 9:23].min()))
+    rows = lambda first, last: [float(inner[row].mean()) for row in range(first, last)]
+    parados, slabs = max(rows(TOP - 14, TOP - 2)), float(np.median(rows(TOP // 2 - 6, TOP // 2 + 6)))
+    assert parados > slabs + 40, (round(parados), round(slabs))
+
+
+def test_inner_face_has_its_repair():
+    """Le cahier (« au moins 16 carreaux pour chaque face droite ») : la face vue de la ville a 4 tirages par couple de
+    joints, comme celle du fossé (relecture du lot 5 : elle en avait 3, sans fente de tir ni anneau d'amarrage). Le
+    quatrième est un rapiéçage, les « briques plus claires des réparations » : par rapport au tirage nu, des points
+    plus clairs seulement, au moins 60, sur des rangs de briques entiers (du bas d'un rang au haut d'un autre), loin
+    des joints de la colonne (DETAIL_SPAN, à une demi-brique près)."""
+    from pieces.marsh_ramparts import COURSE, DETAIL_SPAN, TOP
+    from pieces.marsh_walls import SOCLE_TOP
+    pieces = wall_pieces()
+    problems = {}
+    for joints in ("00", "01", "10", "11"):
+        plain = curtain_light(pieces[f"marsh_curtain_inner_{joints}_0"])[TOP:]
+        repaired = curtain_light(pieces[f"marsh_curtain_inner_{joints}_3"])[TOP:]
+        changed = np.nonzero((plain != repaired).any(axis=2))
+        ups = plain.shape[0] - 1 - changed[0]
+        darker = int((repaired.sum(axis=2) < plain.sum(axis=2)).sum())
+        if (len(ups) < 60 or darker or (ups.min() - SOCLE_TOP) % COURSE or (ups.max() + 1 - SOCLE_TOP) % COURSE
+                or changed[1].min() < DETAIL_SPAN[0] - 4 or changed[1].max() > DETAIL_SPAN[1] + 4):
+            problems[joints] = {"points": len(ups), "plus sombres": darker, "rangs": (int(ups.min()), int(ups.max())) if len(ups) else None,
+                                "colonnes": (int(changed[1].min()), int(changed[1].max())) if len(ups) else None}
+    assert not problems, problems
 
 
 def test_elbow_columns_turn_the_walkway():
-    """Au coude d'un redan, le dessus de la colonne continue le chemin de ronde du mur qui arrive du nord : la colonne
-    du côté du fossé ne garde la couvertine (sans vert) qu'à son coin du fossé, l'herbe à côté ; celle du côté de la
-    ville n'en a pas, et porte le cerne de la ville (sombre) sur ce côté. La colonne ordinaire a la couvertine sur tout
-    son bord nord. Leur face est celle de la colonne ordinaire aux joints de matière 0, au raccord près."""
+    """Au coude d'un redan, le dessus de la colonne continue le chemin de ronde du mur qui arrive du nord (D30) : la
+    colonne du côté du fossé ne garde le merlon qu'à son coin du fossé, les dalles à côté, là où la colonne ordinaire a
+    son merlon sur tout son bord nord ; celle du côté de la ville porte le muret de la ville sur ce côté, plus clair que
+    les dalles de la colonne ordinaire au même endroit. Leur face est celle de la colonne ordinaire aux joints de
+    matière 0, au raccord près. Mesuré : merlon 155 à 159, dalles 117 à 131 ; muret 163, dalles 121 à 125."""
     from pieces.marsh_ramparts import TOP
     pieces = wall_pieces()
     image = {name: curtain_light(pieces[f"marsh_curtain_inner_{name}"]) for name in
              ("00_0", "corner_nw", "corner_ne", "lip_e", "lip_w")}
-    north = lambda name, x0, x1: greenness(image[name][1:10, x0:x1])
-    measures = {"ordinaire, nord": north("00_0", 13, 20), "coin nord-ouest, son coin": north("corner_nw", 1, 10),
-                "coin nord-ouest, à côté": north("corner_nw", 13, 20), "coin nord-est, son coin": north("corner_ne", 22, 31),
-                "coin nord-est, à côté": north("corner_ne", 12, 19), "lèvre est, nord": north("lip_e", 12, 22),
-                "lèvre ouest, nord": north("lip_w", 10, 20)}
-    assert max(measures["ordinaire, nord"], measures["coin nord-ouest, son coin"], measures["coin nord-est, son coin"]) < 20, measures
-    assert min(measures["coin nord-ouest, à côté"], measures["coin nord-est, à côté"], measures["lèvre est, nord"],
-               measures["lèvre ouest, nord"]) > 60, measures
-    edge = lambda name, x: float(image[name][2:TOP - 8, x].mean())
-    rims = {"lèvre est": edge("lip_e", CELL - 1) / edge("lip_e", CELL - 8), "lèvre ouest": edge("lip_w", 0) / edge("lip_w", 7),
-            "ordinaire": edge("00_0", CELL - 1) / edge("00_0", CELL - 8)}
-    assert max(rims["lèvre est"], rims["lèvre ouest"]) < 0.85 < rims["ordinaire"], rims       # mesuré : 0,72 et 1,03
+    north = lambda name, x0, x1: float(image[name][1:10, x0:x1].mean())
+    merlons = {"ordinaire, nord": north("00_0", 13, 20), "coin nord-ouest, son coin": north("corner_nw", 1, 10),
+               "coin nord-est, son coin": north("corner_ne", 22, 31)}
+    slabs = {"coin nord-ouest, à côté": north("corner_nw", 13, 20), "coin nord-est, à côté": north("corner_ne", 12, 19)}
+    assert min(merlons.values()) > max(slabs.values()) + 15, (merlons, slabs)
+    side = lambda name, x0, x1: float(image[name][2:TOP - 8, x0:x1].mean())
+    rims = {"lèvre est": side("lip_e", CELL - 8, CELL - 3) - side("00_0", CELL - 8, CELL - 3),
+            "lèvre ouest": side("lip_w", 2, 7) - side("00_0", 2, 7)}
+    assert min(rims.values()) > 25, rims
+    assert max(greenness(picture[:TOP]) for picture in image.values()) < 0, {name: greenness(picture[:TOP]) for name, picture in image.items()}
     faces = {name: float(np.abs(image[name][TOP:] - image["00_0"][TOP:]).mean()) for name in image if name != "00_0"}
     assert max(faces.values()) < 2, faces
+
+
+def test_salient_ends_turn_the_walkway():
+    """D29 : un angle saillant sans tour. Le front du fossé y finit par deux colonnes dont le dessus tourne le chemin de
+    ronde vers le mur qui monte au nord. Celle du bout (end) porte le parapet du fossé (pierre, plus clair) sur son bord
+    du fossé, où la colonne ordinaire a ses dalles (D30 ; mesuré : 146 contre 129) ; ses pierres d'angle, claires et sans la couleur de la brique,
+    marquent l'arête de sa face. Le reste des faces est celui de la colonne ordinaire aux joints 0. Les dessus se
+    raccordent à leurs voisins : au nord, aux dessus du mur qui arrive (fossé et ville, retournés à l'est) ; entre eux ;
+    à la colonne ordinaire. Un raccord tombe sur un joint de dalles (D30) : son écart reste sous une fois et demie le
+    saut d'un joint à l'intérieur d'un dessus."""
+    from pieces.marsh_ramparts import PLINTH_TOP, STRING_LOW, TOP
+    pieces = wall_pieces()
+    ends = {name: curtain_light(pieces[f"marsh_curtain_{name}"]) for name in SALIENT_ENDS}
+    plain = curtain_light(rampart_pieces()["marsh_curtain_00_0"])
+    rims = {"bout ouest, bord ouest": float(ends["end_w"][10:TOP - 14, 1:8].mean()),
+            "bout est, bord est": float(ends["end_e"][10:TOP - 14, -8:-1].mean()),
+            "ordinaire, bord ouest": float(plain[10:TOP - 14, 1:8].mean())}
+    assert min(rims["bout ouest, bord ouest"], rims["bout est, bord est"]) > rims["ordinaire, bord ouest"] + 10, rims
+    height = plain.shape[0]
+    bricks = slice(height - STRING_LOW, height - PLINTH_TOP)
+    colour = lambda image, columns: float((image[bricks, columns].max(axis=2) - image[bricks, columns].min(axis=2)).mean())
+    quoins = {"bout ouest": colour(ends["end_w"], slice(0, 5)), "bout est": colour(ends["end_e"], slice(-5, None)),
+              "brique": colour(plain, slice(0, 5))}
+    assert max(quoins["bout ouest"], quoins["bout est"]) < 0.6 * quoins["brique"], quoins
+    light = {"bout ouest": float(ends["end_w"][bricks, :5].mean()), "bout est": float(ends["end_e"][bricks, -5:].mean()),
+             "brique": float(plain[bricks, :5].mean())}
+    assert min(light["bout ouest"], light["bout est"]) > light["brique"] + 8, light
+    faces = {"coude ouest": np.abs(ends["turn_w"][TOP:] - plain[TOP:]).mean(),
+             "coude est": np.abs(ends["turn_e"][TOP:] - plain[TOP:]).mean(),
+             "bout ouest, loin de l'arête": np.abs(ends["end_w"][TOP:, 14:] - plain[TOP:, 14:]).mean(),
+             "bout est, loin de l'arête": np.abs(ends["end_e"][TOP:, :-14] - plain[TOP:, :-14]).mean()}
+    assert max(faces.values()) < 2, faces
+    tops = {name: curtain_light(pieces[f"marsh_wall_top_{name}"]) for name in ("moat", "town")}
+    inside = joint_step(tops.values())
+    top = {name: image[:TOP] for name, image in ends.items()}
+    seams = {"bout ouest | dessus du fossé": np.abs(top["end_w"][0] - tops["moat"][-1]).mean(),
+             "coude ouest | dessus de la ville": np.abs(top["turn_w"][0] - tops["town"][:, ::-1][-1]).mean(),
+             "coude est | dessus de la ville": np.abs(top["turn_e"][0] - tops["town"][-1]).mean(),
+             "bout est | dessus du fossé": np.abs(top["end_e"][0] - tops["moat"][:, ::-1][-1]).mean(),
+             "bout | coude, ouest": np.abs(top["end_w"][:, -1] - top["turn_w"][:, 0]).mean(),
+             "coude ouest | ordinaire": np.abs(top["turn_w"][:, -1] - plain[:TOP, 0]).mean(),
+             "ordinaire | coude est": np.abs(plain[:TOP, -1] - top["turn_e"][:, 0]).mean(),
+             "coude | bout, est": np.abs(top["turn_e"][:, -1] - top["end_e"][:, 0]).mean()}
+    worst = max(seams, key=seams.get)
+    assert seams[worst] <= 1.5 * inside, ({name: round(float(value), 2) for name, value in seams.items()}, round(float(inside), 2))
+
+
+def test_salient_corner_tops_meet():
+    """D29 : au coin nord d'un angle saillant sans tour, les dessus se raccordent à leurs voisins comme le long d'un mur.
+    Coin nord-ouest, relevé sur le plan (73-74, 76-78) : le coin (moat_nw, à l'endroit) sur le dessus du fossé ; sa
+    voisine du rang nord (moat_n) et celle du rang suivant (town_corner), retournées comme le côté ville du mur de
+    l'ouest (town_e), entre le coin et la face du dedans du mur du nord (la colonne du dedans, ses deux cases). Le coin
+    nord-est en est le miroir. Entre dessus de mur, un raccord tombe sur un joint de dalles (D30) : son écart reste sous
+    une fois et demie le saut d'un joint à l'intérieur d'un dessus. Contre le dessus de la colonne du dedans, peint autrement (retourné du nord au sud, son propre
+    bruit), le raccord n'est pas meilleur aux coudes des redans depuis la tâche 34 (mesuré : 14,1 et 13,7) : il n'y est
+    pas pire qu'eux, à un quart près. Un dessus retourné à tort y donnait 29 à 49."""
+    from pieces.marsh_ramparts import TOP
+    pieces = wall_pieces()
+    tops = {name: curtain_light(pieces[f"marsh_wall_top_{name}"]) for name in ("moat", "town", "moat_nw", "moat_n", "town_corner")}
+    inner = curtain_light(pieces["marsh_curtain_inner_00_0"])[:TOP]
+    flip = lambda name: tops[name][:, ::-1]
+    inside = joint_step([tops["moat"], tops["town"]])
+    west = {"coin | fossé, au sud": (tops["moat_nw"][-1], tops["moat"][0]),
+            "rang nord | rang suivant": (flip("moat_n")[-1], flip("town_corner")[0]),
+            "rang suivant | ville, au sud": (flip("town_corner")[-1], flip("town")[0]),
+            "coin | rang nord": (tops["moat_nw"][:, -1], flip("moat_n")[:, 0]),
+            "fossé | rang suivant": (tops["moat"][:, -1], flip("town_corner")[:, 0]),
+            "rang nord | colonne du dedans": (flip("moat_n")[:, -1], inner[:CELL, 0]),
+            "rang suivant | colonne du dedans": (flip("town_corner")[:, -1], inner[CELL:, 0])}
+    east = {"coin | fossé, au sud": (flip("moat_nw")[-1], flip("moat")[0]),
+            "rang nord | rang suivant": (tops["moat_n"][-1], tops["town_corner"][0]),
+            "rang suivant | ville, au sud": (tops["town_corner"][-1], tops["town"][0]),
+            "rang nord | coin": (tops["moat_n"][:, -1], flip("moat_nw")[:, 0]),
+            "rang suivant | fossé": (tops["town_corner"][:, -1], flip("moat")[:, 0]),
+            "colonne du dedans | rang nord": (inner[:CELL, -1], tops["moat_n"][:, 0]),
+            "colonne du dedans | rang suivant": (inner[CELL:, -1], tops["town_corner"][:, 0])}
+    seams = {f"{corner} : {name}": round(float(np.abs(one - other).mean()), 2)
+             for corner, pairs in (("ouest", west), ("est", east)) for name, (one, other) in pairs.items()}
+    against = {name: value for name, value in seams.items() if "colonne" in name}
+    between = {name: value for name, value in seams.items() if name not in against}
+    assert max(between.values()) <= 1.5 * inside, (between, round(float(inside), 2))
+    elbows = {name: curtain_light(pieces[f"marsh_curtain_inner_{name}"])[:TOP] for name in ("10_0", "01_0", "corner_nw", "corner_ne")}
+    elbow = max(np.abs(elbows["10_0"][:, -1] - elbows["corner_nw"][:, 0]).mean(),
+                np.abs(elbows["corner_ne"][:, -1] - elbows["01_0"][:, 0]).mean())
+    assert max(against.values()) <= 1.25 * elbow, (against, round(float(elbow), 2))
 
 
 def test_north_gate_opens_an_arch_on_its_passage():
     """Tâche 35 : la porte du nord vue de la ville, sur les 2 cases de son passage et 5 de haut, ancrée au milieu de son
     pied comme une colonne du dedans. Son arche est vide jusqu'à 1,6 case au-dessus du pied, au milieu : le sol du
     passage, sous l'ombre de sa voûte, et le héros qui la passe s'y voient. Ses piédroits sont pleins, la face aussi
-    au-dessus de la clé ; son dessus est plein, la couvertine au nord (sans vert), l'herbe de la lèvre au sud."""
+    au-dessus de la clé ; son dessus est plein sous les merlons (D30) — on ne voit à travers qu'entre deux merlons,
+    sur leurs 12 rangs du haut — sans herbe, le muret de la ville au sud plus clair que les dalles."""
     from kit.canvas import Canvas
     from pieces.marsh_ramparts import TOP
+    from pieces.marsh_wall_walk import MERLON_RISE
     piece = wall_pieces()["marsh_gate_north"]
     assert (piece.anchor_x, piece.anchor_y) == (1, 5), (piece.anchor_x, piece.anchor_y)
     canvas = Canvas(piece.cells_w, piece.cells_h)
@@ -496,36 +660,251 @@ def test_north_gate_opens_an_arch_on_its_passage():
     foot, middle = canvas.height_px, canvas.width_px // 2
     parts = {"arche": alpha[foot - round(1.6 * CELL):foot, middle - 8:middle + 8],
              "piédroits": np.concatenate([alpha[foot - CELL:foot - 1, 1:5], alpha[foot - CELL:foot - 1, -5:-1]]),
-             "sur la clé": alpha[TOP + 1:TOP + 6, middle - 8:middle + 8], "dessus": alpha[:TOP]}
+             "sur la clé": alpha[TOP + 1:TOP + 6, middle - 8:middle + 8], "dessus": alpha[MERLON_RISE:TOP]}
     assert parts["arche"].max() == 0 and parts["piédroits"].min() > 0 and parts["sur la clé"].min() > 0, \
         {name: (int(part.min()), int(part.max())) for name, part in parts.items()}
     assert (parts["dessus"] > 0).mean() > 0.97, float((parts["dessus"] > 0).mean())
-    measures = {"couvertine": greenness(light[1:8, 6:-6]), "lèvre": greenness(light[TOP - 7:TOP - 2, 6:-6])}
-    assert measures["couvertine"] < 20 < 60 < measures["lèvre"], measures
+    rows = [float(light[row, 6:-6].mean()) for row in range(TOP)]
+    measures = {"vert du dessus": greenness(light[:TOP, 6:-6]), "muret": max(rows[TOP - 14:TOP - 2]),
+                "dalles": float(np.median(rows[TOP // 2 - 6:TOP // 2 + 6]))}
+    assert measures["vert du dessus"] < 0 and measures["muret"] > measures["dalles"] + 25, measures
+
+
+def test_tower_door_fits_above_walkway():
+    """D29, tâche 38 (choix de Rodolphe : rehausser toutes les tours) : le fût monte au-dessus du chemin de ronde
+    (relevé de WALL_FACE_CELLS, 3 cases) d'assez pour qu'une porte y laisse passer le héros — sa hauteur peinte,
+    mesurée sur son image (50 points), et 8 points de linteau. C'est la porte du lot 6 ; à 4 cases, il restait 32
+    points."""
+    from kit.canvas import Canvas
+    from pieces import characters
+    from pieces.marsh_ramparts import TOWER_BODY_CELLS, WALL_FACE_CELLS
+    hero = next(piece for piece in characters.PIECES if piece.name == "heros_s_idle0")
+    canvas = Canvas(hero.cells_w, hero.cells_h)
+    hero.draw(canvas)
+    tall = hero.anchor_y * CELL - np.nonzero((canvas.rgba[..., 3] > 0).any(axis=1))[0].min()
+    above = (TOWER_BODY_CELLS - WALL_FACE_CELLS) * CELL
+    assert above >= tall + 8, (above, round(float(tall), 1))
+
+
+IVY_SHEETS = {f"marsh_wall_ivy_{width}_{draw}": width for width in (1, 2, 3) for draw in range(2)}
+CRACKS = {f"marsh_wall_crack_{face}_{draw}": face for face in ("outer", "inner") for draw in range(3)}
+
+
+def dressing_images():
+    """Les pièces d'habillage des faces (D29, tâche 40) peintes : nom → RGBA."""
+    from kit.canvas import Canvas
+    from pieces import marsh_wall_dressing
+    images = {}
+    for piece in marsh_wall_dressing.PIECES:
+        canvas = Canvas(piece.cells_w, piece.cells_h)
+        piece.draw(canvas)
+        images[piece.name] = (piece, canvas.rgba)
+    return images
+
+
+def test_wall_dressing_pieces_exist():
+    """D29, tâche 40 : des nappes de lierre de 1, 2 et 3 colonnes (2 tirages chacune) et des fissures (3 dessins pour
+    la face du fossé, 3 pour celle de la ville, dont les rangs de briques ne sont pas calés pareil) ; chaque pièce de la
+    hauteur d'une colonne (le pied au pied de la face), de la largeur de ses colonnes, son pied au milieu de la
+    première, et peinte."""
+    from pieces.marsh_ramparts import COLUMN_CELLS
+    images = dressing_images()
+    expected = {**IVY_SHEETS, **{name: 1 for name in CRACKS}}
+    wrong = {name: "absente" if name not in images else
+             (images[name][0].cells_w, images[name][0].cells_h, images[name][0].anchor_x, images[name][0].anchor_y,
+              int((images[name][1][..., 3] > 0).sum()))
+             for name, width in expected.items()
+             if name not in images or (images[name][0].cells_w, images[name][0].cells_h) != (width, COLUMN_CELLS)
+             or (images[name][0].anchor_x, images[name][0].anchor_y) != (0.5, COLUMN_CELLS)
+             or (images[name][1][..., 3] > 0).sum() < 40}
+    assert not wrong and set(images) == set(expected), (wrong, sorted(set(images) ^ set(expected)))
+
+
+def test_ivy_crosses_column_seams():
+    """D29, tâche 40 : une nappe de lierre de 2 ou 3 colonnes est d'un seul tenant : à chaque joint de deux colonnes,
+    au moins 8 rangs de points sont opaques des deux côtés du joint (la dernière colonne de points de l'une, la première
+    de l'autre). Une nappe ne déborde pas sur le dessus du mur au-delà de la couvertine (COPING)."""
+    from pieces.marsh_ramparts import COPING
+    images = dressing_images()
+    wrong = {}
+    for name, width in IVY_SHEETS.items():
+        rgba = images[name][1]
+        opaque = rgba[..., 3] > 0
+        for seam in range(1, width):
+            both = int((opaque[:, seam * CELL - 1] & opaque[:, seam * CELL]).sum())
+            if both < 8:
+                wrong[f"{name} joint {seam}"] = both
+        if opaque[:COPING - 2].any():
+            wrong[f"{name} au-dessus de la couvertine"] = int(opaque[:COPING - 2].sum())
+    assert not wrong, wrong
+
+
+def test_cracks_follow_the_joints():
+    """D29, tâche 40 : une fissure suit les joints de la brique de sa face — l'appareil de la courtine du fossé (calé
+    sur PLINTH_TOP) ou celui de la face de la ville (calé sur SOCLE_TOP) : 85 % au moins de ses points sombres tombent
+    sur un joint, et elle en couvre 24 points au moins, sur 3 rangs de briques au moins."""
+    from kit.canvas import Canvas
+    from pieces.marsh_ramparts import COURSE, PLINTH_TOP, brick_bond
+    from pieces.marsh_walls import SOCLE_TOP
+    images = dressing_images()
+    wrong = {}
+    for name, face in CRACKS.items():
+        piece, rgba = images[name]
+        canvas = Canvas(piece.cells_w, piece.cells_h)
+        up = canvas.height_px - 1 - canvas.ys
+        _, _, _, bed, head, _, _ = brick_bond(canvas, up, 0, 0, PLINTH_TOP if face == "outer" else SOCLE_TOP)
+        dark = (rgba[..., 3] > 128) & (rgba[..., :3].astype(float).mean(axis=2) < 70)
+        on_joints = float((dark & (bed | head)).sum() / max(1, dark.sum()))
+        courses = len(np.unique(np.floor(up[dark] / COURSE)))
+        if on_joints < 0.85 or dark.sum() < 24 or courses < 3:
+            wrong[name] = {"sur les joints": round(on_joints, 2), "points": int(dark.sum()), "rangs": courses}
+    assert not wrong, wrong
+
+
+def tower_image(name):
+    from kit.canvas import Canvas
+    piece = rampart_pieces()[name]
+    canvas = Canvas(piece.cells_w, piece.cells_h)
+    piece.draw(canvas)
+    return canvas.rgba
+
+
+def test_towers_have_machicolations():
+    """D29, tâche 38 : en haut du fût, une couronne en saillie de 4 points sur des consoles, des jours sombres entre
+    elles — sous le parapet crénelé d'une tour d'angle, sous le débord de la poivrière d'une tour de porte. L'image de
+    la tour d'angle est plus large de 6 points au moins au rang de la couronne qu'au milieu du fût (la poivrière, elle,
+    déborde déjà). Sous la couronne, sur le devant de chaque tour, le quart le plus sombre des points (les jours) est
+    plus sombre que la moitié du quart le plus clair (les consoles)."""
+    from pieces.marsh_ramparts import CORNER_TOWER_RADIUS, GATE_ROOF_CELLS, GATE_TOWER_RADIUS, TOWER_BODY_CELLS, tower_frame
+    body = TOWER_BODY_CELLS * CELL
+    image = tower_image("marsh_tower_corner")
+    _, _, (centre_x, centre_y), _ = tower_frame(CORNER_TOWER_RADIUS, 0)
+    alpha = image[..., 3] > 0
+    extent = lambda row: int(np.ptp(np.nonzero(alpha[round(row)])[0]))
+    widths = {"couronne": extent(centre_y - body + 6), "fût": extent(centre_y - body + 48)}
+    assert widths["couronne"] >= widths["fût"] + 6, widths
+    from pieces.marsh_ramparts import CONSOLE_DROP, MACHICOLATION_BAND
+    contrast = {}
+    for name, radius_cells, roof_cells in (("marsh_tower_corner", CORNER_TOWER_RADIUS, 0),
+                                           ("marsh_tower_gate", GATE_TOWER_RADIUS, GATE_ROOF_CELLS)):
+        light = tower_image(name)[..., :3].astype(float).mean(axis=2)
+        _, _, (centre_x, centre_y), _ = tower_frame(radius_cells, roof_cells)
+        radius = radius_cells * CELL
+        # Le devant de la tour, sous le bandeau de la couronne (vu 4 points plus bas que le fût : sa saillie), au milieu
+        # (au quart du rayon de part et d'autre, le fût n'y recule que de 3 points).
+        rows = slice(round(centre_y + radius - body + MACHICOLATION_BAND + 5),
+                     round(centre_y + radius - body + MACHICOLATION_BAND + CONSOLE_DROP - 1))
+        band = np.sort(light[rows, round(centre_x - radius / 4):round(centre_x + radius / 4)].ravel())
+        quarter = len(band) // 4
+        contrast[name] = round(float(band[:quarter].mean() / band[-quarter:].mean()), 2)
+    assert max(contrast.values()) < 0.5, contrast
+
+
+def foot_band(image, feet):
+    """Le bord de la bande sale de chaque colonne de points (`feet` : x → rang de son pied), en points au-dessus du
+    pied : le premier point, en montant, plus clair que les 8 dixièmes de la brique (sa médiane de 30 à 60 points
+    au-dessus du pied). Rend les bords, le vert moyen sous eux et celui de la brique."""
+    light = image.mean(axis=2)
+    green = image[..., 1] - (image[..., 0] + image[..., 2]) / 2
+    edges, band, brick = [], [], []
+    for x, foot in feet.items():
+        rising = light[foot::-1, x]
+        edge = next((up for up, value in enumerate(rising[:40]) if value >= 0.8 * np.median(rising[30:60])), 40)
+        edges.append(edge)
+        band.append(green[foot - edge + 1:foot + 1, x].mean() if edge else 0.0)
+        brick.append(green[foot - 59:foot - 29, x].mean())
+    return np.array(edges), float(np.mean(band)), float(np.mean(brick))
+
+
+def test_wet_foot_is_dirty():
+    """D29, tâche 39 (« un mur qui touche l'eau est toujours un peu sale ») : au pied d'une colonne du fossé et d'une
+    tour, la vase et les algues montent sur le cordon de pierre jusqu'à un bord irrégulier (foot_band). Mesuré avant
+    (courtine 00_0) : le bord à 5 points partout, 8 aux joints du cordon — le cordon, clair, au ras de l'eau. Exigé, sur
+    les courtines nues (les quatre couples de joints) et sur le devant des deux tours : la moitié des colonnes de points
+    au moins à 8 points ; 3 points au moins entre le dixième le plus bas et le dixième le plus haut des bords ; sous le
+    bord, la bande plus verte que la brique. Les faces au pied sec ne changent pas (test_inner_curtain_foot_is_dry)."""
+    from pieces.marsh_ramparts import CORNER_TOWER_RADIUS, GATE_ROOF_CELLS, GATE_TOWER_RADIUS, tower_frame
+    pieces = rampart_pieces()
+    images = {}
+    for joints in ("00", "01", "10", "11"):
+        image = curtain_light(pieces[f"marsh_curtain_{joints}_0"])
+        images[f"courtine {joints}"] = (image, {x: image.shape[0] - 1 for x in range(CELL)})
+    for name, radius_cells, roof_cells in (("marsh_tower_corner", CORNER_TOWER_RADIUS, 0),
+                                           ("marsh_tower_gate", GATE_TOWER_RADIUS, GATE_ROOF_CELLS)):
+        rgba = tower_image(name)
+        _, _, (centre_x, _), _ = tower_frame(radius_cells, roof_cells)
+        quarter = radius_cells * CELL / 4
+        columns = range(round(centre_x - quarter), round(centre_x + quarter))
+        images[name] = (rgba[..., :3].astype(float), {x: int(np.nonzero(rgba[:, x, 3])[0].max()) for x in columns})
+    measures = {}
+    for name, (image, feet) in images.items():
+        edges, band, brick = foot_band(image, feet)
+        measures[name] = {"bord médian": float(np.median(edges)),
+                          "écart des bords": float(np.percentile(edges, 90) - np.percentile(edges, 10)),
+                          "vert de la bande": round(band, 1), "vert de la brique": round(brick, 1)}
+    wrong = {name: values for name, values in measures.items()
+             if values["bord médian"] < 8 or values["écart des bords"] < 3 or values["vert de la bande"] <= values["vert de la brique"]}
+    assert not wrong, wrong
+
+
+def test_dry_tower_foot_is_clean():
+    """Relecture du lot 5 (le plan, tâche 39 : « le pied d'une tour dans l'eau » ; « les faces au pied sec ne changent
+    pas ») : les deux tours de la porte du nord ont le pied sur le pavé de la ville, et portaient la vase du fossé. Leur
+    dessin, marsh_tower_gate_dry, n'a ni vase ni algues : sur le devant, ses 5 points du bas sont sans vert quand ceux de
+    marsh_tower_gate en portent, et son bord sale (foot_band) reste sous 8 points en médiane ; à 24 points au-dessus du
+    pied, les deux dessins sont les mêmes (même fissure, même lierre)."""
+    from pieces.marsh_ramparts import GATE_ROOF_CELLS, GATE_TOWER_RADIUS, tower_frame
+    _, _, (centre_x, _), _ = tower_frame(GATE_TOWER_RADIUS, GATE_ROOF_CELLS)
+    quarter = GATE_TOWER_RADIUS * CELL / 4
+    front = range(round(centre_x - quarter), round(centre_x + quarter))
+    images = {name: tower_image(name) for name in ("marsh_tower_gate", "marsh_tower_gate_dry")}
+    measures = {}
+    for name, rgba in images.items():
+        image = rgba[..., :3].astype(float)
+        feet = {x: int(np.nonzero(rgba[:, x, 3])[0].max()) for x in front}
+        edges, _, _ = foot_band(image, feet)
+        measures[name] = {"vert du pied": round(greenness(np.array([image[feet[x] - 4:feet[x] + 1, x] for x in front])), 1),
+                          "bord médian": float(np.median(edges))}
+    wet, dry = images.values()
+    opaque = [x for x in range(wet.shape[1]) if wet[:, x, 3].any()]
+    measures["points différents à 24 points du pied"] = sum(
+        int((wet[:int(np.nonzero(wet[:, x, 3])[0].max()) - 24, x] != dry[:int(np.nonzero(wet[:, x, 3])[0].max()) - 24, x]).any(axis=1).sum())
+        for x in opaque)
+    assert measures["marsh_tower_gate_dry"]["vert du pied"] < 0 < measures["marsh_tower_gate"]["vert du pied"], measures
+    assert measures["marsh_tower_gate_dry"]["bord médian"] < 8 and measures["points différents à 24 points du pied"] == 0, measures
 
 
 def test_wall_tops_put_the_coping_on_the_moat():
-    """Le dessus du côté du fossé porte la couvertine de pierre sur son bord ouest (sans vert), l'herbe juste après ;
-    celui du côté ville, la lèvre d'herbe sur son bord ouest. Mesuré au lot 5 : 0,6 sur la couvertine, plus de 100
-    sur l'herbe et la lèvre."""
+    """D30 : le dessus du côté du fossé porte le parapet de pierre (appui et merlons) sur son bord ouest, plus clair que
+    les dalles juste après ; celui du côté ville, le muret de la ville sur son bord ouest, plus clair que ses dalles.
+    Ni herbe ni terre : vert moyen négatif. Mesuré : parapet 141 à 171, muret 161 à 183, dalles 104 à 135."""
     pieces = wall_pieces()
     moat, town = curtain_light(pieces["marsh_wall_top_moat"]), curtain_light(pieces["marsh_wall_top_town"])
-    measures = {"couvertine": greenness(moat[:, 1:10]), "herbe": greenness(moat[:, 13:19]), "lèvre": greenness(town[:, 1:5])}
-    assert measures["couvertine"] < 20 < 60 < min(measures["herbe"], measures["lèvre"]), measures
+    measures = {"parapet": float(moat[:, 2:10].mean()), "dalles du fossé": float(moat[:, 13:19].mean()),
+                "muret": float(town[:, 1:5].mean()), "dalles de la ville": float(town[:, 8:19].mean())}
+    assert measures["parapet"] > measures["dalles du fossé"] + 25 and measures["muret"] > measures["dalles de la ville"] + 25, measures
+    assert max(greenness(moat), greenness(town)) < 0, (greenness(moat), greenness(town))
 
 
 def test_wall_tops_run_along_the_wall():
     """Une file de dessus de mur se raccorde : d'une case à la suivante du nord au sud (le bas d'un dessus contre le
     haut du suivant), et d'un côté du mur à l'autre (le dessus du fossé contre le miroir de celui de la ville, à
-    l'ouest ; l'inverse à l'est). L'écart au raccord reste du même ordre qu'entre deux rangs voisins d'un même dessus."""
+    l'ouest ; l'inverse à l'est). Un raccord tombe sur un joint de dalles (D30) : son écart reste sous une fois et demie
+    le saut d'un joint à l'intérieur d'un dessus. Le parapet et le muret, qui n'ont pas de joint, filent d'une case à
+    l'autre : leur écart au raccord nord-sud ne dépasse pas le plus fort saut d'un de leurs rangs au suivant (une
+    tache de lichen y saute aussi ; mesuré : 0,8 et 10,5)."""
     pieces = wall_pieces()
     images = {name: curtain_light(pieces[f"marsh_wall_top_{name}"]) for name in ("moat", "town")}
-    inside = np.mean([np.abs(image[row] - image[row + 1]).mean() for image in images.values() for row in range(CELL - 1)])
+    inside = joint_step(images.values())
     seams = {f"{name} nord-sud": float(np.abs(image[-1] - image[0]).mean()) for name, image in images.items()}
     seams["ouest : fossé | ville"] = float(np.abs(images["moat"][:, -1] - images["town"][:, ::-1][:, 0]).mean())
     seams["est : ville | fossé"] = float(np.abs(images["town"][:, -1] - images["moat"][:, ::-1][:, 0]).mean())
     worst = max(seams, key=seams.get)
-    assert seams[worst] <= 2 * inside, (worst, round(seams[worst], 2), round(float(inside), 2))
+    assert seams[worst] <= 1.5 * inside, (worst, round(seams[worst], 2), round(float(inside), 2))
+    bands = {"parapet": images["moat"][:, :12], "muret": images["town"][:, :6]}
+    runs = {name: (float(np.abs(band[-1] - band[0]).mean()), max(float(np.abs(band[row] - band[row + 1]).mean()) for row in range(CELL - 1)))
+            for name, band in bands.items()}
+    assert all(seam <= step for seam, step in runs.values()), runs
 
 
 def test_marsh_grounds_have_their_full_tiles():
@@ -781,7 +1160,7 @@ def test_names_follow_d7():
 # Les fichiers du moteur qui suivent D7 : le moteur d'avant D7 en a encore des centaines (pose.js, monde.js…) ; un
 # fichier neuf entre dans cette liste et n'en sort plus (un cliquet : la dette ne grossit pas).
 # Les contrôles neufs du lot 4 du marais y entrent (relecture du lot 4 : `b` dans check_works.js).
-D7_CLEAN_JS = ("src/app/ambiance.js", "outils/check_works.js", "outils/check_leaf_underside.js")
+D7_CLEAN_JS = ("src/app/ambiance.js", "src/app/faune.js", "outils/check_works.js", "outils/check_leaf_underside.js")
 
 
 def single_letter_js_names(text):

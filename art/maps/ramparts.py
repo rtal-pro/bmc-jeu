@@ -28,7 +28,7 @@ from dataclasses import dataclass
 import numpy as np
 from PIL import Image
 
-from terrain import BOARDWALK, DEEP, GATE_TOWER_RADIUS, RAMPART, SIZE, STREET, WATER, erode, islands
+from terrain import BOARDWALK, DEEP, GATE_TOWER_RADIUS, RAMPART, SIZE, STREET, WALKABLE, WATER, erode, islands
 
 import sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
@@ -41,22 +41,26 @@ JOINT_SEED = 2512                         # les joints du front sud ; ceux des a
 RAMPART_CORE = "marsh_rampart"            # bloqué, sans dessin : l'image d'un rempart voisin couvre la case
 GATE, VAULT, STONE_BRIDGE = "marsh_gate_south", "marsh_gate_south_vault", "marsh_stone_bridge"
 GATE_NORTH = "marsh_gate_north"           # la porte du nord vue de la ville (art/pieces/marsh_walls.py)
-CORNER_TOWER, REDAN_TOWER = "marsh_tower_corner", "marsh_tower_redan"
+CORNER_TOWER = "marsh_tower_corner"      # la tour d'un coin, à l'angle du milieu de ses trois angles saillants (D29)
 GATE_TOWER_WEST, GATE_TOWER_EAST = "marsh_tower_gate_w", "marsh_tower_gate_e"     # d'une porte d'un mur nord ou sud
 GATE_TOWER_NORTH, GATE_TOWER_SOUTH = "marsh_tower_gate_n", "marsh_tower_gate_s"   # d'une porte d'un mur ouest ou est
-CORNER_TOWER_RADIUS = 3.2                 # les angles extrêmes de l'enceinte (terrain.build_enclosure) ; 2,7 aux redans
+DRY = "_dry"                              # le motif d'une tour au pied hors de l'eau : sans la vase (relecture du lot 5)
 WALL_HEIGHT = 3                           # le relief du mur, en cases : le `haut` des dessus (src/tilesets/marsh.js)
 # Les dessins de chaque motif, pour mesurer ce que son image couvre (l'index des pièces donne taille et ancre).
-DRAWINGS = {CORNER_TOWER: "marsh_tower_corner", REDAN_TOWER: "marsh_tower_redan", GATE_TOWER_WEST: "marsh_tower_gate",
+DRAWINGS = {CORNER_TOWER: "marsh_tower_corner", GATE_TOWER_WEST: "marsh_tower_gate",
             GATE_TOWER_EAST: "marsh_tower_gate", GATE_TOWER_NORTH: "marsh_tower_gate", GATE_TOWER_SOUTH: "marsh_tower_gate",
+            GATE_TOWER_WEST + DRY: "marsh_tower_gate_dry", GATE_TOWER_EAST + DRY: "marsh_tower_gate_dry",
             GATE: "marsh_gate_south", GATE_NORTH: "marsh_gate_north"}
 CURTAIN_DRAWING = "marsh_curtain_00_0"    # toutes les colonnes ont la même taille et la même ancre
 INNER_CURTAIN_DRAWING = "marsh_curtain_inner_00_0"
 # Les dessus peints (art/pieces/marsh_walls.py, TOPS) : le motif d'un dessus, son dessin et s'il est retourné. Un dessus
-# dont les bords ne sont pas dans la liste (un angle saillant, sous sa tour) reste du rempart nu.
+# dont les bords ne sont pas dans la liste reste du rempart nu.
 TOPS = {"moat_w": ("moat", False), "moat_e": ("moat", True), "town_w": ("town", False), "town_e": ("town", True),
         "town_n": ("town_n", False), "town_nw": ("town_nw", False), "town_ne": ("town_nw", True),
-        "moat_corner_sw": ("moat_corner", False), "moat_corner_se": ("moat_corner", True)}
+        "moat_corner_sw": ("moat_corner", False), "moat_corner_se": ("moat_corner", True),
+        # D29, les coins du nord des angles saillants sans tour : retournés sur le côté qui l'est le long du mur.
+        "moat_nw": ("moat_nw", False), "moat_ne": ("moat_nw", True), "moat_n_w": ("moat_n", True),
+        "moat_n_e": ("moat_n", False), "town_corner_se": ("town_corner", True), "town_corner_sw": ("town_corner", False)}
 # Le héros debout dans sa case, en cases : de x + 0,2 à x + 0,8, de son pied (y + 0,9) à 1,55 case au-dessus (il est
 # peint 53 points de haut, art/kit/figure). Le générateur bloque une case dès que l'image d'un rempart, dessinée après
 # lui, en couvre le quart (HIDDEN_SHARE) ; test_generate.test_nothing_walkable_hides_behind_ramparts vérifie qu'aucun
@@ -80,6 +84,7 @@ class Front:
                                           # pousse pas
     footing: np.ndarray                   # l'emprise des murs et des tours, et ce que leurs images couvrent : rien n'y
                                           # flotte (la case du pied d'une tour coupait un herbier en deux)
+    roofed: np.ndarray                    # sous une tour de porte, hors de son pied : on y passe caché (D36)
 
 
 def south_wall(wall_rects):
@@ -107,21 +112,25 @@ def curtain_motifs(columns, rng, prefix="marsh_curtain_", elbows=None):
     return [elbows.get(column, f"{prefix}{joints[index]}{joints[index + 1]}") for index, column in enumerate(columns)]
 
 
-def elbow_motif(wall, enclosure, cell_x, face_y):
-    """La colonne du dedans d'un coude de redan, où le mur continue au nord de son dessus (le mur de l'ouest ou de
-    l'est tombe sur cette face) : « corner » si ses côtés sont du mur, la couvertine au seul coin qui touche le fossé ;
-    « lip » si un côté donne sur la ville, la lèvre d'herbe de ce côté. None pour une colonne ordinaire."""
+def elbow_motif(wall, enclosure, cell_x, face_y, inner=True):
+    """La colonne d'un coude, où le mur continue au nord de son dessus. Vue de la ville (`inner`), au coude d'un redan
+    (le mur de l'ouest ou de l'est tombe sur cette face) : « corner » si ses côtés sont du mur, la couvertine au seul
+    coin qui touche le fossé ; « lip » si un côté donne sur la ville, la lèvre d'herbe de ce côté. Vue du fossé, à un
+    angle saillant sans tour (D29) : « end » au bout du front, le fossé sur un côté ; « turn » sa voisine, toute en
+    mur, la ville au coin nord de l'autre côté. None pour une colonne ordinaire."""
     def side(x, y):
         return "wall" if wall[y, x] else ("town" if enclosure[y, x] else "moat")
     if side(cell_x, face_y - 2) != "wall":
         return None
+    own, other = ("town", "moat") if inner else ("moat", "town")       # ce que regarde la face, et l'autre côté du mur
     sides = (side(cell_x - 1, face_y - 1), side(cell_x + 1, face_y - 1), side(cell_x - 1, face_y), side(cell_x + 1, face_y))
     if sides == ("wall",) * 4:
-        corners = [letters for letters, step_x in (("nw", -1), ("ne", 1)) if side(cell_x + step_x, face_y - 2) == "moat"]
-        name = f"corner_{corners[0]}" if len(corners) == 1 else None
+        corners = [letters for letters, step_x in (("nw", -1), ("ne", 1)) if side(cell_x + step_x, face_y - 2) == other]
+        name = (f"corner_{corners[0]}" if inner else {"ne": "turn_w", "nw": "turn_e"}[corners[0]]) if len(corners) == 1 else None
     else:
-        name = {("wall", "town", "wall", "town"): "lip_e", ("town", "wall", "town", "wall"): "lip_w"}.get(sides)
-    return f"marsh_curtain_inner_{name}" if name else None
+        name = {("wall", own, "wall", own): "e", (own, "wall", own, "wall"): "w"}.get(sides)
+        name = name and ("lip_" if inner else "end_") + name
+    return f"marsh_curtain_{'inner_' if inner else ''}{name}" if name else None
 
 
 def runs(cells):
@@ -174,9 +183,17 @@ def gate_tower_motif(tower_x, tower_y, gates):
     return GATE_TOWER_NORTH if tower_y < gate_y else GATE_TOWER_SOUTH
 
 
+def in_water(zone, foot_x, foot_y, radius):
+    """Le pied d'une tour touche l'eau : une case d'eau sous son disque, au rang de son pied. Sinon (la porte du nord,
+    sur le pavé), la tour prend son motif sans vase (DRY) ; une tour d'angle est toujours dans le fossé (DRAWINGS)."""
+    _, row = foot_cell(foot_x, foot_y)
+    return bool(np.isin(zone[row, math.floor(foot_x - radius):math.floor(foot_x + radius) + 1], (WATER, DEEP)).any())
+
+
 def top_motif(wall, enclosure, cell_x, cell_y):
     """Le dessus de la case : ses bords ouverts (nord, ouest, est), tous sur le fossé ou tous sur la ville ; sans bord
-    ouvert, le coin qui touche le fossé. None si ce dessus n'est pas peint."""
+    ouvert, le coin qui touche le fossé, ou à défaut la ville (un angle saillant, D29). None si ce dessus n'est pas
+    peint."""
     def side(x, y):
         return "wall" if wall[y, x] else ("town" if enclosure[y, x] else "moat")
     opened = {letter: side(cell_x + step_x, cell_y + step_y)
@@ -185,10 +202,14 @@ def top_motif(wall, enclosure, cell_x, cell_y):
     if opened:
         kinds = set(opened.values())
         name = f"{kinds.pop()}_{''.join(opened)}" if len(kinds) == 1 else None
+        if name == "moat_n":              # D29 : le bout nord du mur de l'ouest (la ville au sud-est) ou de l'est
+            name += "_w" if side(cell_x + 1, cell_y + 2) == "town" else "_e"
     else:
-        corners = [letters for letters, (step_x, step_y) in (("sw", (-1, 1)), ("se", (1, 1)), ("nw", (-1, -1)), ("ne", (1, -1)))
-                   if side(cell_x + step_x, cell_y + step_y) == "moat"]
-        name = f"moat_corner_{corners[0]}" if len(corners) == 1 else None
+        diagonals = (("sw", (-1, 1)), ("se", (1, 1)), ("nw", (-1, -1)), ("ne", (1, -1)))
+        corners = [letters for letters, (step_x, step_y) in diagonals if side(cell_x + step_x, cell_y + step_y) == "moat"]
+        towns = [letters for letters, (step_x, step_y) in diagonals if side(cell_x + step_x, cell_y + step_y) == "town"]
+        name = (f"moat_corner_{corners[0]}" if len(corners) == 1 else
+                f"town_corner_{towns[0]}" if not corners and len(towns) == 1 else None)   # D29 : un angle saillant
     return f"marsh_wall_top_{name}" if name in TOPS else None
 
 
@@ -226,6 +247,7 @@ def enclosure_front(zone, wall_rects, towers, gates, entries):
         paved |= ((grid_x - tower_x) ** 2 + (grid_y - tower_y) ** 2 <= radius ** 2) & erode(erode(enclosure)) & (zone == RAMPART)
     zone[paved] = STREET
     decor, images = {}, []              # images : (dessin, pied x, pied y, relevé, retourné)
+    gate_feet = {}                      # l'image d'une tour de porte (son rang dans images) -> son pied rond (D36)
     for cell_y, cell_x in zip(*np.nonzero(covered)):
         decor[(int(cell_x), int(cell_y))] = RAMPART_CORE
     for x in gate_columns:                      # la porte du sud couvre ses quatre colonnes de mur
@@ -240,7 +262,7 @@ def enclosure_front(zone, wall_rects, towers, gates, entries):
             cells = [x for x in np.nonzero(face[face_y])[0].tolist() if enclosure[face_y + 1, x] == inner]
             prefix, drawing = ("marsh_curtain_inner_", INNER_CURTAIN_DRAWING) if inner else ("marsh_curtain_", CURTAIN_DRAWING)
             for run in runs(cells):
-                elbows = {x: elbow_motif(wall, enclosure, x, face_y) for x in run} if inner else {}
+                elbows = {x: elbow_motif(wall, enclosure, x, face_y, inner) for x in run}
                 for x, motif in zip(run, curtain_motifs(run, rng, prefix, {x: name for x, name in elbows.items() if name})):
                     decor[(x, face_y)] = motif
                     if wall[face_y - 1, x]:
@@ -256,10 +278,8 @@ def enclosure_front(zone, wall_rects, towers, gates, entries):
             images.append((f"marsh_wall_top_{drawing}", cell_x + 0.5, cell_y + 1.0, WALL_HEIGHT, flipped))
     for tower_x, tower_y, radius in towers:
         foot_x, foot_y = tower_x + 0.5, tower_y + 0.5 + radius
-        if radius != GATE_TOWER_RADIUS:
-            motif = CORNER_TOWER if radius == CORNER_TOWER_RADIUS else REDAN_TOWER
-        else:
-            motif = gate_tower_motif(tower_x, tower_y, gates)
+        motif = CORNER_TOWER if radius != GATE_TOWER_RADIUS else gate_tower_motif(tower_x, tower_y, gates)
+        motif += "" if in_water(zone, foot_x, foot_y, radius) else DRY
         cell_x, cell_y = foot_cell(foot_x, foot_y)
         # La case au nord du pied, cachée par la tour : celle du pied garde son dessus de mur, dessiné devant elle
         # (src/tilesets/marsh.js : pos y au-delà de 1). Toujours pour une tour d'angle ou de redan ; pour une tour de
@@ -267,6 +287,8 @@ def enclosure_front(zone, wall_rects, towers, gates, entries):
         if radius != GATE_TOWER_RADIUS or wall[cell_y, cell_x]:
             cell_y -= 1
         decor[(cell_x, cell_y)] = motif                         # la tour prend cette case, et son mur
+        if radius == GATE_TOWER_RADIUS:
+            gate_feet[len(images)] = (tower_x, tower_y, radius)
         images.append((DRAWINGS[motif], foot_x, foot_y, 0, False))
     decor[foot_cell(gate_x + 0.5, row + 1.0)] = GATE
     images.append((DRAWINGS[GATE], gate_x + 0.5, row + 1.0, 0, False))
@@ -276,22 +298,26 @@ def enclosure_front(zone, wall_rects, towers, gates, entries):
             decor[(x0, y1)] = GATE_NORTH
             images.append((DRAWINGS[GATE_NORTH], (x0 + x1 + 1) / 2, y1 + 1.0, 0, False))
             vaults.append({"genre": "tapis", "motif": VAULT, "x": x0, "y": y0, "l": x1 - x0 + 1, "h": y1 - y0 + 1})
-    hidden = np.zeros((SIZE, SIZE), dtype=bool)
+    hidden, roofed = np.zeros((SIZE, SIZE), dtype=bool), np.zeros((SIZE, SIZE), dtype=bool)
     streets = gate_streets(passages)
     hidden |= paved
-    for drawing, foot_x, foot_y, raised, flipped in images:
-        entry = entries[drawing]
+    for index, (drawing, foot_x, foot_y, raised, flipped) in enumerate(images):
+        entry, gate_foot = entries[drawing], gate_feet.get(index)
+        under_roof = (lambda x, y: (x - gate_foot[0]) ** 2 + (y - gate_foot[1]) ** 2 > gate_foot[2] ** 2) if gate_foot else None
         left = foot_x - entry["ax"]                          # retournée, une image garde sa place (src/rendu/monde.js)
         top = foot_y - entry["ay"] - raised
         for cell_y in range(max(math.floor(top), 0), math.ceil(foot_y)):
             for cell_x in range(max(math.floor(left), 0), min(math.ceil(left + entry["l"]), SIZE)):
                 behind = cell_y + HERO_FOOT < foot_y            # le héros de cette case est dessiné avant l'image
                 if behind and not streets[cell_y, cell_x] and hero_covered(drawing, left, top, cell_x, cell_y, flipped) > HIDDEN_SHARE:
-                    hidden[cell_y, cell_x] = True
+                    # Sous le toit d'une tour de porte, hors de son pied (le même disque que son pavé), on passe (D36).
+                    (roofed if under_roof and under_roof(cell_x, cell_y) else hidden)[cell_y, cell_x] = True
+    roofed &= ~hidden
     footprint = under.copy()
     for x, y in decor:
         footprint[y, x] = True
-    return Front(row, decor, hidden, passages, streets, vaults, widen(footprint | hidden), footprint | hidden)
+    covered_all = footprint | hidden | roofed                # rien n'y pousse ni ne s'y pose, comme avant D36
+    return Front(row, decor, hidden, passages, streets, vaults, widen(covered_all), covered_all, roofed)
 
 
 def widen(mask):
@@ -328,7 +354,7 @@ def lay(names, front, zone):
     """Écrit le front dans la couche de décors (D22) : les cases cachées bloquées, les pièces, et le pont de pierre des
     portes du nord et du sud : du passage vers le dehors, les rangs de planches qui ont l'eau du fossé d'un côté au
     moins (le dernier du sud touche la berge à l'est ; celui de la porte du nord continue en ponton, sur la terre)."""
-    names[front.hidden] = RAMPART_CORE
+    names[front.hidden | front.roofed & ~np.isin(zone, WALKABLE)] = RAMPART_CORE   # sous une tour, le sol s'ouvre (D36)
     for (x, y), motif in front.decor.items():
         names[y, x] = motif
     liquid = np.isin(zone, (WATER, DEEP))

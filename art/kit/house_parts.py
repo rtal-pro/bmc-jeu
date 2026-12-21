@@ -76,8 +76,10 @@ def shutter_panel(canvas, x0, y0, y1, shutter, side, glass):
     outline(canvas, panel)
 
 
-def flower_box(canvas, x0, x1, top, bloom, rng):
-    """Une jardinière peinte sous l'appui, des fleurs qui débordent et des tiges qui pendent."""
+def flower_box(canvas, x0, x1, top, bloom, rng, sway=0):
+    """Une jardinière peinte sous l'appui, des fleurs qui débordent et des tiges qui pendent. `sway` : les fleurs
+    penchées d'autant de points par le vent (D33) ; None : sans fleurs, le tirage restant le même (la pièce fixe d'une
+    maison dont les fleurs bougent)."""
     leaf, petals_ramp, body_ramp = RAMPS["leaf"], RAMPS[bloom], RAMPS["shutter_green"]
     body = box(canvas, x0 + 1, top + 1, x1 - 1, top + 5)
     canvas.paint(body, body_ramp[2], normal=FACADE_NORMAL)
@@ -92,6 +94,9 @@ def flower_box(canvas, x0, x1, top, bloom, rng):
         canvas.paint(np.hypot(dx, dy * 1.2) < radius, to_ramp(value, leaf), normal=UP)
     for flower in range(int((x1 - x0) / 4)):                                                 # les fleurs
         fx, fy = int(x0 + 3 + flower * 4 + rng.integers(-1, 2)), int(top - 3 + rng.integers(-1, 2))
+        if sway is None:
+            continue
+        fx += sway
         canvas.paint(box(canvas, fx - 1, fy, fx + 1, fy) | box(canvas, fx, fy - 1, fx, fy + 1), petals_ramp[2])
         dot(canvas, fx - 1, fy - 1, petals_ramp[3])
         dot(canvas, fx, fy - 1, petals_ramp[3])
@@ -322,8 +327,9 @@ def plaque(canvas, text, centre, top):
     outline(canvas, stone)
 
 
-def flag(canvas, base_x, base_y):
-    """Le drapeau tricolore d'une mairie, sur sa hampe penchée vers l'ouest, au-dessus de la porte."""
+def flag(canvas, base_x, base_y, phase=0.0):
+    """Le drapeau tricolore d'une mairie, sur sa hampe penchée vers l'ouest, au-dessus de la porte. `phase` : le vent
+    fait courir l'ondulation de la hampe vers le battant (D33)."""
     iron, white = RAMPS["iron"], RAMPS["whitewash"]
     pole = np.zeros(canvas.rgba.shape[:2], bool)
     for step in range(16):
@@ -334,9 +340,9 @@ def flag(canvas, base_x, base_y):
     stripes = (RAMPS["shutter_blue"], white, RAMPS["shutter_red"])
     for column in range(15):                                   # du guindant (bleu, contre la hampe) au battant (rouge)
         x = base_x - 15 - column
-        top = base_y - 15 + round(1.2 * np.sin(column * 0.7))
+        top = base_y - 15 + round(1.2 * np.sin(column * 0.7 - phase))
         stripe = stripes[column // 5]
-        shade = 0.62 + 0.3 * np.sin(column * 0.7 + 1.2)
+        shade = 0.62 + 0.3 * np.sin(column * 0.7 + 1.2 - phase)
         for row in range(9):
             index = int(np.clip(round((len(stripe) - 1) * (shade - 0.2 * (row > 6))), 0, len(stripe) - 1))
             dot(canvas, x, top + row, stripe[index])

@@ -16,10 +16,15 @@ sys.path.insert(0, str(MAPS.parent))
 import flora                                          # noqa: E402
 import marsh_plan                                     # noqa: E402
 import ramparts                                       # noqa: E402
+import wall_dressing                                  # noqa: E402
 import piece_index                                    # noqa: E402
 import shores                                        # noqa: E402
 import soils as soil_rules                            # noqa: E402
 import terrain                                        # noqa: E402
+import town                                           # noqa: E402
+import marsh_interiors                                # noqa: E402
+import objects as object_rules                        # noqa: E402  (objects : la liste des objets de la carte)
+import landmarks                                      # noqa: E402  (les repères des habitants, lot 9, D35)
 import waters                                         # noqa: E402
 from terrain import (BOARDWALK, CANAL, DEEP, FLOWERS, FOUNTAIN, GARDEN, MEADOW, MUD, NATURAL, PATH, RAMPART, REEDS,  # noqa: E402
                      SIZE, STEPS, STREET, TALL_GRASS, WALKABLE, WATER, WET, WOOD)
@@ -99,12 +104,6 @@ def fountain_rim(plan, sizes):
 RING = ((-1, -1), (0, -1), (1, -1), (1, 0), (1, 1), (0, 1), (-1, 1), (-1, 0))
 
 
-def footprint(motif, sizes):
-    """L'emprise au sol d'une maison de la côte : la largeur de sa pièce, sa profondeur moins le toit (2 cases)."""
-    width, height = sizes[motif]
-    return int(width), max(3, int(round(height)) - 2)
-
-
 def piece_sizes():
     return {entry["nom"]: (entry["l"], entry["h"]) for entry in piece_index.read(PIECE_INDEX) if "nom" in entry}
 
@@ -161,7 +160,8 @@ def clear_around(zone, constructions, blocked):
         footprints[y:y + depth, x:x + width] = True
         clearing[max(0, y - CLEARING):y + depth + CLEARING, max(0, x - CLEARING):x + width + CLEARING] = True
         skirt[max(0, y - 1):y + depth + 1, max(0, x - 1):x + width + 1] = True
-    skirt &= ~blocked & np.isin(zone, NATURAL + (GARDEN,))
+    # Sur l'îlot fleuri, la tonnelle (lot 7, D32) garde ses fleurs : une pelouse fauchée l'émiettait (test_moods_are_patches).
+    skirt &= ~blocked & np.isin(zone, NATURAL + (GARDEN,)) & (zone != FLOWERS)
     cleared = skirt.copy()
     for _ in range(CLEARING - 1):                     # de proche en proche : un fossé, un potager arrêtent la clairière
         cleared |= soil_rules.near_four(cleared, 1) & clearing & ~blocked & ~np.isin(zone, WET + (GARDEN,))
@@ -174,18 +174,6 @@ def clear_around(zone, constructions, blocked):
 
 def mark(blocked, thing):
     blocked[thing["y"]:thing["y"] + thing["h"], thing["x"]:thing["x"] + thing["l"]] = True
-
-
-def place_buildings(plan, sizes, blocked):
-    """Les 8 bâtiments : la maison de la côte qui figure chacun, centrée dans son emprise du plan, porte au sud."""
-    placed = []
-    for name, rect_x, rect_y, rect_w, rect_h, motif in plan.BUILDINGS:
-        width, depth = footprint(motif, sizes)
-        thing = {"genre": "batiment", "motif": motif, "x": rect_x + (rect_w - width) // 2, "y": rect_y + rect_h - depth,
-                 "l": width, "h": depth, "name": name}
-        mark(blocked, thing)
-        placed.append(thing)
-    return placed
 
 
 def link_secret_islets(zone, start, blocked):
@@ -251,14 +239,21 @@ def window_full(mask, height, width):
     return window == height * width
 
 
-def place_constructions(plan, zone, start, blocked, sizes, islets, route_cells):
+def place_constructions(plan, zone, start, blocked, islets, route_cells):
     """Chaque petite construction se pose au plus près de son point voulu : un moulin ou une cabane sur la prairie ou
     la gadoue, un abri dans un coin de son potager, contre le fossé (le potager est une île ; D23, Rodolphe : « la
     maison posée sur le potager, ça n'a pas vraiment de sens » : clear_around lui met un liseré d'herbe) ; jamais sur un chemin, à 6 cases au moins de la précédente,
-    jamais sur le cœur d'un îlot secret (sa trouvaille y viendra, lot 8). Une place n'est prise que si l'on atteint
-    encore, après elle, toutes les cases qu'on atteignait (moins les siennes) et le devant de sa porte."""
+    jamais sur le cœur d'un îlot secret (sa trouvaille y viendra, lot 8), ni sur le pourtour d'un lieu (2 cases : le
+    repère d'un lieu se tient à côté de lui). Une place n'est prise que si l'on atteint encore, après elle, toutes les
+    cases qu'on atteignait (moins les siennes) et le devant de sa porte. Emprise : celle de sa pièce, au plan (D32)."""
     _, seen = terrain.reach(zone, start, blocked)
-    grounds = {kind: seen & np.isin(zone, (MEADOW, MUD)) & ~blocked & ~route_cells for kind in plan.STAND_INS}
+    near_places = np.zeros((SIZE, SIZE), dtype=bool)
+    for _, place_x, place_y, _, _ in plan.PLACES:
+        near_places[max(0, place_y - 2):place_y + 3, max(0, place_x - 2):place_x + 3] = True
+    open_ground = seen & np.isin(zone, (MEADOW, MUD)) & ~blocked & ~route_cells & ~near_places
+    grounds = {kind: open_ground.copy() for kind in ("moulin", "cabane")}
+    # Un repère se pose aussi sur la prairie fleurie ou l'herbe haute : l'îlot fleuri (lieu C) n'a guère qu'elles.
+    grounds["repere"] = open_ground | seen & np.isin(zone, (FLOWERS, TALL_GRASS)) & ~blocked & ~route_cells & ~near_places
     # Au potager, un chemin qui le traverse redevient terre cultivée : l'abri s'y pose si le passage reste ouvert
     # (la règle d'accès plus bas), jamais devant le débouché d'une levée de terre (D24).
     grounds["abri"] = seen & (zone == GARDEN) & ~blocked & ~soil_rules.near_four(np.isin(zone, (PATH, BOARDWALK)), 1)
@@ -266,9 +261,8 @@ def place_constructions(plan, zone, start, blocked, sizes, islets, route_cells):
         for ground in grounds.values():
             ground[max(islet_y - 3, 0):islet_y + 4, max(islet_x - 3, 0):islet_x + 4] = False
     placed = []
-    for kind, wanted_x, wanted_y, name in plan.CONSTRUCTIONS:
-        motif = plan.STAND_INS[kind]
-        width, depth = footprint(motif, sizes)
+    for kind, piece, wanted_x, wanted_y, name in plan.CONSTRUCTIONS:
+        width, depth = plan.CONSTRUCTION_PIECES[piece]
         corners = np.argwhere(window_full(grounds[kind], depth, width))
         corners = corners[(corners[:, 0] + depth < SIZE - 1)]
         if not len(corners):
@@ -288,7 +282,7 @@ def place_constructions(plan, zone, start, blocked, sizes, islets, route_cells):
                 break
         else:
             continue
-        thing = {"genre": "batiment", "motif": motif, "x": int(best[1]), "y": int(best[0]), "l": width, "h": depth,
+        thing = {"genre": "batiment", "motif": piece, "x": int(best[1]), "y": int(best[0]), "l": width, "h": depth,
                  "name": name, "kind": kind,
                  "moved": int(abs(best[1] + width / 2 - wanted_x) + abs(best[0] + depth / 2 - wanted_y))}
         mark(blocked, thing)
@@ -314,7 +308,7 @@ def place_sign(zone, blocked, seen, route_cells, candidates, text):
 
 def front_candidates(thing):
     x, y, width, depth = thing["x"], thing["y"], thing["l"], thing["h"]
-    door = x + width // 2
+    door = thing["door"][0] if "door" in thing else x + width // 2
     return [(x - 1, y + depth - 1), (x + width, y + depth - 1), (x - 1, y + depth), (x + width, y + depth),
             (door - 2, y + depth), (door + 2, y + depth), (door - 2, y + depth + 1), (door + 2, y + depth + 1)]
 
@@ -405,13 +399,15 @@ def build(plan):
     blocked = np.zeros((SIZE, SIZE), dtype=bool)
     entries = {entry["nom"]: entry for entry in piece_index.read(PIECE_INDEX) if "nom" in entry}
     front = ramparts.enclosure_front(zone, plan.WALL_RECTS, towers, gates, entries)   # l'enceinte (lot 5, D25)
-    blocked |= front.hidden
-    buildings = place_buildings(plan, sizes, blocked)
+    blocked |= front.hidden | front.roofed   # D36 : le dessous des tours de porte s'ouvre à la fin (ramparts.lay) ; la
+                                             # génération, et son hasard, n'en voient rien
+    buildings = town.place_buildings(plan, blocked)   # la ville du lot 6 (D31) : ses bâtiments, ses rues, ses jardins
+    town_lawns = town.lay_town(zone, plan, buildings, enclosure)
     home = next(thing for thing in buildings if thing["name"] == plan.START_BUILDING)
-    start = (home["x"] + home["l"] // 2, home["y"] + home["h"])
+    start = (home["door"][0], home["door"][1] + 1)    # devant la porte de la maison de Quinquin
     jetties = terrain.lay_jetties(zone, plan.JETTY_TARGETS, terrain.reach(zone, start, blocked)[1])
     islets = link_secret_islets(zone, start, blocked)
-    constructions = place_constructions(plan, zone, start, blocked, sizes, islets, route_cells)
+    constructions = place_constructions(plan, zone, start, blocked, islets, route_cells)
     # L'herbe haute pousse par plaques dans la prairie, jamais au bord d'un chemin.
     beside_path = np.zeros((SIZE, SIZE), dtype=bool)
     for dy, dx in STEPS + ((0, 0),):
@@ -419,12 +415,16 @@ def build(plan):
     clearings, house_lawns = clear_around(zone, constructions, blocked)
     pond_banks = shores.lay_pond_banks(zone, moat_water, blocked, start)     # la berge fauchée des grandes mares (D23)
     flora.open_reedbeds(zone)                         # des trous d'eau, un chenal le long des platelages (avis 17)
-    lawns = towpath | pond_banks | house_lawns | garden_lawns & np.isin(zone, (MEADOW, GARDEN))
+    lawns = towpath | pond_banks | house_lawns | town_lawns | garden_lawns & np.isin(zone, (MEADOW, GARDEN))
     zone[(zone == MEADOW) & (terrain.smooth_noise(3, 21) > 0.66) & ~beside_path & ~blocked & ~lawns & ~clearings] = TALL_GRASS
     _, seen = terrain.reach(zone, start, blocked)
     signs = []
+    # Jamais au pied des remparts : un panneau y boucherait le tour de ville, d'une case de large à côté d'une maison
+    # proche du mur (D31, test_town_walks_around_inside_its_walls).
+    wall_foot = soil_rules.near(zone == RAMPART, town.RAMPART_MARGIN)
     for thing in buildings + constructions:
-        sign = place_sign(zone, blocked, seen, route_cells, front_candidates(thing), [f"{thing['name']}."])
+        candidates = [(x, y) for x, y in front_candidates(thing) if 0 <= x < SIZE and 0 <= y < SIZE and not wall_foot[y, x]]
+        sign = place_sign(zone, blocked, seen, route_cells, candidates, [f"{thing['name']}."])
         if sign:
             signs.append(sign)
     # Le panneau de la sortie : au bord de la route, au plus près du lieu « sortie » du plan.
@@ -443,7 +443,7 @@ def build(plan):
         places.append({"genre": "lieu", "x": place_x, "y": place_y, "nom": name, "lettre": letter, "sorte": kind})
     objects = [{"genre": "depart", "x": start[0], "y": start[1], "dir": SOUTH}]
     objects += [{key: thing[key] for key in ("genre", "motif", "x", "y", "l", "h")} for thing in buildings + constructions]
-    objects += signs + ([exit_sign] if exit_sign else []) + [boat for boat in boats if boat] + places
+    objects += town.doors(buildings) + signs + ([exit_sign] if exit_sign else []) + [boat for boat in boats if boat] + places
     objects += [fountain_rim(plan, sizes)] + front.vaults
     soils = soil_rules.lay_soils(zone, plan, route_cells, gates, lawns)
     spring = waters.lay_waters(zone, plan, soils, canal_trace, moat_water)
@@ -461,7 +461,39 @@ def build(plan):
     decors = flora.place_flora(zone, soils, walk, clear, can_block, front.footing)
     east_west = flora.board_directions(zone, jetties, bridges)
     flora.lay_works(decors, zone, bridges, jetties, east_west)
+    for sluice_x, sluice_y, sluice in waters.sluices(plan):          # les vannes à volant (lot 7, D32)
+        decors[sluice_y, sluice_x] = sluice
+    wreck = waters.wreck_cell(zone, plan)                             # l'épave sous les nénuphars (coin G, D32)
+    if wreck:
+        decors[wreck[1], wreck[0]] = plan.WRECK
     ramparts.lay(decors, front, zone)
+    town.plant_trees(decors, town_lawns, buildings, can_block, walk)
+    wall_dressing.lay(decors, front, zone, blocked)   # le lierre et les fissures des faces (D29, tâche 40)
+    # Le foisonnement (lot 8, D33) : les objets posés par scènes, puis aucun écran vide. Ni sur un passage, ni devant
+    # une porte, un lieu, le départ, un panneau ou une barque, ni au pied des remparts, ni au cœur d'un îlot secret ;
+    # aux abords d'une construction et sur les berges, seulement ce qui se traverse (objects.kept_walkable). La
+    # fontaine compte pour une construction.
+    things = buildings + constructions
+    barred = kept_clear(plan, np.zeros_like(zone), np.zeros_like(route_cells), start, things) | route_cells
+    barred |= np.isin(zone, (PATH, BOARDWALK)) | front.clear | front.footing | wall_foot
+    shown = np.isin(decors, object_rules.COUNTED_DECORS + (plan.WRECK,) + tuple(plan.SLUICE_PIECES.values()))
+    shown |= zone == FOUNTAIN
+    shown |= np.vectorize(lambda name: name.startswith(object_rules.COUNTED_PREFIXES))(decors.astype(str))
+    for thing in things:
+        shown[thing["y"]:thing["y"] + thing["h"], thing["x"]:thing["x"] + thing["l"]] = True
+    for item in signs + [exit_sign] + boats:
+        if item:
+            barred[max(0, item["y"] - 1):item["y"] + 2, max(0, item["x"] - 1):item["x"] + 2] = True
+            shown[item["y"], item["x"]] = True
+    for islet_x, islet_y in islets:          # le cœur d'un îlot secret reste où l'on arrive (test_landmarks_are_reached)
+        barred[islet_y - 1:islet_y + 2, islet_x - 1:islet_x + 2] = True
+    soft, bank = object_rules.kept_walkable(zone, constructions, shores.big_ponds(zone, moat_water), towpath | pond_banks)
+    stand = walk & terrain.reach(zone, start, blocked | ~walk)[1]
+    scenes = {"gardens": [thing for thing in constructions if thing["motif"].startswith("marsh_shelter")],
+              "jetties": jetties, "constructions": constructions, "islets": islets, "buildings": buildings,
+              "sluices": [(sluice_x, sluice_y) for sluice_x, sluice_y, _ in waters.sluices(plan)]}
+    laid, empty_screens = object_rules.place_objects(decors, zone, walk, barred, soft, bank, can_block, scenes, stand, shown, enclosure)
+    objects += landmarks.landmarks(zone, decors, walk, front, constructions, plan)
     game_map = {
         "grille": grid,
         "legende": legend,
@@ -469,11 +501,14 @@ def build(plan):
         "zonesPeche": fishing_zones(plan),
         "courants": waters.encode(waters.flow_field(zone, plan, soils, spring)),
         "decors": flora.encode(decors),
+        "behindBuildings": landmarks.behind_buildings(buildings, entries),   # cachées par une maison (lot 9, D35)
+        "underTowers": [[int(x), int(y)] for y, x in zip(*np.nonzero(front.roofed & np.isin(zone, WALKABLE) & (decors == "")))],   # D36
     }
     return {"zone": zone, "map": game_map, "start": start, "routes": routes, "towers": towers, "gates": gates,
             "buildings": buildings, "constructions": constructions, "secret_islets": islets, "jetties": jetties,
             "bridges": bridges, "boats": [boat for boat in boats if boat], "signs": signs, "blocked": blocked,
             "route_cells": route_cells, "soils": soils, "letter_kinds": letter_kinds, "decors": decors,
+            "objects": laid, "empty_screens": empty_screens,
             "decor_blocked": blocked | ~walk & np.isin(zone, WALKABLE)}
 
 
@@ -515,6 +550,7 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     result = build(marsh_plan)
     (ROOT / MAP_FILES["marsh"]).write_text(to_json(result), encoding="utf-8")
+    marsh_interiors.main()                            # les intérieurs de ses bâtiments (lot 6, D31)
     summary = stats(result)
     (OUT / "marsh-stats.json").write_text(json.dumps(summary, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     import plan_image                                 # l'image n'a besoin de Pillow qu'ici

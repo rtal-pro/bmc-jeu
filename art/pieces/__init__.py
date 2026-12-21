@@ -13,6 +13,11 @@ class Piece(NamedTuple):
     draw: Callable         # draw(canvas) peint la toile
     lamp: Optional[Tuple[float, float]] = None   # sa lanterne (un réverbère), en cases depuis son bord ouest et son pied
     spout: Optional[dict] = None           # le jet d'une fontaine (D21) : sa géométrie en cases, lue par src/app/ambiance.js
+    smoke: Optional[tuple] = None          # les bouches de ses cheminées (D31) : ((x, y), ...) en cases depuis son bord ouest
+                                           # et son pied (négatif : au-dessus), d'où src/app/ambiance.js fait monter la fumée
+    turns: Optional[dict] = None           # ce qui tourne sur elle (D32) : {"images": n, "x", "y" : l'axe en cases depuis son
+                                           # pied (négatif : au-dessus), "cadence" : images du jeu par image} ; ses images sont
+                                           # les pièces <nom>_turn0 … <nom>_turn<n-1>, ancrées sur l'axe
     terrain: Optional[str] = None          # un carreau d'un sol peint (kit/terrain.py) : le nom du sol (D15)
     terrain_corners: bool = False          # ce sol a ses 16 carreaux pleins à coins (art/piece_index.py)
     terrain_edges: bool = False            # et ses carreaux de bord aussi (art/piece_index.py)
@@ -21,3 +26,6 @@ class Piece(NamedTuple):
     # Une image d'un personnage peint (D16) : (son nom, {animation : nombre d'images}, bout de la canne par
     # direction ou None). L'index n'a qu'une entrée par personnage, dont ses images se déduisent.
     figure: Optional[Tuple[str, dict, Optional[dict]]] = None
+    moves: Optional[tuple] = None          # ce qui bouge sur elle (D33) : ({"name": "flag", "images": n, "x", "y", "cadence"}, …),
+                                           # comme `turns` ; ses images sont les pièces <nom>_<name>0 … <nom>_<name><n-1>,
+                                           # ancrées sur leur point (x, y en cases depuis son pied, négatif : au-dessus)

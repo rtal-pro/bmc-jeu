@@ -6,7 +6,7 @@
   // Une humeur (D20) est une variante d'un sol posée par plaques sur lui : le sol de base est peint dessous sans bord,
   // l'humeur s'y fond, sans liseré ni ombre. Son sol de base est écrit dans sa pièce (mood_of, art/pieces/) et lu dans
   // l'index (src/biomes/registre.js) ; elle est déclarée juste après lui : gadoue craquelée, chemin herbu, pavé herbu
-  // (le long des murs, tâche 36), dalles, prairies fleurie et fauchée, pâture.
+  // (le long des murs, tâche 36, et son second rang, tâche 41), dalles, prairies fleurie et fauchée, pâture.
 
   // Les sols peints, du plus bas au plus haut : chacun recouvre le bord de ceux d'avant (ORDRE_TERRAINS).
   // La gadoue est le fond du biome (src/biomes/marsh.js) : sous toute la terre ferme, sa frange paraît au bord de l'eau.
@@ -20,6 +20,8 @@
   // Les pavages de la ville : les cours, puis les rues par-dessus, puis la place, bordée de briques.
   paintedTerrain("marsh_yard", { nom: "cour pavée", coins: true });
   paintedTerrain("marsh_weedy_yard", { nom: "pavé herbu", coins: true, semis: { p: 0.4, noms: ["marsh_joint_grass_a", "marsh_joint_grass_b"], vent: 0.4 } });
+  // Son second rang, plus loin du mur (tâche 41, D29 : « deux rangs en dégradé ») : moitié moins de mousse et de touffes.
+  paintedTerrain("marsh_weedy_yard_light", { nom: "pavé herbu clairsemé", coins: true, semis: { p: 0.2, noms: ["marsh_joint_grass_a", "marsh_joint_grass_b"], vent: 0.4 } });
   paintedTerrain("marsh_slabs", { nom: "dalles", coins: true });
   paintedTerrain("marsh_street", { nom: "rue pavée", coins: true });
   paintedTerrain("marsh_herringbone", { nom: "briques en épi", coins: true });
@@ -107,6 +109,45 @@
   motif("marsh_pier_end_s", { type: "pont", nom: "bout du ponton", pont: { tuile: "marsh_pier_end_s", h: 1.1 } });
   motif("marsh_pier_end_e", { type: "pont", nom: "bout du ponton", pont: { tuile: "marsh_pier_end_e", couche: true, h: 1.1 } });
   motif("marsh_pier_end_w", { type: "pont", nom: "bout du ponton", pont: { tuile: "marsh_pier_end_w", couche: true, h: 1.1 } });
+  // Les vannes à volant en travers des canaux (lot 7, D32 ; art/pieces/marsh_sluices.py) : posées sur l'eau, dont la
+  // case reste de l'eau ; le pied de l'ouvrage au bas de sa case.
+  motif("marsh_sluice_ns", { type: "eau_calme", nom: "vanne à volant", dessins: ["marsh_sluice_ns"], pos: [0.5, 1], miroir: false });
+  motif("marsh_sluice_we", { type: "eau_calme", nom: "vanne à volant", dessins: ["marsh_sluice_we"], pos: [0.5, 1], miroir: false });
+  // L'épave sous les nénuphars (coin G, lot 7, D32 ; art/pieces/marsh_landmarks_more.py), posée sur l'eau.
+  motif("marsh_wreck", { type: "eau_calme", nom: "épave", dessins: ["marsh_wreck"], pos: [0.5, 0.5], miroir: false });
+  // Les objets posés du foisonnement (lot 8, D33, art/maps/objects.py) : « mur » bloque, « sol » se traverse.
+  motif("marsh_crates_cauliflower", { type: "mur", nom: "cageots de choux-fleurs", dessins: ["marsh_crates_cauliflower"], miroir: false });
+  motif("marsh_crate_empty", { type: "mur", nom: "cageot vide", dessins: ["marsh_crate_empty"], miroir: false });
+  motif("marsh_basket_leeks", { type: "mur", nom: "panier de poireaux", dessins: ["marsh_basket_leeks"], miroir: false });
+  motif("marsh_wheelbarrow", { type: "mur", nom: "brouette", dessins: ["marsh_wheelbarrow"], miroir: false });
+  motif("marsh_spade_fork", { type: "mur", nom: "bêche et fourche", dessins: ["marsh_spade_fork"], miroir: false });
+  motif("marsh_seed_frame", { type: "mur", nom: "châssis de semis", dessins: ["marsh_seed_frame"], miroir: false });
+  motif("marsh_haycock", { type: "mur", nom: "meulon de foin", dessins: ["marsh_haycock"], miroir: false });
+  motif("marsh_windrow", { type: "sol", nom: "andain", dessins: ["marsh_windrow"], miroir: false });
+  motif("marsh_eel_traps", { type: "mur", nom: "nasses", dessins: ["marsh_eel_traps"], miroir: false });
+  motif("marsh_net_drying", { type: "mur", nom: "filet qui sèche", dessins: ["marsh_net_drying"], miroir: false });
+  motif("marsh_oars", { type: "mur", nom: "rames", dessins: ["marsh_oars"], miroir: false });
+  motif("marsh_fish_basket", { type: "mur", nom: "bourriche et seau", dessins: ["marsh_fish_basket"], miroir: false });
+  motif("marsh_stop_planks", { type: "mur", nom: "potrelles", dessins: ["marsh_stop_planks"], miroir: false });
+  motif("marsh_decoy_ducks", { type: "eau_calme", nom: "canards appelants", dessins: ["marsh_decoy_ducks"], miroir: false });
+  motif("marsh_mooring_post", { type: "mur", nom: "pieu d'amarrage", dessins: ["marsh_mooring_post"], miroir: false });
+  motif("marsh_flemish_gate", { type: "mur", nom: "barrière flamande", dessins: ["marsh_flemish_gate"], miroir: false });
+  motif("marsh_fence", { type: "mur", nom: "clôture", dessins: ["marsh_fence"], miroir: false });
+  motif("marsh_stork_platform", { type: "mur", nom: "plateforme à cigogne", dessins: ["marsh_stork_platform"], miroir: false });
+  motif("marsh_hand_pump", { type: "mur", nom: "pompe à bras", dessins: ["marsh_hand_pump"], miroir: false });
+  motif("marsh_willow_faggots", { type: "mur", nom: "fagots de saule", dessins: ["marsh_willow_faggots"], miroir: false });
+  motif("marsh_log_pile", { type: "mur", nom: "tas de bûches", dessins: ["marsh_log_pile"], miroir: false });
+  motif("marsh_dredge_mound", { type: "mur", nom: "vase du curage", dessins: ["marsh_dredge_mound"], miroir: false });
+  motif("marsh_milestone", { type: "mur", nom: "borne", dessins: ["marsh_milestone"], miroir: false });
+  motif("marsh_barrels", { type: "mur", nom: "tonneaux", dessins: ["marsh_barrels"], miroir: false });
+  motif("marsh_handcart", { type: "mur", nom: "charrette à bras", dessins: ["marsh_handcart"], miroir: false });
+  motif("marsh_bench", { type: "mur", nom: "banc", dessins: ["marsh_bench"], miroir: false });
+  motif("marsh_flower_tub", { type: "mur", nom: "jardinière", dessins: ["marsh_flower_tub"], miroir: false });
+  motif("marsh_crates_stack", { type: "mur", nom: "caisses", dessins: ["marsh_crates_stack"], miroir: false });
+  motif("marsh_skep_hive", { type: "mur", nom: "ruche de paille", dessins: ["marsh_skep_hive"], miroir: false });
+  motif("marsh_big_nest", { type: "sol", nom: "grand nid", dessins: ["marsh_big_nest"], miroir: false });
+  motif("marsh_mossy_chest", { type: "mur", nom: "coffre moussu", dessins: ["marsh_mossy_chest"], miroir: false });
+  motif("marsh_upturned_boat", { type: "mur", nom: "barque retournée", dessins: ["marsh_upturned_boat"], miroir: false });
   motif("marsh_bridge", { type: "pont", nom: "pont", pont: { tuile: "marsh_bridge", rambarde: "marsh_bridge_rail", h: 1.3 } });
   motif("marsh_bridge_eo", { type: "pont", nom: "pont", pont: { tuile: "marsh_bridge_eo", rambarde: "marsh_bridge_rail_eo", couche: true, h: 1.3 } });
   // Les remparts et la porte du Marais (lot 5, D25 ; art/pieces/marsh_ramparts.py, marsh_gates.py), posés case par case
@@ -118,16 +159,23 @@
   motif("marsh_curtain_01", { type: "mur", nom: "courtine", dessins: ["marsh_curtain_01_0", "marsh_curtain_01_0", "marsh_curtain_01_0", "marsh_curtain_01_1", "marsh_curtain_01_2", "marsh_curtain_01_3"], pos: [0.5, 1], miroir: false, percee: true });
   motif("marsh_curtain_10", { type: "mur", nom: "courtine", dessins: ["marsh_curtain_10_0", "marsh_curtain_10_0", "marsh_curtain_10_0", "marsh_curtain_10_1", "marsh_curtain_10_2", "marsh_curtain_10_3"], pos: [0.5, 1], miroir: false, percee: true });
   motif("marsh_curtain_11", { type: "mur", nom: "courtine", dessins: ["marsh_curtain_11_0", "marsh_curtain_11_0", "marsh_curtain_11_0", "marsh_curtain_11_1", "marsh_curtain_11_2", "marsh_curtain_11_3"], pos: [0.5, 1], miroir: false, percee: true });
+  // Les bouts d'un front du fossé à un angle saillant sans tour (D29 ; art/pieces/marsh_walls.py) : la colonne du bout,
+  // ses pierres d'angle sur l'arête, et sa voisine ; leur dessus tourne le chemin de ronde vers le mur qui monte au nord.
+  motif("marsh_curtain_end_w", { type: "mur", nom: "courtine", dessins: ["marsh_curtain_end_w"], pos: [0.5, 1], miroir: false, percee: true });
+  motif("marsh_curtain_turn_w", { type: "mur", nom: "courtine", dessins: ["marsh_curtain_turn_w"], pos: [0.5, 1], miroir: false, percee: true });
+  motif("marsh_curtain_turn_e", { type: "mur", nom: "courtine", dessins: ["marsh_curtain_turn_e"], pos: [0.5, 1], miroir: false, percee: true });
+  motif("marsh_curtain_end_e", { type: "mur", nom: "courtine", dessins: ["marsh_curtain_end_e"], pos: [0.5, 1], miroir: false, percee: true });
   // Chaque pièce dessinée du rempart est « percee » (D26) : quand elle cache le héros, elle s'ouvre autour de lui.
   // Le cœur du mur et ce que son image couvre au nord : bloqué, sans dessin à lui.
   motif("marsh_rampart", { type: "mur", nom: "rempart" });
   // Le reste de l'enceinte (lot 5, tâche 34 ; art/pieces/marsh_walls.py) : la colonne du dedans, face d'un mur du nord
-  // vue de la ville (son pied sec sur le pavé) ; le dessus seul d'un mur, relevé de 3 cases, dont le nom dit les bords
-  // qui donnent sur le fossé (moat) ou la ville (town) ; ceux de l'est sont les miroirs de ceux de l'ouest (retourne).
-  motif("marsh_curtain_inner_00", { type: "mur", nom: "courtine", dessins: ["marsh_curtain_inner_00_0", "marsh_curtain_inner_00_0", "marsh_curtain_inner_00_1", "marsh_curtain_inner_00_2"], pos: [0.5, 1], miroir: false, percee: true });
-  motif("marsh_curtain_inner_01", { type: "mur", nom: "courtine", dessins: ["marsh_curtain_inner_01_0", "marsh_curtain_inner_01_0", "marsh_curtain_inner_01_1", "marsh_curtain_inner_01_2"], pos: [0.5, 1], miroir: false, percee: true });
-  motif("marsh_curtain_inner_10", { type: "mur", nom: "courtine", dessins: ["marsh_curtain_inner_10_0", "marsh_curtain_inner_10_0", "marsh_curtain_inner_10_1", "marsh_curtain_inner_10_2"], pos: [0.5, 1], miroir: false, percee: true });
-  motif("marsh_curtain_inner_11", { type: "mur", nom: "courtine", dessins: ["marsh_curtain_inner_11_0", "marsh_curtain_inner_11_0", "marsh_curtain_inner_11_1", "marsh_curtain_inner_11_2"], pos: [0.5, 1], miroir: false, percee: true });
+  // vue de la ville (son pied sec sur le pavé ; quatre tirages, le dernier un rapiéçage, relecture du lot 5) ; le
+  // dessus seul d'un mur, relevé de 3 cases, dont le nom dit les bords qui donnent sur le fossé (moat) ou la ville
+  // (town) ; ceux de l'est sont les miroirs de ceux de l'ouest (retourne).
+  motif("marsh_curtain_inner_00", { type: "mur", nom: "courtine", dessins: ["marsh_curtain_inner_00_0", "marsh_curtain_inner_00_0", "marsh_curtain_inner_00_1", "marsh_curtain_inner_00_2", "marsh_curtain_inner_00_3"], pos: [0.5, 1], miroir: false, percee: true });
+  motif("marsh_curtain_inner_01", { type: "mur", nom: "courtine", dessins: ["marsh_curtain_inner_01_0", "marsh_curtain_inner_01_0", "marsh_curtain_inner_01_1", "marsh_curtain_inner_01_2", "marsh_curtain_inner_01_3"], pos: [0.5, 1], miroir: false, percee: true });
+  motif("marsh_curtain_inner_10", { type: "mur", nom: "courtine", dessins: ["marsh_curtain_inner_10_0", "marsh_curtain_inner_10_0", "marsh_curtain_inner_10_1", "marsh_curtain_inner_10_2", "marsh_curtain_inner_10_3"], pos: [0.5, 1], miroir: false, percee: true });
+  motif("marsh_curtain_inner_11", { type: "mur", nom: "courtine", dessins: ["marsh_curtain_inner_11_0", "marsh_curtain_inner_11_0", "marsh_curtain_inner_11_1", "marsh_curtain_inner_11_2", "marsh_curtain_inner_11_3"], pos: [0.5, 1], miroir: false, percee: true });
   // Les colonnes des coudes des redans (tâche 34) : leur dessus continue le chemin de ronde du mur qui arrive du nord.
   motif("marsh_curtain_inner_corner_nw", { type: "mur", nom: "courtine", dessins: ["marsh_curtain_inner_corner_nw"], pos: [0.5, 1], miroir: false, percee: true });
   motif("marsh_curtain_inner_corner_ne", { type: "mur", nom: "courtine", dessins: ["marsh_curtain_inner_corner_ne"], pos: [0.5, 1], miroir: false, percee: true });
@@ -142,20 +190,81 @@
   motif("marsh_wall_top_town_ne", { type: "mur", nom: "chemin de ronde", dessins: ["marsh_wall_top_town_nw"], pos: [0.5, 1], miroir: false, retourne: true, haut: 3, ombre: false, percee: true });
   motif("marsh_wall_top_moat_corner_sw", { type: "mur", nom: "chemin de ronde", dessins: ["marsh_wall_top_moat_corner"], pos: [0.5, 1], miroir: false, haut: 3, ombre: false, percee: true });
   motif("marsh_wall_top_moat_corner_se", { type: "mur", nom: "chemin de ronde", dessins: ["marsh_wall_top_moat_corner"], pos: [0.5, 1], miroir: false, retourne: true, haut: 3, ombre: false, percee: true });
+  // Les coins du nord des angles saillants sans tour (D29) : le coin du fossé, ses voisines du côté ville du mur,
+  // retournées à l'ouest comme ce côté-là du mur.
+  motif("marsh_wall_top_moat_nw", { type: "mur", nom: "chemin de ronde", dessins: ["marsh_wall_top_moat_nw"], pos: [0.5, 1], miroir: false, haut: 3, ombre: false, percee: true });
+  motif("marsh_wall_top_moat_ne", { type: "mur", nom: "chemin de ronde", dessins: ["marsh_wall_top_moat_nw"], pos: [0.5, 1], miroir: false, retourne: true, haut: 3, ombre: false, percee: true });
+  motif("marsh_wall_top_moat_n_w", { type: "mur", nom: "chemin de ronde", dessins: ["marsh_wall_top_moat_n"], pos: [0.5, 1], miroir: false, retourne: true, haut: 3, ombre: false, percee: true });
+  motif("marsh_wall_top_moat_n_e", { type: "mur", nom: "chemin de ronde", dessins: ["marsh_wall_top_moat_n"], pos: [0.5, 1], miroir: false, haut: 3, ombre: false, percee: true });
+  motif("marsh_wall_top_town_corner_se", { type: "mur", nom: "chemin de ronde", dessins: ["marsh_wall_top_town_corner"], pos: [0.5, 1], miroir: false, retourne: true, haut: 3, ombre: false, percee: true });
+  motif("marsh_wall_top_town_corner_sw", { type: "mur", nom: "chemin de ronde", dessins: ["marsh_wall_top_town_corner"], pos: [0.5, 1], miroir: false, haut: 3, ombre: false, percee: true });
+  // L'habillage des faces (D29, tâche 40 ; art/pieces/marsh_wall_dressing.py), posé par le générateur
+  // (art/maps/wall_dressing.py) sur la case devant une colonne de courtine : les nappes de lierre de 1, 2 et 3 colonnes,
+  // les fissures sur les joints. Le pied de l'image au pied de la face (pos y 0,002 : le haut de la case de devant, un
+  // rien plus bas, dessiné juste après la colonne). Une pièce garde le type de sa case : « _eau » sur le fossé, « _sol »
+  // sur le talus ; la fissure du fossé suit l'appareil de la courtine, celle du talus celui de la face de la ville.
+  motif("marsh_wall_ivy_1_eau", { type: "eau_calme", nom: "lierre", dessins: ["marsh_wall_ivy_1_0", "marsh_wall_ivy_1_1"], pos: [0.5, 0.002], miroir: false, ombre: false, percee: true });
+  motif("marsh_wall_ivy_1_sol", { type: "sol", nom: "lierre", dessins: ["marsh_wall_ivy_1_0", "marsh_wall_ivy_1_1"], pos: [0.5, 0.002], miroir: false, ombre: false, percee: true });
+  motif("marsh_wall_ivy_2_eau", { type: "eau_calme", nom: "lierre", dessins: ["marsh_wall_ivy_2_0", "marsh_wall_ivy_2_1"], pos: [0.5, 0.002], miroir: false, ombre: false, percee: true });
+  motif("marsh_wall_ivy_2_sol", { type: "sol", nom: "lierre", dessins: ["marsh_wall_ivy_2_0", "marsh_wall_ivy_2_1"], pos: [0.5, 0.002], miroir: false, ombre: false, percee: true });
+  motif("marsh_wall_ivy_3_eau", { type: "eau_calme", nom: "lierre", dessins: ["marsh_wall_ivy_3_0", "marsh_wall_ivy_3_1"], pos: [0.5, 0.002], miroir: false, ombre: false, percee: true });
+  motif("marsh_wall_ivy_3_sol", { type: "sol", nom: "lierre", dessins: ["marsh_wall_ivy_3_0", "marsh_wall_ivy_3_1"], pos: [0.5, 0.002], miroir: false, ombre: false, percee: true });
+  motif("marsh_wall_crack_eau", { type: "eau_calme", nom: "fissure", dessins: ["marsh_wall_crack_outer_0", "marsh_wall_crack_outer_1", "marsh_wall_crack_outer_2"], pos: [0.5, 0.002], miroir: false, ombre: false, percee: true });
+  motif("marsh_wall_crack_sol", { type: "sol", nom: "fissure", dessins: ["marsh_wall_crack_inner_0", "marsh_wall_crack_inner_1", "marsh_wall_crack_inner_2"], pos: [0.5, 0.002], miroir: false, ombre: false, percee: true });
   // Une tour se pose sur la case de son pied, au bas de son disque ; pos est la place du pied dans la case (le centre
   // d'une tour d'angle tombe sur un coin de case, celui d'une tour de porte à 0,4 case du bord : art/maps/terrain.py).
-  // Une tour d'angle ou de redan est portée par la case au nord de son pied (art/maps/ramparts.py) : pos y entre 1 et 2.
-  motif("marsh_tower_corner", { type: "mur", nom: "tour d'angle", dessins: ["marsh_tower_corner"], pos: [0, 1.2], miroir: false, percee: true });
-  motif("marsh_tower_redan", { type: "mur", nom: "tour de redan", dessins: ["marsh_tower_redan"], pos: [0, 1.7], miroir: false, percee: true });
+  // Une tour d'angle (une par coin, D29) est portée par la case au nord de son pied (art/maps/ramparts.py) : pos y entre 1 et 2.
+  motif("marsh_tower_corner", { type: "mur", nom: "tour d'angle", dessins: ["marsh_tower_corner", "marsh_tower_corner_2"], pos: [0, 1.2], miroir: false, percee: true });
+  // D30 : deux dessins par sorte de tour ; la tour de l'est ou du sud d'une porte prend le second : deux tours d'une
+  // porte ne sont plus jumelles.
   motif("marsh_tower_gate_w", { type: "mur", nom: "tour de porte", dessins: ["marsh_tower_gate"], pos: [0.4, 0.6], miroir: false, percee: true });
-  motif("marsh_tower_gate_e", { type: "mur", nom: "tour de porte", dessins: ["marsh_tower_gate"], pos: [0.6, 0.6], miroir: false, percee: true });
+  motif("marsh_tower_gate_e", { type: "mur", nom: "tour de porte", dessins: ["marsh_tower_gate_2"], pos: [0.6, 0.6], miroir: false, percee: true });
+  // Les mêmes au pied sur le pavé (la porte du nord) : sans la vase du fossé (relecture du lot 5, art/maps/ramparts.py).
+  motif("marsh_tower_gate_w_dry", { type: "mur", nom: "tour de porte", dessins: ["marsh_tower_gate_dry"], pos: [0.4, 0.6], miroir: false, percee: true });
+  motif("marsh_tower_gate_e_dry", { type: "mur", nom: "tour de porte", dessins: ["marsh_tower_gate_dry_2"], pos: [0.6, 0.6], miroir: false, percee: true });
   // Les tours d'une porte de l'ouest ou de l'est (tâche 35), au nord et au sud de son passage : leur pied tombe sur le
   // mur, elles sont posées sur la case au nord de lui, comme une tour d'angle (art/maps/ramparts.py).
   motif("marsh_tower_gate_n", { type: "mur", nom: "tour de porte", dessins: ["marsh_tower_gate"], pos: [0, 2], miroir: false, percee: true });
-  motif("marsh_tower_gate_s", { type: "mur", nom: "tour de porte", dessins: ["marsh_tower_gate"], pos: [0, 1.2], miroir: false, percee: true });
+  motif("marsh_tower_gate_s", { type: "mur", nom: "tour de porte", dessins: ["marsh_tower_gate_2"], pos: [0, 1.2], miroir: false, percee: true });
   // La porte, sur la dernière case de son passage, qu'on traverse : le héros passe sous l'arche, le haut de la porte se
   // dessine par-dessus lui. Puis le pont de pierre et son parapet.
   motif("marsh_gate_south", { type: "sol", nom: "porte du Marais", dessins: ["marsh_gate_south"], pos: [0, 1], miroir: false, percee: true });
   // La porte du nord vue de la ville (tâche 35), sur la case ouest du rang sud de son passage : son pied au milieu.
   motif("marsh_gate_north", { type: "sol", nom: "porte du nord", dessins: ["marsh_gate_north"], pos: [1, 1], miroir: false, percee: true });
   motif("marsh_stone_bridge", { type: "pont", nom: "pont de pierre", pont: { tuile: "marsh_stone_bridge", rambarde: "marsh_stone_bridge_rail", h: 1.1 } });
+  // Les seize bâtiments de la ville (lot 6, D31 ; art/pieces/marsh_houses.py), chacun par sa fiche : son dessin,
+  // ses lampes (dans sa pièce, PIECE_LAMPS). Le générateur les pose sur leur emprise du plan (art/maps/town.py).
+  batiment("marsh_house_minot", { dessin: "marsh_house_minot" });
+  batiment("marsh_house_epicerie", { dessin: "marsh_house_epicerie" });
+  batiment("marsh_house_mairie", { dessin: "marsh_house_mairie" });
+  batiment("marsh_house_estaminet", { dessin: "marsh_house_estaminet" });
+  batiment("marsh_house_poste", { dessin: "marsh_house_poste" });
+  batiment("marsh_house_herboristerie", { dessin: "marsh_house_herboristerie" });
+  batiment("marsh_house_quinquin", { dessin: "marsh_house_quinquin" });
+  batiment("marsh_house_atelier", { dessin: "marsh_house_atelier" });
+  batiment("marsh_house_habitant", { dessin: "marsh_house_habitant" });
+  batiment("marsh_house_refuge", { dessin: "marsh_house_refuge" });
+  batiment("marsh_house_fumoir", { dessin: "marsh_house_fumoir" });
+  batiment("marsh_house_maraicher", { dessin: "marsh_house_maraicher" });
+  batiment("marsh_house_chantier", { dessin: "marsh_house_chantier" });
+  batiment("marsh_house_chapelle", { dessin: "marsh_house_chapelle" });
+  batiment("marsh_house_ecole", { dessin: "marsh_house_ecole" });
+  batiment("marsh_house_boulangerie", { dessin: "marsh_house_boulangerie" });
+  // Les petites constructions et les repères des lieux (lot 7, D32 ; art/pieces/marsh_mills*.py, marsh_cabins*.py,
+  // marsh_landmarks*.py) : leurs emprises sont celles du plan (CONSTRUCTION_PIECES) ; leurs ailes et leurs roues
+  // tournent (PIECE_TURNS, src/app/ambiance.js).
+  batiment("marsh_mill_post", { dessin: "marsh_mill_post" });
+  batiment("marsh_mill_pump", { dessin: "marsh_mill_pump" });
+  batiment("marsh_mill_water", { dessin: "marsh_mill_water" });
+  batiment("marsh_cabin_fisher", { dessin: "marsh_cabin_fisher" });
+  batiment("marsh_cabin_ferry", { dessin: "marsh_cabin_ferry" });
+  batiment("marsh_cabin_keeper", { dessin: "marsh_cabin_keeper" });
+  batiment("marsh_cabin_ruin", { dessin: "marsh_cabin_ruin" });
+  batiment("marsh_cabin_mud", { dessin: "marsh_cabin_mud" });
+  batiment("marsh_shelter_brick", { dessin: "marsh_shelter_brick" });
+  batiment("marsh_shelter_planks", { dessin: "marsh_shelter_planks" });
+  batiment("marsh_observatory", { dessin: "marsh_observatory" });
+  batiment("marsh_washhouse", { dessin: "marsh_washhouse" });
+  batiment("marsh_great_tree", { dessin: "marsh_great_tree" });
+  batiment("marsh_flower_arbor", { dessin: "marsh_flower_arbor" });
+  batiment("marsh_heronry", { dessin: "marsh_heronry" });

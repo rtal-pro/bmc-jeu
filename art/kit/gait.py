@@ -126,3 +126,5 @@ def fish():
 # Les animations, dans l'ordre où l'index des pièces les nomme ; le moteur choisit l'image (src/da/figures.js).
 HERO_POSES = {"idle": idle(), "blink": blink(), "walk": walk(), "run": run(), "jump": jump(), "bump": bump(), "fish": fish()}
 VILLAGER_POSES = {"idle": idle(), "blink": blink()}
+# Les habitants du marais (lot 9, D35) flânent : la marche du héros, au pas.
+RESIDENT_POSES = {"idle": idle(), "blink": blink(), "walk": walk()}

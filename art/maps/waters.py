@@ -5,7 +5,8 @@
 - Le sens du marais : l'eau entre au nord-ouest, traverse par les canaux et sort au sud-est. Les canaux coulent, plus
   vite au milieu qu'au bord et sous les ponts ; les fossés des potagers et ceux de la ville tournent lentement autour
   de ce qu'ils entourent ; les mares et l'étang dorment.
-- Les ouvrages règlent l'eau : à chaque vanne (marsh_plan.WEIRS), une petite chute qui bouillonne sur le canal.
+- Les ouvrages règlent l'eau : à chaque vanne (marsh_plan.WEIRS), une petite chute qui bouillonne sur le canal ; son
+  dessin, une vanne à volant en travers du canal (lot 7, D32), est un décor posé sur l'eau.
 """
 import numpy as np
 from soils import near, without_crumbs
@@ -77,8 +78,7 @@ def flow_field(zone, plan, soils, source):
         turn(flow, ring, centre, DITCH_SPEED)
     turn(flow, soils == MOAT, plan.MOAT[:2], MOAT_SPEED)
     for weir_x, weir_y in plan.WEIRS:
-        canal = next(canal for canal in plan.CANALS
-                     if any((x, y) == (weir_x, weir_y) for x, y, _, _, _ in canal_cells(canal)))
+        canal = canal_of(plan, weir_x, weir_y)
         along = (lambda x, y: x) if canal["axis"] == "we" else (lambda x, y: y)
         start = along(weir_x, weir_y)
         for x, y, _, _, _ in canal_cells(canal):
@@ -87,6 +87,41 @@ def flow_field(zone, plan, soils, source):
     source_x, source_y = source
     flow[source_y, source_x, 2] = SPRING_BOIL
     return flow
+
+
+def canal_of(plan, x, y):
+    """Le canal qui passe sur la case (x, y)."""
+    return next(canal for canal in plan.CANALS if any(cell[:2] == (x, y) for cell in canal_cells(canal)))
+
+
+def sluices(plan):
+    """Le dessin de chaque vanne (lot 7, D32), posé comme un décor sur l'eau : [(x, y, pièce)]. Sur un canal du nord au
+    sud, l'ouvrage court d'ouest en est sur le rang de la vanne, à la case du milieu ; sur un canal d'ouest en est, il
+    monte vers le nord depuis la dernière case d'eau au sud, son pied sur elle (le héros de la berge sud passe devant)."""
+    placed = []
+    for weir_x, weir_y in plan.WEIRS:
+        canal = canal_of(plan, weir_x, weir_y)
+        if canal["axis"] == "ns":
+            placed.append((weir_x, weir_y, plan.SLUICE_PIECES["ns"]))
+        else:
+            south = max(y for x, y, _, _, _ in canal_cells(canal) if x == weir_x)
+            placed.append((weir_x, south, plan.SLUICE_PIECES["we"]))
+    return placed
+
+
+def wreck_cell(zone, plan):
+    """La case de l'épave (coin G, lot 7, D32) : l'eau libre la plus proche du coin, au milieu de 5 × 3 cases d'eau de
+    mare (ni canal, ni roselière) ; le décor y remplace ce que la flore y avait posé."""
+    _, corner_x, corner_y, _, _ = next(place for place in plan.PLACES if place[0] == "G")
+    pond = np.isin(zone, (WATER, DEEP))
+    best = None
+    for y in range(2, SIZE - 2):
+        for x in range(3, SIZE - 3):
+            if pond[y - 1:y + 2, x - 2:x + 3].all():
+                gap = abs(x - corner_x) + abs(y - corner_y)
+                if best is None or gap < best[0]:
+                    best = (gap, x, y)
+    return best[1:] if best else None
 
 
 def turn(flow, mask, centre, speed):

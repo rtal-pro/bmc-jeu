@@ -14,6 +14,10 @@
   var DECOR_REACH_BELOW = 4;
   var DECOR_REACH_ABOVE = 1;
   var DECOR_REACH_SIDE = 3;
+  // D34 : ce que construireEspace (rendu/pose.js) écrit sur le rendu, rangé quand on quitte un espace et repris au retour.
+  var FIXED_GEOMETRY_TEXTURES = ["tChamp", "tStyleA", "tStyleB", "tFlux", "tStyleC"];
+  var FIXED_GEOMETRY_KEYS = ["lotSol", "lotSurSol", "fixes", "aretes", "structures", "lampesFixes", "lueursFixes", "grandsFixes",
+    "tallestFix", "widestFix", "champRect", ...FIXED_GEOMETRY_TEXTURES];
   // La percée (D26). La boîte du corps du héros, en cases : celle que le générateur garde hors des remparts
   // (art/maps/ramparts.py, HERO_LEFT, HERO_RIGHT, HERO_TALL).
   var HERO_HALF_WIDTH = 0.3;
@@ -61,6 +65,7 @@
       __publicField(this, "cDemi");
       __publicField(this, "cQuartA");
       __publicField(this, "cQuartB");
+      __publicField(this, "keptSpaces", new Map());   // D34 : la géométrie fixe des espaces quittés
       __publicField(this, "lotSol");
       __publicField(this, "lotSurSol");
       __publicField(this, "lotSprites");
@@ -134,16 +139,50 @@
       this.tPlanche = texture(gl, h.planche, 0, 0, !h.reglages.pixelNet);
       if (this.tRelief) gl.deleteTexture(this.tRelief);
       this.tRelief = h.plancheRelief ? texture(gl, h.plancheRelief, 0, 0, false) : texture(gl, null, 1, 1, false, false, new Uint8Array(4));
+      this.forgetKeptSpaces();
       if (this.esp) this.construire();
     }
     // La lumière en relief (D11) : coupée, chaque point suit la lumière plate d'avant (comparaison, tests).
     definirRelief(actif) {
       this.reliefOn = actif;
     }
+    // D34 : quitter un espace range sa géométrie fixe ; y revenir la reprend (le marais : 1,9 s épargnées à chaque
+    // sortie d'un bâtiment). Redéfinir l'espace courant le reconstruit.
     definirEspace(e) {
+      const leaving = Boolean(this.hab && this.esp && this.esp !== e);
+      if (leaving) this.keptSpaces.set(this.esp, this.fixedGeometry());
       this.esp = e;
       this.froisse.clear();
-      if (this.hab) this.construire();
+      if (!this.hab) return;
+      const kept = this.keptSpaces.get(e);
+      if (kept) {
+        this.keptSpaces.delete(e);
+        Object.assign(this, kept);
+        return;
+      }
+      if (leaving) this.freshGeometry();
+      this.construire();
+    }
+    fixedGeometry() {
+      return Object.fromEntries(FIXED_GEOMETRY_KEYS.map((key) => [key, this[key]]));
+    }
+    // Des lots et des textures neufs pour l'espace qu'on va construire : ceux de l'espace quitté restent gardés.
+    freshGeometry() {
+      this.lotSol = new ChunkedLot(this.gl, 4096);
+      this.lotSurSol = new Lot(this.gl, 256, true);
+      for (const key of FIXED_GEOMETRY_TEXTURES) this[key] = null;
+    }
+    // Un nouvel habillage rend fausse toute géométrie gardée : ses lots et ses textures sont libérés.
+    forgetKeptSpaces() {
+      const gl = this.gl;
+      for (const kept of this.keptSpaces.values()) {
+        for (const lot of [kept.lotSol, kept.lotSurSol]) {
+          gl.deleteBuffer(lot.tampon);
+          gl.deleteVertexArray(lot.vao);
+        }
+        for (const key of FIXED_GEOMETRY_TEXTURES) if (kept[key]) gl.deleteTexture(kept[key]);
+      }
+      this.keptSpaces.clear();
     }
     // ---------------------------------------------------------------- géométrie fixe d'un espace (rendu/pose.js)
     construire() {

@@ -8,6 +8,13 @@
   var PIECE_LAMPS = {};
   // Le jet d'une fontaine (D21), écrit dans sa pièce : sa lèvre, ses coupes, la bouche de son jet, en cases.
   var PIECE_SPOUTS = {};
+  // Les bouches des cheminées d'un bâtiment (D31) : [[x, y], …] en cases depuis le bord ouest et le pied, d'où la fumée monte.
+  var PIECE_SMOKES = {};
+  // Ce qui tourne sur une pièce (D32) : { images, x, y, cadence } ; ses images sont <nom>_turn0 … ancrées sur l'axe.
+  var PIECE_TURNS = {};
+  // Ce qui bouge sur une pièce (D33) : [{ name, images, x, y, cadence, frames? }, …] ; les images de chacun sont
+  // <frames ?? nom_name>0 …, ancrées sur leur point (x, y en cases depuis l'ancre de la pièce).
+  var PIECE_MOVES = {};
   // Un sol peint n'a qu'une entrée dans l'index, { terrain, coins } : ses carreaux s'en déduisent (D15 ; la même
   // règle côté Python, et sa description : art/piece_index.py). Un sol à coins a 16 carreaux pleins 15_0 à 15_15.
   var PLAIN_SUFFIXES = [...Array.from({ length: 15 }, (_, i) => String(i + 1)), "15b", "15c", "15d"];
@@ -35,6 +42,9 @@
   for (const piece of PIECE_ENTRIES) {
     if (piece.lampe) PIECE_LAMPS[piece.nom] = piece.lampe;
     if (piece.jaillit) PIECE_SPOUTS[piece.nom] = piece.jaillit;
+    if (piece.fume) PIECE_SMOKES[piece.nom] = piece.fume;
+    if (piece.tourne) PIECE_TURNS[piece.nom] = piece.tourne;
+    if (piece.bouge) PIECE_MOVES[piece.nom] = piece.bouge;
     liste.push({ nom: piece.nom, l: piece.l, h: piece.h, ax: piece.ax, ay: piece.ay, jointif: piece.jointif, dessin: (style) => drawPiece(piece, style), relief: (style) => drawPieceRelief(piece, style) });
   }
   function drawPieceRelief(piece, style) {

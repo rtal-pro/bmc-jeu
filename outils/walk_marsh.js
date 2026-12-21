@@ -57,8 +57,13 @@ async (page, site) => {
     await page.waitForFunction(() => window.__pret === true, null, { timeout: 60000 });
     measures[`page prête, ${name} (ms)`] = Date.now() - begin;
     await page.waitForTimeout(400);
-    const start = await page.evaluate(() => { const game = window.__demo.partie, hero = game.heros; return { space: game.espace, x: hero.x, y: hero.y, floor: hero.etage }; });
-    check(`${name} : départ devant la maison de Quinquin`, start.space === "marsh" && start.x === 79 && start.y === 102 && start.floor === 3, start);
+    // Devant la maison de Quinquin : sur la case au sud de sa porte (D31, la porte de la maison posée par la ville).
+    const start = await page.evaluate(() => {
+      const game = window.__demo.partie, hero = game.heros;
+      const door = game.espaces.marsh.objets.find((thing) => thing.genre === "porte" && thing.nom === "Maison de Quinquin");
+      return { space: game.espace, x: hero.x, y: hero.y, floor: hero.etage, door: door && [door.x, door.y] };
+    });
+    check(`${name} : départ devant la maison de Quinquin`, start.space === "marsh" && start.door && start.x === start.door[0] && start.y === start.door[1] + 1 && start.floor === 3, start);
     await page.screenshot({ path: `${shots}/marais-${name}-depart.png` });
     if (name === "portrait") {
       // Le bord ouest, aux deux tailles : la carte s'arrête sur son décor du dehors, jamais sur du vide.

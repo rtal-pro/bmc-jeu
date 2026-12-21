@@ -60,7 +60,19 @@
     if (etageCase === ETAGE_PONT || etageCasePrec === ETAGE_PONT) return etage;
     return etageCase;
   }
-  var pnjEn = (p, x, y) => p.pnjs.find((q) => q.espace === p.espace && q.x === x && q.y === y) ?? null;
+  // Un habitant qui marche (src/core/residents.js, D35) tient aussi la case où il va ; ceux de la Côte ne bougent pas.
+  var pnjEn = (p, x, y) => p.pnjs.find((q) => q.espace === p.espace && (q.x === x && q.y === y || !!q.mouv?.cases && q.mouv.x0 + DX[q.mouv.dir] === x && q.mouv.y0 + DY[q.mouv.dir] === y)) ?? null;
+  // Les mêmes cases, rangées une fois (y * l + x) : la recherche de chemin en interroge des milliers, et les 24
+  // habitants du marais rendaient chaque question plus longue (D35, mesuré par outils/walk_marsh.js).
+  function pnjCells(p, esp) {
+    const held = /* @__PURE__ */ new Set();
+    for (const npc of p.pnjs) {
+      if (npc.espace !== p.espace) continue;
+      held.add(npc.y * esp.l + npc.x);
+      if (npc.mouv?.cases) held.add((npc.mouv.y0 + DY[npc.mouv.dir]) * esp.l + npc.mouv.x0 + DX[npc.mouv.dir]);
+    }
+    return held;
+  }
   function collision(esp, etage, x, y, occupe) {
     const c = caseEn(esp, x, y);
     if (!c || c.bloque) return 2;
@@ -218,8 +230,9 @@
     const h = p.heros, esp = espaceCourant(p), x = h.x + DX[h.dir], y = h.y + DY[h.dir];
     const pnj = pnjEn(p, x, y);
     if (pnj) {
-      pnj.dir = OPPOSE[h.dir];
+      if (!pnj.mouv) pnj.dir = OPPOSE[h.dir];                    // un habitant en plein pas le finit d'abord (D35)
       pnj.regard = p.trame + 300;
+      if (pnj.routine) pnj.routine.talking = true;               // un habitant se tait et se fige (D35, residents.js)
       p.dialogue = { nom: pnj.nom, lignes: pnj.texte ?? ["\u2026"], i: 0 };
       evts.push({ t: "dialogue" });
       return;
@@ -284,7 +297,8 @@
   function regarderAutour(p) {
     if (p.dialogue) return;
     for (const q of p.pnjs) {
-      if (p.trame < q.regard) continue;
+      // Les habitants regardent autour d'eux avec leur propre hasard (src/core/residents.js, D35) : p.alea reste aux règles.
+      if (q.routine || p.trame < q.regard) continue;
       q.dir = entier(p.alea, 0, 3);
       q.regard = p.trame + 150 + entier(p.alea, 0, 210);
     }

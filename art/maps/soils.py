@@ -36,6 +36,7 @@ PIECE_INDEX = pathlib.Path(__file__).resolve().parents[2] / "src" / "da" / "piec
 # au hasard d'un bruit : ni l'un ni l'autre n'a d'humeur.
 CITY_PAVING = "marsh_yard"
 WEEDY_PAVING = "marsh_weedy_yard"                               # son humeur au pied des murs (tâche 36)
+LIGHT_WEEDY_PAVING = "marsh_weedy_yard_light"                   # et son second rang, plus léger (tâche 41, D29)
 WITHOUT_MOODS = (CITY_PAVING, "marsh_mud")
 MOODS = {}                                                      # le sol de base → ((humeur, graine), ...)
 for mood, base in piece_index.moods(PIECE_INDEX).items():
@@ -90,10 +91,11 @@ def lay_soils(zone, plan, route_cells, gates, lawns):
         forecourt |= (np.abs(grid_x - gate_x) <= GATE_FORECOURT) & (np.abs(grid_y - gate_y) <= GATE_FORECOURT)
     talus = town & ~route_cells & ~square & ~forecourt & near(zone == RAMPART, 2)
     soils[without_crumbs(talus)] = "marsh_rampart_bank"
-    # L'herbe dans les joints près des murs (tâche 36) : le pavé qui touche le talus ou le mur, hors du parvis d'une
-    # porte et de la place.
+    # L'herbe dans les joints près des murs (tâche 36) : le pavé qui touche le talus ou le mur, puis le rang suivant,
+    # plus léger (tâche 41), hors du parvis d'une porte et de la place.
     walls = (soils == "marsh_rampart_bank") | (zone == RAMPART)
     soils[(soils == CITY_PAVING) & near(walls, 1) & ~forecourt & ~square] = WEEDY_PAVING
+    soils[(soils == CITY_PAVING) & near(walls, 2) & ~forecourt & ~square] = LIGHT_WEEDY_PAVING   # « deux rangs en dégradé »
     soils[lawns] = "marsh_meadow_mown"                           # avant les humeurs : elles se partagent le reste
     lay_moods(soils)
     lay_mud(zone, soils)

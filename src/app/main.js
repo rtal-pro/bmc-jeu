@@ -47,8 +47,10 @@
     }
     const calme = matchMedia("(prefers-reduced-motion: reduce)").matches;
     let heure = Number(q.get("h") ?? etat.heure ?? 15.5), cours = q.get("fige") ? false : etat.cours ?? !calme;
-    let trames = Number(q.get("t") ?? 0) * 60, temps = trames / 60;
+    let trames = Number(q.get("t") ?? 0) * 60, temps = trames / 60, dernieresImages = [];
     const cam = { x: h.x + 0.5, y: h.y + 0.35 };
+    // Les habitants du marais (lot 9, D35, src/core/residents.js), chacun déjà au poste de l'heure.
+    addResidents(partie, SOURCES, heure);
     const calques = { blocage: false, etages: false, types: false, zones: false, objets: false };
     for (const n of (q.get("calques") ?? "").split(",")) if (n in calques) calques[n] = true;
     let cible2 = null;
@@ -209,7 +211,7 @@
       trames++;
       temps = trames / 60;
       if (cours) {
-        heure = (heure + 24 / (240 * 60)) % 24;
+        heure = (heure + 24 / (1200 * 60)) % 24;                           // une journée en 20 minutes (D35)
         if (trames % 30 === 0) majHeure();
       }
       let e = entrees.lire();
@@ -225,6 +227,9 @@
         }
       }
       for (const v2 of avancer(partie, e)) traiter(v2);
+      // Ce que l'écran montre, pour que les habitants ne changent de poste que hors de vue (D35).
+      const champ = rendu.champVisible();
+      updateResidents(partie, heure, { espace: partie.espace, x0: cam.x - champ.l / 2, x1: cam.x + champ.l / 2, y0: cam.y - champ.h / 2, y1: cam.y + champ.h / 2 });
       if (partie.dialogue && partie.dialogue.i !== avant && avant >= 0) lettres = 0;
       const esp = espaceCourant(partie), amb = ambianceDe(esp);
       vie.pas(esp, amb, trames, temps, h.x + 0.5, h.y + 0.5);
@@ -284,7 +289,16 @@
       const p = position(h), hx = p.x + 0.5, hy = p.y + 0.86;
       // L'image de chaque personnage selon son mouvement et l'heure (D16, src/da/figures.js).
       sprites.push({ nom: figureFrame("heros", h, temps, !!partie.peche), x: hx, y: hy, haut: p.haut, ombre: true, reflet: true });
-      for (const n of partie.pnjs) if (n.espace === partie.espace && n.tenue) sprites.push({ nom: figureFrame(n.tenue, n, temps), x: n.x + 0.5, y: n.y + 0.86, ombre: true, reflet: true });
+      const champ = rendu.champVisible();
+      for (const n of partie.pnjs) {
+        if (n.espace !== partie.espace || !n.tenue) continue;
+        const spot = position(n), nx = spot.x + 0.5, ny = spot.y + 0.86;          // un habitant entre deux cases (D35)
+        sprites.push({ nom: figureFrame(n.tenue, n, temps), x: nx, y: ny, ombre: true, reflet: true });
+        // La nuit, une lumière suit les gardes des portes, comme la lampe du héros (src/app/ambiance.js), s'ils sont près
+        // de l'écran : les lampes du jeu sont comptées (src/rendu/monde.js).
+        if (n.routine?.light && amb.nuit > 0.3 && Math.abs(nx - cam.x) < champ.l / 2 + 4 && Math.abs(ny - cam.y) < champ.h / 2 + 4)
+          lampes.push({ x: nx, y: ny - 0.5, rayon: 3.4, force: amb.nuit * 0.72, coul: [1, 0.84, 0.6] });
+      }
       const f = partie.peche;
       if (f) {
         const b = FIGURES.heros.canne[lettre(h.dir)], x0 = hx + b[0], y0 = hy + b[1], cx = f.x + 0.5, cy = f.y + 0.62;
@@ -316,6 +330,7 @@
       const heros = { x: hx, y: hy, haut: p.haut ?? 0 };
       const sc = { camX: cam.x, camY: cam.y, temps, amb, vent: calme ? 0.3 : 1, fondu, maquette: esp.interieur ? 0 : 1, sprites, decalques, lueurs, traits, lampes, heros };
       rendu.dessiner(sc);
+      dernieresImages = sprites;
       minimap.draw(p.x, p.y, rendu.vue, temps);
       const dpr = Math.min(devicePixelRatio || 1, 2), lw = canvas.clientWidth, lh = canvas.clientHeight;
       if (calque.width !== Math.round(lw * dpr) || calque.height !== Math.round(lh * dpr)) {
@@ -411,6 +426,10 @@
         }
         image();
       },
+      // Le compteur d'images du jeu et les images posées à la dernière (lot 8 : viser une bête de la faune,
+      // src/app/faune.js, dans une capture).
+      trames: () => trames,
+      images: () => dernieresImages.map(({ nom, x, y, a }) => ({ nom, x, y, a: a ?? 1 })),
       heure: (x) => {
         heure = x;
         cours = false;

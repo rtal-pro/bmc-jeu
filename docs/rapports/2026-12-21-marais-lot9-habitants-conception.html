@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lot 9 — Les habitants du marais (conception)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; overflow: hidden; }
+  body { font: 17px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; background: #15170f; color: #ece6d4;
+         display: flex; flex-direction: column; -webkit-text-size-adjust: 100%; }
+  nav { display: flex; gap: 6px; padding: 8px; background: #1d2016; border-bottom: 1px solid #34382a; flex: 0 0 auto; }
+  nav button { flex: 1 1 0; min-height: 44px; border: 0; border-radius: 9px; background: #2c3022; color: #ece6d4;
+               font-family: inherit; font-weight: 600; font-size: 16.5px; line-height: 1.1; padding: 0 4px; }
+  nav button.on { background: #d9b45a; color: #1d1a10; }
+  main { flex: 1 1 auto; position: relative; min-height: 0; }
+  section { position: absolute; inset: 0; padding: 16px 22px; display: none; flex-direction: column; gap: 12px; overflow: hidden; }
+  section.on { display: flex; }
+  h2 { font-size: 21px; color: #f3d98e; }
+  h3 { font-size: 17px; color: #f3d98e; margin-bottom: 4px; }
+  p { max-width: 70ch; }
+  .lead { color: #d7d0bc; }
+  table { border-collapse: collapse; width: 100%; font-size: 15.5px; line-height: 1.35; }
+  th { text-align: left; color: #b9b29c; font-weight: 600; border-bottom: 1px solid #45493a; padding: 5px 8px; }
+  td { border-bottom: 1px solid #2c3022; padding: 5px 8px; vertical-align: top; }
+  td:first-child { color: #f3d98e; white-space: nowrap; }
+  ul { padding-left: 20px; display: flex; flex-direction: column; gap: 5px; }
+  .picks { display: flex; gap: 8px; flex: 0 0 auto; }
+  .picks button { min-height: 44px; padding: 0 18px; border: 1px solid #45493a; border-radius: 9px; background: #23261b; color: #ece6d4;
+                  font-family: inherit; font-weight: 600; font-size: 16.5px; }
+  .picks button.on { background: #7fb69e; border-color: #7fb69e; color: #10231a; }
+  .view { flex: 1 1 auto; min-height: 0; overflow: hidden; position: relative; }
+  .view > div { position: absolute; inset: 0; display: none; flex-direction: column; gap: 10px; }
+  .view > div.on { display: flex; }
+  .caption { flex: 0 0 auto; height: 52px; color: #cfc8b2; font-size: 15.5px; display: flex; align-items: center;
+             border-top: 1px solid #34382a; padding-top: 6px; }
+  .quote { background: #23261b; border-left: 4px solid #d9b45a; border-radius: 6px; padding: 8px 12px; }
+  .quote b { display: block; color: #f3d98e; font-size: 15.5px; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 26px; }
+  @media (orientation: portrait) { .cols { grid-template-columns: 1fr; } }
+  .tag { display: inline-block; font-size: 15.5px; color: #10231a; background: #7fb69e; border-radius: 6px; padding: 0 7px; margin-right: 6px; }
+</style>
+</head>
+<body>
+<nav>
+  <button data-tab="demande" class="on">Ta demande</button>
+  <button data-tab="habitants">Habitants</button>
+  <button data-tab="journee">Journée</button>
+  <button data-tab="vie">Leur vie</button>
+  <button data-tab="paroles">Paroles</button>
+  <button data-tab="images">Images</button>
+  <button data-tab="choix">Mes choix</button>
+</nav>
+<main>
+  <section id="demande" class="on">
+    <h2>Lot 9 — Les habitants du marais</h2>
+    <p class="lead">Faire vivre le marais. Chaque bâtiment ouvert a son habitant : il est à son poste le jour, fait quelques pas autour, retrouve les autres le soir, dort la nuit. On lui parle, il répond en ch'ti. Ce ne sont pas les personnages de l'histoire : aucun n'a de mission à donner.</p>
+    <h3>Ce que tu as décidé</h3>
+    <table>
+      <tr><th>Sujet</th><th>Ta décision</th></tr>
+      <tr><td>Qui</td><td>Les habitants des bâtiments, pas ceux de l'histoire : prêtre, atelier (2), épicier, maître et élèves, maire ; dehors les potagers et le garde ; un garde par entrée de la ville.</td></tr>
+      <tr><td>Combien</td><td>Un habitant par bâtiment ouvert, en plus de ta liste.</td></tr>
+      <tr><td>Rythme</td><td>Une activité de jour et de nuit, « pas quelque chose de trop compliqué ».</td></tr>
+      <tr><td>Mouvement</td><td>Un poste par moment de la journée, quelques pas autour ; ils changent de lieu hors de ta vue.</td></tr>
+      <tr><td>Journée</td><td>20 minutes réelles au lieu de 4 : une heure du jeu dure 50 secondes.</td></tr>
+      <tr><td>Ton</td><td>Le ch'ti, bien prononcé : « comment cha va, min gamin ».</td></tr>
+      <tr><td>Paroles</td><td>Quelques répliques par habitant.</td></tr>
+    </table>
+  </section>
+
+  <section id="habitants">
+    <div class="picks"><button class="on" data-pick="ville">En ville</button><button data-pick="dehors">Dehors et portes</button></div>
+    <div class="view">
+      <div data-pane="ville" class="on">
+        <table>
+          <tr><th>Bâtiment</th><th>Habitant</th><th>Son habit</th></tr>
+          <tr><td>Chapelle</td><td>l'abbé Dewitte, le curé</td><td>soutane noire, col blanc</td></tr>
+          <tr><td>École</td><td>M. Delattre, le maître</td><td>blouse grise, barbe</td></tr>
+          <tr><td>École</td><td>Titine, Momo, Lulu, les élèves</td><td>tabliers d'écolier</td></tr>
+          <tr><td>Mairie</td><td>M. Wattel, le maire</td><td>costume sombre, écharpe tricolore</td></tr>
+          <tr><td>Épicerie</td><td>Ginette Caron, l'épicière</td><td>tablier clair, chignon</td></tr>
+          <tr><td>Atelier</td><td>Gaston Vandamme, le charron, et Fernand, son apprenti</td><td>tablier de cuir ; casquette</td></tr>
+          <tr><td>Boulangerie</td><td>Dédé Leroy, le boulanger</td><td>tenue blanche, toque</td></tr>
+          <tr><td>Estaminet</td><td>Jojo Lefebvre, le tenancier</td><td>gilet, moustache</td></tr>
+          <tr><td>Poste</td><td>Raymonde Coolen, la postière</td><td>uniforme bleu, casquette</td></tr>
+          <tr><td>Herboristerie</td><td>Mémère Germaine, l'herboriste</td><td>châle, chignon blanc</td></tr>
+          <tr><td>Fumoir</td><td>Roger Deconinck, le fumeur d'anguilles</td><td>tablier, bonnet</td></tr>
+          <tr><td>Chantier</td><td>Albert Vanhove, le faiseur de bacôves</td><td>bleu de travail</td></tr>
+          <tr><td>Refuge</td><td>Solange, la soigneuse des oiseaux</td><td>gilet vert</td></tr>
+          <tr><td>Maison d'habitant</td><td>Pépère Marcel, retraité</td><td>béret</td></tr>
+        </table>
+      </div>
+      <div data-pane="dehors">
+        <table>
+          <tr><th>Lieu</th><th>Habitant</th><th>Son habit</th></tr>
+          <tr><td>Maraîcher</td><td>Maurice et Huguette Dubois, qui font les potagers</td><td>bottes, chapeau de paille</td></tr>
+          <tr><td>Cabane du garde</td><td>Léon, le garde du marais</td><td>veste de garde, chapeau de feutre</td></tr>
+          <tr><td>Porte du Marais (sud)</td><td>Gustave, garde de la porte</td><td>uniforme, képi</td></tr>
+          <tr><td>Porte d'Eau (nord)</td><td>Hector, garde de la porte</td><td>même uniforme, barbe rousse</td></tr>
+          <tr><td>Porte de l'Ouest</td><td>Firmin, garde de la porte</td><td>même uniforme, moustache blanche</td></tr>
+          <tr><td>Porte des Potagers (est)</td><td>Jules, garde de la porte</td><td>même uniforme, cheveux noirs</td></tr>
+        </table>
+        <p>La ville a <b>quatre portes</b>, donc quatre gardes. La maison de Quinquin et celle du Minot restent sans habitant : elles appartiennent à l'histoire.</p>
+      </div>
+    </div>
+    <div class="caption">24 habitants, 24 personnages peints : le visage fait partie de la tenue. Noms et habits sont mes propositions.</div>
+  </section>
+
+  <section id="journee">
+    <h2>Une journée au marais</h2>
+    <table>
+      <tr><th>Moment</th><th>Heures</th><th>Ce qu'on y voit</th></tr>
+      <tr><td>Matin</td><td>6 h – 12 h</td><td>chacun à son poste de travail</td></tr>
+      <tr><td>Midi</td><td>12 h – 14 h</td><td>la pause : sur le pas de leur porte, les élèves devant l'école</td></tr>
+      <tr><td>Après-midi</td><td>14 h – 18 h</td><td>au travail de nouveau</td></tr>
+      <tr><td>Soir</td><td>18 h – 22 h</td><td>l'estaminet se remplit (le maire, le charron, Pépère Marcel, le fumeur…), le curé à la chapelle, les autres sur le pas de leur porte jusqu'à 20 h</td></tr>
+      <tr><td>Nuit</td><td>22 h – 6 h</td><td>chacun chez soi : on ne le voit pas</td></tr>
+    </table>
+    <h3>Ceux qui font autrement</h3>
+    <ul>
+      <li><b>Le boulanger</b> travaille la nuit, de 3 h à 11 h au four, et dort l'après-midi.</li>
+      <li><b>Les quatre gardes</b> sont là jour et nuit ; la nuit, une lumière les suit, comme la lampe du héros.</li>
+      <li><b>Le tenancier</b> ouvre l'estaminet à midi et le ferme à minuit.</li>
+      <li><b>Le garde du marais</b> fait sa ronde le soir autour de sa cabane.</li>
+      <li><b>Les élèves</b> : l'école, devant l'école à midi, sur la place de 16 h 30 à 18 h, puis chez eux.</li>
+    </ul>
+  </section>
+
+  <section id="vie">
+    <h2>Comment ils vivent</h2>
+    <div class="cols">
+      <div><h3>Un poste</h3><p>Une case : derrière un comptoir, devant une porte, au pied d'une porte de la ville, dans un potager. Jamais sur une porte, un escalier, un pont, un seuil ou un chemin d'une case : un habitant ne te bloque jamais.</p></div>
+      <div><h3>Quelques pas</h3><p>Toutes les 4 à 10 secondes, il va vers une case libre, à trois cases au plus de son poste dehors et à une case dans une maison, puis regarde autour de lui. Quand tu lui parles, il s'arrête et se tourne vers toi.</p></div>
+      <div><h3>Hors de ta vue</h3><p>Quand son moment change, il ne passe à son nouveau poste que si tu ne vois ni l'ancien ni le nouveau. L'épicière reste à son comptoir tant que tu es dans la boutique.</p></div>
+      <div><h3>Les maisons étroites</h3><p>Les meubles que tu as validés ne bougent pas. Dans une pièce étroite, l'habitant fait un pas au plus, ou reste sur place.</p></div>
+      <div><h3>La Côte ne bouge pas</h3><p>Le hasard des habitants du marais ne touche pas celui des règles : la partie rejouée de la Côte d'Opale reste identique.</p></div>
+      <div><h3>Le jeu reste rapide</h3><p>Une image reste sous 2 ms de calcul sur le PC, habitants compris.</p></div>
+    </div>
+  </section>
+
+  <section id="paroles">
+    <h2>Ce qu'ils disent</h2>
+    <p>Deux à quatre répliques par habitant et par moment où on peut le trouver ; son nom s'affiche au-dessus. Du ch'ti franc, qui se lit sans dictionnaire. Par exemple :</p>
+    <div class="quote"><b>L'épicière</b>« Bonjour min gamin ! Ch'est pour quoi ? Des chicons, eune boîte ed' sardines ? »</div>
+    <div class="quote"><b>Le garde de la porte, la nuit</b>« Ch'est point eune heure pour traîner dehors, hein, biloute. Rinte à t'maison. »</div>
+    <div class="quote"><b>Le maraîcher</b>« Ches choux-fleurs ed' Saint-Omer, y n'a point d'pareils. Ch'est l'iau du marais qui fait cha. »</div>
+    <p>Les mots du marais audomarois y entrent : bacôves et escutes (les barques), watergangs (les canaux), chicons, la drache (la grosse pluie), la ducasse (la fête), eune bistoule (le café arrosé). Personne ne parle d'une mission ni d'un personnage de l'histoire.</p>
+  </section>
+
+  <section id="images">
+    <h2>Les images</h2>
+    <ul>
+      <li><b>24 personnages peints</b>, dans le style du héros et des habitants de la Côte.</li>
+      <li><b>La marche</b> : les habitants du marais marchent au pas, dans les quatre directions. Ceux de la Côte ne changent pas.</li>
+      <li><b>Des habits neufs</b> : soutane et col blanc, képi, béret, toque de boulanger, écharpe tricolore.</li>
+      <li><b>Aucun objet en main</b> dans ce lot (ni canne, ni panier, ni cartable, ni lanterne) : chacun se reconnaît à son habit.</li>
+    </ul>
+    <h3>Ce que je te montrerai, sur une page comme celle-ci</h3>
+    <ul>
+      <li>chaque habitant à son poste, en jeu ;</li>
+      <li>la marche de chaque tenue ;</li>
+      <li>le même coin de la ville à 10 h, à 19 h et à 23 h ;</li>
+      <li>une réplique de chacun ;</li>
+      <li>les mesures : vitesse du jeu, Côte d'Opale inchangée.</li>
+    </ul>
+  </section>
+
+  <section id="choix">
+    <div class="picks"><button class="on" data-pick="verifier">À vérifier</button><button data-pick="hors">Hors de ce lot</button></div>
+    <div class="view">
+      <div data-pane="verifier" class="on">
+        <h3>Mes choix, que tu peux changer</h3>
+        <ul>
+          <li>Les noms, les habits et les familles des habitants.</li>
+          <li>La maison de Quinquin et celle du Minot restent vides : elles sont à l'histoire.</li>
+          <li>Quatre gardes, un par porte, là jour et nuit, sans relève.</li>
+          <li>Aucun objet en main : chacun se distingue par son habit.</li>
+          <li>« Chez soi » ne se voit jamais : à la pause et la nuit, ceux qui rentrent sortent simplement du monde.</li>
+          <li>Les meubles des maisons ne bougent pas ; dans une pièce étroite, un pas au plus.</li>
+          <li>Les cinq moments et leurs heures ; l'estaminet comme lieu du soir.</li>
+          <li>La journée de 20 minutes vaut aussi pour la Côte d'Opale : une seule horloge pour tout le jeu.</li>
+        </ul>
+      </div>
+      <div data-pane="hors">
+        <h3>Pas dans ce lot</h3>
+        <ul>
+          <li>Les personnages de l'histoire et les missions.</li>
+          <li>Traverser la ville pour aller au travail (tu as choisi « un poste et quelques pas »).</li>
+          <li>Les barques qui naviguent, le maraîcher qui pousse sa barque, le pont-levis.</li>
+          <li>Les habitants qui se parlent entre eux, le commerce, les cadeaux, les jours de la semaine, les saisons.</li>
+          <li>Les habitants de la Côte d'Opale : ils restent tels quels.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="caption">La conception complète : docs/conception/2026-12-21-marais-lot9-habitants.md</div>
+  </section>
+</main>
+<script>
+  for (const button of document.querySelectorAll("nav button")) {
+    button.addEventListener("click", () => {
+      for (const other of document.querySelectorAll("nav button")) other.classList.toggle("on", other === button);
+      for (const section of document.querySelectorAll("section")) section.classList.toggle("on", section.id === button.dataset.tab);
+    });
+  }
+  for (const section of document.querySelectorAll("section")) {
+    for (const pick of section.querySelectorAll(".picks button")) {
+      pick.addEventListener("click", () => {
+        for (const other of section.querySelectorAll(".picks button")) other.classList.toggle("on", other === pick);
+        for (const pane of section.querySelectorAll(".view > div")) pane.classList.toggle("on", pane.dataset.pane === pick.dataset.pick);
+      });
+    }
+  }
+</script>
+</body>
+</html>

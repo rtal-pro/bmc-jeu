@@ -63,6 +63,13 @@ def main():
             entry["lampe"] = [round(value, 4) for value in piece.lamp]
         if piece.spout:                                # le jet d'une fontaine (D21)
             entry["jaillit"] = {key: round(value, 4) for key, value in piece.spout.items()}
+        if piece.smoke:                                # les bouches de ses cheminées, qui fument (D31)
+            entry["fume"] = [[round(value, 4) for value in vent] for vent in piece.smoke]
+        if piece.turns:                                # ce qui tourne sur elle, ailes ou roue (D32)
+            entry["tourne"] = {key: round(value, 4) for key, value in piece.turns.items()}
+        if piece.moves:                                # ce qui bouge sur elle, drapeau, store, enseigne (D33)
+            entry["bouge"] = [{key: round(value, 4) if isinstance(value, float) else value for key, value in move.items()}
+                              for move in piece.moves]
         entries.append(entry)
     for figure_name, entry in figures.items():       # les noms que le moteur déduira sont ceux des images dessinées
         drawn = sorted(piece.name for piece in collect() if piece.figure and piece.figure[0] == figure_name)

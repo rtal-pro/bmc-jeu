@@ -38,9 +38,16 @@ def terrain_of(modules):
 
 def marsh_tabs(modules):
     """Les onglets du marais audomarois : ses 20 sols peints, à parité (D20, lot 2) ; sa fontaine (lot 3) ; ses plantes,
-    ses potagers et ses ouvrages de bois (lot 4) ; ses remparts et sa porte témoin (lot 5)."""
+    ses potagers et ses ouvrages de bois (lot 4) ; ses remparts et sa porte témoin (lot 5) ; ses bâtiments, leurs sols,
+    leurs murs et leurs meubles (lot 6, D31) ; ses constructions et les repères de ses lieux (lot 7, D32) ; ses
+    objets posés et sa faune (lot 8, D33) ; ses habitants et leur marche (lot 9, D35)."""
     terrain = terrain_of(modules)
     grounds = lambda *names: [terrain(name) for name in names]
+    plain = lambda module: [[piece.name] for piece in modules[module]]
+    family = lambda *prefixes: [plain(name) for name in modules if modules[name]   # un module d'aides n'a pas de pièce
+                                and any(name == prefix or name.startswith(prefix + "_") for prefix in prefixes)]
+    people = list(dict.fromkeys(piece.figure[0] for piece in modules["marsh_characters"]))
+    walk_frames = {piece.figure[0]: piece.figure[1]["walk"] for piece in modules["marsh_characters"]}   # art/kit/gait.py
     return [
         ("terres", "Terres", "Les sols nus du marais : gadoue (et son humeur craquelée), berge, sol de roselière, chemin "
          "de terre (et son humeur herbue), terre de potager, chemin de ronde. Chaque sol a ses 14 carreaux de bord et "
@@ -52,10 +59,10 @@ def marsh_tabs(modules):
          grounds("marsh_meadow", "marsh_meadow_flowers", "marsh_meadow_mown", "marsh_pasture", "marsh_rampart_bank",
                  "marsh_willow_floor")),
         ("paves", "Pavés", "Les sols bâtis : les cours en pierres plates et leurs humeurs, le pavé herbu du pied des "
-         "murs (la mousse dans les joints, et ses touffes semées au hasard de la case) et les dalles ; les rues en rangs "
+         "murs sur deux rangs en dégradé (la mousse dans les joints, et ses touffes semées au hasard de la case) et les dalles ; les rues en rangs "
          "de grès, les briques en épi des ruelles, la place en éventail, les planches des pontons. Une pierre, une "
          "brique ou une planche est entière ou absente, jamais coupée par un raccord.",
-         grounds("marsh_yard", "marsh_weedy_yard", "marsh_slabs", "marsh_street", "marsh_herringbone", "marsh_square", "marsh_planks")
+         grounds("marsh_yard", "marsh_weedy_yard", "marsh_weedy_yard_light", "marsh_slabs", "marsh_street", "marsh_herringbone", "marsh_square", "marsh_planks")
          + [[[piece.name for piece in modules["marsh_paving"] if not piece.terrain]]]),
         ("eau", "Eau", "La grande fontaine de la place (lot 3) : sa margelle et sa rosace, un tapis posé sur le bassin ; "
          "sa vasque, d'où l'eau déborde en rideau (les gouttes, le jet et les rides bougent en jeu). Les huit eaux du "
@@ -75,17 +82,59 @@ def marsh_tabs(modules):
         ("remparts", "Remparts", "Les remparts et la porte du Marais (lot 5, D25) : la courtine en colonnes d'une case, "
          "par paire de joints (chaque joint porte l'une de deux matières, deux colonnes de même joint se raccordent "
          "sans couture) et ses quatre tirages (nue, lierre, giroflée et coulures, fente de tir) ; la tour d'angle et "
-         "sa terrasse ; la tour de porte et sa poivrière ; la porte, l'ombre de sa voûte, le pont de pierre et son "
-         "parapet. Le reste de l'enceinte (tâche 34) : la colonne vue de la ville, au pied sec, et ses trois tirages ; "
+         "sa terrasse ; la tour de porte et sa poivrière, au pied dans le fossé ou au sec sur le pavé (la porte du nord) ; la porte, l'ombre de sa voûte, le pont de pierre et son "
+         "parapet. Le reste de l'enceinte (tâche 34) : la colonne vue de la ville, au pied sec, et ses quatre tirages (le dernier, un rapiéçage de briques claires) ; "
          "les colonnes des coudes des redans, dont le dessus continue le chemin de ronde ; les dessus de mur, côté fossé, "
-         "côté ville et aux angles rentrants ; la tour des redans. La porte du nord vue de la ville (tâche 35) : son "
-         "arche vide, où se voient le sol du passage et le héros.",
+         "côté ville, aux angles rentrants et aux angles saillants ; les bouts du front du fossé aux angles saillants, où le chemin de ronde tourne (une tour par coin, D29). La porte du nord vue de la ville (tâche 35) : son "
+         "arche vide, où se voient le sol du passage et le héros. L'habillage des faces (tâche 40) : les nappes de "
+         "lierre de 1, 2 et 3 colonnes, posées devant la face, et les fissures sur les joints, face du fossé et face "
+         "de la ville.",
          [[[f"marsh_curtain_{joints}_{draw}" for draw in range(4)] for joints in ("00", "01", "10", "11")],
-          [[f"marsh_curtain_inner_{joints}_{draw}" for draw in range(3)] for joints in ("00", "01", "10", "11")]
+          [[f"marsh_curtain_inner_{joints}_{draw}" for draw in range(4)] for joints in ("00", "01", "10", "11")]
           + [[f"marsh_curtain_inner_{elbow}" for elbow in ("corner_nw", "lip_e", "lip_w", "corner_ne")]],
-          [[f"marsh_wall_top_{name}" for name in ("moat", "town", "town_n", "town_nw", "moat_corner")]],
-          [["marsh_tower_corner"], ["marsh_tower_redan"], ["marsh_tower_gate"]],
-          [["marsh_gate_south"], ["marsh_gate_north"], ["marsh_gate_south_vault"], ["marsh_stone_bridge", "marsh_stone_bridge_rail"]]]),
+          [[f"marsh_wall_top_{name}" for name in ("moat", "town", "town_n", "town_nw", "moat_corner", "moat_nw", "moat_n", "town_corner")]],
+          [[f"marsh_curtain_{end}" for end in ("end_w", "turn_w", "turn_e", "end_e")]],
+          [[f"marsh_wall_ivy_{width}_{draw}" for draw in range(2)] for width in (1, 2, 3)]
+          + [[f"marsh_wall_crack_{face}_{draw}" for draw in range(3)] for face in ("outer", "inner")],
+          [["marsh_tower_corner", "marsh_tower_corner_2"], ["marsh_tower_gate", "marsh_tower_gate_2", "marsh_tower_gate_dry", "marsh_tower_gate_dry_2"]],
+          [["marsh_gate_south"], ["marsh_gate_north"], ["marsh_gate_south_vault"], ["marsh_stone_bridge", "marsh_stone_bridge_rail"]],
+          [[piece.name for piece in modules["marsh_banners"]]]]),           # l'étendard des tours de porte, image par image (D33)
+        ("batiments", "Bâtiments", "Les seize bâtiments de la ville (lot 6, D31) : la mairie et son beffroi, l'épicerie, "
+         "l'estaminet, la poste, l'herboristerie, les maisons du Minot, de Quinquin, d'un habitant et du maraîcher, "
+         "l'atelier, le refuge, le fumoir à anguilles, le chantier des bacôves, la chapelle, l'école, la boulangerie.",
+         [plain("marsh_houses"), moving_parts(modules["marsh_house_moves"])]),
+        ("interieurs", "Intérieurs", "Les sols et les murs des intérieurs du marais (lot 6) : point de Hongrie, damier, "
+         "carreaux de ciment, planches de sapin, briques en épi, tomettes, et leurs paillassons ; lambris, papier peint, "
+         "enduit ocre, faïence, brique blanchie, colombages, leurs faces de 2,5 cases et le dessus de chaque mur.",
+         family("marsh_interior_room")),
+        ("boutiques", "Boutiques", "Les meubles des boutiques et des métiers (lot 6) : épicerie, boulangerie, fumoir, "
+         "herboristerie, poste ; atelier, chantier des bacôves, maraîcher.",
+         family("marsh_interior_shops", "marsh_interior_trades")),
+        ("logis", "Logis", "Les meubles des lieux publics et des maisons (lot 6) : mairie, école, chapelle, estaminet ; "
+         "les escaliers, les chambres, les cuisines, le refuge.",
+         family("marsh_interior_civic", "marsh_interior_homes")),
+        ("constructions", "Constructions", "Les petites constructions du marais et les repères de ses lieux (lot 7, "
+         "D32) : le moulin à vent sur pivot, le moulin de pompage et le moulin à eau, avec les images de leurs ailes et "
+         "de leur roue qui tournent ; les cabanes du pêcheur, du passeur, du garde, du ramasseur de gadoue et la cabane "
+         "abandonnée ; les abris de parcelle en brique et en planches ; l'observatoire, le vieux lavoir, le grand "
+         "arbre de Bourrasque, la tonnelle de l'îlot fleuri, la héronnière et l'épave sous les nénuphars ; les vannes à "
+         "volant des canaux.",
+         family("marsh_mills", "marsh_cabins", "marsh_landmarks", "marsh_sluices")),
+        ("objets", "Objets", "Les objets posés du foisonnement (lot 8, D33), là où quelqu'un s'en sert : le potager "
+         "(cageots, panier, brouette, outils, châssis, meulon, andain), la pêche (nasses, filet, rames, bourriche, "
+         "potrelles, appelants, pieu), la prairie et la berge (barrière, clôture, cigogne, pompe, fagots, bûches, "
+         "curage, borne), la ville et les trouvailles des îlots secrets.",
+         family("marsh_objects")),
+        ("faune", "Faune", "Les bêtes qui bougent (lot 8, D33) : libellules, papillons, canards, poisson qui saute ; "
+         "chaque image de leur mouvement.",
+         family("marsh_fauna")),
+        ("habitants", "Habitants", "Les vingt-quatre habitants du marais (lot 9, D35), de face, de profil, de dos : le "
+         "curé, le maître et ses trois élèves, le maire, l'épicière, le charron et son apprenti, le boulanger, le patron "
+         "de l'estaminet, la postière, l'herboriste, le fumeur d'anguilles, les deux maraîchers, le faiseur de bacôves, "
+         "la soigneuse, Pépère Marcel, le garde du marais et les quatre gardes des portes.",
+         [[[f"{figure}_{direction}_idle0" for direction in DIRECTIONS] for figure in people]]),
+        ("marche", "Marche", "La marche de chaque habitant du marais (lot 9, D35), de profil : ses huit images, au pas.",
+         [[[f"{figure}_e_walk{frame}" for frame in range(walk_frames[figure])] for figure in people]]),
     ]
 
 
@@ -98,13 +147,22 @@ def variants(modules, module):
     return list(groups.values())
 
 
+def moving_parts(pieces):
+    """Ce qui bouge sur les bâtiments (D33) : un groupe par mouvement, ses images dans l'ordre (<maison>_<nom><k>)."""
+    groups = {}
+    for piece in pieces:
+        groups.setdefault(piece.name.rstrip("0123456789"), []).append(piece.name)
+    return list(groups.values())
+
+
 def opal_tabs(modules):
     """Les onglets : (id, étiquette, légende, sections). Une section commence une rangée ; c'est une liste de
     groupes, et un groupe (une liste de noms de pièces) ne se coupe jamais entre deux rangées."""
     every = [piece for found in modules.values() for piece in found]
     plain = lambda module, skip=(): [[piece.name] for piece in modules[module] if piece.name not in skip]
     terrain = terrain_of(modules)
-    figures = list(dict.fromkeys(piece.figure[0] for piece in every if piece.figure))
+    figures = list(dict.fromkeys(piece.figure[0] for name, found in modules.items() if not name.startswith("marsh_")
+                                 for piece in found if piece.figure))      # ceux du marais ont leur onglet (D35)
     cliff_parts = ("opal_stairs", "cave_mouth")
     return [
         ("sols", "Sols", "Les sols du dehors : sable, chemin, herbe, et le pavé de la place. Chaque sol a ses carreaux "

@@ -1,7 +1,7 @@
 // Contrôle de la porte témoin du marais (lot 5, D25) : le front sud est posé (courtine, tours, porte, pont de pierre) ;
 // le héros passe la porte du Marais à pied, du pont à la rue de la ville, par le passage ; une tour dont le pied sort
 // de la vue reste dessinée, son image et son reflet (la fenêtre des décors, src/rendu/monde.js). Puis le reste de
-// l'enceinte (tâche 34) : les dessus de mur relevés, les colonnes vues de la ville, les tours de tous les angles. Enfin
+// l'enceinte (tâche 34) : les dessus de mur relevés, les colonnes vues de la ville, une tour par coin (D29). Enfin
 // les trois autres portes (tâche 35) : leurs tours, la porte du nord, la traversée à pied, la fenêtre.
 // Usage : node outils/run_page.cjs outils/check_ramparts.js 2 1180 820
 //         CAPTURES=dossier node outils/run_page.cjs …   → les captures du front, de jour et de nuit, et du passage.
@@ -34,10 +34,12 @@ async (page, site) => {
     .filter((fix) => /^marsh_(tower|gate|curtain|stone_bridge)/.test(fix.nom) && fix.y > 124.5 && fix.y < 132)
     .map((fix) => fix.nom));
   const count = (pattern) => front.filter((name) => pattern.test(name)).length;
-  check("le front sud est posé", count(/^marsh_curtain_/) >= 40 && count(/^marsh_tower_gate$/) === 2
-    && count(/^marsh_tower_corner$/) === 2 && count(/^marsh_gate_south$/) === 1 && count(/^marsh_stone_bridge_rail$/) >= 4,
-    `${count(/^marsh_curtain_/)} colonnes, ${count(/^marsh_tower_/)} tours, ${count(/^marsh_gate_south$/)} porte, `
-    + `${count(/^marsh_stone_bridge_rail$/)} parapets`);
+  // Une tour par coin (D29) : les angles du front sud n'ont plus de tour, ses deux bouts finissent en colonnes d'angle.
+  check("le front sud est posé", count(/^marsh_curtain_/) >= 40 && count(/^marsh_tower_gate(_2)?$/) === 2
+    && count(/^marsh_tower_corner$/) === 0 && count(/^marsh_curtain_(end|turn)_[ew]$/) === 4
+    && count(/^marsh_gate_south$/) === 1 && count(/^marsh_stone_bridge_rail$/) >= 4,
+    `${count(/^marsh_curtain_/)} colonnes dont ${count(/^marsh_curtain_(end|turn)_[ew]$/)} d'angle, `
+    + `${count(/^marsh_tower_/)} tours, ${count(/^marsh_gate_south$/)} porte, ${count(/^marsh_stone_bridge_rail$/)} parapets`);
   await shot("front-sud");
 
   // 2. Le héros passe la porte : du pont à la rue, quatre cases au nord du mur, par le passage (x de 100 à 104).
@@ -82,10 +84,10 @@ async (page, site) => {
 
   // 5. Le reste de l'enceinte (lot 5, tâche 34) : les dessus de mur relevés de 3 cases, sans ombre portée, ceux du
   // fossé retournés à l'est de la ville (le mur de l'est est le miroir de celui de l'ouest) ; les colonnes vues de la
-  // ville et les tours de tous les angles posées. Captures : un angle de redan, le mur du nord, l'angle sud-ouest.
+  // ville et les tours des coins posées (une par coin, D29). Captures : un angle de redan, le mur du nord, l'angle sud-ouest.
   await go(72, 86, 15.5);
   const walls = await page.evaluate(() => window.__demo.rendu.fixes
-    .filter((fix) => /^marsh_(wall_top|curtain_inner|tower_(corner|redan))/.test(fix.nom))
+    .filter((fix) => /^marsh_(wall_top|curtain_inner|curtain_(end|turn)|tower_corner)/.test(fix.nom))
     .map((fix) => ({ nom: fix.nom, x: fix.x, haut: fix.haut, ombre: fix.ombre, miroir: fix.miroir })));
   const tops = walls.filter((fix) => fix.nom.startsWith("marsh_wall_top_"));
   const moatTops = tops.filter((fix) => fix.nom === "marsh_wall_top_moat");
@@ -95,9 +97,8 @@ async (page, site) => {
     `${tops.length} dessus, ${moatTops.length} côté fossé, ${wrongSide.length} du mauvais côté`);
   const posed = (pattern) => walls.filter((fix) => pattern.test(fix.nom)).length;
   check("les colonnes du dedans et les tours des angles sont posées",
-    posed(/^marsh_curtain_inner_/) >= 40 && posed(/^marsh_tower_corner$/) === 8 && posed(/^marsh_tower_redan$/) === 4,
-    `${posed(/^marsh_curtain_inner_/)} colonnes du dedans, ${posed(/^marsh_tower_corner$/)} tours d'angle, `
-    + `${posed(/^marsh_tower_redan$/)} tours de redan`);
+    posed(/^marsh_curtain_inner_/) >= 40 && posed(/^marsh_tower_corner(_2)?$/) === 4,       // une tour par coin (D29)
+    `${posed(/^marsh_curtain_inner_/)} colonnes du dedans, ${posed(/^marsh_tower_corner(_2)?$/)} tours d'angle`);
   await shot("angle-redan");
   await go(90, 80, 15.5);
   await shot("mur-nord");
@@ -109,9 +110,11 @@ async (page, site) => {
   // par le haut de la porte du nord, il se voit par la fenêtre (D26). Captures : chaque porte, du dehors et du dedans.
   const gateParts = await page.evaluate(() => window.__demo.rendu.fixes
     .filter((fix) => /^marsh_(tower_gate|gate_north)/.test(fix.nom)).map((fix) => fix.nom));
+  // Une tour de porte au pied sur le pavé (la porte du nord) a son dessin sans vase (relecture du lot 5, D29).
+  const gateTowers = gateParts.filter((name) => /^marsh_tower_gate(_dry)?(_2)?$/.test(name));
   check("les huit tours de porte et la porte du nord sont posées",
-    gateParts.filter((name) => name === "marsh_tower_gate").length === 8 && gateParts.filter((name) => name === "marsh_gate_north").length === 1,
-    `${gateParts.filter((name) => name === "marsh_tower_gate").length} tours de porte, `
+    gateTowers.length === 8 && gateParts.filter((name) => name === "marsh_gate_north").length === 1,
+    `${gateTowers.length} tours de porte, dont ${gateTowers.filter((name) => name.includes("_dry")).length} au pied sec, `
     + `${gateParts.filter((name) => name === "marsh_gate_north").length} porte du nord`);
   const gates = [
     { name: "ouest", label: "de l'ouest", from: [61, 98], to: [71, 98], passage: (where) => where.x < 64 || where.x > 68 || (where.y > 96.6 && where.y < 101.4), hidden: [66, 99] },

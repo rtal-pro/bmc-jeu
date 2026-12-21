@@ -180,7 +180,9 @@
     champEau(rd, B, c);
   }
   // Un intérieur (D15) : le sol d'une case est l'un des `carreaux` de son motif, tiré au hasard de la case (le `seuil`
-  // sous la porte) ; le mur du fond, l'une des `faces` du motif de la première rangée.
+  // sous la porte) ; le mur du fond, l'une des `faces` du motif de la première rangée, aussi haute que sa pièce (1,5
+  // case pour les murs de la Côte, 2,5 pour ceux du marais, D31). Les murs de côté et de devant se voient par leur
+  // `dessus` (D31) : un carreau par case de mur, et aux deux coins du fond une colonne qui monte jusqu'au haut de la face.
   function poserInterieur(rd, c) {
     const e = rd.esp, P = rd.hab.places, sol = rd.lotSol;
     const tileOf = (list, x, y, salt) => list[Math.floor(hacher(x, y, salt) * list.length)];
@@ -190,9 +192,18 @@
       if (floor) sol.quad(x, y, 1, 1, P[k.type === "porte" ? MOTIFS[k.sol].seuil ?? floor[0] : tileOf(floor, x, y, 5)], PLEIN);
     }
     sol.layer();
+    let top = 1;
     for (let x = 1; x < e.l - 1; x++) {
-      const faces = MOTIFS[c(x, 0).sol]?.faces;
-      if (faces) sol.quad(x, -0.5, 1, 1.5, P[tileOf(faces, x, 0, 6)], PLEIN);
+      const faces = MOTIFS[c(x, 0).sol]?.faces, face = faces && P[tileOf(faces, x, 0, 6)];
+      if (!face) continue;
+      sol.quad(x, 1 - face.hc, 1, face.hc, face, PLEIN);
+      top = Math.min(top, 1 - face.hc);
+    }
+    for (let y = 0; y < e.h; y++) for (let x = 0; x < e.l; x++) {
+      const k = c(x, y), cap = MOTIFS[k.sol]?.dessus && P[MOTIFS[k.sol].dessus];
+      if (!cap || (y === 0 && x > 0 && x < e.l - 1)) continue;
+      if (y === 0) for (let up = top; up < 0; up += 1) sol.quad(x, up, 1, 1, cap, PLEIN);
+      sol.quad(x, y, 1, 1, cap, PLEIN);
     }
   }
   // Les sols peints d'un dehors (D15), du plus bas au plus haut (ORDRE_TERRAINS) : chacun recouvre le bord des
@@ -280,6 +291,10 @@
       if (md.revers) s.revers = md.revers;         // le feuillage que la rafale retourne (lot 4, les saules)
     }
     rd.fixes.push(s);
+    // La lanterne d'un décor jamais vu en miroir (une porte de la ville, D33), comptée depuis son ancre : comme celle
+    // d'un bâtiment, accrochée à son mur.
+    const lamp = !s.miroir && PIECE_LAMPS[s.nom];
+    if (lamp) rd.lampesFixes.push({ x: s.x + lamp[0], y: s.y + lamp[1], haut: Math.max(0, -lamp[1]) + (md.haut ?? 0), devant: WALL_LAMP_BRACKET });
   }
   // Les berges : la terre ferme haute qui surplombe une case d'eau, au nord ou sur ses côtés (src/da/motifs.js).
   function poserBerges(rd, B, c) {

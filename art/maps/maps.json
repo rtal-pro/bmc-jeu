@@ -1,3 +1,4 @@
 {
- "marsh": "art/out/maps/marsh.json"
+ "marsh": "art/out/maps/marsh.json",
+ "marsh_interiors": "art/out/maps/marsh_interiors.json"
 }

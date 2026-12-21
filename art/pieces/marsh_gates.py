@@ -8,13 +8,14 @@ y passe, et le haut de la porte se dessine par-dessus lui (cahier). L'ombre de l
 avant le héros : elle assombrit le sol du passage sans le cacher.
 """
 import numpy as np
-from kit.canvas import darken, fbm, noise_2d, outline, shade, to_ramp
+from kit.canvas import fbm, noise_2d, outline, shade, to_ramp
 from kit.charter import CELL, RAMPS
 from kit.finish import finish
-from kit.house_parts import FACADE_NORMAL, UP
+from kit.house_parts import FACADE_NORMAL, UP, box
 from kit.volume import march
 from pieces import Piece
-from pieces.marsh_ramparts import BOND, COURSE, PLINTH_TOP, STRETCHER, WET_FOOT
+from pieces.marsh_ramparts import (BOND, COURSE, CRACK, PLINTH_TOP, SILT_GRAIN, SILT_LOW, SILT_RISE, STRETCHER, WET_FOOT,
+                                   climbing_ivy, paint_leaves, silt_and_tide, stair_crack)
 
 GATE_CELLS = 5                       # la largeur de la façade, entre les deux tours (elles en couvrent les bords)
 PASSAGE_CELLS = 4                    # le passage, celui du plan (art/maps/terrain.py)
@@ -26,6 +27,10 @@ ROOF_SLOPE = 0.62
 ARCH_HALF, ARCH_SPRING, ARCH_RISE = 58, 58, 30     # l'anse de panier : demi-portée, naissance, flèche (points)
 VOUSSOIR = 9                         # l'épaisseur de l'arc de pierre
 MARGIN = 4
+# La lanterne de la porte (lot 8, D33 ; le plan du lot 5 en promettait) : le cœur de sa vitre, en points depuis le milieu
+# du pied de la façade (à droite, au-dessus). Entre l'écu et la fissure, au-dessus de l'épaule droite de l'arche : à
+# gauche pend le lierre, les bords de la façade sont sous les tours.
+SOUTH_LANTERN = (30, 102)
 
 
 def gate_frame():
@@ -41,6 +46,36 @@ def arch_floor(across):
     """Le dessous de la voûte au-dessus du passage, en points, à `across` points du milieu (0 hors du passage)."""
     inside = np.abs(across) < ARCH_HALF
     return np.where(inside, ARCH_SPRING + ARCH_RISE * np.sqrt(np.clip(1 - (across / ARCH_HALF) ** 2, 0, 1)), 0.0)
+
+
+def gate_lantern(canvas, x, y, foot, side=-1):
+    """Une lanterne de porte sur sa potence, le cœur de sa vitre au point (x, y) de l'image : une cage de fer à toit en
+    pointe sur sa vitre allumée, la potence qui la tient du mur à l'ouest (`side` -1) ou à l'est (1), son bras en
+    biseau. `foot` : la ligne du pied de la façade, sous son premier rang de points (le relief compte la hauteur depuis
+    lui). La pièce déclare là sa lampe : lantern_lamp."""
+    iron, flame = RAMPS["iron"], RAMPS["lamp"]
+    relief = dict(normal=FACADE_NORMAL, height=np.clip(foot - canvas.ys, 0, 255))
+    glass = box(canvas, x - 2, y - 4, x + 2, y + 3)
+    sides = box(canvas, x - 3, y - 4, x - 3, y + 3) | box(canvas, x + 3, y - 4, x + 3, y + 3)
+    cap = (box(canvas, x - 3, y - 5, x + 3, y - 5) | box(canvas, x - 2, y - 6, x + 2, y - 6)
+           | box(canvas, x - 1, y - 7, x + 1, y - 7))
+    base = box(canvas, x - 3, y + 4, x + 3, y + 4) | box(canvas, x - 1, y + 5, x + 1, y + 5) | box(canvas, x, y + 6, x, y + 6)
+    cage = sides | cap | base
+    near, far = sorted((x + side, x + 8 * side))
+    plate = box(canvas, x + 9 * side, y - 11, x + 9 * side, y - 6)                    # la plaque scellée au mur
+    arm = box(canvas, near, y - 9, far, y - 9) | box(canvas, x, y - 9, x, y - 8)      # le bras, le crochet
+    console = box(canvas, x + 8 * side, y - 7, x + 8 * side, y - 7) | box(canvas, x + 7 * side, y - 8, x + 7 * side, y - 8)
+    bracket = plate | arm | console
+    canvas.paint(glass, to_ramp(0.72 + 0.28 * (canvas.xs == x - 1) - 0.25 * (canvas.ys == y + 3), flame), **relief)
+    canvas.paint(cage | bracket, to_ramp(0.3 + 0.6 * (canvas.xs < x) - 0.3 * (canvas.ys > y + 3), iron), **relief)
+    outline(canvas, glass | cage | bracket)
+
+
+def lantern_lamp(lantern):
+    """La lampe d'une lanterne de porte posée à `lantern` (points : sa vitre depuis le milieu du pied de la façade, vers
+    la droite et vers le haut), en cases depuis l'ancre de la pièce (le milieu de ce pied), négatif au-dessus : comme
+    le moteur pose celle d'un bâtiment depuis son ancre, son bord ouest (src/rendu/pose.js)."""
+    return (lantern[0] + 0.5) / CELL, (0.5 - lantern[1]) / CELL
 
 
 def gate_south(canvas):
@@ -112,6 +147,17 @@ def gate_south(canvas):
     slate = 0.36 + 0.6 * (light - 0.35) + 0.05 * slate_tone - 0.1 * ((facade_y - hit.y) % 5 < 1)
     canvas.paint(roof, to_ramp(slate, RAMPS["slate"]), normal=hit.normal, height=np.minimum(z, 255))
     canvas.paint(hit.solid & (np.abs(across) < 2) & (z > GATE_WALL + GABLE_STEP_RISE * GABLE_STEPS + 1), RAMPS["iron"][2])
+    # D30 : la patine. Le pied dans l'eau du fossé, de part et d'autre du passage : la vase, la laisse claire ; du
+    # lierre qui pend de la corniche à gauche de l'écu ; une fissure en escalier dans la brique, au-dessus de l'épaule
+    # droite de l'arche.
+    sides = facade & (np.abs(across) >= ARCH_HALF + 8)
+    silt_and_tide(canvas, sides, z, SILT_LOW + SILT_RISE * noise_2d(canvas, SILT_GRAIN, canvas.height_px, 965))
+    patina = np.random.default_rng(967)
+    hanging = GATE_WALL - 6 - z                                   # le lierre pend : sa « hauteur » se compte vers le bas
+    leaves, stems = climbing_ivy(across, hanging, -patina.uniform(24, 50, 3), 0, patina)
+    paint_leaves(canvas, across, hanging, leaves, stems, facade & ~stone & (hanging >= 0))
+    crack = stair_crack(across, z, 50.0, int((ARCH_SPRING + 28) // COURSE), 6, patina)
+    canvas.paint(facade & crack & ~stone, np.array(CRACK), normal=FACADE_NORMAL, height=np.minimum(z + 1, 255))
     # La herse relevée : ses dents de fer dépassent sous la voûte, dans le jour du passage.
     screen_z = facade_y - canvas.ys
     teeth_band = (np.abs(canvas.xs - centre_x) < ARCH_HALF - 3) & (screen_z < arch_floor(canvas.xs - centre_x)) \
@@ -119,6 +165,7 @@ def gate_south(canvas):
     bars = teeth_band & (((canvas.xs - centre_x) % 9 < 2) | (np.abs(screen_z - (arch_floor(canvas.xs - centre_x) - 5)) < 1))
     canvas.paint(bars, to_ramp(0.3 + 0.5 * ((canvas.xs - centre_x) % 9 < 1), RAMPS["iron"]))
     canvas.paint(teeth_band & ~bars & (screen_z >= arch_floor(canvas.xs - centre_x) - 3), RAMPS["iron"][0])
+    gate_lantern(canvas, round(centre_x) + SOUTH_LANTERN[0], round(facade_y) - SOUTH_LANTERN[1], facade_y + 1)
     finish(canvas, round(facade_y), warmth=0.06, coolness=0.1, contact=3)
     outline(canvas, canvas.rgba[..., 3] > 0)
 
@@ -175,7 +222,8 @@ RAIL_CELLS_H = (CELL + PARAPET_HEIGHT) / CELL
 GATE_W, GATE_H, _, (GATE_ANCHOR_X, GATE_ANCHOR_Y) = gate_frame()
 
 PIECES = [
-    Piece("marsh_gate_south", GATE_W, GATE_H, GATE_ANCHOR_X, GATE_ANCHOR_Y, False, gate_south),
+    Piece("marsh_gate_south", GATE_W, GATE_H, GATE_ANCHOR_X, GATE_ANCHOR_Y, False, gate_south,
+          lamp=lantern_lamp(SOUTH_LANTERN)),
     Piece("marsh_gate_south_vault", PASSAGE_CELLS, 2, PASSAGE_CELLS / 2, 0, False, gate_vault),
     Piece("marsh_stone_bridge", 1, 1, 0, 0, True, stone_bridge),
     Piece("marsh_stone_bridge_rail", RAIL_CELLS_W, RAIL_CELLS_H, RAIL_CELLS_W / 2, RAIL_CELLS_H, False, stone_bridge_rail),

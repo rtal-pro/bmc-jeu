@@ -9,14 +9,15 @@ retouche ICI, jamais dans la carte générée."""
 # (jamais d'escalier de 4 cases). ~ eau libre, # eau profonde, r roselière, m prairie humide, g gadoue, b bois,
 # f îlot fleuri, v ville (l'enceinte la recouvre). Les canaux, les chemins, les potagers et les ouvrages ne sont pas
 # des lettres : ce sont les tracés et les objets plus bas, à la case près. Retouche du 18/12 : une clairière au sud
-# du chemin de l'épave (rang 47), pour la cabane abandonnée.
+# du chemin de l'épave (rang 47), pour la cabane abandonnée. Retouche du 21/12 (lot 7, D32) : une clairière au bout
+# du platelage du coin E (colonnes 4 et 5, rangs 4 et 5), pour l'observatoire de la roselière.
 COARSE = [
     "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
     "brrrrbbbbbrrrrbbbbrrrrrrrrbbbbrbbbbbbbrbbbbbbrbbbb",
     "brrrrrrrrrrrrrrrrrrrrmmmmmmrrrrrrrrrrrrrrrrrbbbrbb",
     "brrrrrrrmmm~~~rmmmmmmmmmmmmmmmm~~~mmmm~~~~rbbbbbbb",
-    "brrrrrrrrm~~~~~mmmmmmmmmbbmmmm~~~~mmm~~~~mmbbbbbbb",
-    "brrrrrrrrr~~~~~mmmmmmmmmbbmmmmm~~~r~m~~~~mbbbbbbbb",
+    "brrrmmrrrm~~~~~mmmmmmmmmbbmmmm~~~~mmm~~~~mmbbbbbbb",
+    "brrrmmrrrr~~~~~mmmmmmmmmbbmmmmm~~~r~m~~~~mbbbbbbbb",
     "brrrrrrrrrr~~~~mmr~~mmmmmmmmmmm~~~~~~~~~rmbbbbbbbb",
     "brrrrrrrrrr~~~rmmmrrmmmmmmmmmmmr~~~~~r~~~mmbbbbbbb",
     "bbrrrrrrrr~r~~~~~~~~~~mmmmmmm~~~~~~~~~~~~~~bbbbbbb",
@@ -77,6 +78,13 @@ CANALS = [
 # Les vannes (lot 3) : une par canal, une petite chute qui bouillonne (cahier, « L'écoulement ») ; la case est le
 # milieu du canal. Leur dessin vient au lot 7 (les ouvrages de l'eau).
 WEIRS = [(60, 71), (173, 130)]
+# Leur dessin (lot 7, D32) : une vanne à volant en travers du canal, selon le sens du canal ; elle couvre l'eau et une
+# case de berge de chaque côté. Les pièces (art/pieces/marsh_sluices.py) en tirent leur portée.
+SLUICE_PIECES = {"ns": "marsh_sluice_ns", "we": "marsh_sluice_we"}
+# L'épave sous les nénuphars (coin G, lot 7, D32) : un décor posé sur l'eau libre la plus proche du coin.
+WRECK = "marsh_wreck"
+
+SLUICE_SPAN = max(canal["width"] for canal in CANALS) + 2
 
 # Les potagers sur îlots (centre) : leur terre, l'allée, le fossé de 2 cases et la berge (D24). Celui de l'est est à
 # (150, 96) et non (148, 96) : le pont de la porte de l'est y débarque sur deux cases de chemin, pas sur une seule entre
@@ -127,16 +135,48 @@ MOAT = (99.5, 101, 40, 32)                        # les fossés : la boîte arro
 SQUARE = (88, 92, 24, 16)                         # la place : x, y, largeur, hauteur
 FOUNTAIN = (100, 100, 4)                          # le bassin : centre et rayon
 
-# Les 8 bâtiments : nom, emprise (x, y, l, h), et la maison de la côte qui le figure en attendant sa peinture (lot 6).
+# Les 16 bâtiments du lot 6 (D31) : identifiant (leur pièce est marsh_house_<id>, leurs intérieurs <id>-bas et
+# <id>-haut), nom, emprise (x, y, largeur, profondeur) et colonne de la porte dans l'emprise. La porte est au sud :
+# chaque rang de façades donne sur sa rue. Les règles de la pose (docs/conception/2026-12-21-marais-lot6-batiments.md) :
+# rien à 3 cases du pied des remparts (l'anneau du tour de ville), et 4 rangs au moins entre une façade et le pied
+# du bâtiment suivant au sud, dont le toit monte de 3 cases au-dessus de son emprise : ni une façade ni le seuil
+# d'une porte ne passent derrière un toit.
 BUILDINGS = [
-    ("Mairie", 95, 82, 10, 8, "house_mairie"),
-    ("Épicerie", 84, 84, 8, 7, "house_epicerie"),
-    ("Estaminet", 109, 84, 8, 7, "house_maison_rouge"),
-    ("Maison de Quinquin", 75, 95, 9, 7, "house_maison_jaune"),
-    ("Atelier", 76, 104, 9, 7, "house_atelier"),
-    ("Refuge", 116, 93, 9, 8, "house_refuge"),
-    ("Maison du Minot", 116, 108, 8, 6, "house_maison_bleue"),
-    ("Maison d'habitant", 85, 112, 7, 6, "house_maisonnette"),
+    # Le rang du nord, sur la rue du Nord et la place.
+    ("minot", "Maison du Minot", 74, 88, 6, 4, 3),
+    ("epicerie", "Épicerie", 81, 85, 7, 7, 5),
+    ("mairie", "Mairie", 89, 84, 11, 8, 5),
+    ("estaminet", "Le Poney Fringant", 107, 85, 8, 7, 2),   # l'estaminet, son nom choisi par Rodolphe (21/12)
+    ("poste", "Bureau de poste", 116, 86, 6, 6, 4),
+    ("herboristerie", "Herboristerie", 122, 88, 5, 4, 3),
+    # À l'ouest de la place, sur la rue du Sud.
+    # Quinquin s'arrête au rang 107 : le rang 108, devant elle, reste pavé contre l'angle du rempart en redan (70, 109),
+    # sinon le tour de ville au pied des murs passait par son coin (D31).
+    ("quinquin", "Maison de Quinquin", 70, 103, 8, 5, 4),
+    ("atelier", "Atelier", 79, 102, 9, 7, 4),
+    # À l'est de la place : sur la rue de la porte des Potagers, puis sur la rue du Sud.
+    ("habitant", "Maison d'habitant", 112, 96, 7, 4, 3),
+    ("refuge", "Refuge", 120, 96, 7, 4, 3),
+    ("fumoir", "Fumoir à anguilles", 113, 105, 7, 4, 2),
+    ("maraicher", "Maison du maraîcher", 121, 105, 7, 4, 3),
+    # Le rang du sud, sur la rue des Remparts : peu profond, pour que son toit laisse voir la rue du Sud ; une colonne
+    # libre de chaque côté des tours de la porte du Marais (x 95 à 99 et 104 à 108, rangs 114 à 120), pour que le tour
+    # de ville au pied des murs ne soit pas coupé (D31).
+    ("chantier", "Chantier des bacôves", 78, 114, 9, 4, 4),
+    ("chapelle", "Chapelle", 87, 113, 7, 5, 3),
+    ("ecole", "École", 110, 114, 6, 4, 2),
+    ("boulangerie", "Boulangerie", 116, 114, 5, 4, 3),
+]
+# Les rues de la ville (D31) : x, y, largeur, hauteur. Le reste du pavé de l'enceinte, hors la place, le pied des
+# remparts, les ruelles et le seuil des portes, devient jardin (art/maps/town.py).
+STREETS = [
+    (74, 92, 53, 2),       # la rue du Nord, devant le rang du nord
+    (101, 78, 6, 14),      # la rue de la porte d'Eau, de la porte du nord à la place
+    (65, 97, 23, 4),       # la rue de la porte de l'Ouest, jusqu'à la place
+    (112, 100, 25, 4),     # la rue de la porte des Potagers, à l'est
+    (99, 108, 6, 18),      # la rue de la porte du Marais, de la place à la porte du sud
+    (70, 109, 57, 4),      # la rue du Sud, devant le rang du milieu
+    (78, 118, 44, 3),      # la rue des Remparts, devant le rang du sud, au pied du mur
 ]
 # Le jeu commence devant cette maison (cahier : « devant la maison de Quinquin »).
 START_BUILDING = "Maison de Quinquin"
@@ -155,22 +195,35 @@ PLACES = [
     ("I", 4, 96, "Route de la côte", "sortie"),
 ]
 
-# Les petites constructions rustiques : genre, point voulu, nom. Chacune se pose au plus près, hors des chemins (un
-# moulin ou une cabane sur la prairie ou la gadoue, un abri sur les planches de son potager) ; des maisons de la côte
-# les figurent (lot 7 pour les vraies ; le phare figurait les moulins, Rodolphe : « pourquoi il y a un phare au plein
-# milieu du marais ? », avis du lot 4, 14). Points retouchés le 18/12 : la cabane de Flotte attend ses
-# pilotis au bout du ponton (lot 7), en attendant elle est au départ du chemin de l'étang.
+# Les petites constructions rustiques et les repères des lieux : genre, pièce, point voulu, nom (lot 7, D32). Chacune
+# se pose au plus près, hors des chemins et du pourtour d'un lieu (un moulin, une cabane ou un repère sur la prairie ou
+# la gadoue, un abri dans un coin de son potager, brique et planches d'un potager à l'autre). Points retouchés le
+# 21/12 : la cabane de Flotte près de son ponton (A), celle du ramasseur près de la mare de Gadoue (B).
 CONSTRUCTIONS = [
-    ("moulin", 58, 44, "Moulin à vent sur pivot"),
-    ("moulin", 38, 76, "Moulin à eau du canal ouest"),
-    ("moulin", 164, 112, "Moulin de pompage du canal est"),
-    ("cabane", 62, 132, "Cabane du pêcheur de Flotte"),
-    ("cabane", 116, 62, "Cabane du passeur de bacôves"),
-    ("cabane", 166, 40, "Cabane du garde"),
-    ("cabane", 40, 182, "Cabane abandonnée"),
-    ("cabane", 160, 152, "Cabane du ramasseur de gadoue"),
-] + [("abri", garden_x, garden_y, "Abri du potager") for garden_x, garden_y in GARDENS]
-STAND_INS = {"moulin": "house_maisonnette", "cabane": "house_maison_gardien", "abri": "house_maisonnette"}
+    ("moulin", "marsh_mill_post", 58, 44, "Moulin à vent sur pivot"),
+    ("moulin", "marsh_mill_water", 38, 76, "Moulin à eau du canal ouest"),
+    ("moulin", "marsh_mill_pump", 164, 112, "Moulin de pompage du canal est"),
+    ("cabane", "marsh_cabin_fisher", 52, 142, "Cabane du pêcheur de Flotte"),
+    ("cabane", "marsh_cabin_ferry", 116, 62, "Cabane du passeur de bacôves"),
+    ("cabane", "marsh_cabin_keeper", 166, 40, "Cabane du garde"),
+    ("cabane", "marsh_cabin_ruin", 40, 182, "Cabane abandonnée"),
+    ("cabane", "marsh_cabin_mud", 158, 146, "Cabane du ramasseur de gadoue"),
+    ("repere", "marsh_great_tree", 100, 30, "Grand arbre de Bourrasque"),
+    ("repere", "marsh_observatory", 24, 24, "Observatoire de la roselière"),
+    ("repere", "marsh_washhouse", 182, 184, "Vieux lavoir"),
+    ("repere", "marsh_flower_arbor", 140, 168, "Tonnelle de l'îlot fleuri"),
+    ("repere", "marsh_heronry", 180, 24, "Héronnière des saules"),
+] + [("abri", ("marsh_shelter_brick", "marsh_shelter_planks")[index % 2], garden_x, garden_y, "Abri du potager")
+     for index, (garden_x, garden_y) in enumerate(GARDENS)]
+# Les vraies pièces des constructions (lot 7, D32) et leur emprise au sol (largeur, profondeur), seule source : les
+# pièces (art/pieces/marsh_mills*.py, marsh_cabins*.py, marsh_landmarks*.py) en tirent leur taille.
+CONSTRUCTION_PIECES = {
+    "marsh_mill_post": (4, 3), "marsh_mill_pump": (4, 4), "marsh_mill_water": (6, 4),
+    "marsh_cabin_fisher": (4, 3), "marsh_cabin_ferry": (4, 3), "marsh_cabin_keeper": (4, 3), "marsh_cabin_ruin": (4, 3),
+    "marsh_cabin_mud": (4, 3), "marsh_shelter_brick": (3, 3), "marsh_shelter_planks": (3, 3),
+    "marsh_observatory": (4, 3), "marsh_washhouse": (5, 3), "marsh_great_tree": (3, 2),
+    "marsh_flower_arbor": (3, 2), "marsh_heronry": (4, 2),
+}
 
 # Les pontons de pêche : près de chaque point voulu, un ponton droit de 6 à 9 cases s'avance sur l'eau libre.
 JETTY_TARGETS = [(26, 160), (62, 182), (36, 138), (124, 178), (70, 36), (132, 36), (178, 126), (150, 70), (40, 86),

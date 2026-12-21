@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lot 9 — Les habitants du marais (plan)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; overflow: hidden; }
+  body { font: 17px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; background: #15170f; color: #ece6d4;
+         display: flex; flex-direction: column; -webkit-text-size-adjust: 100%; }
+  nav { display: flex; gap: 6px; padding: 8px; background: #1d2016; border-bottom: 1px solid #34382a; flex: 0 0 auto; }
+  nav button { flex: 1 1 0; min-height: 44px; border: 0; border-radius: 9px; background: #2c3022; color: #ece6d4;
+               font-family: inherit; font-weight: 600; font-size: 16.5px; line-height: 1.1; padding: 0 4px; }
+  nav button.on { background: #d9b45a; color: #1d1a10; }
+  main { flex: 1 1 auto; position: relative; min-height: 0; }
+  section { position: absolute; inset: 0; padding: 16px 22px; display: none; flex-direction: column; gap: 12px; overflow: hidden; }
+  section.on { display: flex; }
+  h2 { font-size: 21px; color: #f3d98e; }
+  h3 { font-size: 17px; color: #f3d98e; margin-bottom: 4px; }
+  p { max-width: 70ch; }
+  .lead { color: #d7d0bc; }
+  table { border-collapse: collapse; width: 100%; font-size: 15.5px; line-height: 1.35; }
+  th { text-align: left; color: #b9b29c; font-weight: 600; border-bottom: 1px solid #45493a; padding: 5px 8px; }
+  td { border-bottom: 1px solid #2c3022; padding: 5px 8px; vertical-align: top; }
+  td:first-child { color: #f3d98e; white-space: nowrap; }
+  ul { padding-left: 20px; display: flex; flex-direction: column; gap: 5px; }
+  .picks { display: flex; gap: 8px; flex: 0 0 auto; }
+  .picks button { min-height: 44px; padding: 0 18px; border: 1px solid #45493a; border-radius: 9px; background: #23261b; color: #ece6d4;
+                  font-family: inherit; font-weight: 600; font-size: 16.5px; }
+  .picks button.on { background: #7fb69e; border-color: #7fb69e; color: #10231a; }
+  .view { flex: 1 1 auto; min-height: 0; overflow: hidden; position: relative; }
+  .view > div { position: absolute; inset: 0; display: none; flex-direction: column; gap: 10px; }
+  .view > div.on { display: flex; }
+  .caption { flex: 0 0 auto; height: 52px; color: #cfc8b2; font-size: 15.5px; display: flex; align-items: center;
+             border-top: 1px solid #34382a; padding-top: 6px; }
+  .quote { background: #23261b; border-left: 4px solid #d9b45a; border-radius: 6px; padding: 8px 12px; }
+  .quote b { display: block; color: #f3d98e; font-size: 15.5px; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 26px; }
+  @media (orientation: portrait) { .cols { grid-template-columns: 1fr; } }
+  .tag { display: inline-block; font-size: 15.5px; color: #10231a; background: #7fb69e; border-radius: 6px; padding: 0 7px; margin-right: 6px; }
+</style>
+</head>
+<body>
+<nav>
+  <button data-tab="plan" class="on">Le plan</button>
+  <button data-tab="tests">Les tests</button>
+  <button data-tab="regarder">À regarder</button>
+  <button data-tab="poids">Le poids</button>
+  <button data-tab="choix">Mes choix</button>
+</nav>
+<main>
+  <section id="plan" class="on">
+    <h2>Sept tâches, dans cet ordre</h2>
+    <table>
+      <tr><th>Tâche</th><th>Ce qu'elle fait</th><th>Ce qui la prouve</th></tr>
+      <tr><td>1. Les repères</td><td>La carte nomme ce qui lui manque : les quatre portes de la ville, la place, la cabane du garde, les potagers.</td><td>un test du générateur</td></tr>
+      <tr><td>2. Le moteur</td><td>Les habitants à leur poste selon l'heure, leurs quelques pas, le changement de poste hors de ta vue, l'arrêt quand tu leur parles.</td><td>7 essais du moteur</td></tr>
+      <tr><td>3. Le contrôle des postes</td><td>Le contrôleur des cartes refuse un poste sur une porte, un seuil, un pont, un couloir, ou une pièce trop pleine.</td><td>une faute fabriquée par sorte, chacune nommée</td></tr>
+      <tr><td>4. Les images</td><td>Les 24 tenues, les habits neufs (soutane, képi, béret, toque, écharpe), la marche.</td><td>les images existent ; la Côte identique à l'octet</td></tr>
+      <tr><td>5. Les habitants</td><td>Qui est où, à quelle heure, et ses répliques en ch'ti.</td><td>le vrai marais accepte tous les postes</td></tr>
+      <tr><td>6. Dans le jeu</td><td>La journée de 20 minutes, les habitants dessinés en marche, la lumière des gardes la nuit.</td><td>le jeu reste sous 2 ms par image</td></tr>
+      <tr><td>7. La réception</td><td>Captures, décision écrite, toutes les vérifications, un relecteur neuf, ta page iPad, le jeu mis à jour derrière ton lien.</td><td>toi, sur les captures</td></tr>
+    </table>
+    <div class="caption">Le plan complet : docs/conception/2026-12-21-marais-plan-lot9.md</div>
+  </section>
+
+  <section id="tests">
+    <h2>Où je mets les tests (à confirmer avant le premier)</h2>
+    <p class="lead">Un test se branche à un endroit précis du jeu. Je te propose quatre endroits ; ce qui touche à l'aspect, c'est toi qui le juges sur les captures.</p>
+    <table>
+      <tr><th>Où</th><th>Ce qu'il attrape</th><th>Ce qu'il ne voit pas</th></tr>
+      <tr><td>Un contrôle neuf du moteur</td><td>un habitant qui bloque, qui apparaît sous tes yeux, au mauvais poste, deux sur une case, un poste interdit accepté</td><td>l'aspect, la page</td></tr>
+      <tr><td>Le test de la carte</td><td>un repère perdu quand la carte change</td><td>si la place choisie est jolie</td></tr>
+      <tr><td>Le test des images</td><td>une image de tenue qui manque</td><td>l'aspect</td></tr>
+      <tr><td>Les contrôles existants</td><td>la Côte qui change, le jeu qui ralentit</td><td>rien de neuf</td></tr>
+    </table>
+  </section>
+
+  <section id="regarder">
+    <h2>Ce que je regarderai en jouant, faute de test</h2>
+    <ul>
+      <li>Faire sauter l'heure du matin au soir avec le curseur de l'Atelier, devant l'épicière : elle reste à son comptoir.</li>
+      <li>Sortir d'un bâtiment pendant qu'un habitant flâne devant la porte : la case où tu arrives est libre.</li>
+      <li>Un habitant qui arrive à son poste quand un autre y flâne : ils ne se superposent jamais.</li>
+      <li>Un nom long dans le cadre des répliques, à la taille de l'iPad.</li>
+      <li>Le garde de nuit : sa lumière et la tienne, ensemble devant la porte.</li>
+    </ul>
+  </section>
+
+  <section id="poids">
+    <h2>Ce que ça pèse</h2>
+    <p>Le jeu est un seul fichier de 13,2 Mo, presque tout en images. Chaque habitant ajoute ses images : quatre directions, la respiration, le clignement et la marche.</p>
+    <table>
+      <tr><th>Marche</th><th>Images ajoutées</th><th>Le fichier du jeu</th><th>À l'œil</th></tr>
+      <tr><td>8 images</td><td>≈ 4,8 Mo</td><td>≈ 18 Mo</td><td>aussi fluide que ton héros</td></tr>
+      <tr><td>4 images</td><td>≈ 2,9 Mo</td><td>≈ 16 Mo</td><td>un pas plus saccadé : chaque image reste deux fois plus longtemps</td></tr>
+    </table>
+    <p>Estimé d'après le poids réel des images du pêcheur de la Côte et de la marche du héros ; mesuré pour de vrai à la tâche 4.</p>
+  </section>
+
+  <section id="choix">
+    <h2>Mes choix dans le plan</h2>
+    <ul>
+      <li>Un habitant marche plus lentement que toi : une case en 0,4 seconde (toi : 0,27).</li>
+      <li>Pendant qu'il te parle, l'habitant ne bouge plus ; les autres continuent.</li>
+      <li>Un seuil, c'est la case où l'on arrive en passant une porte : aucun habitant ne s'y tient ni n'y marche.</li>
+      <li>Un habitant ne se tient jamais sur une case qui couperait un passage entre ses voisines (regardé sur 7 × 7 cases).</li>
+      <li>Le maraîcher et la maraîchère travaillent aux deux potagers les plus proches de la porte des Potagers.</li>
+      <li>Le plafond de taille de l'index des images se relève de ce que coûtent les 24 tenues, pas plus, mesure à l'appui.</li>
+      <li>Le dessin des personnages est réparti en deux fichiers d'abord (le corps, la tête et les chapeaux), sans changer une seule image.</li>
+    </ul>
+  </section>
+</main>
+<script>
+  for (const button of document.querySelectorAll("nav button")) {
+    button.addEventListener("click", () => {
+      for (const other of document.querySelectorAll("nav button")) other.classList.toggle("on", other === button);
+      for (const section of document.querySelectorAll("section")) section.classList.toggle("on", section.id === button.dataset.tab);
+    });
+  }
+  for (const section of document.querySelectorAll("section")) {
+    for (const pick of section.querySelectorAll(".picks button")) {
+      pick.addEventListener("click", () => {
+        for (const other of section.querySelectorAll(".picks button")) other.classList.toggle("on", other === pick);
+        for (const pane of section.querySelectorAll(".view > div")) pane.classList.toggle("on", pane.dataset.pane === pick.dataset.pick);
+      });
+    }
+  }
+</script>
+</body>
+</html>

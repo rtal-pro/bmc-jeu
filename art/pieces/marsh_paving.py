@@ -254,9 +254,11 @@ def draw_yard(canvas, mask, material):
 
 
 WEEDY_MOSS = 0.52                      # le seuil du bruit au-dessus duquel un joint verdit (la cour : 0.8)
+WEEDY_LIGHT_MOSS = 0.61                # le second rang (tâche 41, D29) : la moitié de la mousse du premier (mesuré 0,5),
+                                       # aux mêmes joints — le même bruit, un seuil plus haut
 
 
-def draw_weedy_yard(canvas, mask, material):
+def draw_weedy_yard(canvas, mask, material, threshold=WEEDY_MOSS):
     """L'herbe dans les joints près des murs (tâche 36) : une humeur de la cour (D20, D23 : un seul pavé), ses pierres
     aux mêmes places et de mêmes tons (mêmes graines), sans son bord de terre (la cour est posée dessous) ; une mousse
     grise dans ses joints, d'un tracé propre à chaque matière. Un vert vif ou des brins épais, au même endroit de chaque
@@ -265,7 +267,7 @@ def draw_weedy_yard(canvas, mask, material):
     stones, _ = laid(canvas, layout, mask, seed=YARD_WEIGHTS)
     paint_stones(canvas, layout, stones, YARD_STONE, 610, RAMPS["fen_earth"][2:], moss=0.8, bulge=1.1, tone_seed=611 + 11 * material,
                  relief=0.25, tilt=0.0, grain=0.14)
-    moss = layout[3] & stones & (fbm(canvas, 6, 6, 652 + 7 * material) > WEEDY_MOSS)
+    moss = layout[3] & stones & (fbm(canvas, 6, 6, 652 + 7 * material) > threshold)
     canvas.paint(moss, RAMPS["moss_wool"][4])
     canvas.paint(moss & (noise_2d(canvas, 2, 2, 653 + material) > 0.55), RAMPS["moss_wool"][5])
     canvas.paint(moss & (noise_2d(canvas, 2, 2, 654 + material) > 0.7), RAMPS["moss_wool"][3])
@@ -367,6 +369,10 @@ def stone_details(layout_of, ramps):
 PIECES = (terrain_pieces("marsh_yard", draw_yard, corners=True, details=stone_details(voronoi_layout, YARD_STONE),
                          composite=stone_composite(voronoi_layout))
           + terrain_pieces("marsh_weedy_yard", draw_weedy_yard, corners=True, details=stone_details(voronoi_layout, YARD_STONE),
+                           composite=stone_composite(voronoi_layout), mood_of="marsh_yard")
+          + terrain_pieces("marsh_weedy_yard_light",
+                           lambda canvas, mask, material: draw_weedy_yard(canvas, mask, material, WEEDY_LIGHT_MOSS),
+                           corners=True, details=stone_details(voronoi_layout, YARD_STONE),
                            composite=stone_composite(voronoi_layout), mood_of="marsh_yard")
           + terrain_pieces("marsh_street", draw_street, corners=True, details=stone_details(row_layout, SANDSTONE),
                            composite=stone_composite(row_layout))

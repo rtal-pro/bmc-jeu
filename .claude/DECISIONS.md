@@ -838,3 +838,335 @@ pierre sur tout le morceau de planches (au nord, il courait 9 rangs, sur le pont
 Ne vaut plus si : le verdict de Rodolphe sur la porte témoin change le style des portes ; une porte de l'ouest ou de
 l'est doit se reconnaître du dehors (alors une arche de côté, au prix de la projection) ; le moteur apprend un volume
 par case.
+
+**D29 — La finition de l'enceinte : une tour par coin, des tours plus hautes, un mur sale. (20/12/2026, lot 5, tâches 37 à 42, choix de Rodolphe et les miens)**
+
+Le verdict de Rodolphe sur la porte témoin et l'enceinte (20/12) : « les tours des virages se superposent trop », la
+muraille est « un peu trop propre », « un mur qui touche l'eau est toujours un peu sale ». Ses choix : une tour par
+coin, crans gardés ; rehausser toutes les tours. Ce qui en découle, et que le code cite (art/maps/terrain.py,
+art/maps/ramparts.py, art/pieces/marsh_walls.py) :
+
+- **Une tour par coin** (tâche 37, choix de Rodolphe) : des trois angles saillants d'un coin de l'enceinte en redans,
+  seul celui du milieu (ni x ni y extrême, `build_enclosure`) porte une tour, au rayon et au dessin d'une tour d'angle
+  (3,2). 12 tours au lieu de 20, portes comprises ; la tour de redan disparaît. Mesuré avant : au coin nord-ouest,
+  trois tours à 5,7 et 8,1 cases, une tour cachée jusqu'à 29,8 % par celles d'après ; après, aucune au-delà de 5 %.
+- **Un angle saillant sans tour se dessine** (mon choix) : au nord, trois dessus de coin (`moat_nw`, `moat_n`,
+  `town_corner`) ; au bout d'un front du fossé, deux colonnes (`end`, `turn`, à l'ouest et à l'est) dont le dessus
+  tourne la couvertine et le chemin de ronde (`elbow_motif`, côté fossé), le bout cerné de pierres d'angle. Un dessus
+  posé sous un dessus retourné est peint retourné : à chaque raccord, les deux côtés lisent la même colonne du bruit.
+- **La couche des décors a 85 lettres** (`flora.LETTERS`), des signes ASCII qui passent dans le JSON et la balise
+  `<script>` de la page. 77 en usage après la tâche 40, 79 après la relecture.
+- **Des tours plus hautes, et leurs mâchicoulis** (tâche 38, choix de Rodolphe) : le fût passe de 4 à 6 cases
+  (`TOWER_BODY_CELLS`), 3 cases au-dessus du chemin de ronde, la place d'une porte au lot 6 (64 points pour un héros de
+  50). En haut du fût, une couronne de 4 points en saillie sur des consoles tous les 8 points d'arc, des jours sombres
+  entre elles, tenue dans le volume par le dessous (`floor_at`) ; la terrasse crénelée est posée dessus, la poivrière
+  déborde au-dessus. Le cordon de briques du fût descend à la hauteur du cordon de pierre de la courtine (80 points).
+- **Le pied sale** (tâche 39) : sous un bord déchiqueté tiré d'un bruit périodique sur la case (de 7 à 15 points, au
+  grain de 3 points), la vase et les algues assombrissent le pied ; au-dessus, une laisse claire ; le vert monte dans
+  les joints en s'effilochant. Une tour a le même pied que la courtine (les algues jusqu'à `WET_FOOT`).
+- **Le lierre et les fissures sont des pièces posées devant la face** (tâche 40, `art/pieces/marsh_wall_dressing.py`,
+  `art/maps/wall_dressing.py`), non peintes dans la colonne : une nappe passe d'une colonne à l'autre, le générateur en
+  règle la part (28,5 % des colonnes de courtine, mesuré ; 25 à 40 % exigés). Une pièce est un décor de la case de
+  devant, son pied au pied de la face (`pos` y 0,002 : dessinée juste après la colonne) ; elle est déclarée du type de
+  sa case (`_eau` sur le fossé, `_sol` sur le talus) : la carte ne change pas de jeu. Ses tirages sont les dessins de
+  son motif (le moteur choisit). Deux jeux de fissures : la face du fossé et celle de la ville n'ont pas leurs rangs de
+  briques calés pareil. Les tours portent les leurs dans leur dessin (une fissure, des brins de lierre).
+- **Le pavé herbu sur deux rangs** (tâche 41, choix de Rodolphe : « deux rangs en dégradé ») : le rang qui touche le
+  talus ou le mur garde `marsh_weedy_yard`, le suivant prend `marsh_weedy_yard_light`, une humeur du même pavé (D23 :
+  un seul pavé) — le même bruit de mousse à un seuil plus haut (la moitié de la mousse, aux mêmes joints), un semis de
+  touffes à 0,2 au lieu de 0,4. Mesuré : 1,3 % de points verts au pavé net, 5,1 % au second rang, 8,9 % au premier.
+- **Ce que la relecture du lot a changé** (tâche 42, deux relecteurs neufs) : une tour dont le pied ne touche pas
+  l'eau (aucune case d'eau sous son disque, au rang de son pied) prend un motif « _dry », dessiné sans vase ni algues
+  (`marsh_tower_gate_dry`) — les deux tours de la porte du nord, sur le pavé ; une tour à moitié dans le fossé reste
+  sale. Deux fissures d'un même rang jamais à moins de 6 colonnes, même par-dessus une face coupée. La face vue de la
+  ville a 4 tirages par couple de joints comme celle du fossé (le cahier en veut 16) : le quatrième est un rapiéçage
+  de briques claires. Les rayons des tours ont une seule source, le plan (`art/maps/terrain.py`), que lisent les
+  pièces. Mesuré après : 35 colonnes de lierre sur 130 (26,9 %), 14 fissures, 79 lettres de décor sur 85.
+
+Écartés : supprimer les redans (Rodolphe : « crans gardés ») ; garder trois tours par coin, plus petites ou plus
+écartées (non chiffré : les redans ne laissent que 5,7 et 8,1 cases entre les centres). Le lierre peint dans les
+colonnes, comme avant (non chiffré : une colonne ne peut pas montrer une nappe qui passe le joint, et le générateur
+n'en réglerait pas la part) ; une variante de motif par tirage (non retenu : 18 lettres au lieu de 8).
+
+Ne vaut plus si : Rodolphe veut d'autres tours aux angles ; le plan de masse des redans change.
+
+**D30 — Le dessus du mur et la patine de ce qui l'entoure. (21/12/2026, lot 5, deuxième finition, choix de Rodolphe et les miens)**
+
+Le verdict de Rodolphe sur la finition (21/12) : il manque un garde-corps côté ville, « est-ce normal qu'il y ait un
+chemin de terre et de l'herbe sur les remparts ? », et les tours, les portes, les toits n'ont pas été patinés. Ses
+choix : des dalles avec de l'herbe aux joints ; un muret bas côté ville ; les créneaux maintenant ; la patine des toits,
+des portes et des tours ; tout maintenant, avant les lots suivants. Ce qui en découle (art/pieces/marsh_wall_walk.py) :
+
+- Un seul peintre pour tous les dessus (colonnes du fossé, colonnes du dedans, dessus de l'ouest et de l'est, coudes,
+  bouts) : un relief par point du dessus (le sol à 0, les merlons, le muret), et un rayon par point de l'image qui
+  trouve ce qu'il voit, un dessus ou une face tournée au sud. Il remplace la lèvre d'herbe, le chemin de terre et la
+  couvertine lisse.
+- Le sol : des dalles de 16 points, posées sans décalage pour qu'aucune ne chevauche le joint de deux cases (une
+  teinte par dalle peut alors changer d'une pièce à l'autre sans cran de couleur : le défaut de raccord de la tâche 37
+  disparaît) ; de la mousse et des touffes dans les joints, comme les terrasses des tours d'angle.
+- Le parapet côté fossé : des merlons de 12 points au-dessus de l'appui des créneaux, une période de 32 points (un
+  merlon par case), des créneaux de 10 points, la brique du mur sur leur face. Sur le bord qui donne au nord, on voit à
+  travers les créneaux (mesuré au point près).
+- Le muret côté ville (le parados) : 6 points de haut, moitié du merlon (« moitié moins haut que le parapet »), brique
+  couronnée de pierre. Mon choix : peint dans le dessus par sa propre fonction, pour qu'au chemin de ronde il devienne
+  une pièce à part, dessinée devant le héros.
+- Un bord du dessus qui donne au nord (le muret du mur du sud, le parapet du mur du nord) est épaissi de sa hauteur :
+  relevé, il sortirait sinon de l'image par le haut.
+- La patine : mousse et lichen sur les ardoises des poivrières, des coulures sous leur débord ; du lichen sur les
+  terrasses ; du lierre, une fissure et le pied sale (dans l'eau) aux portes, et les fissures du mur permises près
+  d'elles ; plus de lierre sur les tours et plusieurs dessins par sorte de tour, ceux de l'ouest et de l'est d'une
+  porte toujours différents.
+- La validation : sur captures, par Rodolphe (« tu me montres des screenshots et c'est moi qui valide ») ; pas de
+  tests neufs ; les suites existantes une fois, à la fin. Sept tests de art/test_build.py décrivaient l'herbe et la
+  couvertine : réécrits sur le nouveau dessin, sans rien relâcher de ce qu'ils gardaient (pas d'herbe, le parapet au
+  fossé, le muret à la ville, les créneaux à jour, les raccords) ; un raccord de dessus tombe sur un joint de dalles
+  et se compare au saut d'un joint à l'intérieur d'une case.
+
+Ne vaut plus si : le chemin de ronde rend le héros praticable sur le mur (le muret devient alors une pièce à part) ;
+Rodolphe juge les dalles, le muret ou les merlons sur captures.
+
+**D31 — Le lot 6 : seize bâtiments à deux niveaux, leurs intérieurs, et la ville en rues et jardins. (21/12/2026, demande de Rodolphe, mes choix)**
+
+Rodolphe, la nuit du 21/12, en partant : 16 bâtiments tous différents, dont les 8 du cahier à métier reconnaissable ;
+pour chacun un intérieur très fourni, un escalier qui marche et un étage dont l'usage dépend du métier ; de beaux
+sols et murs ; la ville faite de rues et de chemins entre les maisons ; « tu fais tout jusqu'au bout », lots 7 et 8
+ensuite, sans lui poser de question. Conception : `docs/conception/2026-12-21-marais-lot6-batiments.md`.
+
+- Les intérieurs, prévus par le cahier après le lot 8, sont avancés au lot 6 à sa demande.
+- Les 16 bâtiments et leurs emprises vivent dans `art/maps/marsh_plan.py` (BUILDINGS), seule source ; la ville y
+  gagne ses rues (STREETS) et le reste devient jardins.
+- Un bâtiment = une pièce peinte par un générateur neuf (`art/kit/marsh_house.py`), deux niveaux de façade sous le
+  toit ; les maisons de la côte ne figurent plus la ville.
+- Un niveau d'intérieur = une carte (`<id>-bas`, `<id>-haut`). L'escalier se prend en marchant sur sa première
+  marche : une `porte` du moteur, comme la porte de la rue. Aucune règle neuve au moteur.
+- Le moteur dessine les murs de côté et de devant d'un intérieur par leur dessus (`_cap`), et la face du fond prend
+  la hauteur de sa pièce : les intérieurs de la Côte y gagnent leurs murs.
+- Les meubles neufs sont peints en parallèle, un fichier par famille et par main ; la liste des noms et des tailles
+  est celle de la conception.
+- Validation sur captures par Rodolphe ; le parcours (entrer, monter, redescendre, sortir) est vérifié en jouant la
+  page.
+- La pose (`art/maps/town.py`) : chaque bâtiment exactement sur son emprise, sa porte sur le rang du bas, à sa
+  colonne ; le départ devant la porte de la maison de Quinquin. Les rangs de façades ne touchent jamais la bande de
+  3 cases au pied du rempart (le tour de ville du lot 5, test_town_walks_around_inside_its_walls) : le rang du sud
+  s'arrête au rang 117. Le pavé reste aux rues du plan, à la place, au pied des remparts (4 cases), aux ruelles de
+  1 à 2 cases entre deux voisins et au seuil de chaque porte ; le reste de l'enceinte est prairie fauchée, avec
+  quelques arbres plantés loin des toits et des seuils.
+- Deux tests de la carte suivent la ville : le seuil d'un bâtiment est devant sa vraie porte (il était devant son
+  milieu, quand les bâtiments n'avaient pas de porte) ; la part de prairie du cahier ne compte pas les jardins de
+  l'enceinte (ils n'existaient pas : elle ne relâche rien de ce qu'elle gardait).
+- Le rang du sud est peu profond (4 cases, 5 pour la chapelle) : son toit couvre 3 rangs au-dessus de son emprise, et
+  il cachait la rue du Sud. Il laisse une colonne libre de chaque côté des tours de la porte du Marais (leurs cases
+  bloquées, x 95 à 99 et 104 à 108) : la chapelle et l'école y mordaient, et le tour de ville au pied des murs passait
+  par elles. Chantier 9 cases, chapelle 7, école 6, boulangerie 5. La maison de Quinquin s'arrête au rang 107 : son
+  coin touchait en diagonale l'angle du rempart en redan (70, 109), et le tour de ville passait par là. Aucun panneau
+  au pied des remparts (4 cases, `town.RAMPART_MARGIN`) : celui de Quinquin et celui du chantier bouchaient la seule
+  colonne libre entre leur façade et le mur.
+- Le modèle de blocage des tests de la carte (`blocked_by_objects`) suit le moteur (`src/core/carte.js`) : une porte
+  ouvre sa case, même sur l'emprise d'un bâtiment. `outils/walk_marsh.js` lit le départ devant la porte de la maison
+  de Quinquin dans la carte, au lieu d'une case écrite à la main (79, 102, celle d'avant D31).
+- Le décor animé du cahier (lot 6, « Les bâtiments animés ») commence par la fumée des cheminées : une maison déclare
+  les bouches de ses souches dans sa pièce (`smoke`, calculées par `art/kit/marsh_house.py` depuis la géométrie qui
+  dessine les souches, une seule source) ; `art/build.py` les écrit (`fume`), `src/app/ambiance.js` y sème des
+  bouffées qui montent, penchent sous le vent et s'effacent, seulement près du champ. Aucune règle neuve au moteur :
+  les particules existaient.
+
+Ne vaut plus si : Rodolphe veut moins de bâtiments posés ou d'autres métiers ; un escalier doit montrer le héros entre
+deux étages (il faudrait alors une règle du moteur) ; le cahier des intérieurs (après le lot 8) en décide autrement.
+
+**D32 — Le lot 7 : les constructions et les repères des lieux, leurs ailes et leurs roues qui tournent. (21/12/2026, demande de Rodolphe, mes choix)**
+
+Rodolphe dormant : « Tu fais tout jusqu'au bout. Si tu as fini le lot 6, tu passes au lot 7 » ; à valider sur
+captures. Conception : `docs/conception/2026-12-21-marais-lot7-lieux-constructions.md`.
+
+- Les 14 constructions du plan de masse quittent les maisons de la côte qui les figuraient (`STAND_INS`, retiré) :
+  chacune a sa pièce (`marsh_plan.CONSTRUCTIONS` : genre, pièce, point voulu, nom). Cinq repères s'y ajoutent : le
+  grand arbre de Bourrasque (lieu D), la tonnelle de l'îlot fleuri (lieu C), l'observatoire de la roselière (coin E),
+  la héronnière des saules (coin F), le vieux lavoir (coin H). Les abris alternent brique et planches d'un potager à
+  l'autre. La cabane de Flotte et celle du ramasseur de gadoue se rapprochent de leur lieu (A, B).
+- Ce qui se pose sur l'eau est un décor dont la case reste de l'eau (comme la sagittaire), pas un bâtiment : une
+  emprise de bâtiment changerait l'eau en mur. Les deux vannes à volant (`SLUICE_PIECES`, portée `SLUICE_SPAN` tirée
+  de la largeur des canaux) et l'épave du coin G (`WRECK`, sur l'eau de mare libre la plus proche du coin,
+  `waters.wreck_cell`).
+- L'emprise de chaque pièce vit dans `marsh_plan.CONSTRUCTION_PIECES`, seule source : le générateur la pose, les
+  pièces (`art/pieces/marsh_mills*.py`, `marsh_cabins*.py`, `marsh_landmarks*.py`) en tirent leur taille. Ancre : le
+  bord ouest de l'emprise, le pied à 8 points du bas de l'image (comme les maisons, D31).
+- Aucune construction ne se pose sur le pourtour d'un lieu (2 cases) : un repère se tient à côté de son lieu, jamais
+  dessus.
+- Ce qui tourne : une pièce déclare `turns` (nombre d'images, axe en cases depuis son ancre, cadence) ; ses images
+  sont des pièces `<nom>_turn<k>`, ancrées sur l'axe. `art/build.py` l'écrit (`tourne`), `src/da/pieces.js` le range
+  (`PIECE_TURNS`), `src/app/ambiance.js` pose l'image du moment sur la construction, près du champ seulement, triée
+  juste devant elle. Aucune règle neuve au moteur : c'est une image posée comme le héros ou le bouchon. Les ailes à
+  quatre branches bouclent au quart de tour (6 images de 15°), la roue à 8 palettes au huitième (4 images).
+- Le catalogue gagne l'onglet « Constructions » (`outils/catalogue.py`, `outils/check_catalogue.js`).
+- Deux réglages du générateur après la première pose, sans toucher aux tests : la tonnelle, sur l'îlot fleuri, garde
+  ses fleurs (`clear_around` ne fauche pas `FLOWERS` : sa pelouse émiettait la prairie fleurie, test_moods_are_patches,
+  14 cases en miettes pour 13 permises) ; les touradons poussent sur 5 % de la roselière ouverte au lieu de 4 % (la
+  clairière de l'observatoire en laissait 18 pour 20, test_every_plant_grows).
+- L'ancre de la vanne de profil (`marsh_sluice_we`) est le bas de la dernière case d'eau, là où `waters.sluices` la
+  pose ; elle se calcule depuis la géométrie de la pièce (`WE_ANCHOR_Y`, `art/pieces/marsh_sluices.py`).
+
+Ne vaut plus si : Rodolphe veut d'autres constructions ou d'autres places ; une construction doit s'ouvrir (il lui
+faudrait un intérieur, comme D31) ; le moteur gagne la rotation des images (les ailes n'auraient plus besoin de
+plusieurs images).
+
+**D33 — Le lot 8 : les objets posés par scènes, le contrôle « pas d'écran vide », la faune qui bouge. (21/12/2026, demande de Rodolphe, mes choix)**
+
+Rodolphe dormant : « Tu fais tout jusqu'au bout » ; à valider sur captures (« il se promène et cherche un coin vide »).
+Conception : `docs/conception/2026-12-21-marais-lot8-foisonnement.md`.
+
+- Un objet est un décor d'une case (D22), posé par `art/maps/objects.py` après tout le reste du générateur : il ne
+  déplace rien, sauf sur la lisière d'une roselière ou d'un bois, où il prend la place d'une plante du fond. 32 pièces neuves (`art/pieces/marsh_objects_garden.py`, `_fishing`, `_meadow`,
+  `_town`) et l'arrosoir existant. Trois se traversent (`PASSABLE` : andain, grand nid, appelants, ce dernier sur
+  l'eau calme) ; les autres bloquent, sous la règle des passages (`can_block`, comme la flore).
+- Les scènes d'abord, là où quelqu'un s'en sert : outils et cageots dans le potager de chaque abri ; objets de pêche
+  au pied de chaque ponton ; ce que le métier laisse près de chaque cabane, moulin et repère, à 4 à 6 cases (D23 garde
+  3 cases dégagées autour d'une construction) ; potrelles près des vannes ; une trouvaille par îlot secret, jamais
+  la même ; dans la ville, sur les pelouses seulement (toute la ville est rue, D25).
+- Rien sur un passage (chemin, ponton, rue, route), devant une porte, un lieu, le départ, un panneau, une barque, au
+  pied des remparts, ni au cœur d'un îlot secret. Seul ce qui se traverse (un andain) se pose aux abords d'une
+  construction (3 cases, D23) et sur les berges : halage, berge fauchée, les deux cases qui quittent une grande mare
+  (`objects.kept_walkable`) ; la pêche au pied d'un ponton fait exception sur les berges.
+- Puis le comblement « pas d'écran vide » : l'écran est mesuré en jeu (18,4 × 12,8 cases en paysage, l'inverse en
+  portrait), pris à 19 × 13 et 13 × 19 (`objects.VIEWS`), centré sur le héros et poussé dans la carte à ses bords.
+  Tant qu'une case où le héros peut se tenir voit un écran sans objet ni construction (bâtiment, tour, porte de
+  l'enceinte, fontaine, panneau, barque, vanne, épave), un objet de son coin est posé au plus près : la terre d'abord,
+  l'herbe fauchée ensuite, l'eau en dernier. Au plus 3 nids de cigogne. Mesuré : 365 objets, 0 écran vide.
+- La couche des décors passe de 85 à 147 lettres possibles (`flora.LETTERS` : ASCII puis À–ÿ, sans × ni ÷) : la
+  carte compte maintenant 115 décors distincts.
+- Deux tests au générateur (`art/maps/test_generate.py`) : `test_no_empty_screen` (aux deux sens, un objet ou une
+  construction, et une chose qui bouge : eau, fontaine, plante ou arbre au vent, cheminée qui fume, ailes qui
+  tournent) et `test_scenes_are_laid` (abris, pontons, îlots).
+- La faune est un module du moteur, `src/app/faune.js`, appelé par `src/app/ambiance.js` : des images posées près du
+  champ, sans état. Le marais est découpé en blocs de 8 × 8 cases ; chacun tire ses bêtes de son numéro et du temps
+  (`hacher`) : canards sur l'eau libre, poisson qui saute, libellules au bord de l'eau le jour, papillons sur les
+  fleurs le jour, et leurs rides (la particule « onde »). Seul un biome qui porte le drapeau `faune`
+  (`src/biomes/marsh.js`) en a. Ses 18 images : `art/pieces/marsh_fauna.py`.
+- Le catalogue gagne les onglets « Objets » et « Faune » (`outils/catalogue.py`, `outils/check_catalogue.js`).
+  `window.__demo.trames()` et `window.__demo.images()` donnent le compteur d'images et les images de la dernière,
+  pour capturer une bête à un instant voulu. Les papillons ouvrent les ailes 9 images sur 12 (fermées, une tache).
+
+- Ce qui bouge sur les bâtiments (cahier, « Les bâtiments animés », que le lot 6 avait commencé par la fumée) : une
+  pièce déclare `moves` (`art/pieces/__init__.py` : nom, images, point depuis son ancre, cadence, et `frames` pour des
+  images partagées) ; `art/build.py` l'écrit (`bouge`), `src/da/pieces.js` le range (`PIECE_MOVES`),
+  `src/app/ambiance.js` pose l'image du moment sur un bâtiment ou sur un décor jamais vu en miroir, triée juste devant
+  lui. La pièce fixe perd la partie qui bouge ; ses images la portent (`art/pieces/marsh_house_moves.py`, 172 images ;
+  `art/pieces/marsh_banners.py`, 8). 19 mouvements sur 15 maisons : drapeau de la mairie, stores de l'épicerie et de
+  la boulangerie, neuf enseignes pendues, moulinet du Minot, fleurs de la maison d'habitant, volet de Quinquin,
+  étincelles de l'atelier, pigeons du refuge, cloche de l'école ; et l'étendard des quatre tours de porte. Les
+  fonctions partagées du kit (`flag`, `flower_box`) gagnent un paramètre dont la valeur par défaut redonne l'ancien
+  dessin : la Côte d'Opale ne change pas.
+- Une lanterne de décor (`lamp` d'une pièce posée en décor jamais vu en miroir, comptée depuis son ancre) s'allume
+  la nuit comme celle d'un bâtiment (`src/rendu/pose.js`, `poserDecor`) : les deux portes de la ville en ont une.
+- Pas fait : le jacquemart de la porte d'eau (il faudrait que le moteur frappe les heures) ; le pont-levis qui se
+  lève au passage d'une barque (il n'y a pas encore de barque qui navigue : les habitants viendront après le lot 8).
+
+Ne vaut plus si : Rodolphe veut d'autres objets ou d'autres scènes ; un objet doit s'ouvrir ou se ramasser (ce serait
+un objet du jeu, plus un décor) ; la faune doit fuir le héros ou réagir (il lui faudrait un état, que ce module n'a
+pas) ; l'écran de l'iPad change de taille (`objects.VIEWS` se remesure en jeu).
+
+**D34 — La géométrie fixe d'un espace se construit une fois et se garde quand on le quitte. (21/12/2026, plainte de Rodolphe, mon choix)**
+
+Rodolphe : « quand je sors des bâtiments il y a un gros temps de chargement ». Mesuré sur le PC (Playwright, une
+vraie porte du Minot) : entrer coûte 25 ms ; sortir fige le jeu 1,95 s, dont 1,85 à 1,88 s dans
+`rendu.definirEspace(marais)`, qui refaisait toute la géométrie fixe du marais (`src/rendu/pose.js`,
+`construireEspace` : 570 000 sommets du sol, décors posés, arêtes d'ombre, champ d'eau).
+
+- Cette géométrie ne dépend que de l'espace et de l'habillage : aucune case ni aucun objet d'un espace ne change en
+  cours de partie (les seules écritures sont au chargement, `src/core/carte.js`). Quitter un espace la range donc
+  telle quelle (ses lots, ses listes, ses textures : `FIXED_GEOMETRY_KEYS`, `src/rendu/monde.js`) ; y revenir la
+  reprend, sans rien recalculer ni renvoyer à la carte graphique.
+- Redéfinir l'espace courant le reconstruit, comme avant : la promenade (`outils/walk_marsh.js`) s'en sert pour
+  mesurer le coût d'une construction.
+- Un nouvel habillage (`definirHabillage`) jette tout ce qui était gardé, lots et textures libérés.
+- La mémoire ne grossit pas pour le marais : son lot de sol restait déjà alloué, vidé puis rempli de nouveau ; s'y
+  ajoutent les lots d'un intérieur (quelques centaines de sommets) et, si l'on y va, ceux de la Côte d'Opale.
+
+Ne vaut plus si : une case ou un objet d'un espace change en cours de partie (un objet ramassé, une porte qui
+s'ouvre) : il faudrait alors oublier la géométrie gardée de cet espace, ou n'en refaire que la partie touchée ; ou si
+l'on ajoute assez d'espaces extérieurs pour que la mémoire de l'iPad ne suffise plus à tous les garder.
+
+
+**D35 — Les habitants du marais : une distribution en données, un poste par moment, le changement hors de vue, leur propre hasard. (21/12/2026, demande de Rodolphe, ses choix et les miens)**
+
+Rodolphe : « les PNJ … liés au bâtiment … un garde par entrée … un pattern pour simuler quand même une activité le
+jour et la nuit. Pas quelque chose de trop compliqué … Et quelques dialogues aussi. » Ses choix : « Poste + quelques
+pas », « Ralentir à 20 minutes », « Un par bâtiment », le ch'ti « bien prononcé » ; aucune mission, des quêtes
+secondaires possibles plus tard. Conception : `docs/conception/2026-12-21-marais-lot9-habitants.md` ; plan :
+`docs/conception/2026-12-21-marais-plan-lot9.md`.
+
+- La distribution est une donnée, dans un seul fichier : `src/biomes/marsh_people.js` (24 habitants : identifiant
+  stable, nom, tenue, emploi du temps, répliques par moment, `light`) ; le biome la déclare (`habitants`). Un emploi
+  du temps est une liste triée `{ from, post, lines }` lue en boucle ; `post: null` = chez soi, hors du monde, jamais
+  montré. Une quête pourra remplacer les répliques d'un habitant par son identifiant.
+- Un poste se nomme par une case d'intérieur (`map`), par la porte d'une maison (`door`, décalage), ou par un repère
+  que le générateur écrit (`art/maps/landmarks.py` : les quatre portes de la ville côté ville, la place, la cabane du
+  garde, les six potagers). Le repère d'une porte porte aussi le rectangle de sa rue : son passage prolongé de 8 cases
+  de part et d'autre, où le héros passe caché par la porte du sud (D26). Le matin commence à l'heure du métier, pas à
+  6 h pour tous : l'école, la mairie, l'apprenti et Pépère Marcel à 7 h ou 8 h (mon choix, après la conception).
+- Le moteur (`src/core/residents.js`) fait des habitants des `pnj` de `partie.pnjs` : le blocage, la parole et le
+  dessin des habitants de la Côte les servent. À son poste, un habitant attend 4 à 10 s, puis fait quelques pas (3
+  cases au plus dehors, 1 dans un intérieur) sur des cases où il peut se tenir : ni porte, escalier, pont, ponton,
+  seuil, rue d'une porte de la ville, case qu'une maison cache, ni case qui coupe le passage ; jamais sur la case du
+  héros, celle où il va, ni une case du trajet qu'il suit au doigt ; jamais là où il ferait un mur avec les autres
+  habitants (`residentCells`). Celui que le héros vient voir (un toucher sur lui) l'attend ; touché en marche, le
+  toucher vise la case où il va (`viser`, `src/core/chemin.js`) et il s'y arrête. Les cases qu'une maison cache au
+  quart (948, emprises comprises) sont mesurées au point près par le générateur, comme pour les remparts
+  (`behind_buildings`, `art/maps/landmarks.py` → `behindBuildings` de la carte) ; le héros, lui, peut toujours y
+  passer (ce qu'il faisait avant le lot). Il se tait et se fige quand on lui parle, tourné vers
+  le héros ; parlé en plein pas, il finit son pas puis se tourne. Pendant un pas (0,4 s), il tient deux cases : un mur
+  d'un instant reste possible, sans effet sur un trajet au doigt (il n'entre pas dans ses cases).
+- Il change de poste seulement quand ni l'ancienne place ni la nouvelle ne se voient (l'écran, trois cases de marge),
+  et seulement vers une case libre qui ne coupe rien ; s'il est vu, il continue. Au chargement, chacun est au poste
+  de l'heure. Au même poste d'un moment à l'autre (un garde à 22 h, le tenancier à 18 h), il prend tout de suite les
+  répliques du nouveau moment, même vu.
+- Son hasard vient d'un hachage de son identifiant et du numéro de l'image : `p.alea` n'est jamais touché, le rejeu de
+  la Côte garde `5135ec007ed9e0cb` (D17).
+- Le vérificateur des cartes refuse un poste mal placé (`src/core/resident_posts.js`) : ancre introuvable, case où il
+  ne peut se tenir, deux habitants au même poste à la même heure, une pièce coupée par les habitants présents
+  ensemble ; et deux fautes de données que le plan voulait relever au brouillon, gardées parce qu'elles ne coûtent
+  rien : une tenue sans images, un moment sans répliques.
+- Une journée du jeu dure 20 minutes (`src/app/main.js`, 24 / (1200 × 60) par image), sur les deux biomes.
+- La recherche de chemin d'un toucher lit les cases des personnages dans un ensemble rangé une fois (`pnjCells`,
+  `src/core/regles.js`) et non plus en parcourant la liste à chaque case : avec les 24 habitants, la liste passait de
+  17 à 41 personnages, et un toucher de 7,2 à 12,4 ms en moyenne (`walk_marsh`, mêmes conditions).
+- La nuit, une lumière suit les quatre gardes des portes (celle du héros, `src/app/ambiance.js`), poussée seulement
+  près de l'écran : les lampes du jeu sont comptées (`src/rendu/monde.js`).
+- Les images : 24 personnages (`art/pieces/marsh_characters.py`), au repos, clignant, et marchant au pas sur
+  8 images (`RESIDENT_POSES`, `art/kit/gait.py`). Habits neufs par des champs dont la valeur par défaut redonne
+  l'ancien dessin (`collar`, `sash`, `beard_style`, `skirt_length`) et trois chapeaux (`kepi`, `beret`, `toque`) ;
+  `art/kit/figure.py` découpé d'abord (`art/kit/figure_head.py`) ; les 504 images des personnages de la Côte
+  identiques à l'octet.
+- Les 1 248 images des habitants font passer la planche commune au-dessus de 8 192 points de haut : elle s'élargit
+  (1 152 → 2 304 points, règle de D16), chaque pièce change de place. Avec l'horloge plus lente (la première
+  image avance moins l'heure), trois références de `outils/check_relief.js` ont été reprises : dunes 10 h, dunes
+  22 h, devant l'épicerie à 17 h. Preuve que rien d'autre ne bouge : la page du lot privée de ces images et rendue
+  à l'ancienne horloge redonne au point près les écarts de la page d'avant (100, 96, 288 points ; moyennes 0,0139,
+  0,0037, 0,0153). Seuils inchangés.
+- Pas fait : marcher d'un poste à l'autre sous les yeux du joueur, les habitants entre eux, les objets tenus, la
+  maison de Quinquin et celle du Minot (elles sont à l'histoire).
+
+Ne vaut plus si : une quête s'attache à un habitant (ses répliques deviennent celles de la quête, son poste peut
+devoir se figer) ; Rodolphe veut voir les habitants aller au travail (il faudrait un chemin et des horaires de trajet,
+et le changement hors de vue tomberait) ; une pièce doit tenir plus d'habitants que le vérificateur n'en accepte ;
+le héros doit pouvoir pousser un habitant ou lui demander de s'écarter.
+
+**D36 — Sous le toit d'une tour de porte, on passe. (21/12/2026, demande de Rodolphe, mon choix pour le reste)**
+
+Rodolphe, devant la porte du sud en (103, 119) : « les toits des tours de l'entrée, on devrait pouvoir passer en
+dessous ». Le générateur bloquait toute case où une image de rempart couvre le quart du héros (`HIDDEN_SHARE`,
+lot 5), sauf la rue d'une porte : le sol de la ville que couvre le cône d'une tour de porte était un mur. Depuis D26,
+la fenêtre autour du héros le montre à travers un rempart. Ce qui en découle, et que le code cite :
+
+- **Une case que couvre une tour de porte, hors du pied rond de cette tour, se marche** (`roofed`,
+  `art/maps/ramparts.py`) : le héros y passe dans la fenêtre de D26. Le pied de la tour (son disque, le même calcul
+  que son pavé), les courtines, les dessus de mur, la porte et les tours d'angle bloquent comme avant.
+- **Rien d'autre n'y change** : ni flore, ni objet, ni repère d'habitant (`clear`, `footing`, `landmarks.py`) ; la
+  carte porte ces cases (`underTowers`) et aucun habitant ne s'y tient (`src/core/residents.js`) : il y serait caché.
+- `test_generate.test_nothing_walkable_hides_behind_ramparts` dit la règle nouvelle : rien de praticable n'est
+  caché à plus de moitié par un rempart, sauf dans la rue d'une porte et sous une tour de porte hors de son pied ; et
+  ces cases existent (la demande est tenue).
+- Mon choix : les huit tours des quatre portes, pas seulement celles du sud ; pas les tours d'angle (Rodolphe ne les
+  a pas nommées).
+
+Ne vaut plus si : Rodolphe veut aussi passer sous les tours d'angle ; la fenêtre de D26 disparaît ; un habitant doit
+pouvoir s'y abriter (il faudrait la fenêtre pour lui aussi).

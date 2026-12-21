@@ -15,5 +15,10 @@
     // neige » le long des berges (relecture du lot 2).
     eau: { peu: "#5a8f6a", profond: "#1f4a44", clarte: 0.5, ecume: 0 },
     feuilles: 20,
-    cartes: [{ id: "marsh", nom: "Le marais", ...MAP_DATA.marsh }]
+    // Libellules, papillons, canards, poisson qui saute (lot 8, D33, src/app/faune.js).
+    faune: true,
+    // Ses habitants (lot 9, D35) : la distribution, src/biomes/marsh_people.js ; le moteur, src/core/residents.js.
+    habitants: MARSH_PEOPLE,
+    // Les intérieurs des seize bâtiments de la ville (lot 6, D31), deux niveaux chacun : art/maps/marsh_interiors.py.
+    cartes: [{ id: "marsh", nom: "Le marais", ...MAP_DATA.marsh }, ...(MAP_DATA.marsh_interiors?.cartes ?? [])]
   });

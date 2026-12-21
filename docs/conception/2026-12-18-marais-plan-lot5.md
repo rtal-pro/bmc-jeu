@@ -201,3 +201,82 @@ dans ses joints, sans devenir une prairie. Capture : une rue au pied du mur.
 - Contrôles : test_build (le pavé herbu, ses touffes), test_generate 73/73 (l'herbe borde les murs), check_paving (le
   sol posé, 43 touffes pour 108 cases libres, dessinées) ; capture `pave-herbe`.
 - Pour la finition : la bande herbue n'a qu'un rang, sans dégradé vers le pavé net ; les touffes sont petites.
+
+## La finition — tâches 37 à 42 (plan écrit le 20/12, après le verdict)
+
+Verdict et choix de Rodolphe du 20/12 (journal) : une muraille « un peu trop propre » (plus de lierre, des fissures, « un
+mur qui touche l'eau est toujours un peu sale ») ; des créneaux et des mâchicoulis ; « les tours des virages se
+superposent trop » → une tour par coin, les crans gardés ; toutes les tours rehaussées d'environ 2 cases ; le pavé herbu
+sur deux rangs en dégradé ; les portes de l'ouest, de l'est et du nord inchangées (il les regarde en jouant). Les
+créneaux du mur vont au lot 6 (le parapet, `2026-12-20-marais-chemin-de-ronde.md`). Exécution : par moi-même, dans
+l'ordre ; RED avant GREEN ; une décision qui contraint le code s'écrit en D29 et le code la cite. Pas de commit sans
+demande de Rodolphe.
+
+Contrôles de fin de chaque tâche : `python3 -I art/build.py`, `python3 -I art/test_build.py`, `python3 -I art/kit/test_kit.py`,
+`python3 -I art/maps/test_generate.py`, `python3 -I outils/assembler.py`, `node outils/replay.mjs` (rejeu `5135ec007ed9e0cb`),
+puis en page : check_ramparts, walk_marsh 2 (médiane sous 2 ms), check_paving, check_catalogue 2 ; à la tâche 42 tous.
+
+### Tâche 37 — Une tour par coin, et les angles saillants sans tour
+
+- `art/maps/terrain.py`, `build_enclosure` : seules les tours des angles saillants qui ne sont ni sur un x ni sur un y
+  extrême restent (les 4 angles du milieu : (69,5 ; 80,5), (130,5 ; 80,5), (69,5 ; 120,5), (130,5 ; 120,5)), au rayon
+  `CORNER_TOWER_RADIUS` (3,2) : elles prennent le dessin de la tour d'angle (terrasse, drapeau). Le fichier (580 lignes)
+  ne grossit pas. La tour de redan (`marsh_tower_redan`) disparaît des pièces, du jeu de tuiles et du catalogue.
+- Les 8 angles libérés : `test_every_wall_cell_is_dressed` passe au rouge sur les cases qui restent nues ; chaque nom de
+  dessus qu'il réclame (`top_motif`, `TOPS`) se peint dans `art/pieces/marsh_walls.py` ; une colonne de face au bout
+  d'un front qui donne sur le fossé (angle sud-ouest ou sud-est) termine sa couvertine en équerre.
+- Tests, rouges d'abord : `test_one_tower_per_corner` (4 tours d'angle aux angles du milieu, 8 tours de porte, 12 en
+  tout) ; `test_corner_towers_are_not_hidden` (la part des points opaques d'une tour d'angle couverte par l'image d'une
+  autre tour dessinée après elle : 5 % au plus ; mesuré aujourd'hui au coin nord-ouest avant le changement).
+- Capture : les quatre coins, du dehors et de la ville.
+
+### Tâche 38 — Les tours rehaussées, et leurs mâchicoulis
+
+- `TOWER_BODY_CELLS` 4 → 6 (`art/pieces/marsh_ramparts.py`) : 3 cases au-dessus du chemin de ronde, la place d'une porte
+  au lot 6.
+- Les mâchicoulis : une couronne en saillie de 4 points en haut du fût, sur des consoles espacées d'environ 8 points
+  d'arc, des jours sombres entre elles ; dessinée par le volume (`march`, le dessous par `floor_at`, comme le débord du
+  toit) ; sous le parapet crénelé des tours d'angle, sous le débord de la poivrière des tours de porte.
+- Ce qui en découle se mesure, ne se règle pas d'avance : les cases cachées (le générateur lit l'image), `GATE_REACH` si
+  une tour de porte cache la rue au-delà de 8 rangs, la fenêtre des grands décors (D26).
+- Tests, rouges d'abord : `test_tower_door_fits_above_walkway` (fût − 3 cases ≥ hauteur du héros + 8 points) ;
+  `test_towers_have_machicolations` (la largeur opaque de l'image au rang des mâchicoulis dépasse celle du fût d'au moins
+  6 points, et les jours sont plus sombres que les consoles).
+
+### Tâche 39 — Le pied sale dans l'eau
+
+- `paint_face` (la courtine au pied mouillé) et `tower_body` (le pied d'une tour dans l'eau) : une bande sale à la ligne
+  d'eau — vase et algues sombres sur le pied et le bas du cordon, une laisse plus claire (le calcaire laissé par l'eau
+  qui baisse) au-dessus, le vert qui remonte dans les joints en s'effilochant ; un bord haut irrégulier, tiré d'un bruit
+  périodique sur la case (`joint_blend`) pour que deux colonnes se raccordent. Les faces au pied sec ne changent pas.
+- Tests, rouges d'abord : `test_wet_foot_is_dirty` (la bande du pied plus sombre et plus verte que la brique au-dessus ;
+  la hauteur de son bord varie d'au moins 2 points le long de la colonne) ; `test_curtain_columns_meet` reste vert.
+
+### Tâche 40 — Plus de lierre, des fissures
+
+- Des pièces posées devant la face, non peintes dans la colonne : `art/pieces/marsh_wall_dressing.py` — des nappes de
+  lierre de 1, 2 et 3 cases de large qui pendent du parapet (2 tirages chacune), des fissures qui suivent les joints (3
+  dessins), sur la face d'un mur au pied mouillé comme au pied sec.
+- Le générateur (`art/maps/wall_dressing.py`, module neuf) les pose sur la case devant la face (le fossé ou le talus),
+  le pied de l'image au pied de la face, dessinées juste après la colonne : le lierre couvre de 25 à 40 % de la longueur
+  des faces, une fissure toutes les 6 à 10 colonnes, rien à moins de 2 colonnes d'un passage de porte, deux pièces ne se
+  chevauchent pas. Le type de la case ne change pas (une pièce sur l'eau est déclarée sur l'eau, sur le talus du sol).
+- Les tours : une fissure et quelques brins de lierre peints dans leur dessin.
+- Tests, rouges d'abord : `test_ivy_covers_a_share_of_faces`, `test_wall_dressing_keeps_cells` (aucune case ne change de
+  type ni d'étage), `test_ivy_crosses_column_seams` (une nappe de 2 cases est opaque des deux côtés du joint).
+
+### Tâche 41 — Le pavé herbu sur deux rangs, en dégradé
+
+- `art/maps/soils.py` : le premier rang (contre le talus ou le mur) garde `marsh_weedy_yard` ; le second prend une
+  humeur plus légère du même pavé (`marsh_weedy_yard_light`, la moitié de la mousse et des touffes), toujours hors des
+  parvis des portes et de la place. D23 tient : un seul pavé, des humeurs.
+- Tests, rouges d'abord : le second rang borde le premier ; le vert décroît du premier rang au second puis au pavé net ;
+  le contraste répété de la grille reste sous 12 (la mesure de la tâche 36) ; les comptes d'humeurs et de sols déclarés
+  montent d'un.
+
+### Tâche 42 — La réception et la relecture du lot
+
+- Une page iPad (skill voir-sur-ipad) : les quatre coins, une tour de porte rehaussée et ses mâchicoulis, le front sud vu
+  du fossé (le pied sale, le lierre, les fissures), le mur du nord vu de la ville, le pavé herbu ; de jour et de nuit.
+- Tous les contrôles ; `docs/MESURES.md` ; le journal ; D29 complète.
+- Un relecteur neuf sur tout le lot 5 (tâches 30 à 41), comme prévu en tête de ce plan.

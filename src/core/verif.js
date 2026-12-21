@@ -98,6 +98,12 @@
         }
       }
     }
+    // Les postes des habitants (D35, src/core/resident_posts.js), avec le même parcours depuis les entrées.
+    const reachWith = (held) => {
+      const searches = entrees.map((entry) => explorer(esp, entry.x, entry.y, caseEn(esp, entry.x, entry.y)?.etage ?? 3, (x, y) => occupe(x, y) || held(x, y)));
+      return (x, y) => searches.some((search) => search.atteint(x, y));
+    };
+    fautes.push(...verifyPosts(sources, id, esp, reachWith));
     for (const o of src.objets) {
       if (o.genre !== "porte") continue;
       const quoi = `porte \xAB ${o.nom} \xBB`;
