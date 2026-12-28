@@ -1,0 +1,17 @@
+{
+ "Empoisonnement": { "tick": -5 },
+ "Brûlure": { "tick": -3, "patate": 80 },
+ "Paralysie": { "frite": 50, "stuck": 25, "says": "ne peut plus bouger", "bubble": "Bloquée" },
+ "Sommeil": { "skip": true, "says": "dort profondément", "bubble": "Zzz" },
+ "Confusion": { "selfHit": 30 },
+ "Étourdissement": { "skip": true, "says": "est sonnée", "bubble": "Sonnée" },
+ "Aveuglement": { "precision": -30 },
+ "Enracinement": { "held": true },
+ "Saignement": { "strike": 5 },
+ "Épuisement": { "cost": 150 },
+ "Régénération": { "tick": 10 },
+ "Protection": { "taken": 50 },
+ "Provocation": { "attacksOnly": true, "refuses": "Provoquée" },
+ "Vampirisme": { "drain": 30 },
+ "Malédiction": { "noRepeat": true, "refuses": "Maudite" }
+}

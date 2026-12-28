@@ -21,8 +21,18 @@
       __publicField(this, "boutonCourse", false);
       __publicField(this, "manetteA", false);
       __publicField(this, "utilisees", false);
+      // D39 : le bouton d'action tenu (l'appui long), par ce qui le tient ; les raccourcis du sac et des outils.
+      __publicField(this, "appuis", /* @__PURE__ */ new Set());
+      __publicField(this, "raccourci", null);
+      __publicField(this, "manetteSac", false);
+      const raccourcir = (nom) => this.raccourci?.(nom);
       addEventListener("keydown", (e) => {
         if (el("catalogue")?.hidden === false) return;    // catalogue ouvert : le jeu est arrêté (D18)
+        if (!e.repeat && (e.code === "KeyI" || e.code === "Escape" && el("satchel")?.hidden === false)) raccourcir("sac");
+        if (el("satchel")?.hidden === false) return;      // le sac ouvert aussi (D39)
+        if (!e.repeat && e.code === "KeyR") raccourcir("outil");
+        if (!e.repeat && e.code === "KeyF") raccourcir("appat");
+        if (!e.repeat && /^Digit[1-4]$/.test(e.code)) raccourcir(Number(e.code[5]) - 1);
         const cibleClavier = e.target;
         if (cibleClavier.tagName === "INPUT" || cibleClavier.closest?.("#atelier, #planche") && (e.code === "Space" || e.code === "Enter")) return;
         const d = TOUCHES[e.code];
@@ -31,6 +41,7 @@
           e.preventDefault();
         } else if (ACTION.has(e.code)) {
           if (!e.repeat) this.action = true;
+          this.appuis.add(e.code);
           e.preventDefault();
         } else if (COURSE2.has(e.code)) this.course = true;
         this.utilisees = true;
@@ -39,10 +50,12 @@
         const d = TOUCHES[e.code];
         if (d !== void 0) this.lacher(d);
         else if (COURSE2.has(e.code)) this.course = false;
+        this.appuis.delete(e.code);
       });
       addEventListener("blur", () => {
         this.tenues = [];
         this.course = false;
+        this.appuis.clear();
       });
       for (const b of cible2.querySelectorAll(".croix button")) {
         const d = Number(b.dataset.dir);
@@ -65,9 +78,15 @@
       a.addEventListener("pointerdown", (e) => {
         e.preventDefault();
         this.action = true;
+        this.appuis.add("btnA");
         a.classList.add("actif");
       });
-      for (const n of ["pointerup", "pointercancel", "pointerleave"]) a.addEventListener(n, () => a.classList.remove("actif"));
+      for (const n of ["pointerup", "pointercancel", "pointerleave"]) a.addEventListener(n, () => {
+        this.appuis.delete("btnA");
+        a.classList.remove("actif");
+      });
+      // Le doigt posé sur la scène tient aussi le bouton ; levé n'importe où, il le lâche.
+      for (const n of ["pointerup", "pointercancel"]) addEventListener(n, () => this.appuis.delete("scene"));
       bb.addEventListener("pointerdown", (e) => {
         e.preventDefault();
         this.boutonCourse = true;
@@ -97,12 +116,15 @@
           if (dir === null) dir = b(13) || ay > 0.5 ? 0 : b(12) || ay < -0.5 ? 1 : b(14) || ax < -0.5 ? 2 : b(15) || ax > 0.5 ? 3 : null;
           if (b(0) && !this.manetteA) action = true;
           this.manetteA = b(0);
+          if (b(3) && !this.manetteSac) this.raccourci?.("sac");
+          else if (b(5) && !this.manetteSac) this.raccourci?.("outil");
+          this.manetteSac = b(3) || b(5);
           courir = courir || b(1) || b(2);
           break;
         }
       } catch {
       }
-      return { dir, courir, action };
+      return { dir, courir, action, held: this.manetteA || this.appuis.size > 0 };
     }
   };
   var COULEUR_TYPE = {

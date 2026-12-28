@@ -63,6 +63,7 @@ Ouvrir `dist/bmc-jeu.html`. Réglages dans l'adresse, utiles pour les essais :
 | `mesure=60` | la durée, en secondes, de la mesure des images par seconde de l'Atelier |
 | `calques=blocage,etages,types,zones,objets` | les calques de lecture de la carte |
 | `relief=0` | la lumière plate, sans relief (D11) |
+| `compagnon=0` | sans Chiconou (D38 ; les images de référence de `check_relief.js`) |
 | `atelier=1` | ouvre l'Atelier |
 
 Le bouton **Atelier**, en haut à droite, sert au développement (D18) :
@@ -84,7 +85,10 @@ La **mini-carte**, en bas à droite, montre toute la carte et le héros ; la tou
 | `src/tilesets/` | les jeux de tuiles : la côte, les intérieurs |
 | `src/biomes/` | les biomes : le marais (réglages ; sa carte est fabriquée), le village et ses 5 intérieurs |
 | `src/app/` | la boucle de jeu, l'interface |
-| `src/page/` | l'enveloppe HTML ; `src/ordre.json` dit l'ordre d'assemblage |
+| `src/page/` | l'enveloppe HTML ; `src/ordre.json` dit l'ordre d'assemblage ; `bag_*` et `fight_*`, nos ajouts dans les écrans de Rodolphe |
+| `zone 1/`, `Starter/` | ses livraisons (zip, grimoire), seules sources de ses écrans, icônes, sorts et bestioles : on y dépose, on ne recopie pas |
+| `maquettes/` | son labo de combat V18 (`labo-combat-v18/index.html`, lu par `outils/fight_screen.py`) ; l'outil de zonage et ce qu'il a enregistré (`zonage-marais/`) |
+| `outils/fight_screen.py`, `bag_screen.py`, `spell_book.py`, `added_creatures.py` | ses écrans de combat et de sac, son grimoire, les bestioles livrées après : lus, retouchés par des retouches vérifiées, mis dans la page (D44 à D51) |
 | `art/` | le générateur des pièces : `kit/` dessine, `pieces/` dit quoi dessiner ; `charte.md` est la charte graphique |
 | `art/maps/` | le générateur des cartes : le plan de masse du marais, le terrain, la pose, le plan en image |
 | `outils/` | assemblage, catalogue, rejeu et contrôles |

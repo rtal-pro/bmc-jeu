@@ -16,6 +16,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "art"))
 import pieces                                         # noqa: E402
 from kit.charter import CELL                          # noqa: E402
+from pieces.hero_pack import CATALOGUE, COUNTS as ACTION_FRAMES  # noqa: E402
 
 OUT = ROOT / "art/out"
 INDOOR_TAB = "interieurs"                             # l'onglet ouvert d'abord quand le joueur est dans une maison
@@ -71,10 +72,10 @@ def marsh_tabs(modules):
          "marais ne sont pas des pièces : le moteur les peint, chacune avec le style de son sol.",
          [[["marsh_fountain_rim"], ["marsh_fountain_vasque"]]]),
         ("plantes", "Plantes", "Les plantes du marais (lot 4) : sur l'eau, les nénuphars blancs et jaunes, la morène, la "
-         "sagittaire et le butome ; dans la roselière, les roseaux, les massettes, les iris, les rubaniers, les touradons "
-         "de laîche et le jonc ; sur la berge, le populage, la cardamine, la salicaire, la reine-des-prés et "
-         "l'eupatoire ; les saules têtards, les aulnes et les saules cendrés.",
-         [variants(modules, "marsh_plants"), variants(modules, "marsh_banks"), variants(modules, "marsh_trees")]),
+         "sagittaire, le butome, la massette à feuilles étroites, le scirpe et la hottonie ; dans la roselière, les roseaux, les massettes, les iris, les rubaniers, les touradons "
+         "de laîche et le jonc ; sur la berge, le populage, la cardamine, la menthe, la salicaire, la reine-des-prés, "
+         "l'eupatoire et la lysimaque ; les saules têtards, les aulnes et les saules cendrés.",
+         [variants(modules, "marsh_plants"), variants(modules, "marsh_vivid"), variants(modules, "marsh_banks"), variants(modules, "marsh_trees")]),
         ("potagers", "Potagers", "Les légumes des potagers flottants (lot 4), un bout de rang par case : carottes, "
          "choux-fleurs, poireaux, salades, potirons, haricots à rames.",
          [variants(modules, "marsh_gardens")]),
@@ -131,14 +132,26 @@ def marsh_tabs(modules):
          "chaque image de leur mouvement. Celles que le héros dérange (lot 10, D37) : le colvert et la cane qui "
          "s'envolent, la grenouille verte assise, la gorge gonflée, en plein saut.",
          family("marsh_fauna")),
-        ("habitants", "Habitants", "Les vingt-quatre habitants du marais (lot 9, D35), de face, de profil, de dos : le "
+        ("habitants", "Habitants", "Les vingt-cinq habitants du marais (lot 9, D35), de face, de profil, de dos : le père de Quinquin (D39), le "
          "curé, le maître et ses trois élèves, le maire, l'épicière, le charron et son apprenti, le boulanger, le patron "
          "de l'estaminet, la postière, l'herboriste, le fumeur d'anguilles, les deux maraîchers, le faiseur de bacôves, "
          "la soigneuse, Pépère Marcel, le garde du marais et les quatre gardes des portes. Les quatre bateliers des "
          "bacôves (lot 10, D37) : Désiré le passeur, Zoé la maraîchère, Baptiste le pêcheur d'anguilles, Mémé Rosalie la "
-         "vannière.",
+         "vannière. Et Chiconou, qui suit Quinquin (D38) : sa marche et son salut.",
          [[[f"{figure}_{direction}_idle0" for direction in DIRECTIONS] for figure in people],
-          [[f"{figure}_{direction}_idle0" for direction in DIRECTIONS] for figure in boatmen]]),
+          [[f"{figure}_{direction}_idle0" for direction in DIRECTIONS] for figure in boatmen],
+          [[f"chiconou_{direction}_idle0" for direction in DIRECTIONS], [f"chiconou_e_walk{frame}" for frame in range(8)],
+           [f"chiconou_greet{frame}" for frame in range(8)]]]),
+        ("sac", "Sac", "Ce que Quinquin ramasse, pêche et porte (D39) : les récoltes, les appâts, les prises, les "
+         "trouvailles, ses trois outils et la brique, la monnaie ; ce qui reste d'un décor cassé ou coupé, et ses éclats. "
+         "Ses gestes, de profil : lancer, attendre, ferrer, viser, sortir la prise ; l'affût et le coup d'épuisette ; frapper, couper, "
+         "fouiller, ramasser, brandir.",
+         [plain("items"), [[f"bmc_{thing['id']}"] for thing in CATALOGUE], [[f"stash_{name}"] for name in ("barrel", "cracked", "broken", "heart", "float")], plain("remains"), plain("action_fx"),
+          [[f"heros_act_e_{clip}{frame}" for clip in ("cast", "wait", "bite", "aim", "land", "miss", "net")
+            for frame in range(ACTION_FRAMES[clip])]],
+          [[f"heros_act_e_{clip}{frame}" for clip in ("sneak", "swing") for frame in range(ACTION_FRAMES[clip])]],
+          [[f"heros_act_e_{clip}{frame}" for clip in ("hitnet", "hitrod", "cut") for frame in range(ACTION_FRAMES[clip])]],
+          [[f"heros_act_e_{clip}{frame}" for clip in ("search", "pick", "show") for frame in range(ACTION_FRAMES[clip])]]]),
         ("lumieres", "Lumières", "Les lumières du lot 10 (D37) : l'image allumée de chaque bâtiment, posée sur lui la "
          "nuit — ses vitres à la couleur de la lampe ; autour, invisible ici, le code qui éclaire le mur et le sol "
          "devant les baies ; la chapelle reste sombre. Le point doux des lucioles et de la poussière, le rai de soleil "
@@ -173,7 +186,7 @@ def opal_tabs(modules):
     plain = lambda module, skip=(): [[piece.name] for piece in modules[module] if piece.name not in skip]
     terrain = terrain_of(modules)
     figures = list(dict.fromkeys(piece.figure[0] for name, found in modules.items() if not name.startswith("marsh_")
-                                 for piece in found if piece.figure))      # ceux du marais ont leur onglet (D35)
+                                 for piece in found if piece.figure and piece.figure[0] != "heros_act"))   # ceux du marais ont leur onglet (D35), ses gestes aussi (D39)
     cliff_parts = ("opal_stairs", "cave_mouth")
     return [
         ("sols", "Sols", "Les sols du dehors : sable, chemin, herbe, et le pavé de la place. Chaque sol a ses carreaux "
@@ -197,7 +210,7 @@ def opal_tabs(modules):
         ("habitants", "Habitants", "Le héros et les tenues des habitants, de face, de profil, de dos ; puis la "
          "marche du héros ; et la bestiole marine, encore grise.",
          [[[f"{figure}_{direction}_idle0" for direction in DIRECTIONS] for figure in figures],
-          [[f"heros_s_walk{frame}" for frame in range(8)]], plain("creatures")]),
+          [[f"heros_s_walk{frame}" for frame in range(4)]], plain("creatures")]),
     ]
 
 
@@ -213,7 +226,7 @@ def check_coverage(modules, tab_lists):
         assert not doubles, f"pièces montrées deux fois dans un biome : {sorted(doubles)}"
         shown += in_biome
     missing = [piece.name for found in modules.values() for piece in found
-               if not piece.figure and piece.name not in shown]
+               if not piece.figure and not piece.name.startswith("wild_") and piece.name not in shown]   # les bestioles sont hors planche (D42)
     assert not missing, f"pièces sans onglet dans le catalogue : {missing}"
     absent = [name for name in shown if not (OUT / f"{name}.png").exists()]
     assert not absent, f"images absentes de art/out (lancer python3 -I art/build.py) : {absent}"

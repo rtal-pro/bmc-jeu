@@ -27,9 +27,12 @@ OLD_WOMAN = replace(ADULT_WOMAN, hip=16.0, shoulder=28.4, head=37.0, stoop=1.8)
 ROD_TIPS = {"s": (0.3, 0.12), "n": (0.26, -1.42), "o": (-0.92, -1.0), "e": (0.92, -1.0)}
 
 FIGURES = {
-    # Quinquin : le ciré jaune et le chapeau de pluie des pêcheurs de la côte, le sac rouge, la canne sur le dos.
-    "heros": (CHILD, Outfit(top="oilskin", bottom="denim", hat="souwester", hat_ramp="oilskin", band="pack_red",
-                            hem=-1.5, tall_boots=True, pack=True, rod=True, buttons=False), HERO_POSES, ROD_TIPS),
+    # Quinquin (D40), d'après l'Histoire V05 : le bob rouge à liseré blanc, le sweat à capuche rouge, le jean à revers, les
+    # bottines, le sac de cuir et sa natte roulée, la canne sur le dos.
+    "heros": (CHILD, Outfit(top="hoodie_red", bottom="jeans", hat="bucket", hat_ramp="hoodie_red", band="whitewash",
+                            hair="hair_chestnut", hair_style="tousled", eyes="eye_blue", plaster=True, hoodie=True, hem=-1.5,
+                            shoes="boot_leather", sole="boot_sole", cuff="jeans_cuff", pack=True, pack_ramp="satchel_leather",
+                            roll_ramp="bed_roll", rod=True, buttons=False), HERO_POSES, ROD_TIPS),
     "pecheur": (ELDER, Outfit(top="navy_wool", bottom="work_brown", hat="cap", hat_ramp="navy_wool", hair="hair_white",
                               beard="hair_white", hem=-1.5, shoes="felt", buttons=False), VILLAGER_POSES, None),
     "forestier": (ADULT_MAN, Outfit(top="moss_wool", bottom="work_brown", hat="felt", hat_ramp="felt", band="pack_red",
@@ -56,6 +59,8 @@ def frame(body, outfit, pose, view, rod_tips):
 
 PIECES = []
 for figure_name, (body, outfit, poses, rod_tips) in FIGURES.items():
+    if figure_name == "heros":                         # Quinquin a ses propres images (D41, hero_pack.py)
+        continue
     counts = {animation: len(frames) for animation, frames in poses.items()}
     for view in VIEWS:
         for animation, frames in poses.items():

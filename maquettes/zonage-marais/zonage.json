@@ -1,0 +1,530 @@
+[
+ {
+  "id": "k78zfw82domy7i0ma3",
+  "code": "BMC-005",
+  "nom": "Boucassin",
+  "x": 9,
+  "y": 184,
+  "r": 23
+ },
+ {
+  "id": "40stvm9mqbmy7i0ijv",
+  "code": "BMC-005",
+  "nom": "Boucassin",
+  "x": 16,
+  "y": 17,
+  "r": 16
+ },
+ {
+  "id": "ws3zc52s97my7hyahc",
+  "code": "BMC-005",
+  "nom": "Boucassin",
+  "x": 66,
+  "y": 14,
+  "r": 15
+ },
+ {
+  "id": "0r912ap8v9my7htpqt",
+  "code": "BMC-005",
+  "nom": "Boucassin",
+  "x": 115,
+  "y": 12,
+  "r": 12
+ },
+ {
+  "id": "zfey4oh14mmy7htmdu",
+  "code": "BMC-005",
+  "nom": "Boucassin",
+  "x": 164,
+  "y": 24,
+  "r": 13
+ },
+ {
+  "id": "y2vfybcfycmy7htxen",
+  "code": "BMC-006",
+  "nom": "Briquol",
+  "x": 43,
+  "y": 99,
+  "r": 12
+ },
+ {
+  "id": "h3w5npo4kjmy7hu2qa",
+  "code": "BMC-006",
+  "nom": "Briquol",
+  "x": 47,
+  "y": 123,
+  "r": 13
+ },
+ {
+  "id": "vlmng5i434my7httzd",
+  "code": "BMC-006",
+  "nom": "Briquol",
+  "x": 131,
+  "y": 143,
+  "r": 12
+ },
+ {
+  "id": "1yhetzyjqemy7hxuyr",
+  "code": "BMC-006",
+  "nom": "Briquol",
+  "x": 150,
+  "y": 82,
+  "r": 12
+ },
+ {
+  "id": "8bji37eshlmy7i0qee",
+  "code": "BMC-006",
+  "nom": "Briquol",
+  "x": 185,
+  "y": 185,
+  "r": 15
+ },
+ {
+  "id": "3fy5c1gq7qmy7hsnd7",
+  "code": "BMC-007",
+  "nom": "Taupe",
+  "x": 49,
+  "y": 110,
+  "r": 16
+ },
+ {
+  "id": "j7ivg28w5emy7hu7eg",
+  "code": "BMC-007",
+  "nom": "Taupe",
+  "x": 136,
+  "y": 136,
+  "r": 11
+ },
+ {
+  "id": "53zba2yxr0my7i0fc2",
+  "code": "BMC-007",
+  "nom": "Taupe",
+  "x": 152,
+  "y": 149,
+  "r": 8
+ },
+ {
+  "id": "pluiugrz1dmy7hzax5",
+  "code": "BMC-008",
+  "nom": "Vervase",
+  "x": 26,
+  "y": 80,
+  "r": 8
+ },
+ {
+  "id": "1s90m9ysxfmy7huh94",
+  "code": "BMC-008",
+  "nom": "Vervase",
+  "x": 41,
+  "y": 21,
+  "r": 14
+ },
+ {
+  "id": "qvfxq4szcimy7hsiii",
+  "code": "BMC-008",
+  "nom": "Vervase",
+  "x": 163,
+  "y": 142,
+  "r": 11
+ },
+ {
+  "id": "rd1bi3qxkumy7htgbx",
+  "code": "BMC-009",
+  "nom": "Anguibulle",
+  "x": 70,
+  "y": 34,
+  "r": 11
+ },
+ {
+  "id": "os7u3e4noumy7htcgj",
+  "code": "BMC-009",
+  "nom": "Anguibulle",
+  "x": 83,
+  "y": 39,
+  "r": 14
+ },
+ {
+  "id": "agzxtdx0gymy7hygqx",
+  "code": "BMC-009",
+  "nom": "Anguibulle",
+  "x": 117,
+  "y": 177,
+  "r": 15
+ },
+ {
+  "id": "zb2qxa4jzfmy7hzjnp",
+  "code": "BMC-010",
+  "nom": "Coulervrine",
+  "x": 38,
+  "y": 186,
+  "r": 17
+ },
+ {
+  "id": "abn5myvqr0my7hsyb9",
+  "code": "BMC-010",
+  "nom": "Coulervrine",
+  "x": 116,
+  "y": 159,
+  "r": 12
+ },
+ {
+  "id": "o5lthvylxymy7i0v4f",
+  "code": "BMC-010",
+  "nom": "Coulervrine",
+  "x": 152,
+  "y": 187,
+  "r": 17
+ },
+ {
+  "id": "yjt9wse64jmy7ht7i8",
+  "code": "BMC-010",
+  "nom": "Coulervrine",
+  "x": 155,
+  "y": 165,
+  "r": 14
+ },
+ {
+  "id": "pdfm24wlf9my7i13fw",
+  "code": "BMC-011",
+  "nom": "Nenugrog",
+  "x": 19,
+  "y": 186,
+  "r": 18
+ },
+ {
+  "id": "mns8sfdwhamy7i07j3",
+  "code": "BMC-011",
+  "nom": "Nenugrog",
+  "x": 52,
+  "y": 19,
+  "r": 8
+ },
+ {
+  "id": "5p5v6vaumjmy7hsblh",
+  "code": "BMC-011",
+  "nom": "Nenugrog",
+  "x": 96,
+  "y": 60,
+  "r": 10
+ },
+ {
+  "id": "wpnwbpgbp6my7hs8gw",
+  "code": "BMC-011",
+  "nom": "Nenugrog",
+  "x": 112,
+  "y": 60,
+  "r": 10
+ },
+ {
+  "id": "6fma4wepjsmy7hy4g5",
+  "code": "BMC-012",
+  "nom": "Pinchon",
+  "x": 45,
+  "y": 142,
+  "r": 12
+ },
+ {
+  "id": "861xq6eck7my7hri6s",
+  "code": "BMC-012",
+  "nom": "Pinchon",
+  "x": 75,
+  "y": 164,
+  "r": 8
+ },
+ {
+  "id": "wpswo235iumy7hraqx",
+  "code": "BMC-012",
+  "nom": "Pinchon",
+  "x": 82,
+  "y": 171,
+  "r": 10
+ },
+ {
+  "id": "9wf2gtwyzsmy7hrkf1",
+  "code": "BMC-012",
+  "nom": "Pinchon",
+  "x": 85,
+  "y": 163,
+  "r": 8
+ },
+ {
+  "id": "c5vaacq9ulmy7hymph",
+  "code": "BMC-013",
+  "nom": "Chouflou",
+  "x": 136,
+  "y": 32,
+  "r": 13
+ },
+ {
+  "id": "8g1pdfuhqamy7hqw81",
+  "code": "BMC-013",
+  "nom": "Chouflou",
+  "x": 136,
+  "y": 51,
+  "r": 20
+ },
+ {
+  "id": "1wkfl98w65my7hq6qj",
+  "code": "BMC-014",
+  "nom": "Cressonic",
+  "x": 136,
+  "y": 172,
+  "r": 13
+ },
+ {
+  "id": "s7youlpocmmy7hyva8",
+  "code": "BMC-014",
+  "nom": "Cressonic",
+  "x": 150,
+  "y": 41,
+  "r": 19
+ },
+ {
+  "id": "o97mn82t5nmy7hqgl3",
+  "code": "BMC-015",
+  "nom": "Oignonio",
+  "x": 21,
+  "y": 99,
+  "r": 16
+ },
+ {
+  "id": "js4r3y01wumy7hs1p9",
+  "code": "BMC-015",
+  "nom": "Oignonio",
+  "x": 30,
+  "y": 126,
+  "r": 14
+ },
+ {
+  "id": "o6gy4euf9tmy7hqojc",
+  "code": "BMC-016",
+  "nom": "Patatouf",
+  "x": 31,
+  "y": 51,
+  "r": 20
+ },
+ {
+  "id": "dlobveyhucmy7hxq6k",
+  "code": "BMC-016",
+  "nom": "Patatouf",
+  "x": 149,
+  "y": 97,
+  "r": 16
+ },
+ {
+  "id": "i2dtpno5lwmy7hzmx8",
+  "code": "BMC-017",
+  "nom": "Cancanou",
+  "x": 21,
+  "y": 127,
+  "r": 8
+ },
+ {
+  "id": "u5v11n5552my7huqzi",
+  "code": "BMC-017",
+  "nom": "Cancanou",
+  "x": 88,
+  "y": 17,
+  "r": 14
+ },
+ {
+  "id": "e6bfnr8ynhmy7huob5",
+  "code": "BMC-017",
+  "nom": "Cancanou",
+  "x": 108,
+  "y": 28,
+  "r": 14
+ },
+ {
+  "id": "4mpupogl5amy7i1cpp",
+  "code": "BMC-018",
+  "nom": "Chauvelune",
+  "x": 65,
+  "y": 188,
+  "r": 20
+ },
+ {
+  "id": "0ihcol5nywmy7hv0in",
+  "code": "BMC-018",
+  "nom": "Chauvelune",
+  "x": 87,
+  "y": 29,
+  "r": 19
+ },
+ {
+  "id": "olqgflv0i2my7hzj0a",
+  "code": "BMC-018",
+  "nom": "Chauvelune",
+  "x": 100,
+  "y": 30,
+  "r": 16
+ },
+ {
+  "id": "jinxzlk24cmy7hvafb",
+  "code": "BMC-019",
+  "nom": "Libellouze",
+  "x": 60,
+  "y": 152,
+  "r": 18
+ },
+ {
+  "id": "hlqwut4ebymy7i27i1",
+  "code": "BMC-019",
+  "nom": "Libellouze",
+  "x": 80,
+  "y": 62,
+  "r": 20
+ },
+ {
+  "id": "qn1i0buji3my7i0496",
+  "code": "BMC-019",
+  "nom": "Libellouze",
+  "x": 146,
+  "y": 13,
+  "r": 8
+ },
+ {
+  "id": "7yg61frmhmmy7hv6pq",
+  "code": "BMC-019",
+  "nom": "Libellouze",
+  "x": 150,
+  "y": 142,
+  "r": 14
+ },
+ {
+  "id": "v8dmab8va5my7hvkzk",
+  "code": "BMC-020",
+  "nom": "Moustitik",
+  "x": 53,
+  "y": 37,
+  "r": 13
+ },
+ {
+  "id": "xkojh7yiv8my7i2b5x",
+  "code": "BMC-020",
+  "nom": "Moustitik",
+  "x": 55,
+  "y": 65,
+  "r": 18
+ },
+ {
+  "id": "qddq6ocs3qmy7hvefp",
+  "code": "BMC-020",
+  "nom": "Moustitik",
+  "x": 139,
+  "y": 156,
+  "r": 12
+ },
+ {
+  "id": "mg6nndxgikmy7hwsa3",
+  "code": "BMC-021",
+  "nom": "Brochet",
+  "x": 171,
+  "y": 73,
+  "r": 15
+ },
+ {
+  "id": "caiup83wblmy7hwyy2",
+  "code": "BMC-021",
+  "nom": "Brochet",
+  "x": 173,
+  "y": 164,
+  "r": 13
+ },
+ {
+  "id": "eaph3jqq89my7hym85",
+  "code": "BMC-022",
+  "nom": "Perche",
+  "x": 62,
+  "y": 83,
+  "r": 14
+ },
+ {
+  "id": "lx67c70f2zmy7i1za3",
+  "code": "BMC-022",
+  "nom": "Perche",
+  "x": 76,
+  "y": 129,
+  "r": 15
+ },
+ {
+  "id": "3763t5k99gmy7i1iqz",
+  "code": "BMC-022",
+  "nom": "Perche",
+  "x": 102,
+  "y": 182,
+  "r": 14
+ },
+ {
+  "id": "3qnx2uldbamy7hx4oh",
+  "code": "BMC-022",
+  "nom": "Perche",
+  "x": 151,
+  "y": 121,
+  "r": 12
+ },
+ {
+  "id": "7amfrgewpfmy7hx20f",
+  "code": "BMC-022",
+  "nom": "Perche",
+  "x": 172,
+  "y": 131,
+  "r": 13
+ },
+ {
+  "id": "8e3ijgyh0dmy7hxcjo",
+  "code": "BMC-023",
+  "nom": "Épinoche",
+  "x": 31,
+  "y": 151,
+  "r": 15
+ },
+ {
+  "id": "fz7bx3bvx5my7hxexz",
+  "code": "BMC-023",
+  "nom": "Épinoche",
+  "x": 62,
+  "y": 45,
+  "r": 17
+ },
+ {
+  "id": "fg1w0wr32vmy7hxjc5",
+  "code": "BMC-023",
+  "nom": "Épinoche",
+  "x": 171,
+  "y": 105,
+  "r": 17
+ },
+ {
+  "id": "ev5cpa87udmy7hyvtd",
+  "code": "BMC-024",
+  "nom": "Fraizelle",
+  "x": 37,
+  "y": 142,
+  "r": 15
+ },
+ {
+  "id": "d4lmrm3sf2my7hwbxy",
+  "code": "BMC-024",
+  "nom": "Fraizelle",
+  "x": 43,
+  "y": 168,
+  "r": 12
+ },
+ {
+  "id": "7o00g9k0aomy7hyd8a",
+  "code": "BMC-025",
+  "nom": "Pomroule",
+  "x": 91,
+  "y": 152,
+  "r": 11
+ },
+ {
+  "id": "91fhp387temy7hwjqu",
+  "code": "BMC-025",
+  "nom": "Pomroule",
+  "x": 147,
+  "y": 59,
+  "r": 12
+ }
+]

@@ -1,0 +1,21 @@
+{
+ "aide": "Où un objet posé par Rodolphe se cache. casse : le décor déjà là se casse. arbre : le décor reste debout, on le secoue. dessus : on y ajoute un tonneau, comme sur un sol vide. Un décor absent d'ici (remparts, portes, écluses) ne cache rien.",
+ "casse": {
+  "marsh_barrels": "les tonneaux", "marsh_crates_stack": "la pile de caisses", "marsh_crate_empty": "la caisse", "marsh_crates_cauliflower": "les caisses de choux-fleurs",
+  "marsh_basket_leeks": "le panier de poireaux", "marsh_fish_basket": "le panier à poissons", "marsh_eel_traps": "les nasses à anguilles", "marsh_willow_faggots": "les fagots",
+  "marsh_log_pile": "le tas de bûches", "marsh_haycock": "la meule de foin", "marsh_windrow": "le foin coupé", "marsh_dredge_mound": "le tas de vase",
+  "marsh_mossy_chest": "le coffre moussu", "marsh_wreck": "l'épave", "marsh_bench": "le banc", "marsh_fence": "la barrière", "marsh_flemish_gate": "la barrière flamande",
+  "marsh_flower_tub": "le bac à fleurs", "marsh_hand_pump": "la pompe à main", "marsh_handcart": "la charrette à bras", "marsh_wheelbarrow": "la brouette",
+  "marsh_milestone": "la borne", "marsh_mooring_post": "le poteau d'amarrage", "marsh_net_drying": "le filet qui sèche", "marsh_oars": "les rames",
+  "marsh_seed_frame": "le châssis à semis", "marsh_skep_hive": "la ruche", "marsh_spade_fork": "les outils de jardin", "marsh_upturned_boat": "la barque retournée",
+  "marsh_watering_can": "l'arrosoir", "marsh_decoy_ducks": "les canards de bois", "marsh_big_nest": "le grand nid", "marsh_tussock": "la grosse touffe",
+  "marsh_beans": "les haricots", "marsh_carrots": "les carottes", "marsh_cauliflowers": "les choux-fleurs", "marsh_leeks": "les poireaux", "marsh_lettuces": "les salades",
+  "marsh_pumpkins": "les citrouilles", "marsh_arrowhead": "les sagittaires", "marsh_bulrush": "les massettes", "marsh_bur_reed": "les rubaniers",
+  "marsh_flowering_rush": "les joncs fleuris", "marsh_frogbit": "les morènes", "marsh_hemp_agrimony": "les eupatoires", "marsh_iris": "les iris", "marsh_loosestrife": "les salicaires",
+  "marsh_meadowsweet": "les reines-des-prés", "marsh_soft_rush": "les joncs", "marsh_white_lily": "les nénuphars blancs", "marsh_yellow_lily": "les nénuphars jaunes",
+  "marsh_narrow_bulrush": "les massettes fines", "marsh_club_rush": "les scirpes", "marsh_water_violet": "les hottonies",
+  "marsh_yellow_loosestrife": "les lysimaques", "marsh_water_mint": "les menthes"
+ },
+ "arbre": {"marsh_alder": "l'aulne", "marsh_pollard_willow": "le saule têtard", "marsh_grey_willow": "le saule gris"},
+ "dessus": ["marsh_pier", "marsh_pier_eo", "marsh_pier_end_n", "marsh_pier_end_e", "marsh_pier_end_w", "marsh_bridge", "marsh_bridge_eo", "marsh_stone_bridge"]
+}

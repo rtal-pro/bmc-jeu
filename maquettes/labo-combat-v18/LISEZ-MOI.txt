@@ -1,0 +1,250 @@
+BILOUTE MONSTRE CLUB
+Laboratoire de combat V18 — Adoption et capture
+
+NOUVEAUTÉS V18
+
+Dans le mode Sauvage, lance un combat et sélectionne « Adopter » avant
+de tenter une capture. Sélectionne une gourmandise puis touche « Offrir ».
+La fenêtre indique les chances de réussite de chaque proposition.
+
+Quinquin s’avance et tend les mains. Si la bestiole accepte, elle mange.
+En cas de refus, elle se dégage et peut riposter. Après une adoption
+ou une capture réussie, Quinquin caresse la bestiole et saute de joie.
+Le bandeau indique si elle rejoint l’équipe ou le refuge.
+
+Le bouton « Passer » permet d’écourter la scène. Si la réduction des
+animations est activée sur l’appareil, une pose résume la tentative.
+Les cinq aliments et les trois outils conservent les règles de la V17.
+
+Les poses d’accueil sont dans sources/adoption.png. Le fichier
+sources/acteurs.js mesure le contour de la bestiole et sources/capture.js
+anime les deux personnages. Depuis sources, lance « node test-poses.cjs »
+pour contrôler les placements et « node test-rencontres.cjs » pour
+vérifier les règles des rencontres.
+
+NOUVEAUTÉS V17
+
+Choisis « Sauvage », lance le combat et fais descendre la Forme de
+l’adversaire à la moitié de son maximum ou moins. Sélectionne « Capturer »,
+choisis un outil et valide avec « Utiliser ».
+
+• Épuisette — Quinquin glisse le panier sous la bestiole et le soulève.
+• Filet de pêche — il déploie les mailles et tire sur la corde.
+• Cage métallique — il pose le socle et abaisse le levier des barreaux.
+
+En cas d’échec, la bestiole se dégage puis riposte. Les chances de capture,
+les règles d’adoption, la progression et les duels du Minot sont inchangés.
+Si ton appareil réduit les animations, une pose résume la tentative.
+Les portraits et les poses de combat suivent le camp choisi. Les dessins
+de face restent de face.
+
+Les 16 poses de Quinquin se trouvent dans sources/quinquin.png.
+Le fichier sources/capture.js règle les points de prise, les gestes et
+la taille des trois outils. Pour contrôler leurs coordonnées et le sens des
+dessins, lance « node test-poses.cjs » depuis le dossier sources.
+
+NOUVEAUTÉS V16
+
+En duel face au starter qu’il contre, le Minot commence par un coup simple
+ou une capacité de soutien. Il peut utiliser son attaque de type dès le
+deuxième tour. Sa fréquence dépend de la famille et du stade. Elle évolue
+progressivement entre les niveaux 1 et 11. Les dégâts, les coefficients,
+les statistiques et les récompenses restent identiques à ceux de la V15.
+
+Chaque forme dispose désormais d’une animation d’attaque. Les 24 formes
+des huit familles de départ ont quatre nouveaux dessins chacune. Les
+96 autres formes qui n’avaient qu’une pose passent de la garde à une
+nouvelle pose de frappe. Les 21 formes qui avaient déjà plusieurs images
+d’attaque gardent leurs séquences. Le moteur synchronise le départ des
+projectiles, le mouvement de frappe, le contact, l’esquive et le recul.
+Les réglages de réduction des animations de l’appareil restent prioritaires.
+
+Pour refaire les essais depuis le dossier sources, utilise les commandes
+« node test-attaques.cjs » et « node simuler-minot.cjs ». Le fichier
+DUELS_V16.txt compare les deux versions sur la même stratégie de jeu.
+
+JOUER HORS CONNEXION
+
+1. Extrais l’archive et ouvre index.html dans ton navigateur.
+2. Choisis Sauvage ou Minot avant le combat.
+3. Dans Décors, choisis Jour ou Nuit puis touche un paysage.
+4. Sélectionne les deux bestioles et lance le combat.
+5. Pour changer de rencontre, utilise « Changer le combat » ou « Changer le duel ».
+   « Rejouer » conserve les choix.
+
+La V18 s’ouvre sur Marmotte d’eau contre Sablion dans les bois, de jour.
+Le lieu et l’heure sont des réglages visuels manuels pour les essais.
+La liste de test propose 113 adversaires sauvages.
+Tu peux choisir un adversaire ou utiliser « Au hasard » dans sa galerie.
+Cette sélection reste libre, indépendamment du lieu et de la période.
+Le mode Minot donne accès à 137 adversaires, dont ses 12 formes exclusives.
+
+Les fiches de combat affichent le niveau, la Forme et le Jus.
+L’XP reste consultable dans Stats et dans le bilan du combat.
+Stats permet de régler le niveau adverse avant de commencer.
+Les deux modes utilisent les affinités et la progression de la V07.
+Le lieu ne procure aucun bonus de combat. Le laboratoire reste en 1 contre 1.
+En mode Sauvage, les boutons Adopter et Capturer remplacent les deux actions
+inactives du duel. Le bouton Refuge est disponible avant une rencontre sauvage.
+
+ADOPTER OU CAPTURER
+
+Adopter ouvre le choix des aliments. Sélectionne une portion et confirme.
+Les moules plaisent aux types Flotte et Gadoue, la tarte au sucre aux types
+Verdure et Air, le pain d’épices aux types Braise et Ferraille, les Bêtises
+de Cambrai aux types Farfelu et Crasse. Le Merveilleux garantit l’adoption
+ordinaire. La première tentative de capture ferme la voie de l’adoption.
+
+Capturer devient disponible à 50 % de Forme ou moins, tant que la bestiole
+reste en combat. Le seuil en points est indiqué sur le bouton. Les trois
+outils restent disponibles après un échec. La bestiole agit en cas d’échec.
+La réussite met fin à la rencontre sans XP de victoire.
+
+Le refuge contient les recrues du laboratoire. La sélection libre des 124
+profils reste possible. Les cinq premières recrues intègrent l’équipe.
+Ouvre leur fiche pour les déplacer ou choisir une équipière pour le combat.
+Une nouvelle recrue garde le niveau de la rencontre. Son profil prend la
+priorité sur le profil d’essai, dont la progression reste stockée séparément.
+Pour un doublon ordinaire, compare les statistiques avant de confirmer
+le remplacement éventuel. Une légendaire ne se remplace jamais.
+
+RÉGLAGES DE TEST
+
+Les aliments sont renouvelés à chaque rencontre, avec 3 portions de chaque
+aliment ordinaire et 1 Merveilleux. Les trois outils sont déjà débloqués.
+Les missions des starters et les conditions de déblocage de l’aventure
+ne sont pas simulées ici.
+
+Barème de capture proposé dans BMC_Mecaniques_V06, en pourcentage
+
+Rareté           Épuisette    Filet de pêche    Cage métallique
+Commune              30            50               75
+Peu commune          25            45               65
+Rare                 20            35               55
+Très rare            10            25               40
+Légendaire            5            10               20
+
+L’adoption ordinaire avec le bon aliment part de 50 %. Le respect et
+l’agressivité la modifient de 10 points au maximum chacun. Une légendaire
+n’accepte que le Merveilleux, avec un taux de test de 5 % à tempérament
+et respect neutres. Les valeurs sont réglables dans sources/rencontres.js.
+
+Le respect commence à 50, avec +2 pour une adoption et −2 pour une capture.
+Remplacer un doublon ne le modifie pas. Les tempéraments sont provisoires
+et dépendent du rôle, de l’espèce et du respect. Au-dessus de 80 au départ,
+la bestiole agit immédiatement. Attaquer ajoute 10 points d’agressivité.
+Proposer le bon aliment en retire 15. Tenter une capture en ajoute 20.
+Une offre refusée coûte une portion et un tour. La confiance initiale de test
+vaut 60 après adoption et 40 après capture. Elle ne modifie pas les dégâts.
+Une seule entrée par forme du registre est stockée, sans variantes de couleur.
+Le respect et les recrues sont enregistrés sous BMC_LAB_REFUGE_V11.
+
+Test du moteur depuis sources avec « node test-rencontres.cjs ».
+
+FICHIERS
+
+index.html contient le laboratoire autonome, avec les fonds encodés en WebP.
+sources/decors/duel contient les 12 PNG avec le Minot.
+sources/decors/sauvage contient les 12 PNG sans le Minot.
+Quinquin fait partie du fond dans les deux séries. Les bestioles sont animées
+séparément. Chaque lieu possède une version de jour et une version de nuit.
+Les positions des combattants sont définies dans sources/decors.js.
+
+Le dossier sources contient aussi le bestiaire, le moteur, les animations,
+la police et la bande-son de la V07. Pour utiliser les fonds PNG, ouvrir
+sources/index.html. Pour assembler un nouveau fichier autonome depuis sources,
+exécuter « node assembler.cjs » pour les PNG, ou « node assembler.cjs --webp »
+avec ImageMagick pour la version compressée. Le résultat est labo-modifie.html.
+
+Voir AFFINITES.md et PROGRESSION.md pour les règles conservées.
+La V18 conserve la clé de sauvegarde V07. La disponibilité des données locales
+dépend du profil du navigateur et du chemin du fichier ouvert.
+
+LES QUATRE DUELS DU MINOT
+
+Clique sur « Duels du Minot » en préparation. Choisis la forme 1, 2 ou 3,
+puis une paire. « Lancer le duel » démarre le combat. Choisir un starter
+de Quinquin dans la galerie associe aussi le bon adversaire à son stade.
+
+Quinquin             Minot             Type du Minot
+Marmotte d’eau       Sablion           Gadoue
+Boule de vase        Farigoupil        Verdure
+Chiconou             Cagnarelle        Braise
+Cerf-volant          Boulègue          Ferraille
+
+Le stade suit la forme de Quinquin. Par défaut, le niveau s’aligne aussi.
+Les affinités restent identiques. Seule la deuxième capacité bénéficie
+du rapport de types, avec ×1,20 pour le Minot et ×0,90 pour Quinquin.
+Aucun autre multiplicateur n’est ajouté aux dégâts. Les préférences de
+l’adversaire varient selon sa famille et son stade dans ces duels.
+
+Pour essayer un autre adversaire, touche son nom en bas à droite. Ce choix
+manuel reste actif jusqu’au prochain choix de Quinquin ou changement de
+mode. Les 12 profils exclusifs sont regroupés sous « Familles du Minot ».
+Leurs noms II et III, capacités, statistiques et comportements sont proposés
+pour essai. Les sprites reprennent les quatre planches des familles du Minot,
+avec des dessins dédiés à la préparation et aux attaques de chaque forme.
+
+ÉVOLUTIONS DANS L’ÉQUIPE DE QUINQUIN
+
+En mode Sauvage, adopte ou capture une forme de départ. Ouvre le Refuge,
+intègre la bestiole à ton équipe si nécessaire et sélectionne sa fiche.
+Choisis « Évoluer en… », puis confirme. L’évolution est définitive et manuelle,
+sans seuil de niveau dans cette version. Le niveau, l’XP, le mode de recrutement,
+la confiance et la place dans l’équipe sont conservés. Une évolution déjà
+présente dans la collection ne peut pas être écrasée.
+
+152   Ancrapule          → Ancramiral     Ferraille
+153   Sciéroquin         → Sciérage       Ferraille
+154   Briquol — Crasse   → Briquacide     Crasse
+155   Souricire          → Sourilabre     Braise
+
+Seules ces quatre nouvelles évolutions sont soumises à cette règle.
+Elles ne sont disponibles ni en rencontre sauvage ni chez le Minot.
+Les anciennes recrues de V14 déjà enregistrées sont conservées si la
+sauvegarde est accessible. Pour jouer une évolution déposée au refuge,
+réintègre-la à ton équipe. Briquol de type Gadoue garde sa branche Briquastel.
+Moulinox, base Ferraille, reste sauvage en zone 4 dans les Monts des Flandres.
+
+Le laboratoire compte 141 formes. Le filtre « Nouveautés V14 » respecte
+les restrictions du camp et de l’équipe. Les cinq visuels de la V14 sont
+également disponibles dans sources/formes-v14.
+
+ORIGINE DU BESTIAIRE V10
+
+Le registre BMC_Registre_124_formes_V10.xlsx fournit 82 bases, 28 évolutions,
+10 mutations et 4 légendaires. Les 124 formes du registre initial restent
+sélectionnables directement et progressent séparément.
+La recherche accepte le nom, la famille ou le code BMC. Les filtres combinent
+le type, la zone et la catégorie. Le tirage au hasard utilise la sélection filtrée.
+
+Les 25 premières formes gardent leurs statistiques, leurs indices de combat,
+leurs capacités et leurs animations de la V09. La rareté de rencontre affichée
+vient du registre et peut différer de l’indice de combat historique.
+Les cinq profils d’essai existants restent provisoires.
+
+Les 99 nouvelles formes utilisent des illustrations détourées du bestiaire
+visuel V10. La pose de repos est orientée selon le camp.
+Les poses de frappe de la V16 sont intégrées à sprites.js. Les valeurs et capacités proposées
+pour ces 99 formes sont modifiables dans sources/bestiaire.js. Le champ essai
+active la mention des valeurs provisoires dans Stats. Les indices proposés
+sont 100 pour Commune, 120 pour Rare, 125 pour les familles des starters,
+135 pour Très rare et 160 pour Légendaire.
+
+TAILLES SAUVAGES V12
+
+Les 20 évolutions sauvages, les 4 légendaires et Sciéroquin disposent
+de visuels de plus haute résolution utilisés uniquement côté sauvage.
+Leurs dimensions maximales sont réglables dans sources/gabarits.js.
+Hydrécume occupe 560 × 208 pixels et Le Pèlerin 491 × 305 sur le canevas
+de référence de 1672 × 776. Le rapport largeur / hauteur reste constant.
+Les duels contre le Minot, le camp de Quinquin et les miniatures conservent
+leurs visuels et dimensions de la V11.
+
+SILHOUETTES V13
+
+Les planches originales B02 à B19 de BMC_Bestiaire_Planches_Selection_V02
+fournissent les 26 silhouettes complètes. Le fichier silhouettes-v13.json
+indique la planche et la case de chaque forme corrigée. Les dessins sont
+inclus dans sprites.js. Ils servent en combat, dans la galerie et au refuge.
+Les limites de taille de la V12 et les règles de combat restent inchangées.

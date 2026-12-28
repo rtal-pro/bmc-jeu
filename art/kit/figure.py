@@ -15,6 +15,8 @@ import numpy as np
 from .canvas import grow, outline, to_ramp
 from .charter import LIGHT, RAMPS
 from .figure_head import head, hat, lighting, rim_light
+from .figure_tools import draw_tool, tool_depth
+from .figure_hoodie import ROLLED, chest_print, hood, sleeve_stripes, sole, turn_up
 from .finish import finish
 
 DEPTH_SLOPE = 0.42
@@ -53,7 +55,7 @@ class Outfit:
     """Ce que porte un personnage : des noms de rampes de la charte et des formes."""
     top: str                      # le vêtement du haut, manches comprises
     bottom: str                   # le pantalon (ou la jupe)
-    hat: str                      # souwester, cap, felt, beanie, straw, none
+    hat: str                      # souwester, bucket, cap, felt, beanie, straw, none
     hat_ramp: str
     skin: str = "skin"
     hair: str = "hair_brown"
@@ -69,6 +71,13 @@ class Outfit:
     band: Optional[str] = None    # le ruban du chapeau
     buttons: bool = True
     pack: bool = False
+    pack_ramp: str = "pack_red"
+    roll_ramp: str = "work_brown"   # la couverture roulée sur le sac
+    eyes: str = "eye"
+    hoodie: bool = False          # le sweat à capuche de Quinquin (art/kit/figure_hoodie.py, D40)
+    cuff: Optional[str] = None    # la rampe du revers du pantalon
+    sole: Optional[str] = None    # la rampe de la semelle
+    plaster: bool = False         # le pansement sur la joue
     rod: bool = False
     collar: Optional[str] = None  # la rampe du col, s'il n'est pas de l'étoffe du haut (le col blanc du curé, D35)
     sash: bool = False            # l'écharpe tricolore du maire, de l'épaule droite à la hanche gauche (D35)
@@ -108,10 +117,12 @@ class Rig:
             foot = np.array([sign * (body.hip_half + 0.3 + pose.spread), lift + ANKLE, forward])
             knee, foot = bend(hip, foot, thigh, thigh, [sign * 0.15, 0.0, 1.0])
             self.legs.append((hip, knee, foot))
-            shoulder = self.chest + [sign * body.shoulder_half, -1.4, 0.0]
+            shoulder = self.chest + [sign * body.shoulder_half * math.cos(pose.twist), -1.4, sign * body.shoulder_half * math.sin(pose.twist)]
             forward, rise = pose.hands[index]
             spread = -sign * (body.shoulder_half - 1.6) if pose.fishing else sign * 1.7
             hand = shoulder + [spread, -body.arm_length * (1 - 0.35 * pose.elbow) + rise, forward]
+            if pose.grips:                                                # un geste (D39) : la main va où il le dit
+                hand = self.chest + np.asarray(pose.grips[index], float)
             upper = body.arm_length * 0.52
             elbow, hand = bend(shoulder, hand, upper, body.arm_length - upper + 0.4, [sign * 0.5, 0.0, -1.0])
             self.arms.append((shoulder, elbow, hand))
@@ -261,7 +272,9 @@ def paint_figure(canvas, body, outfit, pose, view, centre_x, foot_y, rod_tip=Non
     if outfit.pack:
         pack_centre = rig.chest + [0.0, -6.0 + pose.pack_lag * 0.6, -(body.chest_depth + 2.6)]
         add(stage.toward(pack_centre), lambda: backpack(stage, body, outfit, pack_centre))
-    if outfit.rod:
+    if pose.tool:
+        add(tool_depth(stage, rig, pose), lambda: draw_tool(stage, rig, pose))
+    if outfit.rod and pose.tool != "rod":
         if pose.fishing:
             hands = (rig.arms[0][2] + rig.arms[1][2]) / 2
             add(stage.toward(hands) + 0.5, lambda: held_rod(stage, hands, rod_tip))
@@ -291,7 +304,12 @@ def legs(stage, body, outfit, hip, knee, foot, far):
     boot = [stage.capsule(foot + [0.0, -0.6, -0.4], toe, body.leg * 0.95, body.leg * 0.85)]
     if outfit.tall_boots:
         boot.append(stage.capsule(foot, foot + (knee - foot) * 0.55, body.leg * 1.05, body.leg * 1.05))
-    stage.fill(stage.union(boot), outfit.shoes, shift)
+    if outfit.cuff:
+        turn_up(stage, body, knee, foot, outfit.cuff, shift)
+    boots = stage.union(boot)
+    stage.fill(boots, outfit.shoes, shift)
+    if outfit.sole:
+        sole(stage, boots, outfit.sole, shift)
 
 
 def torso(stage, body, outfit, rig, pose):
@@ -314,6 +332,9 @@ def torso(stage, body, outfit, rig, pose):
         _, waist_y, _ = stage.project(rig.pelvis + [0.0, 3.0, body.chest_depth])
         tie = apron[0] & (np.abs(stage.py - waist_y) < 0.6)                  # le cordon noué à la taille
         stage.fill((tie, apron[1]), outfit.apron, -0.25, line=False)
+    if outfit.hoodie:
+        chest_print(stage, body, rig, coat)
+        hood(stage, body, rig, outfit.top)
     # le col, rabattu autour du cou
     collar = stage.ellipsoid(rig.chest + [0.0, 0.9, 0.0], stage.side_width(4.6, 3.6), 1.9)
     stage.fill(collar, outfit.collar or outfit.top, -0.08 if not outfit.collar else 0.0)
@@ -329,7 +350,7 @@ def torso(stage, body, outfit, rig, pose):
     if outfit.pack and facing[1] > 0.5:                                    # les bretelles du sac, sur le devant
         for sign in (1.0, -1.0):
             strap = stage.capsule(rig.chest + [sign * 3.8, -0.2, body.chest_depth * 0.6], rig.chest + [sign * 3.6, -5.5, body.chest_depth], 0.7, 0.7)
-            stage.fill((strap[0] & coat[0], strap[1]), "pack_red", -0.12, line=False)
+            stage.fill((strap[0] & coat[0], strap[1]), outfit.pack_ramp, -0.12, line=False)
 
 
 def sash(stage, body, rig, coat, side):
@@ -346,20 +367,26 @@ def sash(stage, body, rig, coat, side):
 
 def arm(stage, body, outfit, shoulder, elbow, hand, far):
     shift = -0.14 if far else 0.0
-    sleeve = stage.union([stage.capsule(shoulder, elbow, body.arm * 1.05, body.arm), stage.capsule(elbow, hand, body.arm, body.arm * 0.85)])
+    wrist, cuff_start = hand, 0.72
+    if outfit.hoodie:                                                     # manches retroussées : l'avant-bras nu
+        stage.fill(stage.capsule(elbow, hand, body.arm * 0.9, body.arm * 0.8), outfit.skin, shift)
+        wrist, cuff_start = elbow + (hand - elbow) * ROLLED, 0.6
+    sleeve = stage.union([stage.capsule(shoulder, elbow, body.arm * 1.05, body.arm), stage.capsule(elbow, wrist, body.arm, body.arm * 0.85)])
     stage.fill(sleeve, outfit.top, shift - 0.09)
-    cuff = stage.capsule(elbow + (hand - elbow) * 0.72, hand, body.arm * 1.02, body.arm * 0.9)
+    if outfit.hoodie:
+        sleeve_stripes(stage, shoulder, elbow, sleeve, shift)
+    cuff = stage.capsule(elbow + (wrist - elbow) * cuff_start, wrist, body.arm * 1.02, body.arm * 0.9)
     stage.fill((cuff[0] & sleeve[0], cuff[1]), outfit.top, shift - 0.16, line=False)
     stage.fill(stage.ellipsoid(hand + [0.0, -0.6, 0.0], body.hand, body.hand), outfit.skin, shift)
 
 
 def backpack(stage, body, outfit, centre):
     half = stage.side_width(5.4, 3.0)
-    stage.fill(stage.ellipsoid(centre, half, 6.0), "pack_red")
+    stage.fill(stage.ellipsoid(centre, half, 6.0), outfit.pack_ramp)
     flap = stage.ellipsoid(centre + [0.0, 3.2, 0.4], half * 0.92, 3.0)
-    stage.fill(flap, "pack_red", -0.1)
+    stage.fill(flap, outfit.pack_ramp, -0.1)
     roll = stage.capsule(centre + [-4.6, 5.6, 0.0], centre + [4.6, 5.6, 0.0], 1.7, 1.7)    # la couverture roulée
-    stage.fill(roll, "work_brown", 0.05)
+    stage.fill(roll, outfit.roll_ramp, 0.05)
 
 
 def pixel_line(stage, start_xy, end_xy):

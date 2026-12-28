@@ -81,6 +81,9 @@ def expanded(entries):
         elif "figure" in entry:
             pieces += [{"nom": name, "l": entry["l"], "h": entry["h"], "ax": entry["ax"], "ay": entry["ay"], "jointif": False}
                        for name in figure_frame_names(entry)]
+        elif "groupe" in entry:                        # des images de même taille, <groupe>_<nom> (D39)
+            pieces += [{"nom": f"{entry['groupe']}_{name}", "l": entry["l"], "h": entry["h"], "ax": entry["ax"], "ay": entry["ay"], "jointif": False}
+                       for name in entry["noms"]]
         else:
             pieces.append(entry)
     return pieces

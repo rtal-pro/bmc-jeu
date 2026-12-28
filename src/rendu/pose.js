@@ -80,18 +80,19 @@
         const [slideX, slideY] = md.deTravers ? [(h3 - 0.5) * 0.3, (hacher(x, y, 6) - 0.5) * 0.24] : [0, 0];
         sur.quad(x + slideX, y + slideY, 1, 1, P[flat], PLEIN, NaN, 0, 0, !!md.deTravers && h2 < 0.5);
       }
-      if (md?.touffes) {
-        // Les herbes hautes : six touffes par case, qui ploient quand on les traverse (froisse). Un massif aux
-        // `bordsDefaits` (D23, avis 3 : la roselière) perd une fois sur deux chaque touffe tournée vers un côté ouvert
-        // (une case voisine sans décor qui bloque) : son bord s'effiloche au lieu de tomber droit.
+      if (md?.grandesTouffes) {
+        // Des touffes larges d'une case, cernées (D53) : une ou deux par case, décalées au hasard, sinon elles se brouillent.
+        for (let i = 0; i < md.grandesTouffes; i++) {
+          const hh = hacher(x, y * 2 + i, 9), foot = y + (md.grandesTouffes > 1 ? 0.42 + i * 0.5 : 0.8 + hacher(x, y, 14) * 0.18);
+          rd.fixes.push({ nom: md.touffes[Math.floor(hh * md.touffes.length)], x: x + (md.grandesTouffes > 1 ? 0.28 + i * 0.44 : 0.5) + (hacher(x, y * 2 + i, 13) - 0.5) * 0.36,
+            y: foot, miroir: false, vent: md.ventTouffes ?? 1.7, phase: hh * 6.28, tri: foot, froisse: true, cell: y * e.l + x });
+        }
+      } else if (md?.touffes) {
+        // Les herbes hautes : six touffes par case, qui ploient quand on les traverse (froisse).
         const noms = md.touffes;
-        const isOpen = (dx, dy) => md.bordsDefaits && c(x + dx, y + dy).type !== "mur";
-        const [openWest, openEast, openNorth, openSouth] = [isOpen(-1, 0), isOpen(1, 0), isOpen(0, -1), isOpen(0, 1)];
         for (let r = 0; r < 2; r++) for (let i = 0; i < 3; i++) {
           const hh = hacher(x * 3 + i, y * 2 + r, 9);
-          const facesOut = (i === 0 && openWest) || (i === 2 && openEast) || (r === 0 && openNorth) || (r === 1 && openSouth);
-          if (facesOut && hacher(x * 3 + i, y * 2 + r, 13) < 0.5) continue;
-          rd.fixes.push({ nom: noms[Math.floor(hh * noms.length)], x: x + 0.18 + i * 0.32, y: y + (r ? 0.995 : 0.52), miroir: md.miroirTouffes !== false && hh > 0.5, vent: md.ventTouffes ?? 1.7, phase: hh * 6.28, tri: y + (r ? 0.995 : 0.52), froisse: true });
+          rd.fixes.push({ nom: noms[Math.floor(hh * noms.length)], x: x + 0.18 + i * 0.32, y: y + (r ? 0.995 : 0.52), miroir: md.miroirTouffes !== false && hh > 0.5, vent: md.ventTouffes ?? 1.7, phase: hh * 6.28, tri: y + (r ? 0.995 : 0.52), froisse: true, cell: y * e.l + x });
         }
       } else if (md?.dessins) poserDecor(rd, md, x, y, h1, h2, h3);
       else if (!k.decor && !k.bloque && k.carte !== "" && k.type !== "porte") {
@@ -281,7 +282,8 @@
     // Un décor `retourne` est toujours vu en miroir (le dessus d'un mur de l'est, celui de l'ouest retourné) ; un décor
     // relevé de `haut` cases (le dessus d'un mur, lot 5, tâche 34) est peint au-dessus de son pied, sans ombre portée.
     const s = { nom: md.dessins[Math.floor(h1 * md.dessins.length)], x: x + px, y: y + py,
-      miroir: md.retourne === true || md.miroir !== false && h2 < 0.5, ombre: md.ombre !== false };
+      miroir: md.retourne === true || md.miroir !== false && h2 < 0.5, ombre: md.ombre !== false,
+      cell: y * rd.esp.l + x };                          // sa case : un décor cassé change de dessin (D39, src/app/loot.js)
     if (md.haut) s.haut = md.haut;
     if (md.reflet === false) s.reflet = false;          // un décor qui refuse son reflet (une eau qu'il bat lui-même)
     if (md.percee) s.percee = true;                      // un décor qui s'ouvre autour du héros qu'il cache (D26)

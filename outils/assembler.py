@@ -46,6 +46,11 @@ if missing:
 maps = {name: json.loads(file.read_text(encoding="utf-8")) for name, file in map_files.items()}
 data_block += ('<script type="application/json" id="map-data">'
                + json.dumps(maps, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/") + "</script>\n")
+import fight_screen                                      # noqa: E402  l'écran de combat (D45)
+fight = fight_screen.screen()
+data_block += fight_screen.block(fight)
+import bag_screen                                        # noqa: E402  le sac, le bestiaire et l'épicerie (D44, D46)
+data_block += bag_screen.block(fight)
 page = page.replace("<script>", data_block + "<script>", 1)
 sortie = ici / (sys.argv[1] if len(sys.argv) > 1 else "dist/bmc-jeu.html")
 sortie.parent.mkdir(parents=True, exist_ok=True)

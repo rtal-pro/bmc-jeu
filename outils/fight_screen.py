@@ -1,0 +1,231 @@
+"""L'écran de combat de Rodolphe (D45), lu tel quel dans son labo V18, seule source : sa page, son style, son moteur, ses
+animations, ses images, sa musique. Le jeu l'affiche dans un cadre (src/app/fight_screen.js). Les seules retouches sont les
+PATCHES ci-dessous, chacun vérifié : un texte introuvable arrête l'assemblage. Le labo porte 141 bestioles et 24 décors ;
+le jeu n'embarque que celles du marais et les décors sauvages où l'on peut se battre."""
+import base64, json, pathlib, re, zipfile
+
+from added_creatures import added, data_url, poses
+from spell_book import spell_book
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+ICONS = ROOT / "zone 1/BMC_Icones_V01.zip"      # ses icônes de sorts et de boutons
+LAB = ROOT / "maquettes/labo-combat-v18/index.html"
+SCRIPTS = ("bestiaire", "sprites", "moteur", "decors", "gabarits", "capture", "acteurs", "effets", "rencontres", "jeu")
+PLACES = ("marais", "ville", "village", "bois", "ponton")
+PATCHES = {
+    "rencontres": [
+        # l'équipe : Chiconou, et celles que Quinquin a recrutées
+        ("if(camp!=='joueur'||r.acces==='Minot')return false;",
+         "if(camp!=='joueur'||r.acces==='Minot'||JEU.out(id)||id!==JEU.starter&&!p?.equipe.includes(id))return false;"),
+        # les aliments et les outils sont ceux du sac
+        ("return outils.map((nom,i)=>({nom,taux:bareme[R[id].rarete][i]}));",
+         "return outils.map((nom,i)=>({nom,taux:bareme[R[id].rarete][i],stock:JEU.tools[i]?undefined:0}));"),
+        ("else{c.stock[i]--;", "else{c.stock[i]--;JEU.eat(i);"),
+        ("p.equipe.length<5", "p.equipe.length<4"),
+    ],
+    "acteurs": [
+        # la même vignette, mais qui respire : ses images de repos, à leur rythme
+        (" async function chargerDuel(ids){", """ let vivant=0;
+ async function vivante(c,id){
+   const moi=++vivant,p=Planches.acteurs[id][1],vues=await Promise.all(p.idle.map(cadre)),g=c.getContext('2d');
+   const s=Math.min(...vues.map(f=>Math.min((c.width-4)/f.w,(c.height-12)/f.h)));
+   const image=t=>{
+     if(moi!==vivant||!c.isConnected)return;
+     if(c.offsetParent){
+       const f=vues[Math.floor(t/140)%vues.length],saut=vues.length>1?0:Math.abs(Math.sin(t/260))*8;
+       g.clearRect(0,0,c.width,c.height);copier(g,f,c.width/2,c.height-2-saut,s,!p.flip);
+     }
+     requestAnimationFrame(image);
+   };
+   requestAnimationFrame(image);
+ }
+ async function chargerDuel(ids){"""),
+        ("miniature,", "miniature,vivante,"),
+        # au relais, seule la nouvelle bestiole entre en scène (D54)
+        ("if(m.action==='entree'&&!stable){", "if(m.action==='entree'&&!stable&&!(m.p?.relais&&k)){"),
+    ],
+    "jeu": [
+        # qui se bat, où, à quelle heure : la partie le dit
+        ("const ids=[0,4],", "const ids=[JEU.lead,JEU.rival],"),
+        ("sauvage:4};", "sauvage:JEU.rival};"),
+        ("if(!autorise(ids[0],0))ids[0]=0;", "if(!autorise(ids[0],0))ids[0]=JEU.lead;"),
+        ("changerTerrain(Terrains.choix);\nwindow.BMC", "changerTerrain({mode:'sauvage',lieu:JEU.place,heure:JEU.hour});\nwindow.BMC"),
+        # ses stats comptent les objets reçus (D49) ; on change d'équipe au refuge du village, pas ici
+        ("p=refuge.prises[id],f=Duel.acteur(id,p),actif", "p=refuge.prises[id],f=JEU.grown(Duel.acteur(id,p)),actif"),
+        ("$('ouvrirRefuge').hidden=n!=='prepa'||!Terrains.sauvage;", "$('ouvrirRefuge').hidden=true;"),
+        # la bestiole garde la Forme et l'humeur de la rencontre
+        ("etat.rencontre=Terrains.choix;", "etat.rencontre=Terrains.choix;JEU.tired(etat.acteurs[1]);JEU.rested(etat.acteurs[0]);JEU.armed(etat.acteurs[0],Duel.equiper);"),
+        ("A.debut(etat,refuge);", "A.debut(etat,refuge);JEU.mood(etat.contact);"),
+        # seules les images du marais sont embarquées
+        ("$('collection').append(btn);Scene.miniature(btn.firstChild,i);", "$('collection').append(btn);if(autorise(i,0))Scene.miniature(btn.firstChild,i);"),
+        ("audio=$('musique');", "audio=$('musique');audio.src=JEU.music;"),
+        ("document.addEventListener('visibilitychange',jouerSon);", "document.addEventListener('visibilitychange',jouerSon);document.addEventListener('click',()=>{if(audio.paused)jouerSon()});"),
+        # une icône par attaque, celle de ce qu'elle fait
+        ("const pic=i===0?'griffe':i===1?(a.type==='Flotte'?'vague':types[a.type]):['counter','couenne'].includes(eff)?'bouclier':eff==='heal'?'feuille':eff==='patate'?'griffe':'vent';", "const s=Duel.coup(a,i),pic=JEU.icons.attacks[r.code][a.sorts[i]];el.hidden=!s;if(!s)return;"),
+        # les sorts du grimoire (D51) : quatre au choix, l'ultime, et passer son tour ; un coup préparé part tout seul
+        ("const cout=Duel.cout[i],ok=Duel.dispo(a,i),eff=r.eff[i-2];", "const ok=Duel.dispo(a,i);"),
+        ("const d=i<2?Duel.force(a,b,i)+' dégâts · '+Duel.precision(a,b,i)+' %'+(i===0?' · +1 Jus si touché':' · ×'+Duel.coefficient(a,b,i).toFixed(2).replace('.',',')):Duel.description[eff]+(eff==='heal'?'':' · 3 tours');", "const cout=Duel.cout(a,i),d=Duel.resume(a,b,i);"),
+        ("'</span><span>'+r.moves[i]+'<span class=\"detail\">'+d+'</span></span><span class=\"cout '+(i===0?'gratuit':'')+'\">'+(ok?cout+' Jus':'Manque '+(cout-a.jus)+' Jus')+'</span>';", "'</span><span>'+s.name+'<span class=\"detail\">'+d+'</span></span><span class=\"cout '+(cout?'':'gratuit')+'\">'+(ok?cout+' Jus':Duel.refus(a,i))+'</span>';"),
+        ("el.setAttribute('aria-label',r.moves[i]+', '+d+', '+cout+' Jus'+(ok?'':', Jus insuffisant'));", "el.setAttribute('aria-label',s.name+', '+d+', '+cout+' Jus'+(ok?'':', '+Duel.refus(a,i)));"),
+        ("pointer(boutons[vise].disabled?0:vise,clavier);", "const libre=[vise,0,1,2,3,4].find(i=>!boutons[i].hidden&&!boutons[i].disabled);pointer(libre??0,clavier&&libre!==undefined);if(clavier&&libre===undefined)$('passerTour').focus();"),
+        ("const boutons=Array.from({length:4},", "$('passerTour').onclick=()=>lancer(Duel.PASSER);\nconst boutons=Array.from({length:Duel.regles.ultimateSlot},"),
+        ("vise=index;await executer(calcul);", "vise=Math.max(0,index);await executer(calcul);"),
+        ("['Digit1','Digit2','Digit3','Digit4'].indexOf(e.code);", "['Digit1','Digit2','Digit3','Digit4','Digit5'].indexOf(e.code);"),
+        ("if(validation&&document.activeElement!==$('retour'))", "if(validation&&!['retour','passerTour'].includes(document.activeElement.id))"),
+        ("const next=[vise^adj,vise^(3-adj),vise^3,vise].find(i=>!boutons[i].disabled);", "const next=(vise>3?[1,3,0,2]:adj===1&&vise&1&&!boutons[4].hidden&&!boutons[4].disabled?[4]:[vise^adj,vise^(3-adj),vise^3]).find(i=>!boutons[i].hidden&&!boutons[i].disabled)??vise;"),
+        ("await FX.capacite(p,reduit.matches);", "if(!p.muet)await FX.capacite(p,reduit.matches);"),
+        ("  else{\n   accueil(false);", "  else if(etat.acteurs[0].prep)await executer(Duel.jouer(etat,0));\n  else{\n   accueil(false);"),
+        ("Object.entries(f.effets).map(([q,n])=>'<span class=\"'+(q==='pifDown'?'malus':'')+'\" title=\"'+Duel.description[q]+'\">'+Duel.pastilles[q]+' '+n+' t</span>').join('');", "Duel.etiquettes(f);"),
+        (" const note=actifs.length?", " actifs.push(...duo.flatMap((f,k)=>f.statuts.map(s=>(a.nom===b.nom?labels[k]:f.nom)+' · '+s.nom+' : '+Duel.regles.status[s.nom].description)));\n const note=actifs.length?"),
+        ("document.querySelectorAll('[data-pic]').forEach(x=>x.innerHTML=icone(x.dataset.pic));", "Object.assign(dessins,JEU.icons.drawings);document.querySelectorAll('[data-pic]').forEach(x=>x.innerHTML=icone(x.dataset.pic));"),
+        # une bestiole à deux types porte l'icône du premier
+        ("'Ferraille/Braise':'forge'};", "'Ferraille/Braise':'forge'};for(const r of Registre)types[r.types]??=types[r.t];"),
+        # la fiche de capture : la bestiole bouge, son type, son niveau et son XP ont leurs cadres
+        ("$('typePrise').textContent=r.types+' · Niv. '+p.niveau+' · XP '+xpTexte(p);", "$('typePrise').innerHTML='<span class=\"plaque\" data-t=\"'+r.t+'\"><span data-pic>'+icone(types[r.types])+'</span>'+r.types+'</span><span class=\"plaque or\">Niv. '+p.niveau+'</span><span class=\"plaque xp\"><span>XP</span><i><u style=\"width:'+(Duel.seuilXP(p.niveau)?100*p.xp/Duel.seuilXP(p.niveau):100)+'%\"></u></i>'+xpTexte(p)+'</span>';"),
+        ("infos.map(([nom],i)=>'<div>'+nom+' <b>'", "infos.map(([nom],i)=>'<div><span data-pic>'+icone(['coeur','gant','bouclier','eclair','cible','goutte'][i])+'</span>'+nom+' <b>'"),
+        ("r.moves.map(n=>'<span>'+n+'</span>')", "f.sorts.slice(0,Duel.regles.slots).map(i=>'<span><span data-pic>'+icone(JEU.icons.attacks[r.code][i])+'</span>'+Duel.sorts(id)[i].name+'</span>')"),
+        ("Scene.miniature($('imagePrise'),id,0);", "Scene.vivante($('imagePrise'),id);"),
+        # sans équipière à choisir, le combat commence tout de suite
+        ("if(await Scene.chargerDuel(ids))$('jouer').disabled=false;", "if(await Scene.chargerDuel(ids)){$('jouer').disabled=false;if(JEU.ready(refuge.equipe.length))depart()}"),
+        ("}catch(e){console.error(e);$('jouer').textContent='Réessayer';", "}catch(e){JEU.ready(1);console.error(e);$('jouer').textContent='Réessayer';"),
+        # changer de combat devient quitter le combat
+        ("sauvage?'Changer le combat':", "sauvage?'Quitter le combat':"),
+        ("$('nouveau').hidden=n==='prepa'||(n==='message'&&!etat.termine);", "$('nouveau').hidden=n==='message'&&!etat.termine;"),
+        ("$('nouveau').onclick=()=>etat.termine?preparer():", "$('nouveau').onclick=()=>etat.termine||mode==='prepa'?JEU.leave(etat):"),
+        ("$('quitter').onclick=()=>{$('confirmation').close();preparer()};", "$('quitter').onclick=()=>{$('confirmation').close();JEU.leave(etat)};"),
+        ("$('rejouer').focus({preventScroll:true});", "$('nouveau').focus({preventScroll:true});instruire(gain);"),
+        # une attaque apprise se prend avec les mêmes boutons (D52, src/page/fight_lesson.js)
+        ("async function lancer(index){\n if(mode!=='menu')return;", "async function lancer(index){\n if(mode!=='menu')return;\n if(lecon){remplacer(index);return}\n if(releve){relayer(index);return}"),
+        # changer de bestiole (D54, src/page/fight_relay.js) : à la place d'un tour, ou quand la sienne est K.-O.
+        ("vise=0;journal=[];", "vise=0;journal=[];releve=null;banc={};"),
+        ("$('sac').hidden=$('equipeInactive').hidden=sauvage;", "$('sac').hidden=true;boutonEquipe();"),
+        ("if(etat.termine)await terminer();", "if(etat.termine&&etat.gagnant===1&&remplacantes().length){etat.termine=false;etat.tour++;JEU.bench(etat.acteurs[0]);appeler(true)}\n  else if(etat.termine)await terminer();"),
+        ("document.activeElement!==$('adopter')&&", "document.activeElement!==$('adopter')&&document.activeElement!==$('equipeInactive')&&"),
+        ("$('retour').onclick=()=>accueil(true);", "$('retour').onclick=()=>releve?renoncer():lecon?finirLecon():accueil(true);"),
+        ("if(k==='escape'||k==='backspace'){e.preventDefault();accueil(true);return}", "if(k==='escape'||k==='backspace'){e.preventDefault();$('retour').click();return}"),
+        ("$('fermerPrise').onclick=$('continuerPrise').onclick=()=>$('fichePrise').close();",
+         "$('fermerPrise').onclick=$('continuerPrise').onclick=()=>{$('fichePrise').close();if(mode!=='prepa')JEU.leave(etat)};"),
+        ("prepa.forEach((b,k)=>b.onclick=()=>galerie(k));", "prepa[0].onclick=()=>galerie(0);"),
+        # l'équipe : cinq bestioles, Chiconou compris
+        ("$('tailleEquipe').textContent='Équipe · '+refuge.equipe.length+' / 5';", "$('tailleEquipe').textContent='Équipe · '+Registre[JEU.starter].n+' et '+refuge.equipe.length+' / 4';"),
+        ("refuge.equipe.length>=5;", "refuge.equipe.length>=4;"),
+        ("refuge.equipe.length>=5?", "refuge.equipe.length>=4?"),
+        ("else if(refuge.equipe.length<5)", "else if(refuge.equipe.length<4)"),
+        ("Les cinq premières rejoindront", "Les quatre premières rejoindront"),
+        # un outil qui n'est pas dans le sac
+        (":'Réutilisable')", ":v.stock===0?'Pas dans ton sac':'Réutilisable')"),
+        ("'Plus de portion adaptée pour cette rencontre.'", "(ad?'Rien dans ton sac ne lui plaît.':'Il te faut un outil de capture.')"),
+        ("$('tenter').disabled=true;$('tenter').textContent='Offrir'", "$('tenter').disabled=true;$('tenter').textContent=ad?'Offrir':'Utiliser'"),
+    ],
+}
+
+
+def once(text, old, new, where):
+    if text.count(old) != 1:
+        raise SystemExit(f"écran de combat : retouche introuvable dans {where} : {old[:70]}")
+    return text.replace(old, new)
+
+
+def screen():
+    page = LAB.read_text(encoding="utf-8")
+    found = re.findall(r"<script>\n(.*?)\n</script>", page, re.S)
+    if len(found) != len(SCRIPTS):
+        raise SystemExit(f"écran de combat : {len(found)} scripts dans le labo, {len(SCRIPTS)} attendus")
+    texts, whole = dict(zip(SCRIPTS, found)), dict(zip(SCRIPTS, found))
+    for name, patches in PATCHES.items():
+        for old, new in patches:
+            texts[name] = once(texts[name], old, new, name)
+
+    lesson = "".join((ROOT / f"src/page/{name}.js").read_text(encoding="utf-8") for name in ("fight_relay", "fight_lesson"))
+    texts["jeu"] = once(texts["jeu"], "\nwindow.BMC=", "\n" + lesson + "window.BMC=", "jeu")
+    engine = texts["moteur"] = spells(texts["moteur"])
+
+    # Les planches des bestioles : celles du marais (et Chiconou), sans toucher à leur numéro.
+    records = json.loads(re.search(r"const Registre = (\[.*\]);?", texts["bestiaire"], re.S).group(1))
+    new = added()
+    records += [one["record"] for one in new]
+    texts["bestiaire"] = re.sub(r"const Registre = \[.*\]", lambda _: "const Registre = " + json.dumps(records, ensure_ascii=False, separators=(",", ":")), texts["bestiaire"], count=1, flags=re.S)
+    kept = [i for i, one in enumerate(records) if one["zone"].startswith("Z1") and one["categorie"] == "Base" and not one.get("acces")]
+    # et les formes en lesquelles elles évoluent (D48)
+    named = {one["n"]: i for i, one in enumerate(records)}
+    for i in kept:
+        if records[i]["evolution"] in named:
+            kept.append(named[records[i]["evolution"]])
+    sheets = json.loads(re.search(r"const Planches=(\{.*\});?", texts["sprites"], re.S).group(1))
+    for one in new:
+        sheets["sources"].append(data_url(one["atlas"]))
+        sheets["acteurs"].append(poses(one, len(sheets["sources"]) - 1))
+    used = set()
+
+    def walk(cell):
+        if isinstance(cell, list) and len(cell) == 5 and all(isinstance(one, (int, float)) for one in cell):
+            used.add(cell[0])
+        elif isinstance(cell, (list, dict)):
+            for one in cell.values() if isinstance(cell, dict) else cell:
+                walk(one)
+    for i in kept:
+        code = records[i]["code"]
+        walk([sheets["acteurs"][i], sheets["frappes"].get(code), sheets["grands"].get(code)])
+    sources = {str(i): sheets["sources"][i] for i in sorted(used)}
+    rest = {key: value for key, value in sheets.items() if key != "sources"}
+    texts["sprites"] = f"const Planches={{sources:JEU.sheets,...{json.dumps(rest, ensure_ascii=False, separators=(',', ':'))}}};"
+
+    drawn = re.search(r"const images=(\{.*?\});", texts["decors"], re.S)
+    every = json.loads(drawn.group(1))
+    scenes = {f"sauvage/{place}-{hour}": every[f"sauvage/{place}-{hour}"] for place in PLACES for hour in ("jour", "nuit")}
+    texts["decors"] = texts["decors"].replace(drawn.group(1), "JEU.scenes")
+
+    quinquin = re.findall(r'\.src="(data:image/png;base64,[^"]+)"', texts["capture"])
+    if len(quinquin) != 2:
+        raise SystemExit("écran de combat : les deux planches de Quinquin ne sont plus dans le labo")
+    for number, picture in enumerate(quinquin):
+        texts["capture"] = texts["capture"].replace(f'"{picture}"', f"JEU.quinquin[{number}]")
+
+    music = re.search(r'<audio id="musique" src="([^"]+)"', page).group(1)
+    page = page.replace(f' src="{music}"', "")
+    for name in SCRIPTS:
+        page = page.replace(f"<script>\n{whole[name]}\n</script>", f"<script>\n{texts[name]}\n</script>")
+    page = once(page, '<button class="jaune" id="quitter">Changer</button>', '<button class="jaune" id="quitter">Quitter</button>', "la page")
+    page = once(page, '<button id="retour">Retour</button>', '<button id="retour">Retour</button><button id="passerTour" title="Reprend du Jus">Passer</button>', "la page")
+    page = re.sub(r'<button id="equipeInactive".*?</button>', '<button id="equipeInactive" class="action recrutement"><span data-pic="patte"></span><span>Équipe<small id="indiceEquipe"></small></span></button>', page, count=1)
+    look = (ROOT / "src/page/fight_card.css").read_text(encoding="utf-8")
+    page = once(page, "</head>", f"<style>{look}</style></head>", "la page")
+    return {"page": page, "sheets": sources, "scenes": scenes, "quinquin": quinquin, "music": music,
+            "numbers": {records[i]["code"]: i for i in kept}, "formes": formes(records, kept, texts["moteur"]),
+            "icons": icons(texts["jeu"], [records[i]["code"] for i in kept], {one["record"]["code"]: one["icons"] for one in new}), "engine": engine, "evolve": evolution(), "book": spell_book([records[i] for i in kept]),
+            "fighters": {int(records[i]["code"][4:]): {key: records[i][key] for key in ("n", "code", "t", "s", "rang", "types")} for i in kept}}
+
+
+def spells(engine):
+    """Son moteur, puis les sorts de son grimoire posés dessus (D51, src/page/fight_spells.js)."""
+    return once(engine, "const Duel = (", "const DuelV18 = (", "moteur").replace("module.exports=Duel;", "module.exports=DuelV18;") + "\n" + (ROOT / "src/page/fight_spells.js").read_text(encoding="utf-8")
+
+
+def evolution():
+    """Le niveau où chaque bestiole évolue (D52, src/core/evolution_levels.json), par code."""
+    made = json.loads((ROOT / "src/core/evolution_levels.json").read_text(encoding="utf-8"))
+    return {code: one["level"] for code, one in made.items()}
+
+
+def icons(script, codes, chosen):
+    """Les dessins de son combat, ses icônes pour les sorts de chaque bestiole (D49, D51), et les nôtres pour les gestes."""
+    made = json.loads((ROOT / "src/da/action_icons.json").read_text(encoding="utf-8"))
+    own = dict(re.findall(r"(\w+):'(<.*?)'", re.search(r"dessins=\{(.*?)\n\s*\};", script, re.S).group(1)))
+    archive, folder = zipfile.ZipFile(ICONS), "BMC_Icones_V01/"
+    index = json.loads(archive.read(folder + "index.json"))
+    attacks = {code: chosen.get(code) or index["forms"][code]["spells"] for code in codes}
+    pictures = {}
+    for name in {name for names in attacks.values() for name in names}:
+        data = base64.b64encode(archive.read(folder + index["icons"][name]["png64"])).decode("ascii")
+        pictures[name] = f'<image href="data:image/png;base64,{data}" width="16" height="16"/>'
+    return {"drawings": {**own, **made["drawings"], **pictures}, "attacks": attacks}
+
+
+def formes(records, kept, engine):
+    """La Forme de chaque bestiole au niveau 1, avant arrondi : le sac et le bestiaire montrent celle du combat."""
+    ranks = {name: int(value) for name, value in re.findall(r"'([^']+)':(\d+)", re.search(r"const indices=Object\.freeze\(\{(.*?)\}\)", engine).group(1))}
+    return {int(records[i]["code"][4:]): records[i]["s"][0] * ranks[records[i]["rang"]] / 100 for i in kept}
+
+
+def block(made):
+    return '<script type="application/json" id="fight-screen">' + json.dumps(made, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c") + "</script>\n"

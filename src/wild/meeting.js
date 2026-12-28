@@ -1,0 +1,163 @@
+  // src/wild/meeting.js
+  // La rencontre (D42) : le joueur a engagé une bestiole, elle s'arrête, et il choisit. Les choix, leurs mots et leur habillage
+  // sont ceux de son pack de pêche (sources/peche/hud.js) ; adopter et capturer suivent les règles de la V18 : l'épuisette
+  // ne tient qu'à 50 % de Forme ou moins, et l'essayer ferme l'adoption. Combattre ouvre son écran (D45). context : { game, profile, wildlife, actions, fight, sow }.
+  function createMeeting(context) {
+    const { game, profile, wildlife, actions, fight, sow } = context, hero = game.heros;
+    const panel = el("meeting"), card = createMeetingCard(panel, profile), text = panel.querySelector(".texte"), buttons = panel.querySelector(".choix-rencontre");
+    const FOODS = (MAP_DATA.marsh?.things ?? []).filter((thing) => thing.categorie === "nourriture" && thing.types);
+    let met = null, feeding = false, drawn = "";
+    const wild = profile.wild;
+
+    function open(actor, surprised = false) {
+      const at = wildlife.spot(actor), dx = at.x - hero.x - 0.5, dy = at.y - hero.y - 0.86;
+      hero.dir = Math.abs(dx) > Math.abs(dy) ? dx > 0 ? 3 : 2 : dy > 0 ? 0 : 1;
+      actor.held = true;
+      if (actor.temper === void 0) {
+        const id = Number(actor.kind.code.slice(4)), centre = TEMPER[actor.kind.role] ?? 48;
+        actor.temper = Math.max(0, Math.min(100, centre + id % 7 - 3 + Math.floor(Math.random() * 51) - 25 - tierBonus(wild.respect)));
+      }
+      actor.forme ??= 100;
+      if (surprised) actor.temper = Math.max(0, actor.temper - WILD.surprise);
+      met = actor;
+      feeding = false;
+      game.trajet = null;
+      const known = wild.adopted.filter((one) => one.code === actor.kind.code).length;
+      say(actor.fished ? `${actor.kind.name} est au bout de ta ligne ! Elle est fatiguée : l’épuisette peut la prendre.`
+        : surprised ? "Surprise ! Elle ne t’a pas entendu venir." : known ? `Tu en as déjà ${known} au Refuge.` : "Elle t’a vu. Que fais-tu ?");
+    }
+    function close() {
+      if (met) wildlife.dismiss(met);
+      met = null;
+      panel.hidden = true;
+      drawn = "";
+    }
+    function say(line) {
+      text.textContent = line;
+      refresh();
+    }
+    const hearts = (count) => {
+      const at = wildlife.spot(met);
+      for (let i = 0; i < count; i++) sow({ nom: "stash_heart", x: at.x + (Math.random() - 0.5) * 0.8, y: at.y - 0.6, vy: -0.012 - Math.random() * 0.01, retard: i * 7, duree: 60, a: 1.4, ech0: 0.7, ech1: 1, tri: 1e5 });
+    };
+    const mood = (temper) => temper > 80 ? "Elle est furieuse." : temper > 60 ? "Elle est nerveuse." : temper > 40 ? "Elle reste sur ses gardes." : temper > 20 ? "Elle est plutôt calme." : "Elle est toute douce.";
+    const likes = (thing, kind) => thing.types.includes("Tous") || thing.types.includes(kind.type);
+
+    const DEEDS = {
+      look: () => actions.perform("look", [20, 20, 20, 20], {}, () => say(`${met.kind.name} observe Quinquin. ${mood(met.temper)}`)),
+      pet: () => actions.perform("pet", [14, 14, 14, 14, 14], { 2: () => hearts(1) }, () => say("La bestiole se détend.")),
+      net: () => {
+        if (!profile.tools.net) say("Il te faut une épuisette. Va voir ton père.");
+        else if (met.forme > WILD.net.most) say("Elle est en pleine forme : l’épuisette ne tient qu’à 50 % de Forme ou moins. Fatigue-la d’abord.");
+        else throwNet();
+      },
+      fight: () => {
+        if (fight.able()) fight.open(met, settle);
+        else say("Toute ton équipe est K.-O. Laisse-la se reposer un moment.");
+      },
+      feed: () => {
+        if (met.wary) {
+          say("Après un coup de filet, elle ne veut plus rien de toi.");
+          return;
+        }
+        feeding = true;
+        say(FOODS.some((thing) => itemCount(profile, thing.id)) ? "Que veux-tu lui offrir ?" : "Tu n’as rien à lui donner. Casse des tonneaux pour trouver à manger !");
+      },
+      back: () => {
+        feeding = false;
+        say("Que fais-tu ?");
+      },
+      quit: close
+    };
+    // Après le combat : quitté en route, on se retrouve face à elle ; sinon elle s'en va, avec Quinquin ou sans lui.
+    function settle(result) {
+      if (result === "left") {
+        say(met.forme > WILD.net.most ? "Vous reprenez votre souffle. Que fais-tu ?" : "Elle est fatiguée : l’épuisette peut la prendre.");
+        return;
+      }
+      if (result === "lost") wildlife.flee(met);
+      else wildlife.adopted(met);
+      close();
+    }
+    // Un coup d'épuisette : le geste et les durées de son pack (0,32 s par image). Le panier tient, ou elle se dégage.
+    function throwNet() {
+      const actor = met, { name } = actor.kind, held = Math.random() < WILD.net.chance[fishingRank(actor.kind)];
+      actor.wary = true;
+      actions.perform("net", [19, 19, 19, 24], { 2: () => {
+        const at = wildlife.spot(actor);
+        for (let i = 0; i < 6; i++) sow({ nom: "fx_star", x: at.x, y: at.y - 0.4, vx: Math.cos(i * 1.05) * 0.05, vy: Math.sin(i * 1.05) * 0.04, duree: 24, ech0: 1, ech1: 0.25, a: 1.6, tri: 1e5 });
+        actor.netted = held;
+      } }, () => {
+        if (held) {
+          const goes = recruit(profile, actor.kind.code, true);
+          wildlife.adopted(actor);
+          actor.gone = true;
+          say(`${name} est capturée ! Elle ${goes}.`);
+          return;
+        }
+        actor.temper = Math.min(100, actor.temper + WILD.net.anger);
+        if (Math.random() < WILD.net.flee) {
+          wildlife.flee(actor);
+          actor.gone = true;
+          say(`Raté ! ${name} se dégage et s’enfuit.`);
+        } else say(`Raté ! ${name} se dégage. ${mood(actor.temper)}`);
+      });
+    }
+    // Offrir : l'aliment est mangé s'il lui plaît ; elle est adoptée selon le respect du joueur et son humeur.
+    function offer(thing) {
+      const liked = likes(thing, met.kind);
+      feeding = false;
+      actions.perform("feed", [19, 19, 19, 19], {}, () => {
+        if (!liked) {
+          say(`${met.kind.name} renifle, et tourne la tête. Elle n’aime pas ça.`);
+          return;
+        }
+        removeItem(profile, thing.id, 1);
+        met.temper = Math.max(0, met.temper - 15);
+        const chance = thing.types.includes("Tous") ? 100 : 50 + tierBonus(wild.respect) - tierBonus(met.temper);
+        hearts(3);
+        if (Math.random() * 100 >= chance) {
+          say(`${met.kind.name} se régale, mais n’est pas encore prête à te suivre.`);
+          return;
+        }
+        const { name, code } = met.kind, goes = recruit(profile, code);
+        hearts(8);
+        wildlife.adopted(met);
+        met.gone = true;
+        say(`${name} est adoptée ! Elle ${goes}.`);
+      });
+    }
+
+    function refresh() {
+      if (!met) return;
+      panel.hidden = false;
+      const busy = actions.busy();
+      card(met);
+      const made = met.gone ? [["quit", "Continuer"]]
+        : feeding ? [...FOODS.filter((thing) => itemCount(profile, thing.id)).map((thing) => [thing.id, `${thing.nom} × ${itemCount(profile, thing.id)}`]), ["back", "Retour"]]
+        : [["look", "Observer"], ["pet", "Caresser"], ["feed", "Nourrir", met.wary], ["net", "Épuisette", met.forme > WILD.net.most || !profile.tools.net], ["fight", "Combattre"], ["quit", "Quitter"]];
+      const token = JSON.stringify([made, busy]);
+      if (token === drawn) return;
+      drawn = token;
+      buttons.replaceChildren(...made.map(([id, name, locked]) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.dataset.id = id;
+        button.disabled = busy;
+        button.classList.toggle("ferme", !!locked);          // fermé : il dit pourquoi quand on le touche
+        button.textContent = locked ? `${name} 🔒` : name;
+        return button;
+      }));
+    }
+    buttons.addEventListener("click", (event) => {
+      const id = event.target.closest("button")?.dataset.id;
+      if (!id || !met || actions.busy()) return;
+      if (DEEDS[id]) DEEDS[id]();
+      else offer(FOODS.find((thing) => thing.id === id));
+      refresh();
+    });
+    addEventListener("keydown", (event) => {
+      if (event.code === "Escape" && met && !fight.isOpen() && !actions.busy()) close();
+    });
+    return { open, close, refresh, isOpen: () => !!met, state: () => met && { name: met.kind.name, temper: met.temper, text: text.textContent, feeding } };
+  }

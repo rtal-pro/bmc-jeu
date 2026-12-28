@@ -44,7 +44,12 @@ async (page, site) => {
     const maxTextureSize = window.__demo.rendu.gl.getParameter(window.__demo.rendu.gl.MAX_TEXTURE_SIZE);
     const atlasSize = `${atlasImage.width} × ${atlasImage.height}`;
     if (Math.max(atlasImage.width, atlasImage.height) > maxTextureSize) problems.push(`planche trop grande : ${atlasSize}`);
-    return { pieces: pieceNames.length, problems, maxTextureSize, atlasSize };
+    // … et sous la surface qu'un canvas d'iPad accepte avant iOS 18 (D39) : au-delà il reste vide.
+    if (atlasImage.width * atlasImage.height > window.__demo.atlasAreaMax) problems.push(`planche trop grande pour un iPad : ${atlasSize}`);
+    // Le personnage hors planche (D39) : chacune de ses images est livrée et lisible.
+    const loose = window.__demo.looseFrames();
+    for (const { name, width } of loose) if (!width) problems.push(`${name} : image absente ou illisible`);
+    return { pieces: pieceNames.length, looseFrames: loose.length, problems, maxTextureSize, atlasSize };
   });
   // Plancher contre un index tronqué, mesuré : 544 pièces le 17/12/2026. Retirer une pièce est un choix, qui baisse ce plancher.
   return { ok: errors.length === 0 && result.pieces >= 544 && result.problems.length === 0, errors, ...result };

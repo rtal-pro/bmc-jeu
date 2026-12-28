@@ -1,4 +1,4 @@
-"""Les habitants du marais (lot 9, D35) : vingt-quatre personnages peints comme ceux de la côte (art/pieces/characters.py,
+"""Les habitants du marais (lot 9, D35) : vingt-cinq personnages peints comme ceux de la côte (art/pieces/characters.py,
 D16), qui marchent au pas (RESIDENT_POSES). Leurs noms sont les tenues que leur donne la distribution
 (src/biomes/marsh_people.js). Aucun objet tenu : chacun se reconnaît à son habit, ses cheveux et sa barbe.
 """
@@ -54,6 +54,9 @@ OUTFITS = {
                                        tall_boots=True, buttons=False)),
     "marsh_farmer_wife": (ADULT_WOMAN, Outfit(top="shutter_blue", bottom="work_brown", skirt=True, apron="linen", hat="straw",
                                               hat_ramp="straw", hair="hair_black", hair_style="bun", hem=-1.0, tall_boots=True, buttons=False)),
+    # La maison de Quinquin : son père, pêcheur du marais, vareuse sombre, casquette, moustache, bottes (D39).
+    "marsh_father": (ADULT_MAN, Outfit(top="navy_wool", bottom="denim", hat="cap", hat_ramp="work_brown", hair="hair_brown",
+                                       beard="hair_brown", beard_style="moustache", collar="oilskin", hem=-3.0, tall_boots=True)),
     # Le chantier : Albert, faiseur de bacôves, en bleu de travail.
     "marsh_boatwright": (ADULT_MAN, Outfit(top="denim", bottom="denim", hat="cap", hat_ramp="denim", hair="hair_brown",
                                            hem=-2.5, shoes="felt")),

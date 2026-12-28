@@ -51,9 +51,37 @@
     const cam = { x: h.x + 0.5, y: h.y + 0.35 };
     // Les habitants du marais (lot 9, D35, src/core/residents.js), chacun déjà au poste de l'heure.
     addResidents(partie, SOURCES, heure);
+    // Chiconou, qui suit le héros (D38) ; il salue au début de la partie.
+    const companion = createCompanion(partie);
+    const alone = q.get("compagnon") === "0";              // ?compagnon=0 : sans lui (images de référence)
+    companion.place();
+    companion.greet();
+    // Le sac, les outils et les décors cassés de la partie (D39). ?sac=neuf : repartir de rien ; ?outils=tous : tout avoir.
+    let savedSatchel = null;
+    try {
+      if (q.get("sac") !== "neuf") savedSatchel = localStorage.getItem(SATCHEL_KEY);
+    } catch {
+    }
+    const profile = readProfile(savedSatchel);
+    if (q.get("outils") === "tous") {
+      for (const tool of TOOLS) profile.tools[tool] = true;
+      // De quoi nourrir pendant les essais, comme dans le labo.
+      for (const [id, count] of [["moules_marinieres", 3], ["tarte_sucre", 3], ["pain_epices", 3], ["betises_cambrai", 3], ["merveilleux", 1]]) if (!itemCount(profile, id)) addItem(profile, id, count);
+    }
+    const saveSatchel = () => {
+      const text = JSON.stringify(profile);
+      if (text === savedSatchel) return;
+      savedSatchel = text;
+      try {
+        localStorage.setItem(SATCHEL_KEY, text);
+      } catch {
+      }
+    };
+    addEventListener("pagehide", saveSatchel);
     const calques = { blocage: false, etages: false, types: false, zones: false, objets: false };
     for (const n of (q.get("calques") ?? "").split(",")) if (n in calques) calques[n] = true;
     let cible2 = null;
+    const hab = fabriquer(HABILLAGE);                      // la planche du jeu (D12), fabriquée une fois
     const particules = [];
     let lettres = 0, annonceFin = 0;
     const entrees = new Entrees(el("manette"));
@@ -156,13 +184,27 @@
     const boite = el("dialogue"), boiteQui = boite.querySelector(".qui"), boiteTexte = boite.querySelector(".texte");
     canvas.addEventListener("pointerdown", (e) => {
       entrees.utilisees = true;
-      if (partie.dialogue || partie.peche) {
+      satchelView.closeChoices();
+      entrees.appuis.add("scene");
+      if (meeting.isOpen() || angling.isOpen() && !angling.ready()) return;
+      if (partie.dialogue || actions.busy()) {
         entrees.agir();
         return;
       }
       const r = canvas.getBoundingClientRect(), v = rendu.vue;
-      const cx = Math.floor(v.camX + (e.clientX - r.left) / v.px), cy = Math.floor(v.camY + (e.clientY - r.top) / v.px);
+      const px = v.camX + (e.clientX - r.left) / v.px, py = v.camY + (e.clientY - r.top) / v.px;
+      if (!alone && companion.touched(px, py)) {
+        companion.greet();
+        return;
+      }
+      if (meet.touch(px, py)) return;
+      const cx = Math.floor(px), cy = Math.floor(py);
       const t = viser(partie, cx, cy);
+      if (t && (stashes.at(espaceCourant(partie), cx, cy)?.state < 2 || decors.ruleAt(espaceCourant(partie), cx, cy))) {
+        // Ce qui se casse ou se fouille (D39) : s'arrêter devant, et agir.
+        if (t.dirFinale === null && t.dirs.length) t.dirFinale = t.dirs.pop();
+        t.agir = true;
+      }
       if (t) {
         partie.trajet = t;
         cible2 = { x: cx, y: cy, t: 30 };
@@ -175,6 +217,70 @@
     };
     const semer = (p) => particules.push({ vx: 0, vy: 0, grav: 0, vie: 0, duree: 60, ech0: 1, ech1: 1, a: 1, couche: "dessus", retard: 0, ...p });
     const vie = creerAmbiance(rendu, semer);
+    const decors = createDecorState(partie, profile, rendu), stashes = createStashes(partie, profile, rendu);
+    // Les bestioles sauvages, l'appât, la rencontre (D42, src/wild/).
+    const wildlife = createWildlife({ game: partie, profile, renderer: rendu, decors, sow: semer, hour: () => heure });
+    const baitButton = document.createElement("button");
+    const satchelView = createSatchelView(profile, hab, [baitButton], () => heure, () => partie.espace.startsWith("refuge")); const showSign = createActionSign(calque);
+    // Un objet entre au sac (0 : il n'y tient pas). Une trouvaille, il la brandit la première fois.
+    const took = (id, count, quiet = false) => {
+      if (!count) {
+        if (!quiet) annoncer("Tu en as déjà 99.");
+        return;
+      }
+      satchelView.note(id, count, trames);
+      if (ITEMS[id].rare && !profile.seen[id]) actions.show(id, ITEMS[id].name);
+      profile.seen[id] = true;
+    };
+    const loot = createLoot(partie, profile, semer, took);
+    const viewBox = () => {
+      const seen = rendu.champVisible();
+      return { x0: cam.x - seen.l / 2, x1: cam.x + seen.l / 2, y0: cam.y - seen.h / 2, y1: cam.y + seen.h / 2 };
+    };
+    // Les petites bêtes du marais, pour le filet : prises, puis relâchées (D44). Une bestiole se branchera de la même façon,
+    // par sa propre source ; son caught ouvrira la rencontre au lieu de remplir le sac (D39).
+    const critters = { nearest: (x, y, reach, heroX, heroY) => {
+      const prey = vie.fauna.nearest(espaceCourant(partie), ambianceDe(espaceCourant(partie)), trames, rendu.vue, x, y, reach, heroX, heroY);
+      return prey && { ...prey, picture: `item_${prey.id}`, label: "Attraper", caught: () => annoncer(release(profile, prey.id)) };
+    } };
+    // Une bestiole au filet : la rencontre s'ouvre, avec l'avantage de la surprise si on l'a approchée à pas de loup (D40).
+    const wildPrey = { nearest: (x, y, reach, heroX, heroY) => {
+      const actor = wildlife.nearest(x, y, reach) ?? wildlife.nearest(heroX, heroY, reach), at = actor && wildlife.spot(actor);
+      return at && { id: actor.kind.code, wild: true, x: at.x, y: at.y - 0.35, away: Math.hypot(at.x - x, at.y - 0.35 - y), label: actor.kind.name, caught: ({ surprised }) => meeting.open(actor, surprised) };
+    } };
+    const preySources = [critters, wildPrey];
+    const meet = createApproach(partie, wildlife, () => meeting);
+    const actions = createActions({ game: partie, meet, wildlife, meetCaught: (actor) => meeting.open(actor), baitNear: (x, y) => bait.near(x, y), profile, decors, loot, stashes, sow: semer, preySources, took, showFrame: (name) => rendu.showFrame(name), say: annoncer, hour: () => heure,
+      fauna: { alarm: vie.fauna.alarm, shoalNear: (x, y) => vie.fauna.shoalNear(espaceCourant(partie), trames, rendu.vue, x, y) }, handle: (event) => traiter(event) });
+    const { angling } = actions, fight = createFightScreen(profile, wildlife, () => heure), meeting = createMeeting({ game: partie, profile, wildlife, actions, fight, sow: semer });
+    const bait = createBait({ game: partie, wildlife, actions, sow: semer, say: annoncer });
+    dressBaitButton(baitButton, bait, hab);
+    entrees.raccourci = (name) => {
+      if (meeting.isOpen() || angling.isOpen()) return;
+      if (name === "appat") {
+        bait.hold();
+        return;
+      }
+      if (partie.dialogue || actions.busy()) return;
+      if (name === "sac") satchelView.toggle();
+      else if (name === "outil") satchelView.cycle();
+      else satchelView.equipAt(name);
+    };
+    // Les dons d'outils (src/core/errands.js) : l'habitant dit ses mots à lui, et donne quand il a fini.
+    let gift = null;
+    function listen() {
+      const [x, y] = [h.x + DX[h.dir], h.y + DY[h.dir]], talk = errandTalk(profile, pnjEn(partie, x, y)?.id);
+      gift = talk?.finish ?? null;
+      if (talk?.lines) partie.dialogue.lignes = talk.lines;
+    }
+    function receive() {
+      const given = gift();
+      gift = null;
+      if (given.shop) satchelView.toggle(true, "boutique");
+      if (given.tool) actions.show(given.tool, `Tu reçois : ${ITEMS[given.tool].name}`);
+      if (given.items) loot.drop(given.items, h.x + DX[h.dir] * 0.4, h.y + DY[h.dir] * 0.4);
+      saveSatchel();
+    }
     const onde = (x, y, retard = 0, taille = 1) => semer({ nom: "onde", x, y, duree: 55, ech0: 0.25 * taille, ech1: 1.1 * taille, a: 0.8, couche: "sol", retard });
     function traiter(v) {
       if (v.t === "pas" && v.type === "sable") semer({ nom: "trace", x: v.x + 0.5, y: v.y + 0.62, duree: 480, a: 0.75, couche: "sol" });
@@ -185,7 +291,10 @@
         annoncer(v.nom);
         el("nomCarte").textContent = v.nom;
       } else if (v.t === "espace") {
+        companion.place();
+        loot.gather();
         rendu.definirEspace(espaceCourant(partie));
+        decors.attach(espaceCourant(partie));
         minimap.build(espaceCourant(partie), rendu.hab);
         showTravels();
         cam.x = h.x + 0.5;
@@ -194,19 +303,6 @@
         annoncer(nomIci());
         el("nomCarte").textContent = nomIci();
       } else if (v.t === "dialogue") lettres = 0;
-      else if (v.t === "peche") {
-        const x = v.x + 0.5, y = v.y + 0.62;
-        if (v.etape === "lancer") {
-          onde(x, y, 22);
-          onde(x, y, 36, 0.7);
-        } else if (v.etape === "touche") {
-          onde(x, y, 0, 0.8);
-          onde(x, y, 10, 1.2);
-        } else if (v.etape === "prise") {
-          onde(x, y, 0, 1.4);
-          for (let i = 0; i < 9; i++) semer({ nom: "goutte", x, y: y - 0.1, vx: (hacher(i, trames, 1) - 0.5) * 0.07, vy: -0.05 - hacher(i, trames, 2) * 0.05, grav: 5e-3, duree: 34, a: 0.95, teinte: [0.85, 0.95, 1] });
-        }
-      }
     }
     function pas() {
       trames++;
@@ -227,14 +323,35 @@
           }
         }
       }
-      for (const v2 of avancer(partie, e)) traiter(v2);
+      profile.clock++;
+      meet.step(actions.busy());
+      wildlife.step(viewBox());
+      bait.step();
+      if (meeting.isOpen()) meeting.refresh();
+      if (actions.busy()) actions.step(e);
+      else if (meeting.isOpen()) partie.trame++;
+      else {
+        const busy = !!(partie.dialogue || partie.transition), arriving = !!partie.trajet?.agir && !partie.trajet.dirs.length;
+        const input = actions.before(e);
+        for (const event of avancer(partie, input)) traiter(event);
+        if (!d && partie.dialogue) listen();
+        else if (d && !partie.dialogue && gift) receive();
+        actions.after(arriving && !partie.trajet);
+        if (e.action && !busy && !partie.dialogue && !actions.busy() && companion.faced()) companion.greet();
+      }
+      companion.step();
+      loot.step();
+      decors.step(viewBox());
+      stashes.step();
+      satchelView.step(trames, partie.espace);
+      if (trames % 180 === 0) saveSatchel();
       // Ce que l'écran montre, pour que les habitants ne changent de poste que hors de vue (D35).
       const champ = rendu.champVisible();
       updateResidents(partie, heure, { espace: partie.espace, x0: cam.x - champ.l / 2, x1: cam.x + champ.l / 2, y0: cam.y - champ.h / 2, y1: cam.y + champ.h / 2 });
       if (partie.dialogue && partie.dialogue.i !== avant && avant >= 0) lettres = 0;
       const esp = espaceCourant(partie), amb = ambianceDe(esp);
-      vie.pas(esp, amb, trames, temps, h.x + 0.5, h.y + 0.5);
-      if (partie.peche && partie.peche.etape !== "lancer" && trames % 50 === 0) onde(partie.peche.x + 0.5, partie.peche.y + 0.62, 0, 0.6);
+      const seen = position(h);                           // sa place à l'image près : la faune juge son allure
+      vie.pas(esp, amb, trames, temps, seen.x + 0.5, seen.y + 0.5);
       for (let i = particules.length - 1; i >= 0; i--) {
         const p = particules[i];
         if (p.retard > 0) {
@@ -283,42 +400,47 @@
       el("openCatalogue").disabled = !available;
       el("openCatalogue").textContent = available ? `Ouvrir le catalogue · ${BIOMES[biomeId]?.nom ?? biomeId}` : "Ce biome n'a pas encore de catalogue";
     };
+    // Ce que ferait le bouton ici : « Casser », « Attraper », « Parler »…
+    function actionLabel() {
+      if (meeting.isOpen() || angling.isOpen() || actions.busy() || partie.dialogue || h.mouv || partie.trajet || partie.transition || satchelView.isOpen()) return null;
+      const x = h.x + DX[h.dir], y = h.y + DY[h.dir], npc = pnjEn(partie, x, y);
+      if (npc) return { text: "Parler", x: npc.x, y: h.dir === SUD ? npc.y + 1.9 : npc.y - 1.2 };
+      const planned = actions.plan();
+      if (planned?.prey) return { text: planned.prey.label, x: planned.x, y: planned.y - 0.9 };
+      if (planned?.wild) return { text: planned.wild.actor.kind.name, x: planned.x, y: planned.y - 0.75 };
+      if (planned?.stash) return { text: planned.gesture === "gather" ? "Ramasser" : "Casser", x, y: h.dir === SUD ? y + 1.9 : y - 0.9 };
+      const rule = decors.ruleAt(espaceCourant(partie), x, y);
+      if (peutPecher(partie).ok && profile.equipped !== "net" && profile.equipped !== "sickle") return { text: "Pêcher", x, y: h.dir === SUD ? h.y - 1.25 : y - 0.7, above: true };
+      if (rule && planned) return { text: planned.gesture === "refuse" ? planned.text : GESTURE_LABELS[rule.gesture], locked: planned.gesture === "refuse", x, y: h.dir === SUD ? y + 1.9 : y - 0.7 };   // jamais sur son visage
+      return null;
+    }
     function image() {
       rendu.redimensionner(canvas.clientWidth, canvas.clientHeight, devicePixelRatio || 1);
       const esp = espaceCourant(partie), amb = ambianceDe(esp);
       const sprites = [], decalques = [], lueurs = [], traits = [], lampes = [];
       const p = position(h), hx = p.x + 0.5, hy = p.y + 0.86;
       // L'image de chaque personnage selon son mouvement et l'heure (D16, src/da/figures.js).
-      sprites.push({ nom: figureFrame("heros", h, temps, !!partie.peche), x: hx, y: hy, haut: p.haut, ombre: true, reflet: true });
+      if (actions.busy()) {
+        const shown = actions.sprites(hx, hy, p.haut, temps);
+        sprites.push(...shown.sprites);
+        traits.push(...shown.lines);
+      } else sprites.push({ nom: figureFrame("heros", h, temps), x: hx, y: hy, haut: p.haut, ombre: true, reflet: true });
+      sprites.push(...loot.sprites());
+      stashes.draw(esp, viewBox(), sprites, traits);
+      wildlife.draw(viewBox(), sprites);
+      bait.draw(sprites);
+      const follower = alone ? null : companion.sprite(temps, rendu, starterOf(profile));
+      if (follower) sprites.push(follower);
       const champ = rendu.champVisible();
       for (const n of partie.pnjs) {
         if (n.espace !== partie.espace || !n.tenue) continue;
         const spot = position(n), nx = spot.x + 0.5, ny = spot.y + 0.86;          // un habitant entre deux cases (D35)
         sprites.push({ nom: figureFrame(n.tenue, n, temps), x: nx, y: ny, ombre: true, reflet: true });
+        if (!partie.dialogue && errandCalls(profile, n.id)) sprites.push({ nom: "bulle", x: nx, y: ny - 1.9 + Math.sin(temps * 3) * 0.05, tri: 1e6 });
         // La nuit, une lumière suit les gardes des portes, comme la lampe du héros (src/app/ambiance.js), s'ils sont près
         // de l'écran : les lampes du jeu sont comptées (src/rendu/monde.js).
         if (n.routine?.light && amb.nuit > 0.3 && Math.abs(nx - cam.x) < champ.l / 2 + 4 && Math.abs(ny - cam.y) < champ.h / 2 + 4)
           lampes.push({ x: nx, y: ny - 0.5, rayon: 3.4, force: amb.nuit * 0.72, coul: [1, 0.84, 0.6] });
-      }
-      const f = partie.peche;
-      if (f) {
-        const b = FIGURES.heros.canne[lettre(h.dir)], x0 = hx + b[0], y0 = hy + b[1], cx = f.x + 0.5, cy = f.y + 0.62;
-        let bx = cx, by = cy, haut = 0;
-        if (f.etape === "lancer") {
-          const k = f.t / 24;
-          bx = x0 + (cx - x0) * k;
-          by = y0 + 0.3 + (cy - y0 - 0.3) * k;
-          haut = Math.sin(Math.PI * k) * 0.8 + (1 - k) * 0.3;
-        } else if (f.etape === "touche") by += 0.07 + Math.sin(temps * 34) * 0.035;
-        else if (f.etape === "ferre") {
-          const k = Math.min(1, f.t / 20);
-          bx = cx + (x0 - cx) * k;
-          by = cy + (y0 + 0.3 - cy) * k;
-          haut = Math.sin(Math.PI * k) * 0.9 + k * 0.3;
-        } else by += Math.sin(temps * 2.6) * 0.03;
-        sprites.push({ nom: "bouchon", x: bx, y: by + 0.1, haut, reflet: true, tri: Math.max(by, hy) + 0.01 });
-        traits.push({ x0, y0, x1: bx, y1: by - haut - 0.12, ep: 0.035, coul: [0.95, 0.97, 1, 0.9] });
-        if (f.etape === "touche") sprites.push({ nom: "bulle", x: hx, y: hy - 1.72 + Math.sin(temps * 20) * 0.03, tri: 1e6 });
       }
       for (const q2 of particules) {
         if (q2.retard > 0) continue;
@@ -329,7 +451,7 @@
       const tr = partie.transition, fondu = tr ? 1 - Math.abs(1 - 2 * tr.t / tr.duree) : 0;
       // Le héros (son pied, sa hauteur d'étage) : un rempart qui le cache s'ouvre autour de lui (D26, rendu/monde.js).
       const heros = { x: hx, y: hy, haut: p.haut ?? 0 };
-      const sc = { camX: cam.x, camY: cam.y, temps, amb, vent: calme ? 0.3 : 1, fondu, maquette: esp.interieur ? 0 : 1, sprites, decalques, lueurs, traits, lampes, heros };
+      const sc = { camX: cam.x, camY: cam.y + actions.jolt(), temps, amb, vent: calme ? 0.3 : 1, fondu, maquette: esp.interieur ? 0 : 1, sprites, decalques, lueurs, traits, lampes, heros };
       rendu.dessiner(sc);
       dernieresImages = sprites;
       minimap.draw(p.x, p.y, rendu.vue, temps);
@@ -340,8 +462,13 @@
       }
       c2.setTransform(dpr, 0, 0, dpr, 0, 0);
       dessinerCalque(c2, lw, lh, rendu.vue, esp, calques, cible2, temps);
+      drawActionOverlay(c2, rendu.vue, { x: hx, y: hy }, actions.gauges());
+      showSign(rendu.vue, actionLabel(), h.dir === SUD);
+      angling.overlay(c2, rendu.vue, lw, lh, { x: hx, y: hy });
       const d = partie.dialogue;
       boite.hidden = !d;
+      el("quick").style.display = d || meeting.isOpen() ? "none" : "";
+      el("quick").classList.toggle("efface", angling.isOpen());                   // jamais retiré : un doigt peut encore tenir l’appât
       el("minimap").classList.toggle("cache", !!d);
       if (d) {
         boiteQui.textContent = d.nom ?? "";
@@ -356,10 +483,9 @@
       }
       el("aide").hidden = entrees.utilisees && trames > 600;
     }
-    // Le style du jeu (D12) : sa planche se fabrique une fois, au démarrage.
-    const hab = fabriquer(HABILLAGE);
     rendu.definirHabillage(hab);
     rendu.definirEspace(espaceCourant(partie));
+    decors.attach(espaceCourant(partie));
     minimap.build(espaceCourant(partie), hab);
     el("nomCarte").textContent = nomIci();
     majHeure();
@@ -379,7 +505,7 @@
     meter.ready(performance.now());
     showMeter();
     function boucle(t) {
-      if (catalogue.isOpen) {
+      if (catalogue.isOpen || satchelView.isOpen() || fight.isOpen()) {
         dernier = t;
         requestAnimationFrame(boucle);
         return;
@@ -402,11 +528,27 @@
     requestAnimationFrame(boucle);
     window.__demo = {
       partie,
+      companion,
+      // D39 : le sac, les gestes et le butin, pour les contrôles et les captures.
+      profile,
+      actions,
+      preySources,
+      fauna: vie.fauna,
+      loot,
+      decors,
+      stashes,
+      wildlife,
+      bait,
+      meeting, fight,
+      satchel: satchelView,
       rendu,
       meter,
       minimap,
       // Les noms des pièces de art/ (src/da/pieces.js), chaque sol peint déplié en ses 18 carreaux (D15).
-      pieces: () => PIECE_ENTRIES.map((piece) => piece.nom),
+      // Celles du personnage hors planche (D39) à part : elles n'ont pas de place à elles.
+      pieces: () => PIECE_ENTRIES.map((piece) => piece.nom).filter((name) => !LOOSE_FRAMES.has(name)),
+      looseFrames: () => [...LOOSE_FRAMES.keys()].map((name) => ({ name, width: PIECE_IMAGES[name]?.width ?? 0, relief: !!PIECE_RELIEFS[name] })),
+      atlasAreaMax: ATLAS_AREA_MAX,
       relief: (on) => rendu.definirRelief(on),
       // D20 : les carreaux pleins à parité de l'espace courant, et combien ont un voisin identique (il en faut 0).
       identicalGroundNeighbours: () => identicalGroundNeighbours(partie.espaces[partie.espace]),
@@ -418,8 +560,10 @@
       // Les particules en vie (nom et position), pour les contrôles : les gouttes d'une fontaine.
       particules: () => particules.map((p) => ({ nom: p.nom, x: p.x, y: p.y, retard: p.retard })),
       entrees,
-      avance: (n, dir = null, action = false) => {
+      avance: (n, dir = null, action = false, held = false) => {
         for (let i = 0; i < n; i++) {
+          if (held) entrees.appuis.add("demo");
+          else entrees.appuis.delete("demo");
           if (dir !== null) entrees["tenues"] = [dir];
           else entrees["tenues"] = [];
           if (action && i === 0) entrees.agir();

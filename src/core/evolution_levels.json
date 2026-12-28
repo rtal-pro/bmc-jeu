@@ -1,0 +1,21 @@
+{
+  "BMC-001": { "level": 19, "from": "Marmotte d’eau", "to": "Marmousse" },
+  "BMC-002": { "level": 23, "from": "Boule de vase", "to": "Vasouillard" },
+  "BMC-003": { "level": 19, "from": "Chiconou", "to": "Chicosta" },
+  "BMC-004": { "level": 16, "from": "Cerf-volant", "to": "Brisail" },
+  "BMC-005": { "level": 18, "from": "Boucassin", "to": "Bourbélier" },
+  "BMC-006": { "level": 23, "from": "Briquol", "to": "Briquastel" },
+  "BMC-008": { "level": 23, "from": "Vervase", "to": "Vercolosse" },
+  "BMC-009": { "level": 24, "from": "Anguibulle", "to": "Anguivague" },
+  "BMC-010": { "level": 24, "from": "Coulervrine", "to": "Hydrécume" },
+  "BMC-011": { "level": 18, "from": "Nenugrog", "to": "Nénupatte" },
+  "BMC-014": { "level": 25, "from": "Cressonic", "to": "Cressétoile" },
+  "BMC-015": { "level": 19, "from": "Oignonio", "to": "Larmélie" },
+  "BMC-016": { "level": 18, "from": "Patatouf", "to": "Patapunch" },
+  "BMC-017": { "level": 22, "from": "Cancanou", "to": "Punkanard" },
+  "BMC-021": { "level": 18, "from": "Brochet", "to": "Brochacier" },
+  "BMC-022": { "level": 23, "from": "Perche", "to": "Perchécaille" },
+  "BMC-023": { "level": 24, "from": "Épinoche", "to": "Épicroc" },
+  "BMC-025": { "level": 23, "from": "Pomroule", "to": "Pommassif" },
+  "BMC-148": { "level": 38, "from": "Chicosta", "to": "Chicogne" }
+}

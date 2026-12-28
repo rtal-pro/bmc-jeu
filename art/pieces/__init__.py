@@ -26,6 +26,11 @@ class Piece(NamedTuple):
     # Une image d'un personnage peint (D16) : (son nom, {animation : nombre d'images}, bout de la canne par
     # direction ou None). L'index n'a qu'une entrée par personnage, dont ses images se déduisent.
     figure: Optional[Tuple[str, dict, Optional[dict]]] = None
+    idle_ms: Optional[tuple] = None        # ce personnage respire à ces durées, une par image de repos, en ms (D38)
     moves: Optional[tuple] = None          # ce qui bouge sur elle (D33) : ({"name": "flag", "images": n, "x", "y", "cadence"}, …),
                                            # comme `turns` ; ses images sont les pièces <nom>_<name>0 … <nom>_<name><n-1>,
                                            # ancrées sur leur point (x, y en cases depuis son pied, négatif : au-dessus)
+    line_tips: Optional[Callable] = None   # ce personnage pêche : line_tips() rend le bout de sa canne, par direction,
+                                           # animation et image, en cases depuis son pied (D39)
+    group: Optional[str] = None            # une petite image parmi d'autres de même taille (D39) : <groupe>_<nom>, une
+                                           # seule entrée d'index pour tout le groupe

@@ -1,0 +1,11 @@
+{
+  "most": 5,
+  "items": {
+    "etoile_mer":        { "stat": "forme",   "gain": 3, "why": "Ses bras repoussent toujours." },
+    "fossile_fougere":   { "stat": "patate",  "gain": 1, "why": "Dur comme la pierre, vieux comme le Nord." },
+    "coquille_nacree":   { "stat": "couenne", "gain": 1, "why": "Une bonne coquille, ça protège." },
+    "clochette_doree":   { "stat": "frite",   "gain": 1, "why": "Elle sonne le départ avant tout le monde." },
+    "ambre_moustique":   { "stat": "pif",     "gain": 1, "why": "Un moustique trouve toujours sa proie." },
+    "piece_or_ancienne": { "stat": "jus",     "gain": 1, "why": "Elle porte chance et redonne de l’énergie." }
+  }
+}

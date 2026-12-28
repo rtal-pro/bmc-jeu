@@ -12,6 +12,7 @@ pas sur le sol.
 """
 import math
 from dataclasses import dataclass
+from typing import Optional
 
 
 @dataclass(frozen=True)
@@ -31,6 +32,13 @@ class Pose:
     blink: bool = False                       # les yeux fermés
     fishing: bool = False                     # les deux mains tiennent la canne devant
     airborne: bool = False                    # en l'air : pas d'ombre de contact sous les pieds
+    # Les gestes (D39, art/kit/action_poses.py) : les mains placées depuis la poitrine, les épaules qui tournent, l'outil.
+    grips: Optional[tuple] = None             # ((à droite, en haut, devant) de la main droite, puis de la gauche)
+    twist: float = 0.0                        # l'épaule droite avance (+) ou recule (-), en radians
+    tool: Optional[str] = None                # rod, net, net_full, net_butt, sickle (art/kit/figure_tools.py)
+    aim: tuple = (0.0, 0.0, 1.0)              # où pointe l'outil
+    tool_bend: float = 0.0                    # la canne plie, en points au bout
+    trail: tuple = (0.0, -1.0, 0.0)           # où pend la poche du filet
 
 
 def lagged(values, index, delay):

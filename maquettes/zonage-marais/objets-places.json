@@ -1,0 +1,410 @@
+[
+ {
+  "id": "2eybdp5bwxmy7jb963",
+  "code": "ambre_moustique",
+  "nom": "Ambre à moustique",
+  "x": 42,
+  "y": 75,
+  "r": 0
+ },
+ {
+  "id": "1exeq8rjk2my7ja6mt",
+  "code": "ambre_moustique",
+  "nom": "Ambre à moustique",
+  "x": 118,
+  "y": 12,
+  "r": 0
+ },
+ {
+  "id": "jg7tzt3pa8my7jb181",
+  "code": "betises_cambrai",
+  "nom": "Bêtises de Cambrai",
+  "x": 36,
+  "y": 53,
+  "r": 0
+ },
+ {
+  "id": "f8qdq17fjbmy7j9vdr",
+  "code": "betises_cambrai",
+  "nom": "Bêtises de Cambrai",
+  "x": 110,
+  "y": 118,
+  "r": 0
+ },
+ {
+  "id": "qq20j4vd2zmy7j8nlq",
+  "code": "betises_cambrai",
+  "nom": "Bêtises de Cambrai",
+  "x": 122,
+  "y": 123,
+  "r": 0
+ },
+ {
+  "id": "dgc01iljlnmy7j9l4g",
+  "code": "bouclier_osier",
+  "nom": "Bouclier d'osier",
+  "x": 44,
+  "y": 154,
+  "r": 0
+ },
+ {
+  "id": "mehdzpmam8my7j9dec",
+  "code": "carbonnade_flamande",
+  "nom": "Carbonnade flamande",
+  "x": 20,
+  "y": 20,
+  "r": 0
+ },
+ {
+  "id": "qkvivi7t55my7ja7hf",
+  "code": "carbonnade_flamande",
+  "nom": "Carbonnade flamande",
+  "x": 113,
+  "y": 109,
+  "r": 0
+ },
+ {
+  "id": "2wo8w1e4hrmy7jcj1w",
+  "code": "clochette_doree",
+  "nom": "Clochette dorée",
+  "x": 53,
+  "y": 122,
+  "r": 0
+ },
+ {
+  "id": "cl2lsue30hmy7jbe9t",
+  "code": "coquille_nacree",
+  "nom": "Coquille nacrée",
+  "x": 54,
+  "y": 138,
+  "r": 0
+ },
+ {
+  "id": "oor9wmvyskmy7jbapf",
+  "code": "coquille_nacree",
+  "nom": "Coquille nacrée",
+  "x": 70,
+  "y": 178,
+  "r": 0
+ },
+ {
+  "id": "br2pv36rd0my7j95mx",
+  "code": "coquille_nacree",
+  "nom": "Coquille nacrée",
+  "x": 126,
+  "y": 46,
+  "r": 0
+ },
+ {
+  "id": "fwsq9aefv5my7jbkcx",
+  "code": "etoile_mer",
+  "nom": "Étoile de mer",
+  "x": 27,
+  "y": 130,
+  "r": 0
+ },
+ {
+  "id": "a9dk5i014tmy7jbnr6",
+  "code": "etoile_mer",
+  "nom": "Étoile de mer",
+  "x": 32,
+  "y": 89,
+  "r": 0
+ },
+ {
+  "id": "begr0ansd4my7jbiq1",
+  "code": "etoile_mer",
+  "nom": "Étoile de mer",
+  "x": 65,
+  "y": 137,
+  "r": 0
+ },
+ {
+  "id": "4xd3blh80dmy7jczoo",
+  "code": "etoile_mer",
+  "nom": "Étoile de mer",
+  "x": 73,
+  "y": 44,
+  "r": 0
+ },
+ {
+  "id": "v4rx939xoamy7jbxv1",
+  "code": "flamiche",
+  "nom": "Flamiche",
+  "x": 44,
+  "y": 14,
+  "r": 0
+ },
+ {
+  "id": "0ub3g3bynxmy7j8zrm",
+  "code": "flamiche",
+  "nom": "Flamiche",
+  "x": 89,
+  "y": 82,
+  "r": 0
+ },
+ {
+  "id": "v7x5czbjf0my7jc5gp",
+  "code": "fossile_fougere",
+  "nom": "Fossile de fougère",
+  "x": 141,
+  "y": 144,
+  "r": 0
+ },
+ {
+  "id": "5157qd05kmy7jc81o",
+  "code": "fossile_fougere",
+  "nom": "Fossile de fougère",
+  "x": 154,
+  "y": 150,
+  "r": 0
+ },
+ {
+  "id": "zmxnk71y7kmy7jca9c",
+  "code": "fossile_fougere",
+  "nom": "Fossile de fougère",
+  "x": 156,
+  "y": 132,
+  "r": 0
+ },
+ {
+  "id": "csvhhpiseumy7ja0rn",
+  "code": "fumigene",
+  "nom": "Fumigène",
+  "x": 37,
+  "y": 13,
+  "r": 0
+ },
+ {
+  "id": "v8pqr7i2ftmy7j93ng",
+  "code": "gaufre_lilloise",
+  "nom": "Gaufre lilloise",
+  "x": 113,
+  "y": 82,
+  "r": 0
+ },
+ {
+  "id": "dlrrhwqy6pmy7jboyv",
+  "code": "gaufre_lilloise",
+  "nom": "Gaufre lilloise",
+  "x": 120,
+  "y": 57,
+  "r": 0
+ },
+ {
+  "id": "yz0o879o55my7jdn4u",
+  "code": "gaufre_lilloise",
+  "nom": "Gaufre lilloise",
+  "x": 134,
+  "y": 170,
+  "r": 0
+ },
+ {
+  "id": "11g4agyk1ymy7j8oqx",
+  "code": "gaufre_lilloise",
+  "nom": "Gaufre lilloise",
+  "x": 136,
+  "y": 34,
+  "r": 0
+ },
+ {
+  "id": "0c7h2v4a4ymy7jbudi",
+  "code": "gaufre_lilloise",
+  "nom": "Gaufre lilloise",
+  "x": 168,
+  "y": 59,
+  "r": 0
+ },
+ {
+  "id": "6qm1k2qay4my7jbr6f",
+  "code": "gaufre_lilloise",
+  "nom": "Gaufre lilloise",
+  "x": 182,
+  "y": 35,
+  "r": 0
+ },
+ {
+  "id": "773d89xy72my7jbyoj",
+  "code": "gaufre_lilloise",
+  "nom": "Gaufre lilloise",
+  "x": 184,
+  "y": 134,
+  "r": 0
+ },
+ {
+  "id": "q1mmcltxn8my7jag7r",
+  "code": "merveilleux",
+  "nom": "Merveilleux",
+  "x": 182,
+  "y": 22,
+  "r": 0
+ },
+ {
+  "id": "j1u0q2zps4my7jaz35",
+  "code": "moules_marinieres",
+  "nom": "Moules marinières",
+  "x": 23,
+  "y": 111,
+  "r": 0
+ },
+ {
+  "id": "pkr47gq64my7jd9sg",
+  "code": "moules_marinieres",
+  "nom": "Moules marinières",
+  "x": 44,
+  "y": 157,
+  "r": 0
+ },
+ {
+  "id": "68m1xak3mjmy7j8c7g",
+  "code": "moules_marinieres",
+  "nom": "Moules marinières",
+  "x": 84,
+  "y": 81,
+  "r": 0
+ },
+ {
+  "id": "e96zss2h7bmy7j8h28",
+  "code": "moules_marinieres",
+  "nom": "Moules marinières",
+  "x": 119,
+  "y": 80,
+  "r": 0
+ },
+ {
+  "id": "i1p1mehe3my7j8ldi",
+  "code": "pain_epices",
+  "nom": "Pain d'épices",
+  "x": 76,
+  "y": 122,
+  "r": 0
+ },
+ {
+  "id": "8vxqi9egngmy7j9qjl",
+  "code": "pain_epices",
+  "nom": "Pain d'épices",
+  "x": 114,
+  "y": 118,
+  "r": 0
+ },
+ {
+  "id": "ugk40gq54vmy7j9ssf",
+  "code": "pain_epices",
+  "nom": "Pain d'épices",
+  "x": 115,
+  "y": 118,
+  "r": 0
+ },
+ {
+  "id": "6vi128i0s0my7jandr",
+  "code": "petard_mouille",
+  "nom": "Pétard mouillé",
+  "x": 143,
+  "y": 150,
+  "r": 0
+ },
+ {
+  "id": "5w3mjqxf0gmy7japiu",
+  "code": "petard_mouille",
+  "nom": "Pétard mouillé",
+  "x": 163,
+  "y": 132,
+  "r": 0
+ },
+ {
+  "id": "c5jdfzq6pfmy7j9qfg",
+  "code": "petard_mouille",
+  "nom": "Pétard mouillé",
+  "x": 182,
+  "y": 187,
+  "r": 0
+ },
+ {
+  "id": "juvzx3sygvmy7ja3bu",
+  "code": "piece_or_ancienne",
+  "nom": "Pièce d'or ancienne",
+  "x": 59,
+  "y": 40,
+  "r": 0
+ },
+ {
+  "id": "9bosc6svcimy7jauwt",
+  "code": "sifflet_garde",
+  "nom": "Sifflet de garde",
+  "x": 41,
+  "y": 188,
+  "r": 0
+ },
+ {
+  "id": "8ngz2dfe0vmy7jaq96",
+  "code": "sifflet_garde",
+  "nom": "Sifflet de garde",
+  "x": 78,
+  "y": 147,
+  "r": 0
+ },
+ {
+  "id": "mu4nhzcrb9my7jcthh",
+  "code": "soupe_poireaux",
+  "nom": "Soupe de poireaux",
+  "x": 29,
+  "y": 49,
+  "r": 0
+ },
+ {
+  "id": "uer95oienvmy7jdrwp",
+  "code": "soupe_poireaux",
+  "nom": "Soupe de poireaux",
+  "x": 112,
+  "y": 149,
+  "r": 0
+ },
+ {
+  "id": "dwv85cl917my7jb5b6",
+  "code": "soupe_poireaux",
+  "nom": "Soupe de poireaux",
+  "x": 144,
+  "y": 47,
+  "r": 0
+ },
+ {
+  "id": "et3f73ftwemy7jd9gw",
+  "code": "soupe_poireaux",
+  "nom": "Soupe de poireaux",
+  "x": 147,
+  "y": 95,
+  "r": 0
+ },
+ {
+  "id": "jj9qu4qcegmy7j8ehe",
+  "code": "tarte_sucre",
+  "nom": "Tarte au sucre",
+  "x": 78,
+  "y": 79,
+  "r": 0
+ },
+ {
+  "id": "n3mx90oe6zmy7j8ini",
+  "code": "tarte_sucre",
+  "nom": "Tarte au sucre",
+  "x": 120,
+  "y": 81,
+  "r": 0
+ },
+ {
+  "id": "28rl5ylgpqmy7j9fl1",
+  "code": "tarte_sucre",
+  "nom": "Tarte au sucre",
+  "x": 126,
+  "y": 109,
+  "r": 0
+ },
+ {
+  "id": "wezbpjqofpmy7j9kzh",
+  "code": "tarte_sucre",
+  "nom": "Tarte au sucre",
+  "x": 127,
+  "y": 109,
+  "r": 0
+ }
+]

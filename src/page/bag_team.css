@@ -1,0 +1,63 @@
+/* src/page/bag_team.css — D48 : la famille et l'évolution dans la fiche, l'équipe que l'on range en glissant. */
+.cases.chaine{display:flex;align-items:stretch;justify-content:center;gap:5px;overflow:visible}
+.card .forme{position:relative;flex:1 1 0;max-width:150px;min-width:0;min-height:0!important;height:100%;padding:0;display:flex;flex-direction:column;border:0;border-radius:7px;overflow:hidden;background:#021c29;box-shadow:0 0 0 2px var(--bord,#8fb6b8),0 0 0 4px #071820;color:var(--cream);cursor:pointer}
+.chaine{padding:4px}.n1 .forme{max-width:190px}
+.forme.r1{--bord:#7fd06a}.forme.r2{--bord:#72e8ff}.forme.r3{--bord:#ffcf52}
+.forme .scene{flex:1;min-height:0;display:grid;place-items:end center;overflow:hidden;background:linear-gradient(#1f6f80,#3f97a0 72%,#5c9c50 72%,#3c7a3c)}
+.forme .bete{--c:84px;margin:0 0 -2px}.n1 .forme .bete{--c:92px}
+.forme em{flex:none;font:400 13.5px/1 Marais,monospace;padding:4px 1px 5px;text-align:center;white-space:nowrap;background:#021c29}
+.forme[aria-pressed=true]{--bord:var(--gold)}.forme[aria-pressed=true] em{background:linear-gradient(#ffec82,#ffca39);color:#151523}
+.forme.ombre .scene{background:linear-gradient(#123f4d,#1d5560 72%,#17443f 72%,#123631)}.forme.ombre .bete{filter:brightness(0) opacity(.75);animation-play-state:paused}
+.forme.passee .bete{animation-play-state:paused;opacity:.75}
+.fleche{flex:0 0 14px;width:14px;align-self:center}
+#b-fiche .act [data-sur=oui]{white-space:nowrap}
+/* l'évolution */
+.mue .act,.mue .volets,.mue .cases{pointer-events:none}.mue .gestes{visibility:hidden}
+.big.z{overflow:hidden}.mue .big{display:grid!important;place-items:end center}.mue .big>.bete{grid-area:1/1;margin-inline:auto!important}
+.big.blanc::before{content:'';position:absolute;inset:0;background:#021c29cc;animation:voile .5s}@keyframes voile{from{opacity:0}}
+.blanc .bete{position:relative;z-index:1;filter:brightness(0) invert(1) drop-shadow(0 0 8px #bff4ff)}
+.flash{position:absolute;inset:0;z-index:3;background:#fff;animation:flash .7s ease-out both}@keyframes flash{to{opacity:0}}
+.etoile{position:absolute;z-index:4;left:50%;top:60%;width:8px;height:8px;margin:-4px;background:#fff3a0;box-shadow:0 0 0 2px #ffcf52;animation:eclate .9s cubic-bezier(.15,.7,.3,1) both}
+@keyframes eclate{from{transform:rotate(var(--a)) translateX(14px)}to{transform:rotate(var(--a)) translateX(var(--d)) scale(.2);opacity:0}}
+/* dans sa vignette, la bestiole tient en entier, les pieds dans l'herbe */
+@media(min-width:901px) and (min-height:561px){#b-fiche .big.z:has(.lv){display:grid;place-items:end center}#b-fiche .big.z:has(.lv) .bete{--c:112px;margin:0 0 -6px}}
+@media(min-width:901px) and (min-height:1000px){#b-fiche .big.z:has(.lv) .bete{--c:176px}}
+@media(min-width:901px) and (min-height:561px) and (max-height:799px){#b-fiche .big.z:has(.lv) .bete{--c:86px}}
+/* l'équipe */
+.place.libre{text-align:center}
+.equipe{touch-action:none}.equipe [data-n]{cursor:grab}
+.places .tete,.refuge{white-space:nowrap}
+.places .rang{background:#021c29ee;color:var(--cream);min-width:22px;text-align:center}
+.refuge{display:flex;align-items:center;gap:6px}
+.refuge button{min-height:34px;padding:3px 12px;border:1px solid #477c80;border-radius:6px;background:var(--bouton);color:var(--cream);font:400 15px/1 Marais,monospace;white-space:nowrap}.refuge button[aria-pressed=true]{background:linear-gradient(#ffec82,#ffca39);color:#151523}.refuge button[aria-pressed=true] span{color:#151523}
+.refuge button{flex:none}.refuge small{min-width:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+.refuge small b{color:var(--gold);font-weight:700}
+[data-bas=objets]>#e-refuge,[data-bas=objets]>#e-refuge+.pages,[data-bas=refuge]>#e-objets,[data-bas=refuge]>#e-objets+.pages{display:none!important}
+#e-objets{flex:1 1 0;min-height:0;overflow:hidden;align-content:start;margin:0;padding:6px 6px 8px;grid-template-columns:repeat(auto-fill,minmax(84px,1fr))}
+#e-objets small{position:absolute;left:0;right:0;top:-5px;width:max-content;margin:auto;padding:0 5px;border-radius:4px;background:#021c29ee;color:#a7f26a;font:400 12px/1.5 Marais,monospace}
+.donne .place:not(.libre){outline:2px dashed #a7f26a;outline-offset:1px;border-radius:8px;cursor:pointer}
+.plus{position:absolute;z-index:5;left:0;right:0;top:38%;text-align:center;font:400 19px/1 Marais,monospace;color:#a7f26a;text-shadow:2px 2px #061520,-1px -1px #061520;animation:monte 1.3s ease-out both;pointer-events:none}@keyframes monte{from{transform:translateY(24px) scale(.6);opacity:0}25%{transform:none;opacity:1}to{transform:translateY(-34px);opacity:0}}
+.recoit .bete{animation-duration:.6s}
+.case .gain{color:#a7f26a;font:400 13px/1 Marais,monospace}.dit u{text-decoration:none;color:#a7f26a;font-weight:700;white-space:nowrap}.dit u img{display:inline-block;width:1.3em;height:1.3em;vertical-align:-.3em;image-rendering:pixelated}.refuge small{margin-left:auto;text-align:right;max-height:33px;overflow:hidden;font:600 13.5px/1.2 system-ui,sans-serif;color:#9fc6c9}
+[data-s=bestiaire].glisse .card,.glisse [data-s=bestiaire] .card{visibility:visible}
+.fantome:has(.bete){width:112px;height:112px;left:-56px;top:-56px}.fantome .bete{--c:112px}
+.bouge .place:not(.vise,.tire){outline:2px dashed #ffcf5288;outline-offset:1px;border-radius:8px}
+.place.libre.vise{border-color:var(--gold);background:#ffcf5222;color:var(--cream)}
+#e-refuge.vise{background:#ffcf521f;box-shadow:inset 0 0 0 2px var(--gold);border-radius:8px}
+@media(min-width:901px) and (min-height:561px) and (max-height:799px){.forme .bete{--c:68px}.n1 .forme .bete{--c:74px}.forme em{font-size:12.5px}}
+@media(max-width:900px) and (min-height:561px){.forme .bete{--c:72px}}
+@media(orientation:landscape) and (max-height:560px){
+.pom{z-index:6;right:calc(var(--b)*-1)!important}.forme .bete,.n1 .forme .bete{--c:58px}.forme em{font-size:11.5px;padding:2px 1px 3px}.refuge small{font-size:11.5px;max-height:28px}.refuge button{min-height:26px;font-size:12.5px;padding:2px 8px}#e-objets{grid-template-columns:repeat(auto-fill,minmax(58px,1fr));padding:6px 5px}#e-objets small{font-size:10px}.plus{font-size:14px}.fleche{flex-basis:11px;width:11px}
+.fantome:has(.bete){width:72px;height:72px;left:-36px;top:-36px}.fantome .bete{--c:72px}}
+@media(orientation:landscape) and (max-height:560px) and (max-width:720px){[data-s=boutique] .pom{display:block!important}.refuge{margin:0 6px}.refuge small{display:none}.place{height:122px!important}.place .bete{--c:48px!important}.case[data-coup]{font-size:11px!important;line-height:1!important}}
+/* le grimoire (D51) : les douze sorts d'une bestiole, à prendre un par un */
+.cases.livre{grid-template-columns:repeat(6,1fr)!important;grid-auto-rows:calc(50% - 3px)!important}
+.card .case.sort{justify-content:center;padding:2px}.case.sort .coup{width:30px;height:30px;max-height:80%}
+.case.sort.pris{background:#1c5a3d;border-color:#7fd06a}.case.sort.verrou .coup{filter:grayscale(1) brightness(.5)}
+.case.sort small{position:absolute;left:0;right:0;bottom:2px;text-align:center;font:400 11px/1 Marais,monospace;letter-spacing:-.06em;white-space:nowrap;color:var(--cream);text-shadow:1px 1px #061520}
+#b-fiche>.dit:has(.longue){font-size:11.4px;line-height:1.17;letter-spacing:-.02em}
+.maux{position:absolute;z-index:3;left:3px;bottom:3px;display:grid;gap:2px;justify-items:start}.mal{padding:1px 5px 2px;border-radius:4px;background:#6b2b52;color:#ffd6ec;font:400 11.5px/1.1 Marais,monospace}
+@media(orientation:landscape) and (max-height:560px){.mal{font-size:9px;letter-spacing:-.06em;padding:1px 3px}#b-fiche>.dit:has(.longue){font-size:10.6px;line-height:1.08}}
+/* une attaque apprise, une évolution possible (D52) */
+.neuf{padding:1px 5px 2px;border-radius:4px;background:#d9412f;color:#fff;font:400 12px/1.1 Marais,monospace;box-shadow:0 0 0 1px #171324}.place .neuf{position:absolute;z-index:4;left:50%;translate:-50% 0;top:46px;white-space:nowrap}
+.volets button{position:relative}.volets .neuf{position:absolute;right:2px;top:-5px}.case.sort.frais{box-shadow:0 0 0 2px #ff8a6b}

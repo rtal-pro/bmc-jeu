@@ -119,7 +119,7 @@ async (page, site) => {
     const marshTabs = await walkTabs(orientation, "marsh");
     // Remparts : les pièces du lot 5 (D25), courtines, tours, porte et pont de pierre. Les quatre du lot 6 (D31) : les
     // façades, les sols et murs des intérieurs, les meubles des boutiques et ateliers, ceux des logis et des lieux publics.
-    if (marshTabs.join() !== "Terres,Herbes,Pavés,Eau,Plantes,Potagers,Pontons,Remparts,Bâtiments,Intérieurs,Boutiques,Logis,Constructions,Objets,Faune,Habitants,Marche") problems.push(`${orientation} : onglets du marais ${marshTabs}`);
+    if (marshTabs.join() !== "Terres,Herbes,Pavés,Eau,Plantes,Potagers,Pontons,Remparts,Bâtiments,Intérieurs,Boutiques,Logis,Constructions,Objets,Faune,Habitants,Sac,Lumières,Marche") problems.push(`${orientation} : onglets du marais ${marshTabs}`);
     await page.locator("#catalogueClose").click();
   }
   // scales : l'agrandissement de chaque planche à l'écran (1 = un point de pièce par point CSS).

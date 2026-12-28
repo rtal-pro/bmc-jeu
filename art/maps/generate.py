@@ -6,6 +6,7 @@ octet. Usage : python3 -I art/maps/generate.py"""
 import json
 import pathlib
 import sys
+import zipfile
 
 import numpy as np
 
@@ -22,6 +23,9 @@ import shores                                        # noqa: E402
 import soils as soil_rules                            # noqa: E402
 import terrain                                        # noqa: E402
 import town                                           # noqa: E402
+sys.path.insert(0, str(ROOT / "maquettes/zonage-marais"))
+import cachettes                                      # noqa: E402
+import habitats                                       # noqa: E402
 import marsh_interiors                                # noqa: E402
 import objects as object_rules                        # noqa: E402  (objects : la liste des objets de la carte)
 import landmarks                                      # noqa: E402  (les repères des habitants, lot 9, D35)
@@ -504,12 +508,18 @@ def build(plan):
         "behindBuildings": landmarks.behind_buildings(buildings, entries),   # cachées par une maison (lot 9, D35)
         "underTowers": [[int(x), int(y)] for y, x in zip(*np.nonzero(front.roofed & np.isin(zone, WALKABLE) & (decors == "")))],   # D36
     }
-    return {"zone": zone, "map": game_map, "start": start, "routes": routes, "towers": towers, "gates": gates,
-            "buildings": buildings, "constructions": constructions, "secret_islets": islets, "jetties": jetties,
-            "bridges": bridges, "boats": [boat for boat in boats if boat], "signs": signs, "blocked": blocked,
-            "route_cells": route_cells, "soils": soils, "letter_kinds": letter_kinds, "decors": decors,
-            "objects": laid, "empty_screens": empty_screens,
-            "decor_blocked": blocked | ~walk & np.isin(zone, WALKABLE)}
+    result = {"zone": zone, "map": game_map, "start": start, "routes": routes, "towers": towers, "gates": gates,
+              "buildings": buildings, "constructions": constructions, "secret_islets": islets, "jetties": jetties,
+              "bridges": bridges, "boats": [boat for boat in boats if boat], "signs": signs, "blocked": blocked,
+              "route_cells": route_cells, "soils": soils, "letter_kinds": letter_kinds, "decors": decors,
+              "objects": laid, "empty_screens": empty_screens,
+              "decor_blocked": blocked | ~walk & np.isin(zone, WALKABLE)}
+    result["map"]["stashes"] = cachettes.stashes(result, terrain)   # les objets cachés par Rodolphe (D41)
+    with zipfile.ZipFile(ROOT / "BMC_Objets_Carte_V01.zip") as archive:
+        things = json.loads(archive.read("BMC_Objets_Carte_V01/objets.json"))["objets"]
+    result["map"]["things"] = [{key: thing.get(key) for key in ("id", "nom", "categorie", "effet", "types")} for thing in things]
+    result["map"]["wild"] = habitats.wildlife(result, terrain)      # les bestioles dans leurs zones (D42)
+    return result
 
 
 def to_json(result):

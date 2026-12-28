@@ -109,6 +109,76 @@ button { font: inherit; color: inherit; cursor: pointer; }
 #minimap.cache { visibility: hidden; }
 #app.atelier-ouvert #minimap:not(.grand) { display: none; }
 @media (pointer: coarse) { #minimap { bottom: 154px; } }
+
+/* Le sac et le bouton rapide (D39), à gauche de la mini-carte ; sur écran tactile, à gauche des boutons d'action. */
+#quick { position: absolute; right: calc(var(--d) + 172px); bottom: 14px; display: flex; gap: 8px; }
+.rapide { position: relative; display: grid; place-items: center; width: 56px; height: 56px; padding: 0; background: var(--verre); border: 1px solid var(--filet); border-radius: 14px; color: var(--texte); }
+.rapide.sac img { width: 40px; height: 40px; image-rendering: pixelated; }
+#quick canvas, #satchel canvas, #quickChoices canvas, #lootFeed canvas { image-rendering: pixelated; }
+.auto { font: 700 13px/1 var(--titre); color: var(--sable); }
+.appat { position: absolute; right: 2px; bottom: 2px; }
+.nombre { position: absolute; right: 4px; bottom: 3px; font: 700 12px/1 var(--titre); color: #fff; text-shadow: 0 0 3px #000, 0 1px 2px #000; font-variant-numeric: tabular-nums; }
+#quickChoices { position: absolute; right: calc(var(--d) + 172px); bottom: 80px; max-width: min(320px, calc(100% - var(--g) - var(--d) - 24px)); padding: 10px; background: var(--verre); border: 1px solid var(--filet); border-radius: 14px; }
+#quickChoices p { margin: 10px 2px 6px; font: 700 12px/1.2 var(--titre); color: var(--sourdine); }
+.choix { display: flex; flex-wrap: wrap; gap: 6px; }
+.case { position: relative; display: grid; place-items: center; min-width: 0; padding: 4px; background: rgba(255, 255, 255, 0.05); border: 1px solid var(--filet); border-radius: 10px; color: var(--texte); }
+.choix .case { width: 68px; height: 70px; }
+.case small { font: 500 11px/1.1 var(--titre); color: var(--sourdine); }
+.choix .nombre { bottom: 20px; }
+.case[aria-pressed="true"] { border-color: var(--sable); background: rgba(240, 215, 155, 0.18); }
+.case.en-main { box-shadow: inset 0 0 0 1px var(--sable); }
+/* La rencontre (D42, D47) : l'habillage de son inventaire. Hauteurs fixes : rien ne bouge d'un choix à l'autre. */
+.rencontre { position: absolute; z-index: 7; left: 50%; transform: translateX(-50%); bottom: 14px; width: min(660px, calc(100% - var(--g) - var(--d) - 12px)); box-sizing: border-box; padding: 12px 14px; background: linear-gradient(#0d4452, #042431); border: 4px solid #c0622d; border-radius: 10px; box-shadow: 0 0 0 2px #071820, 0 0 0 4px #ffcf52, 0 0 0 6px #071820, inset 0 0 0 2px #071820; color: #fff8e0; font: 600 16px/1.35 system-ui; user-select: none; -webkit-user-select: none; }
+.rencontre[hidden] { display: none; }
+.rencontre .carte { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 4px 14px; align-content: start; }
+.rencontre canvas { grid-row: 1 / 4; width: 104px; height: 104px; image-rendering: pixelated; border-radius: 8px; background: linear-gradient(#1f6f80, #3f97a0 66%, #5c9c50 66%, #3c7a3c); box-shadow: 0 0 0 2px #ffcf52, 0 0 0 4px #071820; }
+.rencontre[data-rang="1"] canvas { box-shadow: 0 0 0 2px #7fd06a, 0 0 0 4px #071820; } .rencontre[data-rang="2"] canvas { box-shadow: 0 0 0 2px #72e8ff, 0 0 0 4px #071820; }
+.rencontre .tete { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 12px; min-height: 28px; }
+.rencontre .qui { margin: 0; color: #ffcf52; font: 400 22px/1.1 Marais, monospace; text-shadow: 2px 2px #061520; }
+.plaques { display: flex; gap: 7px; }
+.plaque { display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px; border-radius: 5px; background: #041f2d; box-shadow: 0 0 0 1.5px #ffcf52, 0 0 0 3px #071820; font: 400 14px/1.45 Marais, monospace; white-space: nowrap; }
+.plaque img { width: 20px; height: 20px; image-rendering: pixelated; }
+.type-flotte { background: linear-gradient(#2384d6, #0f4683); } .type-verdure { background: linear-gradient(#4a9c38, #205a21); } .type-gadoue { background: linear-gradient(#a0683a, #5c3519); } .type-air { background: linear-gradient(#4fa9c4, #235f78); }
+.plaque.rare-1 { color: #b6f58c; box-shadow: 0 0 0 1.5px #7fd06a, 0 0 0 3px #071820; } .plaque.rare-2 { color: #8ff0ff; box-shadow: 0 0 0 1.5px #72e8ff, 0 0 0 3px #071820; }
+.plaque.or { background: linear-gradient(#ffec82, #ffca39); color: #151523; } .plaque.xp { background: linear-gradient(#2fa3cc, #17607c); }
+.rencontre .forme { display: flex; align-items: center; gap: 8px; font-size: 13px; line-height: 1; }
+.rencontre .forme i { flex: 1; height: 12px; border-radius: 3px; overflow: hidden; background: #162631; box-shadow: 0 0 0 1.5px #041316; }
+.rencontre .forme u { display: block; height: 100%; background: linear-gradient(#a7f26a 40%, #57b93c 40%); } .rencontre .moyen u { background: linear-gradient(#ffe07a 40%, #e8a21e 40%); } .rencontre .bas u { background: linear-gradient(#ff8a78 40%, #d32f2f 40%); }
+.rencontre .forme b { min-width: 44px; text-align: right; }
+.rencontre .texte { margin: 0; min-height: 2.7em; }
+.choix-rencontre { display: grid; grid-template-columns: repeat(3, 1fr); grid-auto-rows: 50px; gap: 6px; min-height: 106px; align-content: start; margin-top: 10px; }
+.choix-rencontre button { min-height: 46px; padding: 0 2px 3px; line-height: 1.1; background: none; border: 10px solid transparent; border-image: var(--sombre) 30 fill / 10px / 0 stretch; color: #fff8e0; font: 400 16px/1.1 Marais, monospace; }
+.choix-rencontre button[data-id="fight"], .choix-rencontre button:active { border-image-source: var(--dore); color: #151523; }
+.choix-rencontre button:disabled, .choix-rencontre .ferme { opacity: 0.5; }
+@media (max-height: 560px) { .rencontre { padding: 7px 10px; bottom: 8px; } .rencontre .carte { grid-template-columns: 78px minmax(0, 1fr); gap: 2px 12px; } .rencontre canvas { width: 78px; height: 78px; } .rencontre .texte { font-size: 14px; } .choix-rencontre { grid-auto-rows: 42px; min-height: 88px; gap: 4px; margin-top: 6px; } .choix-rencontre button { min-height: 40px; font-size: 14px; } }
+@media (max-width: 560px) { .plaque { font-size: 12px; padding: 2px 6px; } }
+/* L'encart d'action (D47, src/app/action_sign.js) : le bouton de son inventaire. */
+#sign { position: absolute; left: 0; top: 0; z-index: 4; pointer-events: none; }
+#sign[hidden] { display: none; }
+#sign { --image: var(--dore); display: flex; align-items: center; gap: 8px; min-height: 46px; box-sizing: border-box; padding: 0 4px 4px; margin: 0; border: 10px solid transparent; border-image: var(--image) 30 fill / 10px / 0 stretch; color: #151523; white-space: nowrap; transform: translate(-50%, calc(-100% - 10px)); animation: sign-in 0.22s ease-out, sign-bob 1.3s 0.22s ease-in-out infinite alternate; filter: drop-shadow(0 4px 0 #0005); }
+#sign.dessous { transform: translate(-50%, 10px); }
+#sign.ferme { --image: var(--sombre); color: #fff8e0; }
+#sign::after { content: ""; position: absolute; left: 50%; bottom: -19px; margin-left: -9px; border: 9px solid transparent; border-top-color: #ffca39; border-bottom-width: 0; }
+#sign.dessous::after { bottom: auto; top: -19px; border: 9px solid transparent; border-bottom-color: #ffe25a; border-top-width: 0; }
+#sign.ferme::after { border-top-color: #0b3a47; } #sign.dessous.ferme::after { border-bottom-color: #0b3a47; border-top-color: transparent; }
+#sign b { font: 400 20px/1 Marais, monospace; }
+#sign span { padding: 4px; border-radius: 6px; background: #0b3a47; box-shadow: 0 0 0 1.5px #071820; }
+#sign svg { display: block; width: 26px; height: 26px; overflow: visible; }
+#sign kbd { font: 700 12px/1 system-ui; padding: 4px 7px; border-radius: 5px; background: #151523; color: #ffe25a; }
+@keyframes sign-in { from { scale: 0.6; opacity: 0; } }
+@keyframes sign-bob { to { margin-top: -5px; } }
+@media (prefers-reduced-motion: reduce) { #sign { animation: none; } }
+#quick.efface { opacity: 0; pointer-events: none; }
+#quick .appat-pose.actif { background: #ffcc60; }
+#quick .appat-pose { touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+#satchel, #fight { position: absolute; inset: 0; z-index: 8; background: #02131c; }
+#satchel[hidden], #fight[hidden], #quickChoices[hidden] { display: none; }
+#satchel iframe, #fight iframe { display: block; width: 100%; height: 100%; border: 0; }
+#lootFeed { position: absolute; left: var(--g); bottom: 64px; display: flex; flex-direction: column; gap: 4px; pointer-events: none; }
+#lootFeed div { display: flex; align-items: center; gap: 6px; padding: 2px 12px 2px 6px; background: var(--verre); border-radius: 999px; font: 700 13px/1.2 var(--titre); }
+#app.atelier-ouvert #quick, #app.atelier-ouvert #quickChoices { display: none; }
+@media (pointer: coarse) { #quick, #quickChoices { right: calc(var(--d) + 148px); } #quick { bottom: 30px; } #quickChoices { bottom: 96px; } #lootFeed { bottom: 176px; } }
+@media (pointer: coarse) and (max-width: 560px) { #quick { right: calc(var(--d) + 4px); bottom: 326px; flex-direction: column; } #quickChoices { right: calc(var(--d) + 70px); bottom: 326px; } }
 #panne { position: absolute; inset: 0; display: grid; place-items: center; padding: 24px var(--d) 24px var(--g); text-align: center; background: var(--abysse); }
 #panne p { max-width: 46ch; margin: 0; font-size: 15px; }
 
@@ -192,9 +262,14 @@ button { font: inherit; color: inherit; cursor: pointer; }
     <footer id="catalogueFooter"><p id="catalogueCaption"></p></footer>
   </section>
 
+  <div id="lootFeed" aria-live="polite"></div>
+  <div id="quickChoices" hidden></div>
+  <div id="quick"></div>
+
+  <div id="meeting" class="rencontre" hidden><div class="carte"><canvas aria-hidden="true"></canvas><div class="tete"><p class="qui"></p><div class="plaques"></div></div><div class="forme"><span>Forme</span><i><u></u></i><b></b></div><p class="texte"></p></div><div class="choix-rencontre"></div></div>
   <div id="annonce" hidden></div>
   <div id="dialogue" hidden><p class="qui"></p><p class="texte"></p><span class="suite" aria-hidden="true">▼</span></div>
-  <div id="aide"><kbd>←↑↓→</kbd> ou <kbd>ZQSD</kbd> marcher · <kbd>Espace</kbd> agir, pêcher face à l'eau · <kbd>Maj</kbd> courir · clic : y aller</div>
+  <div id="aide"><kbd>←↑↓→</kbd> ou <kbd>ZQSD</kbd> marcher · <kbd>Espace</kbd> agir, tenir pour un geste fort · <kbd>Maj</kbd> courir · <kbd>R</kbd> outil · <kbd>F</kbd> appât · <kbd>I</kbd> sac · clic : y aller</div>
 
   <div id="manette">
     <div class="croix">
@@ -208,6 +283,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
       <button type="button" id="btnB" aria-label="Courir">B</button>
     </div>
   </div>
+
+  <section id="fight" hidden aria-label="Le combat"></section>
+  <section id="satchel" hidden aria-label="Le sac de Quinquin"></section>
 
   <div id="panne" hidden><p>Ce jeu a besoin de WebGL2, que ce navigateur ne fournit pas. Il fonctionne dans les versions récentes de Chrome, Firefox, Edge et Safari.</p></div>
 </div>

@@ -5,3 +5,7 @@ __pycache__/
 node_modules/
 .superpowers/
 .serena/
+# Un lien vers les paquets du dossier principal, dans les copies de travail.
+/node_modules
+# Les sources du labo V18 (60 Mo) : le jeu ne lit que son index.html, qui contient déjà tout. Restent sur le PC (add-usb/).
+maquettes/labo-combat-v18/sources/

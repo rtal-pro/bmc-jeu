@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Le marais de Quinquin</title>
+<style>
+:root{--fond:#12231f;--eau:#1b332d;--trait:#31534a;--encre:#f1efdc;--doux:#a9c0b2;--chant:#ffd166;--contre:#7bd8c0;--basse:#e98a6c;--harpe:#5f8f80}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden}
+body{background:var(--fond);color:var(--encre);font:17px/1.4 system-ui,sans-serif;display:flex;flex-direction:column;gap:14px;
+  padding:max(18px,env(safe-area-inset-top)) 22px max(18px,env(safe-area-inset-bottom));-webkit-user-select:none;user-select:none}
+header{display:flex;align-items:baseline;justify-content:space-between;gap:16px}
+h1{font-size:28px;letter-spacing:-.01em}
+button{font:inherit;color:inherit;background:var(--eau);border:1px solid var(--trait);border-radius:10px;min-height:48px;padding:8px 16px;touch-action:manipulation;cursor:pointer}
+button:focus-visible{outline:3px solid var(--chant);outline-offset:2px}
+.rang{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.rang button[aria-pressed=true]{background:var(--encre);color:var(--fond);border-color:var(--encre);font-weight:650}
+#vue{flex:1;min-height:0;position:relative;background:var(--eau);border-radius:12px;overflow:hidden}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+#parties{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+#parties button{text-align:left;line-height:1.25;height:66px;padding:8px 14px}
+#parties b{display:block;font-size:19px}#parties span{font-size:16px;color:var(--doux);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#parties button.ici{border-color:var(--chant);box-shadow:inset 0 0 0 1px var(--chant)}
+#dire{height:74px;color:var(--encre);max-width:75ch}
+#voix{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+#voix button{padding:6px 4px;font-size:16px}
+#voix button[aria-pressed=false]{opacity:.45;text-decoration:line-through}
+#voix button:disabled{opacity:.25;text-decoration:none}
+#jouer{background:var(--chant);border-color:var(--chant);color:#2a2005;font-weight:700;font-size:20px;min-height:60px}
+@media(orientation:portrait){#voix{grid-template-columns:repeat(3,1fr)}#dire{height:98px}#parties span{white-space:normal;overflow:visible}#parties button{height:88px}}
+</style></head><body>
+<header><h1>Le marais de Quinquin</h1></header>
+<div class="rang" id="habits"></div>
+<div id="vue"><canvas id="toile" aria-label="Les notes qui défilent ; toucher pour se déplacer"></canvas></div>
+<div id="parties"></div>
+<p id="dire"></p>
+<div id="voix"></div>
+<button id="jouer">Écouter</button>
+<script>
+/*MUSIQUE*/
+const $ = id => document.getElementById(id), T = THEME_MARAIS, NOTES = Partition.enNotes(T);
+const DIRE = [
+  "Fa et si bémol se balancent au-dessus d'une basse qui reste ancrée sur fa : c'est la couleur plagale, le calme des villes. La basse compte 3 + 3 + 2.",
+  "La même mélodie, mais la fin se pose par si bémol puis fa : la vraie cadence plagale, celle du « amen » des églises.",
+  "On part de l'accord de si bémol, sans rester longtemps chez soi. La deuxième voix passe en arpèges : l'accord joué note après note.",
+  "L'accord de mi bémol est hors de la gamme : c'est la touche fière de l'écran-titre et des arènes. Puis do ramène au début.",
+];
+const NOMS = { chant: "Mélodie", contre: "2e voix", basse: "Basse", harpe: "Harpe", nappe: "Cordes", batterie: "Percussions" };
+const COULEURS = { harpe: "--harpe", basse: "--basse", contre: "--contre", chant: "--chant" };
+let orchestre = null, habit = "jour", depart = 0;
+const muettes = new Set(), joue = () => !!orchestre && orchestre.minuterie !== null, ici = () => orchestre ? orchestre.ici() : depart;
+const bouton = (parent, html, action) => { const b = document.createElement("button"); b.innerHTML = html; b.onclick = action; parent.append(b); return b; };
+const habits = Object.entries(HABILLAGES).map(([cle, h]) => [cle, bouton($("habits"), h.nom, () => { habit = cle; orchestre && orchestre.choisir(cle); etat(); })]);
+const parties = T.parties.map(p => bouton($("parties"), `<b>${p.nom}</b><span>${p.titre}</span>`, () => aller(16 * p.debut)));
+const voix = Object.entries(NOMS).map(([cle, nom]) => [cle, bouton($("voix"), nom, () => {
+  muettes.has(cle) ? muettes.delete(cle) : muettes.add(cle); orchestre && orchestre.couper(cle, muettes.has(cle)); etat(); })]);
+function aller(t) { orchestre ? orchestre.aller(t) : depart = t; }
+function etat() {
+  habits.forEach(([cle, b]) => b.setAttribute("aria-pressed", cle === habit));
+  voix.forEach(([cle, b]) => { b.setAttribute("aria-pressed", !muettes.has(cle)); b.disabled = !HABILLAGES[habit].voix[cle]; });
+  $("jouer").textContent = joue() ? "Pause" : "Écouter";
+}
+$("jouer").onclick = async () => {
+  if (!orchestre) {
+    if (navigator.audioSession) navigator.audioSession.type = "playback";    // iPad : joue même en mode silencieux
+    orchestre = new Orchestre(new (window.AudioContext || webkitAudioContext)(), T, habit);
+    muettes.forEach(v => orchestre.couper(v, true)); orchestre.position = depart;
+  }
+  if (joue()) orchestre.arreter(); else { await orchestre.ctx.resume(); orchestre.jouer(); }
+  etat();
+};
+const toile = $("toile"), c = toile.getContext("2d"), style = getComputedStyle(document.documentElement);
+const BAS = 34, HAUT = 90, FENETRE = 128;                                    // 8 mesures à l'écran : une partie
+let page = -1;
+function dessiner() {
+  const w = toile.clientWidth, h = toile.clientHeight, r = devicePixelRatio || 1;
+  if (toile.width !== Math.round(w * r)) toile.width = Math.round(w * r);
+  if (toile.height !== Math.round(h * r)) toile.height = Math.round(h * r);
+  c.setTransform(r, 0, 0, r, 0, 0); c.clearRect(0, 0, w, h);
+  const t = ici(), debut = Math.floor(t / FENETRE) * FENETRE, x = u => (u - debut) / FENETRE * w, bande = 34, pas = (h - bande) / (HAUT - BAS);
+  c.font = "16px system-ui,sans-serif"; c.textBaseline = "middle";
+  for (const a of NOTES.accords) if (a.t >= debut && a.t < debut + FENETRE) {
+    const actif = t >= a.t && t < a.t + a.d;
+    c.fillStyle = style.getPropertyValue("--trait"); if (a.t % 16 === 0) c.fillRect(x(a.t), 0, 1, h);
+    if (actif) { c.globalAlpha = .5; c.fillRect(x(a.t), 0, x(a.t + a.d) - x(a.t), h); c.globalAlpha = 1; }
+    c.fillStyle = style.getPropertyValue(actif ? "--encre" : "--doux"); c.fillText(a.texte.replaceAll("b", "♭"), x(a.t) + 6, bande / 2, x(a.t + a.d) - x(a.t) - 8);
+  }
+  for (const [v, couleur] of Object.entries(COULEURS)) if (HABILLAGES[habit].voix[v]) {
+    c.fillStyle = style.getPropertyValue(couleur);
+    for (const n of NOTES.voix[v]) if (n.t >= debut && n.t < debut + FENETRE) {
+      c.globalAlpha = muettes.has(v) ? .12 : t >= n.t && t < n.t + n.d ? 1 : .62;
+      const e = Math.max(5, pas * 1.1); c.beginPath(); c.roundRect(x(n.t) + 1, h - (n.m - BAS) * pas - e, x(n.t + n.d) - x(n.t) - 2, e, 3); c.fill();
+    }
+  }
+  c.globalAlpha = 1; c.fillStyle = style.getPropertyValue("--encre"); c.fillRect(x(t), 0, 2, h);
+  const p = Math.floor(debut / FENETRE);
+  if (p !== page) { page = p; $("dire").textContent = DIRE[p]; parties.forEach((b, i) => b.classList.toggle("ici", i === p)); }
+  requestAnimationFrame(dessiner);
+}
+toile.onpointerdown = e => aller(Math.min(511, Math.floor(ici() / FENETRE) * FENETRE + Math.floor(e.offsetX / toile.clientWidth * FENETRE / 4) * 4));
+etat(); dessiner();
+</script></body></html>

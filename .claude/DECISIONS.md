@@ -1211,3 +1211,228 @@ captures à la fin, sans test neuf ni suite (mémoire « valider par captures »
 
 Ne vaut plus si : la fluidité de l'iPad tombe sous 55 images par seconde à cause de ces effets (alors les plafonner) ;
 Rodolphe veut monter dans une barque (elle devient une règle de la partie, et sort du décor).
+
+**D38 — Chiconou suit Quinquin, hors des règles. (26/12/2026, demande de Rodolphe, mes choix)**
+
+- **Il refait les pas du héros avec un pas de retard** (src/app/companion.js) : il passe toujours où le héros est passé,
+  escaliers, ponts et sauts compris, sans recherche de chemin.
+- **Il ne bloque personne** : il n'est pas dans `p.pnjs`, le héros le traverse (Chiconou s'écarte en le croisant), et
+  le rejeu des règles ne le connaît pas. Il suit sur toutes les cartes, maisons comprises.
+- **Il salue** au début de la partie, quand on le touche, ou à Espace face à lui.
+- **Ses images et ses durées restent dans l'archive de son dessinateur** (Starter/BMC_Chiconou_V01.zip), lue par
+  art/pieces/marsh_companion.py, qui les réduit de 64 à 46 points : à sa taille d'origine il était aussi grand que
+  Quinquin (« trop grand », Rodolphe) ; il fait maintenant 71 % de sa hauteur, comme dans la page d'essai du dessinateur.
+
+Ne vaut plus si : Chiconou doit combattre, pêcher ou bloquer un passage (il entre alors dans les règles) ; plusieurs
+créatures suivent à la fois ; le joueur choisit son compagnon.
+
+## D39 — Les actions de Quinquin : outils, butin, sac (26/12/2026)
+Rodolphe a tranché : un objet cassé revient après un temps de jeu ; l'outil est choisi selon la cible mais aussi à la main
+(bouton rapide, sac) ; canne au départ, épuisette donnée par le père, serpe donnée par Solange contre une cueillette.
+- Un dessin de décor a une seule règle (`src/core/harvest.js`) : absent de la table, il ne se casse pas. La carte n'est
+  pas touchée : le décor cassé est un état de la partie, gardé dans le navigateur. Ceci précise D33 (« un objet qui
+  s'ouvre n'est plus un décor ») : il reste un décor, le jeu retient seulement ce qu'il est devenu.
+- Les gestes sont hors de `src/core/regles.js` : le rejeu garde son empreinte. `peutPecher` reste la seule règle qui dit
+  où l'on pêche ; la pêche de `regles.js` ne sert plus qu'au rejeu.
+- Les images des gestes sont un second personnage peint, `heros_act`, de 3 × 3 cases : un outil dépasse des 2 × 2 cases
+  du héros.
+- La DA des objets et des effets est celle du labo de combat (`BMC_Labo_Combat_Zone01_V03.zip`) : couleurs franches,
+  cerne presque noir, reflet blanc, éclats en étoile. Entre deux poses clés, les images sont calculées
+  (`fluid`, art/kit/action_poses.py).
+- Petite bête ou bestiole : le même geste. La proie dit elle-même ce qui suit (`caught`, `preySources` dans
+  src/app/main.js) : une petite bête va au sac, une bestiole ouvrira sa rencontre. Aucune bestiole n'est encore branchée.
+- La faune juge l'allure du héros (src/app/faune.js) : elle fuit s'il court ou marche, se calme s'il s'arrête, se laisse
+  approcher à pas de loup. Mesuré par outils/check_catching.js.
+- Les images de `heros_act` ne sont pas dans la planche mais passent une à une par un seul emplacement : la planche doit
+  rester sous 16 777 216 points, au-delà un iPad d'avant iOS 18 la rend vide. Elle en fait 16,3 millions : le prochain lot
+  d'images devra sortir d'autres personnages de la planche.
+- Cahier : docs/conception/2026-12-26-actions-quinquin.md.
+
+## D40 — Quinquin est celui de l'Histoire V05 ; l'épuisette ouvre un duel (27/12/2026)
+Rodolphe a tranché : « mets Quinquin en sweat rouge, il doit être identique à la bible », et « ok pour le duel ».
+- La référence est l'image de l'Histoire V05 (`BMC_Histoire_01_V05.docx`, les quatre premières images) : bob rouge à liseré
+  blanc, sweat à capuche rouge (chevron, deux bandes par manche, cordons), avant-bras nus, jean à revers clair, bottines
+  marron à semelle crème, cheveux châtains en mèches, yeux bleus, pansement sur la joue droite, sac de cuir et natte
+  roulée. La Bible illustrée ne montre pas Quinquin. Les images Godot (béret blanc, foulard) et le GIF du réveil, d'une
+  autre tenue, ne comptent plus. Le ciré jaune (D16) disparaît du héros.
+- Son corps, ses poses et sa taille ne changent pas : seule la tenue est neuve (`art/kit/figure_hoodie.py`).
+- Prendre une bestiole au filet ouvre un duel, elle n'est pas capturée d'un coup. Approchée à pas de loup, elle est
+  surprise : `caught({ surprised })` (src/app/actions.js) le dit au duel, qui donnera l'avantage. Le duel lui-même arrive
+  avec le combat, qui n'est pas encore dans cette branche.
+
+## D41 — Quinquin est celui du pack de pêche ; les objets se cachent dans ce qui se casse (28/12/2026)
+Rodolphe a tranché : chapeau de paille, « absolument identique » à ses fichiers. Remplace la tenue de D40 ; le duel de D40 demeure.
+- Marche, course et gestes sont ses images, point pour point (`art/pieces/hero_pack.py`, lues dans `zone 1/BMC_Quinquin_Peche_V03.zip`).
+  Rien n'est repeint. Il n'a pas dessiné de serpe : couper se fait à la main.
+- Aucun objet n'est à nu sur la carte. Il est caché à la case où Rodolphe l'a posé (`maquettes/zonage-marais/objets-places.json`,
+  seule source) : dans le décor déjà là, dans un arbre que l'on secoue, sinon dans son tonneau (`cachettes.json`, `cachettes.py`).
+  Posé où rien ne se casse (un rempart), il va dans la cachette libre la plus proche ; son fichier ne change pas.
+- Un coup suffit : au pied, à la canne ou à l'épuisette, selon l'outil en main. Les durées et les éclats sont ceux de son pack
+  (`src/app/stash.js`). L'objet attend qu'on le ramasse ; il n'est donné qu'une fois, et la partie s'en souvient.
+
+## D42 — Les bestioles sauvages vivent sur la carte ; seul le joueur engage (28/12/2026)
+Demande de Rodolphe, conception `docs/conception/2026-12-28-bestioles-sauvages.md`. Marcher ne déclenche jamais rien.
+- Leurs places sont tirées dans les zones de Rodolphe (`maquettes/zonage-marais/zonage.json`, seule source) par `habitats.py`, à la
+  fabrication de la carte. Tous les nombres (présence, durées, distances) sont dans `src/wild/settings.js`, provisoires.
+- Leurs images sont celles du labo (`art/sources/marsh_wild.png`, 64 points), réduites à 50 % : un peu plus petites que Chiconou (71 %), choix de Rodolphe. Elles restent hors planche : huit
+  emplacements, remplis à la demande (`showStrip`), donc huit bestioles au plus à l'écran.
+- Une cachée sort à son horloge, pas au passage du joueur. Dans l'eau, on ne voit qu'une ombre : elle attend la pêche.
+- L'appât (`src/wild/bait.js`) est permanent. Vient une bestiole dont la zone couvre l'endroit et dont le type l'aime.
+- Adopter suit les règles de la V18 ; un rôle inconnu a une agressivité moyenne (48). Épuisette et Combattre sont verrouillés.
+- La sauvegarde du sac garde aussi les adoptées, le respect et les places vides (`profile.wild`).
+
+## D43 — La pêche est celle de la V03 ; l'épuisette suit la V18 (28/12/2026)
+Rodolphe : « continue avec la pêche et l'épuisette », puis « go autonomie ». Remplace la pêche de D39 (tenir, relâcher, ramener).
+- Règles, tirages, durées, gestes, jauge et mots viennent de `zone 1/BMC_Quinquin_Peche_V03.zip` (`src/core/fishing.js`,
+  `src/app/angling.js`). Sans appât, un objet (10 % de trésors) ; avec la Bouillette, une bestiole.
+- Ce qui mord dépend de l'endroit : les bestioles pêchables dont la zone couvre le bouchon (`zonage.json`). Une ombre à 4 cases au plus
+  vient au bouchon, et c'est elle qui mord. Hors zone, la Bouillette ne prend rien et le jeu le dit.
+- L'épuisette (V18) : à 50 % de Forme ou moins ; l'essayer ferme l'adoption ; un raté ajoute 20 d'agressivité.
+- Provisoire, choisi sans Rodolphe (`src/wild/settings.js`) : une prise de la ligne arrive à 50 % de Forme ; les chances par rareté
+  (70, 55, 40, 25 %) ; 30 % de fuite après un raté ; la surprise, à pas de loup, retire 15 d'agressivité.
+- Restent dans son labo : la « Première pêche » volée par la marmotte (elle attend la mission 1) et la variante de couleur (0,5 %).
+- Face à l'eau, l'outil « Auto » pêche. Les vers et sauterelles ne servent plus d'appât.
+
+## D44 — Le sac est l'écran de Rodolphe, tel quel (28/12/2026)
+Rodolphe : « continue avec le sac […] les mêmes styles […] c'est super important ». Remplace le sac de D39.
+- Sa page, son style, ses scripts et ses images sont lus dans `zone 1/BMC, les écrans du jeu (2).zip` à l'assemblage
+  (`outils/bag_screen.py`) et affichés dans un cadre à part. Rien n'est recopié ni redessiné ; les retouches sont la liste `PATCHES`.
+- L'état de son écran est branché sur la partie (`src/app/bag_screen.js`) : objets, briques, ligne de pêche, villes, quêtes.
+- Ses règles : 99 au plus de chaque objet, un seul des appâts, outils de capture et bricoles.
+- Choisi sans Rodolphe : ce qui n'est pas dans ses 42 objets (planches, clous, poissons de D39) devient des briques, au tiers du prix ;
+  les plantes de Solange vont dans la poche Quête ; les petites bêtes prises au filet repartent ; l'équipe est Chiconou seul ; le menu
+  du haut (Bestiaire, Épicerie) est remplacé par « Fermer le sac ».
+
+## D45 — Le combat est le labo V18 de Rodolphe, tel quel (28/12/2026)
+Rodolphe a choisi la V18 et rebranché sa clé. Elle est copiée dans `maquettes/labo-combat-v18/`. Remplace la V03 comme référence.
+- Sa page, son moteur, ses animations, ses images et sa musique sont lus dans son `index.html` à l'assemblage (`outils/fight_screen.py`)
+  et affichés dans un cadre à part. Rien n'est recopié ni redessiné ; les retouches sont la liste `PATCHES`. Seules les bestioles du
+  marais et dix décors sauvages sont embarqués (17 Mo sur 40).
+- « Combattre » ouvre l'écran (`src/app/fight_screen.js`). La Forme, l'humeur et l'adoption fermée passent de la rencontre au combat,
+  et reviennent si l'on quitte. Aliments et outils de capture sont ceux du sac.
+- Ses règles : la bestiole est au niveau de celle de Quinquin ; Forme pleine à chaque combat ; une équipe de cinq, Chiconou compris (D46), les
+  suivantes au refuge. Dès la première recrue, son écran de préparation permet de choisir qui se bat et ouvre le Refuge.
+- Choisi sans Rodolphe : Chiconou commence au niveau 5 (celui de son sac) ; une bestiole battue revient après une demi-journée ; perdre
+  ne coûte rien ; une prise de la ligne se bat sur le ponton ; en ville, au village et au bois, le décor suit le sol.
+
+## D46 — Le bestiaire et l'épicerie sont ceux de Rodolphe, tels quels (28/12/2026)
+Rodolphe : « branche le bestiaire et l'épicerie ». Même page, même zip et même cadre que le sac (D44) ; retouches dans `PATCHES`.
+- Le bestiaire s'ouvre par le menu du sac. Capturées : Chiconou et les recrues ; aperçues : celles que l'on a vues à l'écran, hors de
+  l'eau (`profile.wild.seen`). « Mettre en équipe » vaut pour le combat. Seules les images du marais sont embarquées.
+- L'épicerie ne s'ouvre que chez Ginette, quand elle a fini de parler (`src/core/errands.js`). Prix et articles sont les siens.
+- Choisi sans Rodolphe : l'équipe compte cinq bestioles, Chiconou compris et toujours présent ; le combat garde donc quatre recrues
+  au lieu de cinq ; la Forme montrée partout est celle du combat ; Fricadou reste dessiné au comptoir de l'écran.
+
+## D47 — Retours d'essai du 28 décembre : tailles fixes, équipe, santé, pêche à la jauge, serpe, encarts
+
+Demandé par Rodolphe après avoir joué. Remplace la pêche de D43 (menu, choix de l'appât) et la « pleine Forme hors du combat » de D46.
+
+- **Écrans** : la source devient `zone 1/BMC, les écrans du jeu (1).zip` (commit 6c5010c), avec le numéro de chaque starter au milieu du cadre.
+  Nos ajouts vivent à part (`src/page/bag_fit.css`, `bag_fit.js`, `bag_team.js`). Le cadre remplit la fenêtre et garde sa taille ;
+  rien ne défile, une liste trop longue se feuillette. Le sac dit le moment de la journée ; la nuit est celle des bestioles (`WILD.dusk`, `WILD.dawn`).
+- **Bestiaire** : la fiche montre niveau, Forme, XP, stats expliquées, attaques, famille, calculées par son moteur de combat (`Duel`), jamais recopiées.
+  Onglet Équipe : cinq places et le refuge. Celle de tête ouvre le combat (`wild.lead`).
+- **Santé** : une bestiole garde ses coups après le combat (`healthOf`, `setHealth`, `src/core/satchel.js`). Elle se repose en une demi-journée du jeu ;
+  K.-O., elle ne se bat plus avant d'avoir retrouvé un quart de sa Forme. Les aliments du sac la soignent, selon ses règles.
+- **Icônes d'attaque** : remplacées par celles de Rodolphe (D49).
+- **Eau** : une bestiole n'y est qu'une tache anonyme, grosse selon sa taille et sa rareté.
+- **Pêche** : Espace tenu règle la distance, les flèches le côté ; on lâche, ça mord, on mouline sans casser le fil, puis on arrête le curseur dans le vert
+  (largeur et flottement selon la rareté). Le jeu ne dit jamais si l'eau est habitée. Un appât posé dans l'eau attire jusqu'à trois taches.
+  La sauce samouraï et le jeton se posent au sol, jamais sur la ligne (règle de son écran).
+- **Récolte** : nids, nasses, cagettes, brouettes… se cassent ; la serpe coupe tous les végétaux debout, pas les arbres. Les roseaux coupés laissent passer, même sur l'eau.
+- **Encart d'action** (`src/app/action_sign.js`) et **rencontre** (`src/wild/meeting_card.js`) : boutons, police et cadres de son inventaire.
+
+## D48 — L'équipe se range en glissant, les bestioles évoluent (28/12/2026)
+
+Demandé par Rodolphe après essai : glisser-déposer pour l'ordre de l'équipe, une fiche Famille plus belle et où l'on évolue vraiment.
+
+- **Ordre** : `wild.order` (`teamOf`, `src/core/satchel.js`) remplace `wild.lead`, relu des anciennes parties. Le geste est celui de son sac (`glisser.js`).
+  Lâcher sur une place range l'équipe ; depuis le refuge, équipe pleine, la bestiole prend la place visée. Le starter ne va pas au refuge.
+- **Évolution** : `evolve` (`src/core/satchel.js`), depuis la fiche du bestiaire (`src/page/bag_team.js`). Règles et mots du labo V18 (LISEZ-MOI,
+  « Évolutions dans l'équipe ») : dans l'équipe, manuelle, confirmée, définitive, sans seuil de niveau ; niveau, XP, confiance, coups et place gardés ;
+  refusée si la forme est déjà possédée. Le labo ne l'ouvre qu'à quatre bestioles hors du marais ; choisi sans Rodolphe : ouverte à toutes
+  celles du marais qui ont une suite dans son registre, Chiconou compris (`companion.code`, `starterOf`).
+- **Images** : les 22 formes évoluées sont embarquées, combat et bestiaire (+8,6 Mo). Sur la carte, Chicosta et Chicogne suivent Quinquin avec les
+  images du bestiaire (`showPicture`, `COMPANION_SLOT`) ; elles n'ont pas de cycle de marche dessiné : elles trottinent.
+- **Starters sur le bord du sac** : sur téléphone tourné, la piste s'arrêtait avant les boutons ; elle fait maintenant toute la largeur, devant eux.
+
+## D49 — On change d'équipe au refuge, et les trésors font grandir les stats (28/12/2026)
+
+Demandé par Rodolphe : l'équipe ne se change qu'au refuge ; depuis l'encart Équipe, des objets augmentent Forme, Couenne, Pif, Jus, Frite ou Patate.
+
+- **Refuge** : les échanges ne s'ouvrent que dans la maison de Solange (`atRefuge`, espaces `refuge-…`). Ailleurs, on voit le refuge et on ne
+  change que l'ordre. L'écran de préparation du combat n'ouvre plus le refuge du labo. Une capture rejoint toujours l'équipe s'il y a une place.
+- **Objets** : `src/core/training.json` est la seule source (objet, stat, gain, maximum). Choisi sans Rodolphe : les six trésors, qui ne servaient
+  qu'à être revendus, donnent chacun une stat ; Étoile de mer Forme +3, Fossile Patate +1, Coquille Couenne +1, Clochette Frite +1, Ambre Pif +1,
+  Pièce d'or Jus +1 ; cinq de chaque au plus par bestiole. Ils se revendent toujours.
+- **Gardé** : `plus` dans la fiche de la bestiole (et du starter), en points ; ajouté par `grow` (`src/core/satchel.js`) au combat comme au bestiaire,
+  jamais écrit dans les stats du registre. Il reste après l'évolution.
+- **Icônes d'attaque** : celles de Rodolphe (`zone 1/BMC_Icones_V01.zip`, table `lab`), lues par `outils/fight_screen.py`.
+  `src/da/action_icons.json` ne garde que nos dessins pour les gestes et trois stats.
+
+## D50 — Une bestiole livrée après le labo : Silurne (28/12/2026)
+
+- **Une ligne par bestiole** dans `art/sources/added_creatures.json` (archive, fiche, atlas, appât, icônes). `outils/added_creatures.py` lit la fiche et
+  l'image dans le zip de Rodolphe ; le combat, le bestiaire et la carte s'en servent. Rien n'est recopié.
+- **Pêche** : la nuit, avec de la Bouillette, dans toute l'eau du marais (sa fiche), 15 % des touches là où d'autres espèces nagent.
+- **Taille** : `drawn: 64` dans `art/sources/marsh_wild.json`, soit deux cases de long. Une image plus haute que 32 points prend l'emplacement
+  `wildlarge` (`src/da/pieces.js`) ; elle est posée à côté de Quinquin quand la berge est assez large.
+- Sa fiche dit « Proposé » : ses stats restent à confirmer. Icônes d'attaque empruntées à d'autres sorts, faute des siennes.
+
+## D51 — Le grimoire des sorts joue dans les combats (28/12/2026)
+
+- **Source** : `zone 1/BMC_Sorts_V02.json`, lu par `outils/spell_book.py`. Ses statuts y sont en mots ; `src/core/status_effects.json` porte les
+  chiffres, et l'assemblage s'arrête si l'un d'eux n'est pas dans sa phrase.
+- **Moteur** : `src/page/fight_spells.js`, posé sur `Duel` du labo V18 avec la même interface. Une attaque neutre joue le geste de contact, une
+  attaque de type le projectile, le reste l'aura : les animations du labo ne changent pas.
+- **Choix des sorts** : volet Attaques du bestiaire (`src/page/bag_spells.js`), libre hors combat ; `spells` dans la fiche de la bestiole (rangs du
+  grimoire), gardé à l'évolution. L'ultime a sa place au niveau 50. « Passer » rend 25 % du Jus.
+- **Maux qui durent** : `ailments`, repris au combat suivant. Choisi sans Rodolphe : ils passent quand la Forme est revenue à 100 % (repos ou repas).
+- **Bestiole sauvage** : son coup gratuit, sa plus forte attaque, ses deux derniers sorts appris, et l'ultime au niveau 50. Choisi sans Rodolphe.
+- **Silurne** n'est pas dans le grimoire : les quatre attaques de sa fiche suivent le modèle d'un sort de base équivalent.
+- Sans objet pour l'instant : Enracinement (on ne change pas de bestiole en combat) et ce qui vise un allié.
+
+## D52 — Chaque bestiole a son niveau d'évolution, et une attaque apprise s'annonce (28/12/2026)
+
+Demandé par Rodolphe : l'évolution dépend de la bestiole et de ses caractéristiques ; message en fin de combat et pastille dans l'encart Équipe.
+
+- **Niveaux** : `src/core/evolution_levels.json`, seule source, à corriger ligne par ligne. Aucun de ses fichiers ne les donnait : valeurs proposées
+  d'après la somme des stats et la rareté de la forme suivante (16 à 25 pour la première évolution, 38 pour Chicogne).
+- **Attaque apprise** : `src/page/fight_lesson.js` l'annonce et la fait prendre avec les boutons d'attaque du labo. `fresh` (fiche de la bestiole)
+  garde ce qui n'a pas été regardé ; ouvrir le volet Attaques l'efface.
+
+## D53 — Les plantes à couper, refaites dans le trait des bestioles, et cinq espèces de plus (28/12/2026)
+
+Demandé par Rodolphe : les cinq espèces de réserve « à couper, avec des jolis dessins correspondant à leur représentation réelle, très vivide »,
+et les 23 espèces refaites « dans le style des petites bestioles en combat ». Planche et scène validées par lui avant l'intégration.
+
+- **Dessin** : cerne sombre, trait intérieur côté ombre, aplats francs (`art/kit/vivid.py`), couleurs dans la charte (`VIVID`, `art/kit/charter.py`),
+  sans le gain de vivacité des autres rampes. Plantes sauvages : `art/pieces/marsh_vivid.py` ; légumes : `marsh_gardens.py`. Les anciens dessins sont
+  retirés. Inchangés : nénuphars, morène, populage, cardamine, arbres, arrosoir.
+- **Nouvelles** : massette à feuilles étroites, scirpe des lacs et hottonie dans l'eau ; lysimaque commune (bloque) et menthe aquatique (se
+  traverse) sur la berge. Semées par `art/maps/flora.py` sous les limites de D23 ; toutes les cachettes de Rodolphe gardent leur place et leur décor.
+- **Densité** : les touffes cernées font une case de large ; à six par case elles se brouillaient. Roseaux : deux par case ; jonc et herbe haute : une
+  (`grandesTouffes`, `src/rendu/pose.js`). Remplace les bords effilochés de D23 (`bordsDefaits`), qui n'avaient de sens qu'avec six brins.
+- **Récolte** : la serpe (D47). Choisi sans Rodolphe : massette fine et scirpe donnent de la fibre, les trois fleurs des briques ; pas d'objet neuf.
+- **Index des pièces** : plafond du test porté de 72 000 à 73 000 octets (72 409 mesurés, 71 995 avant ces cinq pièces).
+
+## D54 — Changer de bestiole en combat, et l'appât qui se lance comme la ligne (28/12/2026)
+
+Demandé par Rodolphe : pouvoir changer de bestiole en plein combat ; vers le sud, l'encart « Pêcher » cachait l'eau visée ; l'appât, trop gros sur
+l'eau, doit se lancer avec la jauge de la ligne, couler, puis laisser le joueur viser à côté.
+
+- **Relais** : `src/page/fight_relay.js`, sur le bouton Équipe du labo, qui y était verrouillé. Règles de son grimoire : changer prend le tour,
+  l'adversaire joue ; l'Enracinement l'interdit. Choisi sans Rodolphe : après un K.-O., le remplacement ne coûte pas de tour ; le combat n'est perdu
+  que si plus personne ne tient debout ; l'XP va à celle qui finit. Celle qui sort garde Forme, Jus et maux. « Un allié est K.-O. » compte l'équipe.
+- **Appât** : `throwBait` (`src/app/angling.js`), même jauge, mêmes distances (5 cases) que la ligne. Dans l'eau il disparaît ; des ronds disent où.
+  Les taches qu'il attire restent autour et ne vont qu'au bouchon tombé à 1,6 case au plus (`WILD.bait.water.near`, provisoire).
+- **Vue libre** : l'encart « Pêcher » est toujours au-dessus de Quinquin ; face au nord, le cadre de la jauge passe sous lui.
+
+## D55 — Les arbres du marais dans le trait des bestioles (28/12/2026)
+
+Demandé par Rodolphe, à la suite de D53 : le saule têtard, l'aulne et le saule cendré, deux dessins chacun (`art/pieces/marsh_trees.py`).
+
+- **Dessin** : le trait de `art/kit/vivid.py` ; masses de feuilles festonnées en aplats, tons `willow` et `sallow` ajoutés à la charte (`VIVID`).
+  Têtard argenté à longues feuilles, aulne vert profond à cônes bruns, saule cendré vert tendre.
+- **Inchangé** : tailles, pieds, places sur la carte ; les arbres ne se coupent pas (D47). Le grand arbre de Bourrasque et les arbres de la côte
+  gardent leur dessin.

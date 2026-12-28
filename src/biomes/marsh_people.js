@@ -430,6 +430,30 @@
       }
     },
     {
+      id: "papa", nom: "Papa", tenue: "marsh_father", light: false,
+      schedule: [
+        { from: 6, post: { door: "quinquin", dx: 1, dy: 1 }, lines: "work" },
+        { from: 12, post: { map: "quinquin-bas", x: 8, y: 6 }, lines: "break" },
+        { from: 14, post: { door: "quinquin", dx: 1, dy: 1 }, lines: "work" },
+        { from: 20, post: { map: "quinquin-bas", x: 8, y: 6 }, lines: "evening" }
+      ],
+      lines: {
+        work: [
+          "« Pus tu lances loin, pus ch’est gros. Mais au bord, y a d’quo faire aussi. »",
+          "« Quand l’fil y rougit, lâche ! Un poichon, cha s’fatigue. Un fil, cha casse. »",
+          "« Un ver d’vase, cha s’trouve dins chés tas d’curage. Mets-le à t’n hameçon, tu verras. »"
+        ],
+        break: [
+          "« Assis-te, min fiu. On minge, et après on r’tourne à l’iau. »",
+          "« T’mère al dit qu’on sint l’poichon. Mi j’trouve point. »"
+        ],
+        evening: [
+          "« L’nuit, ch’est l’heure d’chés anguilles. Et du sandre. »",
+          "« T’tiote sœur, al dort. Fais point d’bruit. »"
+        ]
+      }
+    },
+    {
       id: "solange", nom: "Solange, la soigneuse", tenue: "marsh_bird_keeper", light: false,
       schedule: [
         { from: 6, post: { map: "refuge-bas", x: 3, y: 2 }, lines: "work" },

@@ -477,11 +477,13 @@ def test_fountain_has_its_rim_and_vasque():
     assert re.search(r'motif\("marsh_fountain_vasque", \{ type: "eau_calme"', TILESET), "la vasque garde l'eau sous elle"
 
 
-# Les 19 végétaux dessinés du cahier (la lentille d'eau, le vingtième, est une eau) et leur rôle (cahier, « La faune et
+# Les 19 végétaux dessinés du cahier (la lentille d'eau, le vingtième, est une eau), les 5 espèces de réserve (D53) et leur rôle (cahier, « La faune et
 # la flore ») : sur l'eau (la case reste de l'eau), bloque, se traverse (herbe haute) ou semé dans le sol.
 PLANT_ROLES = {
     "marsh_white_lily": "eau_calme", "marsh_yellow_lily": "eau_calme", "marsh_frogbit": "eau_calme",
     "marsh_arrowhead": "eau_calme", "marsh_flowering_rush": "eau_calme",
+    "marsh_narrow_bulrush": "eau_calme", "marsh_club_rush": "eau_calme", "marsh_water_violet": "eau_calme",
+    "marsh_yellow_loosestrife": "mur", "marsh_water_mint": "herbe_haute",
     "marsh_reeds": "mur", "marsh_bulrush": "mur", "marsh_iris": "mur", "marsh_bur_reed": "mur", "marsh_tussock": "mur",
     "marsh_soft_rush": "herbe_haute", "marsh_marigold": "semis", "marsh_cuckooflower": "semis",
     "marsh_loosestrife": "mur", "marsh_meadowsweet": "mur", "marsh_hemp_agrimony": "mur",

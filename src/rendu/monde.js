@@ -136,11 +136,45 @@
       const gl = this.gl;
       if (this.tPlanche) gl.deleteTexture(this.tPlanche);
       this.hab = h;
+      this.shownFrame = null;
+      this.shownStrips = null;
       this.tPlanche = texture(gl, h.planche, 0, 0, !h.reglages.pixelNet);
       if (this.tRelief) gl.deleteTexture(this.tRelief);
       this.tRelief = h.plancheRelief ? texture(gl, h.plancheRelief, 0, 0, false) : texture(gl, null, 1, 1, false, false, new Uint8Array(4));
       this.forgetKeptSpaces();
       if (this.esp) this.construire();
+    }
+    // Pose à l'emplacement du personnage hors planche l'image `name`, couleur et relief (D39, src/da/pieces.js).
+    showFrame(name) {
+      if (this.shownFrame === name) return;
+      this.shownFrame = name;
+      const gl = this.gl, place = this.hab.places[LOOSE_FIGURE], piece = LOOSE_FRAMES.get(name), style = this.hab.style;
+      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, 1);
+      for (const [sheet, drawing] of [[this.tPlanche, drawPiece(piece, style)], [this.tRelief, drawPieceRelief(piece, style) ?? blankPiece(piece, style)]]) {
+        gl.bindTexture(gl.TEXTURE_2D, sheet);
+        gl.texSubImage2D(gl.TEXTURE_2D, 0, place.x, place.y, gl.RGBA, gl.UNSIGNED_BYTE, drawing);
+      }
+    }
+    // L'image `frame` de la bande `strip`, à l'emplacement `slot` (D42).
+    showStrip(slot, strip, frame) {
+      this.showPicture(slot, `${strip}:${frame}`, PIECE_IMAGES[strip], [frame * PIECE_IMAGES[strip].height, 0, PIECE_IMAGES[strip].height], [0, 0, PIECE_IMAGES[strip].height / WILD_FRAME], PIECE_IMAGES[strip].height / WILD_FRAME);
+    }
+    // from : le carré de l'image, en points ; to : le carré du dessin et sa taille, en cases ; span : le côté de l'emplacement.
+    showPicture(slot, key, image, from, to, span) {
+      const shown = this.shownStrips ?? (this.shownStrips = new Map());
+      if (shown.get(slot) === key) return;
+      const place = this.hab.places[slot], tile = this.hab.style.tuile;
+      if (!image) return;
+      shown.set(slot, key);
+      const canvas = this.stripCanvas ?? (this.stripCanvas = document.createElement("canvas")), gl = this.gl;
+      canvas.width = canvas.height = Math.round(span * tile);
+      const context = canvas.getContext("2d");
+      context.imageSmoothingEnabled = from[2] > to[2] * tile;                // réduite, elle se lisse
+      context.imageSmoothingQuality = "high";
+      context.drawImage(image, from[0], from[1], from[2], from[2], ...to.map((value) => Math.round(value * tile)), Math.round(to[2] * tile));
+      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, 1);
+      gl.bindTexture(gl.TEXTURE_2D, this.tPlanche);
+      gl.texSubImage2D(gl.TEXTURE_2D, 0, place.x, place.y, gl.RGBA, gl.UNSIGNED_BYTE, canvas);
     }
     // La lumière en relief (D11) : coupée, chaque point suit la lumière plate d'avant (comparaison, tests).
     definirRelief(actif) {

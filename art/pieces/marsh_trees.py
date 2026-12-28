@@ -1,99 +1,116 @@
 """Les arbres du marais audomarois (lot 4, tâche 18 ; cahier, « La faune et la flore », les trois arbres) : ils
-bloquent et bougent au vent (src/tilesets/marsh.js).
+bloquent et bougent au vent (src/tilesets/marsh.js). Dans le trait des bestioles de combat depuis D55 (kit/vivid.py) : un
+cerne sombre, des masses de feuilles nettes en aplats francs, quelques grandes feuilles lisibles.
 
-- Le saule blanc têtard : un tronc court et trapu, creusé, coiffé d'une tête noueuse d'où partent des rejets droits
-  (on le taille tous les quelques ans) ; un feuillage étroit vert-gris, au revers argenté. Il borde les canaux.
-- L'aulne glutineux : un tronc droit et sombre, un houppier ovale vert foncé et luisant, de petits cônes noirs.
-- Le saule cendré : un buisson à plusieurs tiges, rond, gris-vert, plus bas qu'un homme et demi.
-
-Le houppier est celui des arbres de la côte (opal_trees.crown), avec les feuillages du marais.
+- Le saule blanc têtard : un tronc court et trapu, creusé, coiffé d'une tête noueuse d'où jaillissent des rejets en
+  éventail (on le taille tous les quelques ans), aux feuilles étroites vert argenté. Il borde les canaux.
+- L'aulne glutineux : un tronc droit et sombre, un houppier ovale vert profond, des feuilles rondes, de petits cônes
+  bruns.
+- Le saule cendré : un buisson à plusieurs tiges, rond, vert tendre et gris, plus bas qu'un homme et demi.
 """
 import numpy as np
-from kit.canvas import fbm, noise_2d, outline, to_ramp
-from kit.charter import CELL, RAMPS
-from kit.strokes import bezier, contact_shadow, segment, ellipse, stroke
+from kit.canvas import noise_2d
+from kit.charter import CELL, VIVID
+from kit.strokes import bezier, ellipse, stroke
+from kit.vivid import blob, close, lay, ribbon
 from pieces import Piece
-from pieces.opal_trees import crown
 
 WILLOW_W, WILLOW_H, WILLOW_FOOT = 2, 3, 2.85       # en cases : le saule têtard, son pied
 ALDER_W, ALDER_H, ALDER_FOOT = 2, 3.5, 3.35
 SALLOW_W, SALLOW_H, SALLOW_FOOT = 2, 2, 1.85
-WILLOW_LEAVES = ("marram", "scrub", "fen_cool")     # le vert-gris des saules : une feuille étroite, argentée dessous
-ALDER_LEAVES = ("leaf", "fen_cool", "rush")         # le vert sombre et luisant de l'aulne
-SALLOW_LEAVES = ("scrub", "marram", "fen_warm")
+WILLOW_LEAVES = ("marram", "scrub", "fen_cool")     # les feuillages du grand arbre (pieces/marsh_landmarks_3.py)
+WILLOW, SALLOW, DEEP, BROWN, SOIL = (VIVID[name] for name in ("willow", "sallow", "deep_green", "brown", "soil"))
 
 
-def bark_paint(canvas, mask, foot_x, width, seed, ramp="bark"):
-    """L'écorce : éclairée à gauche (le nord-ouest), fissurée en long."""
-    across = np.clip((canvas.xs + 0.5 - foot_x) / max(width, 1), -1, 1)
-    fissure = noise_2d(canvas, 1, 4, seed) > 0.6
-    value = 0.62 - 0.38 * across - 0.25 * fissure + 0.08 * (fbm(canvas, 3, 6, seed + 1) - 0.5)
-    canvas.paint(mask, to_ramp(value, RAMPS[ramp]), normal=np.array([0.0, 1.0, 0.0]), height=np.clip(canvas.height_px - canvas.ys, 0, 255))
+def trunk(canvas, foot, points, start_width, end_width, ramp, seed, value=0.55):
+    """Un tronc cerné : clair à gauche (le nord-ouest), quelques fentes sombres en long."""
+    mask, _ = stroke(canvas, points, start_width, end_width)
+    left = mask.argmax(1)[:, None]
+    span = np.maximum(mask.sum(1)[:, None] - 1, 1)
+    across = np.clip((canvas.xs - left) / span, 0, 1)
+    fissure = (noise_2d(canvas, 1, 5, seed) > 0.68) & (across > 0.25)
+    lay(canvas, foot, mask, ramp, value + 0.25 - 0.55 * across - 0.2 * fissure)
+    return mask
+
+
+def clump(canvas, foot, x, y, rx, ry, ramp, rng, light=0.5, leaf=2.6):
+    """Une masse de feuilles : un bord festonné, trois aplats, puis de grandes feuilles claires en haut à gauche et sombres
+    en bas à droite."""
+    dx, dy = (canvas.xs + 0.5 - x) / rx, (canvas.ys + 0.5 - y) / ry
+    angle, phase, lobes = np.arctan2(dy, dx), rng.uniform(0, 6.28), int(rng.integers(8, 11))
+    mask = np.hypot(dx, dy) < 0.9 + 0.12 * np.abs(np.sin(angle * lobes / 2 + phase))
+    slope = -(dx + 1.3 * dy) / 2.3
+    lay(canvas, foot, mask, ramp, light + 0.3 * slope, np.stack([dx * 0.6, dy * 0.6, np.full(dx.shape, 0.8)], -1))
+    for side, count in ((-1, 7), (1, 5)):
+        for _ in range(count):
+            turn, far = rng.uniform(-1.1, 1.1) + (np.pi * 1.28 if side < 0 else 0.9), rng.uniform(0.3, 0.78)
+            leaf_x, leaf_y = x + np.cos(turn) * rx * far, y + np.sin(turn) * ry * far
+            spot = ellipse(canvas, leaf_x, leaf_y, leaf, leaf * 0.55, rng.uniform(-0.7, 0.7))[0] & mask
+            canvas.paint(spot, ramp[4 if side < 0 and far > 0.5 else 3 if side < 0 else 1])
 
 
 def pollard_willow(seed, lean):
-    """Le saule têtard : tronc trapu, tête noueuse, rejets droits en éventail, feuillage vert-gris."""
+    """Le saule têtard : tronc trapu et creux, tête noueuse, rejets en éventail qui retombent, feuilles étroites argentées."""
     def draw(canvas):
         rng = np.random.default_rng(seed)
-        foot_x, foot_y = WILLOW_W * CELL / 2, WILLOW_FOOT * CELL
-        head_y = foot_y - 24
-        contact_shadow(canvas, ellipse(canvas, foot_x + 2, foot_y, 14, 3.5)[0], alpha=110)
-        body, _ = stroke(canvas, bezier((foot_x, foot_y), (foot_x - 2, foot_y - 12), (foot_x + lean * 0.3, head_y)), 14, 10)
-        head, _, _ = ellipse(canvas, foot_x + lean * 0.3, head_y - 2, 12, 6)
-        wood = body | head
-        bark_paint(canvas, wood, foot_x, 7, seed)
-        hollow = ellipse(canvas, foot_x + 2, foot_y - 12, 2.2, 4)[0]                 # le creux du vieux tronc
-        canvas.paint(hollow, RAMPS["bark"][0])
-        knots = wood & (noise_2d(canvas, 2, 2, seed + 5) > 0.8)
-        canvas.paint(knots, RAMPS["bark"][1])
-        rods = np.zeros(canvas.rgba.shape[:2], bool)
-        for index in range(11):                                                     # les rejets, droits, en éventail
-            spread = (index - 5) / 5
-            start = (foot_x + lean * 0.3 + spread * 7, head_y - 4)
-            end = (start[0] + spread * 24 + lean * 0.5 + rng.uniform(-3, 3), head_y - rng.uniform(30, 50))
-            rod, _ = stroke(canvas, segment(start, end), 1.6, 0.8)
-            rods |= rod
-        canvas.paint(rods, to_ramp(0.55 - 0.2 * (canvas.xs > foot_x), RAMPS["oak"]))
-        canopy = crown(canvas, foot_x + lean * 0.5, head_y - 36, 28, 17, 14, seed + 10, lean * 0.3, 0.0, WILLOW_LEAVES, WILLOW_FOOT)
-        silver = canopy & (noise_2d(canvas, 3, 1, seed + 7) > 0.8) & (noise_2d(canvas, 1, 1, seed + 8) > 0.45)   # des feuilles retournées
-        canvas.paint(silver, to_ramp(0.55 + 0.25 * (canvas.ys < head_y - 40), RAMPS["chalk_cool"][1:5]))
-        outline(canvas, canopy | wood)
+        foot_x, foot = WILLOW_W * CELL / 2, WILLOW_FOOT * CELL
+        head_x, head_y = foot_x + lean * 0.4, foot - 27
+        for spread in (-1, -0.66, -0.33, 0, 0.33, 0.66, 1):                          # les rejets, droits, en éventail
+            ribbon(canvas, foot, (head_x + spread * 7, head_y - 2), (head_x + spread * 11, head_y - 12),
+                   (head_x + spread * 20, head_y - 34), 2.4, BROWN, 0.62, "stem")
+
+        def leaves(x, y, reach, turns, light):
+            """Des feuilles étroites et longues, qui rayonnent de (x, y) et retombent."""
+            for turn in turns:
+                way = turn + rng.uniform(-0.12, 0.12)
+                end = (np.clip(x + np.cos(way) * reach, 2, canvas.width_px - 2), max(y + np.sin(way) * reach + 2.5, 2))
+                ribbon(canvas, foot, (x, y), ((x + end[0]) / 2, (y + end[1]) / 2 - 2.5), end, 4.2, WILLOW, light - 0.1 * np.cos(way))
+
+        for x, y, light in ((0, 45, 0.6), (-14, 38, 0.58), (14, 37, 0.48), (-19, 25, 0.5), (19, 24, 0.4), (0, 31, 0.54), (-9, 20, 0.46), (10, 19, 0.38)):
+            x, y = head_x + x + rng.uniform(-1, 1), head_y - 8 - y + rng.uniform(-1, 1)
+            leaves(x, y, 12.5, np.linspace(-np.pi * 1.12, np.pi * 0.12, 7) if light > 0.55 else np.linspace(-np.pi * 1.35, np.pi * 0.35, 8), light)
+            clump(canvas, foot, x, y, 8.5, 7, WILLOW, rng, light, 3.2)
+            leaves(x, y + 1, 9, (np.pi * 0.72, np.pi * 0.5, np.pi * 0.28), light + 0.06)
+        trunk(canvas, foot, bezier((foot_x, foot - 1), (foot_x - 2, foot - 14), (head_x, head_y)), 17, 12, BROWN, seed)
+        for offset, size in ((-8, 5), (8, 5), (-3, 6), (4, 5.6)):                    # la tête noueuse
+            blob(canvas, foot, head_x + offset, head_y - 1 + abs(offset) * 0.15, size, size * 0.85, BROWN, 0.6 - offset * 0.012)
+        blob(canvas, foot, foot_x + 1.5, foot - 13, 2.6, 4.4, SOIL, 0.12, contrast=0.1)      # le creux du vieux tronc
+        close(canvas, foot - 1, foot_x + 1, 14, 3.4)
     return draw
 
 
 def alder(seed, lean):
-    """L'aulne glutineux : tronc droit et sombre, houppier ovale vert foncé, de petits cônes noirs dans les branches."""
+    """L'aulne glutineux : tronc droit et sombre, houppier ovale vert profond en étages, petits cônes bruns."""
     def draw(canvas):
         rng = np.random.default_rng(seed)
-        foot_x, foot_y = ALDER_W * CELL / 2, ALDER_FOOT * CELL
-        contact_shadow(canvas, ellipse(canvas, foot_x + 3, foot_y, 13, 3.2)[0], alpha=110)
-        trunk, _ = stroke(canvas, bezier((foot_x, foot_y), (foot_x, foot_y - 30), (foot_x + lean * 0.3, foot_y - 62)), 6.5, 3.5)
-        bark_paint(canvas, trunk, foot_x, 4, seed, "tar")
-        for side in (-1, 1):                                                        # deux branches basses sous le houppier
-            branch, _ = stroke(canvas, bezier((foot_x, foot_y - 40), (foot_x + side * 6, foot_y - 46), (foot_x + side * 12, foot_y - 54)), 2.4, 1.2)
-            bark_paint(canvas, branch, foot_x, 4, seed + side, "tar")
-        canopy = crown(canvas, foot_x + lean * 0.4, foot_y - 66, 26, 36, 19, seed + 10, lean * 0.3, -0.1, ALDER_LEAVES, ALDER_FOOT)
-        for _ in range(9):                                                          # les cônes de l'an passé
-            x, y = foot_x + rng.uniform(-18, 18), foot_y - rng.uniform(52, 96)
-            cone = ellipse(canvas, x, y, 1.3, 1.7)[0] & canopy
-            canvas.paint(cone, RAMPS["tar"][1])
-            canvas.paint(cone & (canvas.ys + 0.5 < y), RAMPS["bark"][2])
-        outline(canvas, canopy | trunk)
+        foot_x, foot = ALDER_W * CELL / 2, ALDER_FOOT * CELL
+        trunk(canvas, foot, bezier((foot_x, foot - 1), (foot_x, foot - 30), (foot_x + lean * 0.3, foot - 60)), 8.5, 4.5, SOIL, seed, 0.6)
+        for side in (-1, 1):                                                         # deux branches basses sous le houppier
+            trunk(canvas, foot, bezier((foot_x, foot - 34), (foot_x + side * 7, foot - 40), (foot_x + side * 13, foot - 50)), 3.2, 2, SOIL, seed + 2, 0.6)
+        top = foot_x + lean
+        for x, y, rx, ry, light in ((0, 94, 11, 9.5, 0.56), (-13, 82, 11.5, 10, 0.54), (13, 80, 11.5, 10, 0.42), (0, 76, 13, 11, 0.5),
+                                    (-17, 64, 11.5, 10, 0.5), (17, 62, 11.5, 10, 0.38), (-1, 58, 14, 11, 0.46), (-11, 50, 10, 8, 0.4), (11, 49, 10, 8, 0.34)):
+            clump(canvas, foot, top + x + rng.uniform(-1.2, 1.2), foot - y + rng.uniform(-1, 1), rx, ry, DEEP, rng, light)
+        for index in rng.permutation(4)[:3]:                                         # les cônes, par deux
+            x, y = ((-15, 72), (4, 85), (14, 70), (-4, 57))[index]
+            x, y = top + x + rng.uniform(-2, 2), foot - y + rng.uniform(-2, 2)
+            for offset in (-1.7, 1.7):
+                blob(canvas, foot, x + offset, y + offset * 0.4, 1.9, 2.3, BROWN, 0.55)
+        close(canvas, foot - 1, foot_x + 1, 12, 3)
     return draw
 
 
 def grey_willow(seed):
-    """Le saule cendré : un buisson rond, gris-vert, sur plusieurs tiges qui se voient au pied."""
+    """Le saule cendré : un buisson rond, vert tendre et gris, sur plusieurs tiges qui se voient au pied."""
     def draw(canvas):
-        foot_x, foot_y = SALLOW_W * CELL / 2, SALLOW_FOOT * CELL
-        contact_shadow(canvas, ellipse(canvas, foot_x + 2, foot_y, 16, 3.2)[0], alpha=110)
-        stems = np.zeros(canvas.rgba.shape[:2], bool)
-        for offset in (-7, -2, 3, 8):
-            stem, _ = stroke(canvas, segment((foot_x + offset * 0.5, foot_y), (foot_x + offset * 1.6, foot_y - 20)), 2.4, 1.4)
-            stems |= stem
-        bark_paint(canvas, stems, foot_x, 9, seed, "wood")
-        canopy = crown(canvas, foot_x, foot_y - 25, 28, 17, 15, seed + 10, 2, 0.1, SALLOW_LEAVES, SALLOW_FOOT)
-        outline(canvas, canopy | stems)
+        rng = np.random.default_rng(seed)
+        foot_x, foot = SALLOW_W * CELL / 2, SALLOW_FOOT * CELL
+        for offset in (-9, 9, -3, 4):
+            trunk(canvas, foot, bezier((foot_x + offset * 0.5, foot - 1), (foot_x + offset, foot - 10), (foot_x + offset * 1.7, foot - 22)), 3.8, 2.4, BROWN, seed, 0.6)
+        for x, y, rx, ry, light in ((0, 45, 13, 10, 0.58), (-15, 37, 12, 10, 0.56), (15, 36, 12, 10, 0.44), (0, 31, 14, 11, 0.52),
+                                    (-16, 24, 11, 8.5, 0.46), (16, 23, 11, 8.5, 0.36), (0, 19, 11, 8, 0.42)):
+            clump(canvas, foot, foot_x + x + rng.uniform(-1.5, 1.5), foot - y + rng.uniform(-1, 1), rx, ry, SALLOW, rng, light, 3.0)
+        close(canvas, foot - 1, foot_x + 1, 17, 3.2)
     return draw
 
 

@@ -34,7 +34,7 @@ def main():
     OUT.mkdir(exist_ok=True)
     for old in OUT.glob("*.png"):                      # une pièce retirée ne doit pas rester dans la page
         old.unlink()
-    entries, terrains, figures = [], set(), {}
+    entries, terrains, figures, groups = [], set(), {}, {}
     for piece in collect():
         canvas = Canvas(piece.cells_w, piece.cells_h)
         piece.draw(canvas)
@@ -54,8 +54,19 @@ def main():
                          "ax": piece.anchor_x, "ay": piece.anchor_y}
                 if rod_tips:
                     entry["canne"] = {view: [round(value, 4) for value in tip] for view, tip in rod_tips.items()}
+                if piece.idle_ms:                      # les durées de ses images de repos (D38)
+                    entry["repos"] = list(piece.idle_ms)
+                if piece.line_tips:                    # le bout de sa canne, image par image (D39)
+                    entry["bouts"] = piece.line_tips()
                 figures[figure_name] = entry
                 entries.append(entry)
+            continue
+        if piece.group:                                # des images de même taille : une seule entrée (D39)
+            if piece.group not in groups:
+                groups[piece.group] = {"groupe": piece.group, "noms": [], "l": piece.cells_w, "h": piece.cells_h,
+                                       "ax": piece.anchor_x, "ay": piece.anchor_y}
+                entries.append(groups[piece.group])
+            groups[piece.group]["noms"].append(piece.name[len(piece.group) + 1:])
             continue
         entry = {"nom": piece.name, "l": piece.cells_w, "h": piece.cells_h,
                  "ax": piece.anchor_x, "ay": piece.anchor_y, "jointif": piece.tiling}
@@ -92,5 +103,7 @@ if __name__ == "__main__":
             print(f"{entry['terrain']:<22} sol peint{' à coins' if entry.get('coins') else ''}")
         elif "figure" in entry:
             print(f"{entry['figure']:<22} personnage, {sum(entry['poses'].values()) * len(piece_index.FIGURE_VIEWS)} images")
+        elif "groupe" in entry:
+            print(f"{entry['groupe']:<22} {len(entry['noms'])} images")
         else:
             print(f"{entry['nom']:<22} {entry['l']} × {entry['h']} cases")

@@ -139,5 +139,5 @@
           grav: 5e-3, duree: 16, a: 0.95, teinte: tint.map((value) => value * 0.8), tri: step.y + 0.66, ech0: 1.1, ech1: 0.9 });
       }
     }
-    return { pas, image, footprint };
+    return { pas, image, footprint, fauna };
   }

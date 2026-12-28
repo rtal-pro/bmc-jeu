@@ -5,6 +5,7 @@ de figure.py au lot 9 (D35), sans rien changer à une image, pour que les habits
 import numpy as np
 from .canvas import grow
 from .charter import LIGHT, RAMPS
+from .figure_hoodie import bucket_crown, plaster, tousled
 
 RIM = np.array([176.0, 204.0, 255.0])
 
@@ -31,6 +32,8 @@ def head(stage, body, outfit, centre, pose):
         hair_mask |= face[0] & (forward < 0.1) & (np.abs(lateral) > 0.5)
     strands = lighting(face[1]) + 0.07 * np.sin(lateral * 22 + up * 5) + 0.18 * np.clip(lighting(face[1]) - 0.75, 0, 1)
     stage.fill((hair_mask, face[1]), outfit.hair, value=strands, line=False)
+    if outfit.hair_style == "tousled":
+        tousled(stage, body, centre, outfit.hair)
     if outfit.hair_style in ("bun", "long"):
         back = centre + [0.0, -body.head_ry * 0.1 if outfit.hair_style == "bun" else -body.head_ry * 0.7, -body.head_rx * 0.85]
         size = 3.8 if outfit.hair_style == "bun" else 4.4
@@ -54,7 +57,7 @@ def features(stage, body, outfit, centre, pose):
     """Les yeux, les joues, la bouche, le nez de profil, l'oreille."""
     hx, hy, _ = stage.project(centre)
     radius_x = stage.side_width(body.head_rx, body.head_rx * 0.95)
-    eye_ramp = RAMPS["eye"]
+    eye_ramp = RAMPS[outfit.eyes]
     for yaw in (0.55, -0.55):
         offset, facing = stage.surface(yaw)
         if facing <= 0.3:
@@ -71,6 +74,8 @@ def features(stage, body, outfit, centre, pose):
             blush = RAMPS["blush"][1]
             left, top = int(round(cheek_x - 1)), int(round(y + 3))
             stage.canvas.rgba[top, left:left + 2, :3] = np.round(stage.canvas.rgba[top, left:left + 2, :3] * 0.5 + blush * 0.5)
+    if outfit.plaster:
+        plaster(stage, body, centre)
     offset, facing = stage.surface(0.0)
     if facing > 0.7 and not outfit.beard:
         stage.dot(hx, hy + 5.2, RAMPS[outfit.skin][1], 2, 1)
@@ -88,6 +93,7 @@ def hat(stage, body, outfit, centre):
     brim_level = centre + [0.0, ry * 0.62, 0.0]
     shapes = {                                     # (rayon du bord, allongement vers l'arrière, calotte rx, ry, hauteur)
         "souwester": (rx * 1.12, 3.0, rx * 0.84, ry * 0.56, ry * 0.3),
+        "bucket": (rx * 1.16, 0.0, rx * 0.92, ry * 0.72, ry * 0.24),      # le bob : une calotte haute, un bord court (D40)
         "straw": (rx * 1.45, 0.0, rx * 0.76, ry * 0.5, ry * 0.28),
         "felt": (rx * 1.2, 0.0, rx * 0.8, ry * 0.68, ry * 0.42),
         "cap": (0.0, 0.0, rx * 0.95, ry * 0.62, ry * 0.12),
@@ -97,6 +103,8 @@ def hat(stage, body, outfit, centre):
         "toque": (0.0, 0.0, rx * 0.8, ry * 1.0, ry * 0.85),          # la toque du boulanger, haute et blanche
     }
     brim, back, crown_rx, crown_ry, crown_up = shapes[outfit.hat]
+    if outfit.hat == "bucket":                                             # porté un peu haut : les mèches passent dessous
+        brim_level = brim_level + [0.0, 1.2, 0.0]
     if outfit.hat in ("cap", "kepi"):                                     # la visière, devant
         visor_centre = brim_level + [0.0, -0.6, rx * 0.75]
         visor = stage.disc(visor_centre, rx * 0.62)
@@ -104,6 +112,9 @@ def hat(stage, body, outfit, centre):
     if brim:
         under = stage.disc(brim_level + [0.0, -0.9, 0.0], brim, back)
         stage.fill(under, outfit.hat_ramp, -0.3)
+        if outfit.hat == "bucket":                                       # le liseré blanc du bord
+            stage.fill(stage.disc(brim_level + [0.0, -0.9, 0.0], brim, back), outfit.band, value=np.full(stage.px.shape, 0.86), line=False)
+            brim_level = brim_level + [0.0, 1.1, 0.0]
         stage.fill(stage.disc(brim_level, brim, back), outfit.hat_ramp, value=0.62 + 0.08 * ((stage.px.astype(int) + stage.py.astype(int)) % 2 if outfit.hat == "straw" else 0))
     crown_centre = brim_level + [0.0, crown_up, -0.4]
     crown = stage.ellipsoid(crown_centre, stage.side_width(crown_rx, crown_rx * 0.95), crown_ry)
@@ -115,6 +126,11 @@ def hat(stage, body, outfit, centre):
     if outfit.hat == "toque":                                              # le haut bouffant
         puff = stage.ellipsoid(crown_centre + [0.0, crown_ry * 0.75, 0.0], stage.side_width(crown_rx * 1.2, crown_rx * 1.15), crown_ry * 0.45)
         stage.fill(puff, outfit.hat_ramp, 0.06)
+    if outfit.hat == "bucket":
+        crown_mask, crown_normal, seam = bucket_crown(stage, brim_level, rx * 0.78, rx * 0.97, ry * 0.96)
+        stage.fill((crown_mask, crown_normal), outfit.hat_ramp)
+        stage.fill((seam, crown_normal), outfit.hat_ramp, -0.16, line=False)
+        return
     stage.fill(crown, outfit.hat_ramp)
     if outfit.hat == "beret":                                              # la queue sur le dessus
         _, top_y, _ = stage.project(crown_centre + [0.0, crown_ry, 0.0])
@@ -125,7 +141,7 @@ def hat(stage, body, outfit, centre):
         ribs = (stage.px.astype(int) % 2) * 0.1
         stage.fill((cuff, crown[1]), outfit.hat_ramp, -0.12 - ribs, line=False)
         stage.fill((cuff & ~grow(cuff & ~(stage.py > bottom_y - 3.0)) & (stage.py <= bottom_y - 2.6), crown[1]), outfit.hat_ramp, -0.3, line=False)
-    if outfit.band:
+    if outfit.band and outfit.hat != "bucket":
         band = crown[0] & (stage.py > bottom_y - 2.2)
         stage.fill((band, crown[1]), outfit.band, line=False)
 

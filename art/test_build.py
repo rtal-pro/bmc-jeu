@@ -44,8 +44,9 @@ def test_index_is_small():
     D33), puis à 64 000 avec ce qui bouge sur les bâtiments (mesuré : 60 765 ; les 172 images des maisons et les 8 de
     l'étendard ajoutent une ligne chacune, D33), puis à 72 000 au lot 10 (mesuré : 65 910 ; 63 190 avant lui ; les 15
     images allumées des bâtiments, les 3 lumières, les 7 images des bêtes dérangées et les 4 bateliers ajoutent une ligne
-    chacun, D37)."""
-    assert INDEX.stat().st_size < 72_000, INDEX.stat().st_size
+    chacun, D37), puis à 73 000 avec les cinq espèces de réserve (mesuré : 72 409 ; 71 995 avant elles, une ligne
+    chacune, D53)."""
+    assert INDEX.stat().st_size < 73_000, INDEX.stat().st_size
 
 
 def test_no_duplicate_piece_names():
@@ -678,9 +679,9 @@ def test_tower_door_fits_above_walkway():
     mesurée sur son image (50 points), et 8 points de linteau. C'est la porte du lot 6 ; à 4 cases, il restait 32
     points."""
     from kit.canvas import Canvas
-    from pieces import characters
+    from pieces import hero_pack
     from pieces.marsh_ramparts import TOWER_BODY_CELLS, WALL_FACE_CELLS
-    hero = next(piece for piece in characters.PIECES if piece.name == "heros_s_idle0")
+    hero = next(piece for piece in hero_pack.PIECES if piece.name == "heros_s_idle0")
     canvas = Canvas(hero.cells_w, hero.cells_h)
     hero.draw(canvas)
     tall = hero.anchor_y * CELL - np.nonzero((canvas.rgba[..., 3] > 0).any(axis=1))[0].min()
@@ -995,7 +996,7 @@ def test_figures_move_in_every_pose():
     les images d'une même animation diffèrent toutes (un personnage qui marche ne reste jamais figé)."""
     problems = []
     for entry in piece_index.raw(INDEX):
-        if "figure" not in entry:
+        if "figure" not in entry or entry["figure"] in ("heros", "heros_act"):     # test_hero_is_the_pack (D41)
             continue
         for view in piece_index.FIGURE_VIEWS:
             for animation, count in entry["poses"].items():
@@ -1007,6 +1008,26 @@ def test_figures_move_in_every_pose():
                         if np.array_equal(images[index], images[other]):
                             problems.append(f"{names[index]} = {names[other]}")
     assert not problems, problems[:12]
+
+
+def test_hero_is_the_pack():
+    """D41 : Quinquin est celui de son dessinateur. Chaque image de ses planches utilisée par le jeu y est point pour point,
+    et toutes celles de l'index en viennent."""
+    from pieces.hero_pack import ACTIONS, ACTION_SHEET, ROWS, SHEET, WALK, WALK_SHEET
+    seen, wrong = 0, []
+    for figure, sheet, width, height, clips in (("heros", WALK_SHEET, 32, 48, WALK), ("heros_act", ACTION_SHEET, 96, 96, ACTIONS)):
+        entry = next(entry for entry in piece_index.raw(INDEX) if entry.get("figure") == figure)
+        assert entry["poses"] == {name: len(columns) for name, columns in clips.items()}, figure
+        for view, row in ROWS.items():
+            for name, columns in clips.items():
+                for index, column in enumerate(columns):
+                    column = SHEET["colonnes"].index(column) if isinstance(column, str) else column
+                    source = sheet[row * height:(row + 1) * height, column * width:(column + 1) * width]
+                    image = np.asarray(Image.open(build.OUT / f"{figure}_{view}_{name}{index}.png").convert("RGBA"))
+                    seen += 1
+                    if not np.array_equal(image, source):
+                        wrong.append(f"{figure}_{view}_{name}{index}")
+    assert seen > 300 and not wrong, (seen, wrong[:8])
 
 
 def painted_house_images():
@@ -1164,7 +1185,10 @@ def test_names_follow_d7():
 # Les contrôles neufs du lot 4 du marais y entrent (relecture du lot 4 : `b` dans check_works.js) ; les lumières et
 # les barques du lot 10 (D37) aussi.
 D7_CLEAN_JS = ("src/app/ambiance.js", "src/app/faune.js", "outils/check_works.js", "outils/check_leaf_underside.js",
-               "src/app/lights.js", "src/app/boats.js")
+               "src/app/lights.js", "src/app/boats.js", "src/app/companion.js", "src/core/items.js",
+               "src/core/harvest.js", "src/core/fishing.js", "src/core/satchel.js", "src/core/errands.js", "src/app/loot.js",
+               "src/app/action_fx.js", "src/app/angling.js", "src/app/actions.js", "src/app/satchel_view.js", "src/app/bag_screen.js", "src/app/fight_screen.js",
+               "src/wild/settings.js", "src/wild/creatures.js", "src/wild/bait.js", "src/wild/meeting.js", "src/wild/approach.js")
 
 
 def single_letter_js_names(text):

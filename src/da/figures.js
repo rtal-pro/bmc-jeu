@@ -17,7 +17,12 @@
   }
 
   function idleFrame(figure, view, time, seed) {
-    const poses = FIGURES[figure].poses, offset = (seed % 100) / 100;
+    const poses = FIGURES[figure].poses, offset = (seed % 100) / 100, idleMs = FIGURES[figure].idleMs;
+    if (idleMs) {                                         // ses durées à lui, clignement compris (D38)
+      let left = time * 1000 % idleMs.reduce((total, duration) => total + duration, 0), index = 0;
+      while (index < idleMs.length - 1 && left >= idleMs[index]) left -= idleMs[index++];
+      return `${figure}_${view}_idle${index}`;
+    }
     const blinkPeriod = 3.2 + (seed % 9) * 0.3;
     if (poses.blink && (time + offset * blinkPeriod) % blinkPeriod < BLINK_SECONDS) return `${figure}_${view}_blink0`;
     return `${figure}_${view}_idle${Math.floor(time / BREATH_SECONDS + offset * poses.idle) % poses.idle}`;

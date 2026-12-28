@@ -68,6 +68,14 @@
   effet("onde", 1, 0.5, (t) => {
     t.anneau(0.5, 0.25, 0.42, 0.18, 0.04, "blanc", 1);
   });
+  // La tache sous l'eau (D47) : quelqu'un nage là, on ne sait pas qui. Trois images, son contour ondule.
+  for (let i = 0; i < 3; i++) effet(`water_blob${i}`, 2, 1.25, (t) => {
+    const lean = (i - 1) * 0.05;
+    for (const [alpha, wide, high] of [[0.3, 0.92, 0.5], [0.45, 0.76, 0.38], [0.6, 0.55, 0.26]]) {
+      t.alpha(alpha).e(1, 0.625, wide * 0.86, high, "blanc", 1).e(0.72 + lean, 0.6 - lean, wide * 0.6, high * 0.82, "blanc", 1).e(1.28 + lean, 0.65 + lean, wide * 0.6, high * 0.82, "blanc", 1);
+    }
+    t.alpha(1);
+  });
   effet("bulle", 1, 1, (t) => {
     t.rr(0.16, 0.1, 0.68, 0.62, 0.16, "noir", 0.2);
     t.p([[0.4, 0.68], [0.5, 0.92], [0.6, 0.68]], "noir", 0.2);

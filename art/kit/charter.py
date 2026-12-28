@@ -131,6 +131,17 @@ RAMPS = {
     "guard_cloth": ramp("#232c45", "#36445f", "#4c5f7e", "#66809d", "#86a1bb", "#adc4d8"),
     "olive_cloth": ramp("#25261a", "#3a3c24", "#52552f", "#6d703c", "#8b8d4e", "#adad69"),
     "hair_red": ramp("#3a1418", "#62221e", "#8d3a22", "#b65a2a", "#d8813a", "#efab5e"),
+    # Quinquin (D40), relevé sur les images de l'Histoire V05
+    "hoodie_red": ramp("#4a0c26", "#80122b", "#b81a2a", "#df2730", "#f4483f", "#ff8468"),
+    "hair_chestnut": ramp("#2c1218", "#4a1f1a", "#6e341c", "#944f22", "#ba7230", "#dc9c4e"),
+    "jeans": ramp("#16204f", "#1f347c", "#2b50a8", "#3f72cc", "#6799e2", "#a0c4f2"),
+    "jeans_cuff": ramp("#5a72b0", "#86a3da", "#b4ccf2", "#dfeaff"),
+    "boot_leather": ramp("#2c1518", "#4d2620", "#743c29", "#9b5936", "#c07f4e", "#dfa971"),
+    "boot_sole": ramp("#a08468", "#d6bd94", "#f4e4bd", "#fff6dc"),
+    "satchel_leather": ramp("#33191a", "#573021", "#82502b", "#a97238", "#cf9a4e", "#edc67c"),
+    "bed_roll": ramp("#6e4320", "#a8742f", "#dba845", "#f5cd6a", "#ffeaa3"),
+    "plaster": ramp("#c98f52", "#f3cf90", "#fff0c4"),
+    "eye_blue": ramp("#170f24", "#1f4fa0", "#3f8fe6"),
     "blush": ramp("#c2455a", "#e0687a"),
     "eye": ramp("#170f24", "#2a1f3d", "#3f3358"),
     "glow": ramp("#1b6b6a", "#2fb5a5", "#7ff0d6", "#d8fff2"),
@@ -149,6 +160,33 @@ RAMPS = {
     "sandstone_rust": ramp("#352024", "#4e2e2b", "#6a4033", "#87553e", "#a36d4b", "#bc875c", "#d4a272"),
     "forget_me_not": ramp("#1f3f8a", "#3a6cc8", "#73a8ec", "#c6e2ff"),
     "ragged_robin": ramp("#6a1f4a", "#a83a72", "#dc6aa0", "#ffb0d2"),
+}
+
+# Les plantes à couper (D53), dans le style des bestioles de combat : des tons francs, déjà saturés (sans VIVIDNESS), posés
+# en aplats sans tons mêlés (kit/vivid.py), du trait sombre à l'éclat.
+def tones(codes):
+    return np.array([[int(code[i:i + 2], 16) for i in (0, 2, 4)] for code in codes.split()], np.uint8)
+
+
+VIVID = {
+    "lime": tones("0c3b33 0f6140 1c8f42 4dbf3b 97e046 dcf77a"),
+    "sea_green": tones("0b3340 0e5a5a 178a72 3cb98a 86e0a6 d3f7c4"),
+    "deep_green": tones("0a2a30 0d4a3c 14703f 2f9a3e 6cc544 b4e65e"),
+    "gold": tones("8a4a08 d98a0c ffc21a ffe445 fffab0"),
+    "fuchsia": tones("5c1152 a31a78 e32d92 ff62b4 ffb8e0"),
+    "rose": tones("8a3a72 cf5f9c f78fc0 ffc4de fff0f6"),
+    "white": tones("5a6a9a 9fb0d6 dbe6f7 ffffff ffffff"),
+    "cream": tones("94703e d6b878 fae5ae fffbe2 ffffff"),
+    "brown": tones("2e130f 5a2614 8a3f1a bf6428 eb9a4a"),
+    "orange": tones("7a2208 c94a0a ff7a12 ffa83a ffdc7a"),
+    "lilac": tones("4a2a8a 7a4acb a878f0 d0b0ff f3e8ff"),
+    "red": tones("6a0f22 b81a2a f03a32 ff6a48 ffb08a"),
+    "plume": tones("4d1f4a 84366a bd5f88 eda0a4 ffdcc0"),
+    "soil": tones("2a1622 47262c 6b3b32 8f5638 b57a48"),
+    "cinnamon": tones("3d180c 7a3312 b8581c e58a34 ffc070"),
+    "willow": tones("10303f 1f5c66 3f9488 7cc9a0 bdeec0 f4fff0"),
+    "sallow": tones("14323a 1f5a4e 3c8a52 74b548 b9da5e f1f7b4"),
+    "lettuce_red": tones("3d0f2e 74193f ab2a4c dd5a5a ffa07a f7e07a"),
 }
 
 COLOURS = {

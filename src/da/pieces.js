@@ -32,14 +32,39 @@
   var FIGURES = {};
   var figureFrames = (piece) => FIGURE_VIEWS.flatMap((view) => Object.entries(piece.poses).flatMap(([animation, count]) =>
     Array.from({ length: count }, (_, index) => ({ nom: `${piece.figure}_${view}_${animation}${index}`, l: piece.l, h: piece.h, ax: piece.ax, ay: piece.ay, jointif: false }))));
-  for (const piece of PIECE_INDEX) if (piece.figure) FIGURES[piece.figure] = { poses: piece.poses, canne: piece.canne ?? null };
+  for (const piece of PIECE_INDEX) if (piece.figure) FIGURES[piece.figure] = { poses: piece.poses, canne: piece.canne ?? null, tips: piece.bouts ?? null, idleMs: piece.repos ?? null };
   // Un sol à parité (D20) se lit dans l'index, pas dans son jeu de tuiles : une seule source.
   // Les sols à parité (D20) et les tirages de leur plein sans matière.
   var PARITY_GROUNDS = new Map(PIECE_INDEX.filter((piece) => piece.terrain && piece.parite).map((piece) => [piece.terrain, piece.parite]));
   var PIECE_ENTRIES = PIECE_INDEX.flatMap((piece) => piece.terrain
     ? groundSuffixes(piece).map((suffix) => ({ nom: `${piece.terrain}_${suffix}`, l: 1, h: 1, ax: 0, ay: 0, jointif: true }))
-    : piece.figure ? figureFrames(piece) : [piece]);
+    : piece.figure ? figureFrames(piece)
+    // Des images de même taille n'ont qu'une entrée, { groupe, noms } : <groupe>_<nom> (D39).
+    : piece.groupe ? piece.noms.map((name) => ({ nom: `${piece.groupe}_${name}`, l: piece.l, h: piece.h, ax: piece.ax, ay: piece.ay, jointif: false })) : [piece]);
+  // Un personnage hors planche (D39) : ses images, trop nombreuses, n'ont à elles toutes qu'un emplacement, à son nom, où
+  // le rendu pose celle du moment (showFrame, src/rendu/monde.js). La planche reste ainsi sous ATLAS_AREA_MAX : au-delà,
+  // un iPad d'avant iOS 18 rend un canvas vide, et tout le jeu avec.
+  var LOOSE_FIGURE = "heros_act", ATLAS_AREA_MAX = 16777216;
+  var LOOSE_FRAMES = new Map(PIECE_ENTRIES.filter((piece) => piece.nom.startsWith(`${LOOSE_FIGURE}_`) || piece.nom.startsWith("wild_")).map((piece) => [piece.nom, piece]));
+  var LOOSE_FIRST = [...LOOSE_FRAMES.values()].find((piece) => piece.nom.startsWith(LOOSE_FIGURE));
+  if (LOOSE_FIRST) liste.push({ ...LOOSE_FIRST, nom: LOOSE_FIGURE, dessin: (style) => blankPiece(LOOSE_FIRST, style) });
+  // Les bestioles sauvages (D42) aussi : neuf emplacements (le dernier, pour la prise au bout de la ligne), une bande d'images par espèce (showStrip).
+  var WILD_SLOT = "wildslot", WILD_FRAME = 32;
+  for (let i = 0; i < 9; i++) liste.push({ nom: `${WILD_SLOT}${i}`, l: 1, h: 1, ax: 0.5, ay: 31 / 32, jointif: false, dessin: (style) => blankPiece({ l: 1, h: 1 }, style) });
+  // Une grande bestiole (D50) : deux cases de côté.
+  var WILD_LARGE = "wildlarge", wildSlot = (code, slot) => PIECE_IMAGES[`wild_${code.slice(4)}`]?.height > WILD_FRAME ? WILD_LARGE : slot;
+  liste.push({ nom: WILD_LARGE, l: 2, h: 2, ax: 1, ay: 31 / 16, jointif: false, dessin: (style) => blankPiece({ l: 2, h: 2 }, style) });
+  // Le compagnon une fois évolué (D48) : deux cases de côté, ses pieds à 1,9 case du haut.
+  var COMPANION_SLOT = "companionslot";
+  liste.push({ nom: COMPANION_SLOT, l: 2, h: 2, ax: 1, ay: 1.9, jointif: false, dessin: (style) => blankPiece({ l: 2, h: 2 }, style) });
+  function blankPiece(piece, style) {
+    const blank = document.createElement("canvas");
+    blank.width = Math.round(piece.l * style.tuile);
+    blank.height = Math.round(piece.h * style.tuile);
+    return blank;
+  }
   for (const piece of PIECE_ENTRIES) {
+    if (LOOSE_FRAMES.has(piece.nom)) continue;
     if (piece.lampe) PIECE_LAMPS[piece.nom] = piece.lampe;
     if (piece.jaillit) PIECE_SPOUTS[piece.nom] = piece.jaillit;
     if (piece.fume) PIECE_SMOKES[piece.nom] = piece.fume;

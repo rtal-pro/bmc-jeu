@@ -198,6 +198,12 @@ def place_flora(zone, soils, walk, keep_clear, can_block, walls_clear):
     arrowheads, rushes = np.where(along_bank, 0.16, 0.07), np.where(along_bank, 0.26, 0.11)
     plant(names, layers, "eau", "marsh_arrowhead", edge & (chance < arrowheads))
     plant(names, layers, "eau", "marsh_flowering_rush", edge & (chance >= arrowheads) & (chance < rushes))
+    # Les espèces de réserve (D53), là où il reste de la place : les massettes fines au bord, les scirpes plus au large,
+    # les hottonies le long des canaux et des mares couvertes de lentilles.
+    offshore = water & near(open_edge, 1) & ~crossing & ~walls_clear & soil_is(EDGE_WATERS)
+    plant(names, layers, "eau", "marsh_water_violet", edge & soil_is(("marsh_canal", "marsh_duckweed")) & (terrain.smooth_noise(3, 66) > 0.6))
+    plant(names, layers, "eau", "marsh_narrow_bulrush", edge & (terrain.smooth_noise(3, 64) > 0.66))
+    plant(names, layers, "eau", "marsh_club_rush", offshore & (terrain.smooth_noise(3, 65) > 0.7))
 
     # Les saules têtards d'abord, qui font des rangs (plus bas) ; puis, dans la roselière (des roseaux, par défaut) : des
     # massifs de massettes, les iris sur sa lisière, rubaniers et touradons du côté de l'eau libre.
@@ -233,8 +239,9 @@ def place_flora(zone, soils, walk, keep_clear, can_block, walls_clear):
     # (test_banks_teem) dans la poignée d'espèces que chaque fenêtre accepte.
     plant_blocking([("marsh_pollard_willow", x, y) for y, x in np.argwhere(pollards) if (x + 2 * y) % 4 == 0])
     plant(names, layers, "terre", "marsh_soft_rush", bank & (terrain.smooth_noise(2, 73) > 0.74))
-    plant_blocking([("marsh_loosestrife" if species[y, x] < 0.38 else "marsh_meadowsweet" if species[y, x] < 0.66
-                     else "marsh_hemp_agrimony", x, y) for y, x in np.argwhere(flowers)])
+    plant(names, layers, "terre", "marsh_water_mint", bank & near(water, 1) & (terrain.smooth_noise(2, 74) > 0.78))      # D53
+    plant_blocking([("marsh_loosestrife" if species[y, x] < 0.38 else "marsh_meadowsweet" if species[y, x] < 0.58
+                     else "marsh_yellow_loosestrife" if species[y, x] < 0.66 else "marsh_hemp_agrimony", x, y) for y, x in np.argwhere(flowers)])
     for name, mask in reed_species:
         plant(names, layers, "terre", name, mask)
     # Les potagers (tâche 20, D24) : un rang de légumes une rangée sur deux, sur la terre seule (l'allée et le liseré

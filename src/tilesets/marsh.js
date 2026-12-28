@@ -64,7 +64,7 @@
 
   // Lot 1 : un décor provisoire, la roselière, qui pousse dans l'eau peu profonde et ne se traverse pas ; elle prend
   // les oyats de la côte en attendant ses roseaux et ses massettes (lot 4).
-  // La flore du marais (lot 4 ; cahier, « La faune et la flore » ; art/pieces/marsh_plants.py, marsh_banks.py,
+  // La flore du marais (lot 4 ; cahier, « La faune et la flore » ; art/pieces/marsh_plants.py, marsh_vivid.py, marsh_banks.py,
   // marsh_trees.py). Le générateur la pose case par case (D22, art/maps/flora.py) ; le type de chaque végétal est son
   // rôle : sur l'eau (eau_calme : la case reste de l'eau), bloque (mur), se traverse (herbe_haute). Le populage et la
   // cardamine sont semés dans les sols (berge, sol de roselière, prairie humide, ci-dessus).
@@ -74,19 +74,25 @@
   motif("marsh_frogbit", { type: "eau_calme", nom: "morène", tuileSur: ["marsh_frogbit_a", "marsh_frogbit_b"], deTravers: true });
   motif("marsh_arrowhead", { type: "eau_calme", nom: "sagittaire", dessins: ["marsh_arrowhead"], vent: 0.5 });
   motif("marsh_flowering_rush", { type: "eau_calme", nom: "butome en ombelle", dessins: ["marsh_flowering_rush"], vent: 0.9 });
+  // Les cinq espèces de réserve (D53) : trois debout dans l'eau, deux sur la berge (plus bas).
+  motif("marsh_narrow_bulrush", { type: "eau_calme", nom: "massette à feuilles étroites", dessins: ["marsh_narrow_bulrush"], vent: 1.2 });
+  motif("marsh_club_rush", { type: "eau_calme", nom: "scirpe des lacs", dessins: ["marsh_club_rush"], vent: 1.1 });
+  motif("marsh_water_violet", { type: "eau_calme", nom: "hottonie des marais", dessins: ["marsh_water_violet"], vent: 0.4 });
   // La roselière : des roseaux, et par massifs les massettes, les iris, les rubaniers, les touradons de laîche.
-  motif("marsh_reeds", { type: "mur", nom: "roselière", touffes: ["marsh_reed_a", "marsh_reed_b", "marsh_reed_c"], ventTouffes: 2.3, miroirTouffes: false, bordsDefaits: true });
+  motif("marsh_reeds", { type: "mur", nom: "roselière", touffes: ["marsh_reed_a", "marsh_reed_b", "marsh_reed_c"], grandesTouffes: 2, ventTouffes: 2.3 });
   motif("marsh_bulrush", { type: "mur", nom: "massettes", dessins: ["marsh_bulrush"], vent: 1.2 });
   motif("marsh_iris", { type: "mur", nom: "iris des marais", dessins: ["marsh_iris_a", "marsh_iris_b"], vent: 0.9 });
   motif("marsh_bur_reed", { type: "mur", nom: "rubanier", dessins: ["marsh_bur_reed"], vent: 1 });
   motif("marsh_tussock", { type: "mur", nom: "touradon de laîche", dessins: ["marsh_tussock"], vent: 0.6 });
   // Ce qui se traverse : le jonc épars de la berge, l'herbe haute (la canche cespiteuse) de la prairie.
-  motif("marsh_soft_rush", { type: "herbe_haute", nom: "jonc épars", touffes: ["marsh_soft_rush_a", "marsh_soft_rush_b"], miroirTouffes: false });
-  motif("marsh_tall_grass", { type: "herbe_haute", nom: "herbe haute", touffes: ["marsh_tall_grass_a", "marsh_tall_grass_b"], miroirTouffes: false });
+  motif("marsh_soft_rush", { type: "herbe_haute", nom: "jonc épars", touffes: ["marsh_soft_rush_a", "marsh_soft_rush_b"], grandesTouffes: 1 });
+  motif("marsh_tall_grass", { type: "herbe_haute", nom: "herbe haute", touffes: ["marsh_tall_grass_a", "marsh_tall_grass_b"], grandesTouffes: 1 });
   // Les hautes fleurs de la berge, et les arbres : le saule têtard le long des canaux, l'aulne et le saule cendré au bois.
   motif("marsh_loosestrife", { type: "mur", nom: "salicaire", dessins: ["marsh_loosestrife_a", "marsh_loosestrife_b"], vent: 1 });
   motif("marsh_meadowsweet", { type: "mur", nom: "reine-des-prés", dessins: ["marsh_meadowsweet_a", "marsh_meadowsweet_b"], vent: 1 });
   motif("marsh_hemp_agrimony", { type: "mur", nom: "eupatoire chanvrine", dessins: ["marsh_hemp_agrimony"], vent: 0.9 });
+  motif("marsh_yellow_loosestrife", { type: "mur", nom: "lysimaque commune", dessins: ["marsh_yellow_loosestrife"], vent: 0.9 });
+  motif("marsh_water_mint", { type: "herbe_haute", nom: "menthe aquatique", dessins: ["marsh_water_mint"], vent: 0.6 });
   motif("marsh_pollard_willow", { type: "mur", nom: "saule têtard", dessins: ["marsh_pollard_willow_a", "marsh_pollard_willow_b"], vent: 0.6, revers: 1, miroir: false });
   motif("marsh_alder", { type: "mur", nom: "aulne", dessins: ["marsh_alder_a", "marsh_alder_b"], vent: 0.5, miroir: false });
   motif("marsh_grey_willow", { type: "mur", nom: "saule cendré", dessins: ["marsh_grey_willow_a", "marsh_grey_willow_b"], vent: 0.7, revers: 0.7, miroir: false });

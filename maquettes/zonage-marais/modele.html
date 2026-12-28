@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>Placement dans le marais</title>
+<style>
+*{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none}
+body{height:100dvh;font:16px/1.3 system-ui,sans-serif;color:#f4efdf;background:#1d2b26;display:grid;
+ grid-template:52px 1fr 148px auto/minmax(0,1fr);grid-template-areas:"haut" "carte" "fiche" "liste"}
+header{grid-area:haut;display:flex;align-items:center;gap:8px;padding:0 10px}
+header strong{font-size:17px;margin-right:auto;white-space:nowrap}
+button{font:inherit;color:inherit;background:#33483f;border:0;border-radius:8px;min-height:44px;min-width:44px;padding:0 13px;cursor:pointer}
+button:disabled{opacity:.4}
+.onglet{color:inherit;background:#33483f;border-radius:8px;min-height:44px;padding:0 13px;display:flex;align-items:center;text-decoration:none}
+button[aria-pressed=true]{background:#e9c46a;color:#1d2b26}
+button.fort{background:#e9c46a;color:#1d2b26;font-weight:600}
+button.rouge{background:#8c3b2e}
+button:focus-visible{outline:3px solid #fff}
+#carte{grid-area:carte;position:relative;min-height:0;background:#2f5230;overflow:hidden}
+#carte svg{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+#carte image.fond{image-rendering:pixelated}
+#loupe{position:absolute;right:8px;bottom:8px;display:flex;flex-direction:column;gap:6px}
+#loupe button{font-size:22px;padding:0;background:#1d2b26e0}
+#loupe button.petit{font-size:14px}
+#lien{position:absolute;left:8px;right:70px;top:8px;padding:10px 12px;border-radius:8px;background:#8c3b2e}
+#fiche{grid-area:fiche;padding:10px 12px;background:#263831;overflow:hidden}
+#fiche h2{font-size:18px;margin:0 0 2px}
+#fiche p{margin:0 0 6px;height:42px;overflow:hidden}
+#fiche .alerte{color:#ffb59e}
+#fiche .outils{display:flex;gap:8px;align-items:center}
+#fiche output{min-width:86px;text-align:center}
+#liste{grid-area:liste;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;padding:6px}
+.tuile{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;height:90px;padding:2px;min-width:0;
+ touch-action:none;line-height:1.15;cursor:grab}
+.tuile img{height:44px;width:52px;object-fit:contain;pointer-events:none}
+.tuile b{font-size:14px;font-weight:600}
+.tuile small{font-size:12.5px;opacity:.85;white-space:nowrap}
+.tuile i{position:absolute;top:3px;right:3px;min-width:22px;height:22px;border-radius:11px;background:#e9c46a;color:#1d2b26;font:700 14px/22px system-ui;text-align:center;visibility:hidden}
+.tuile.posee i{visibility:visible}
+.tuile[aria-pressed=true] i{background:#1d2b26;color:#fff}
+#fantome{position:fixed;left:0;top:0;width:76px;height:76px;margin:-38px;pointer-events:none;z-index:9;filter:drop-shadow(0 4px 5px #000a)}
+dialog{width:min(620px,94vw);border:0;border-radius:12px;padding:18px;background:#f6f1e1;color:#1d2b26}
+dialog::backdrop{background:#000a}
+dialog h2{margin:0 0 6px;font-size:20px}dialog p{margin:0 0 10px}
+dialog textarea{width:100%;height:300px;font:15px/1.4 ui-monospace,monospace;-webkit-user-select:text;user-select:text;padding:8px;border:1px solid #9a937c;border-radius:8px;resize:none;background:#fff;color:#1d2b26}
+dialog .outils{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}dialog button{color:#fff}dialog button.fort{color:#1d2b26}
+#avis{height:22px;margin-top:8px}
+[hidden]{display:none!important}
+@media (orientation:landscape){
+ body{grid-template:52px minmax(0,1fr) 152px/minmax(0,1fr) 404px;grid-template-areas:"haut haut" "carte liste" "carte fiche"}
+ #liste{grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(0,1fr)}.tuile{height:auto}
+}
+</style></head><body>
+<header><strong id="compte"></strong><a id="autre" class="onglet" hidden></a>
+<button id="noms" aria-pressed="true">Lieux</button><button id="annuler">Annuler</button><button id="sortir" class="fort">Récupérer</button></header>
+<main id="carte"><svg id="svg" aria-label="Carte du marais"></svg>
+<div id="lien" role="status" hidden>Liaison avec le PC coupée. Tes changements partiront à son retour, garde la page ouverte.</div>
+<div id="loupe"><button id="plus" aria-label="Zoomer">+</button><button id="moins" aria-label="Dézoomer">−</button><button id="tout" class="petit">Tout</button></div></main>
+<section id="fiche" aria-live="polite"><h2 id="titre"></h2><p id="texte"></p>
+<div class="outils" id="reglages"><button id="petite" aria-label="Zone plus petite">−</button><output id="taille"></output><button id="grande" aria-label="Zone plus grande">+</button><button id="copie">Doubler</button><button id="retirer" class="rouge">Retirer</button></div></section>
+<section id="liste" aria-label="Bestioles"></section>
+<dialog id="boite"><h2>Ton zonage</h2><p>Copie ce texte et colle-le dans la conversation. Pour reprendre un ancien zonage, colle-le ici puis touche « Charger ».</p>
+<textarea id="sortie" spellcheck="false"></textarea><div id="avis" role="status"></div>
+<div class="outils"><button id="copier" class="fort">Copier</button><button id="charger">Charger</button><button id="vider" class="rouge">Tout effacer</button><button id="fermer">Fermer</button></div></dialog>
+<script type="application/json" id="donnees">/*DONNEES*/</script>
+<script>
+"use strict";
+const D=JSON.parse(document.getElementById("donnees").textContent),$=id=>document.getElementById(id),N=200,OBJ=D.mode==="objets",KEY=OBJ?"bmc-objets-marais-v1":"bmc-zonage-marais-v1",API=OBJ?"/objets/liste":"/zonage",RMIN=OBJ?0:2;
+const NS="http://www.w3.org/2000/svg",svg=$("svg"),par=Object.fromEntries(D.bestioles.map(b=>[b.code,b]));
+const COULEUR={"Nourriture":"#ffb648","Trésor":"#ffe45c","Combat":"#ff7d6b",Flotte:"#38b6ff",Gadoue:"#d08a4a",Verdure:"#b8f04a",Air:"#ffffff"};
+const RENCONTRE={"Terrestre":"terre","Terre et pêche":"terre + pêche","Pêche exclusive":"pêche"};
+const borne=(v,a,b)=>Math.max(a,Math.min(b,v));
+let zones=[],passe=[],choisie=null,armee=null,noms=true,vue={x:0,y:0,s:1};   // s : cases par point d'écran
+// ---- état
+const neuf=()=>Math.random().toString(36).slice(2,12)+Date.now().toString(36);
+const net=({id,code,x,y,r})=>({id,code,x,y,r}),photo=()=>JSON.stringify(zones.map(net));
+const table=l=>new Map(l.map(z=>[z.id,JSON.stringify(net(z))]));
+let dernier=new Map(),recu=new Map();   // le dernier état mis dans l'historique ; le dernier état connu du serveur
+const valide=z=>par[z.code]?{id:z.id||neuf(),code:z.code,x:borne(Math.round(z.x),0,N-1),y:borne(Math.round(z.y),0,N-1),r:OBJ?0:borne(Math.round(z.r),RMIN,60)}:null;
+function poserTout(liste){zones=liste.map(valide).filter(Boolean);if(!active())choisie=null}
+function garder(historique=true){
+ const la=table(zones),pas=[];
+ for(const id of new Set([...dernier.keys(),...la.keys()]))if(dernier.get(id)!==la.get(id))pas.push([id,dernier.get(id)]);
+ if(historique&&pas.length){passe.push(pas);if(passe.length>100)passe.shift()}
+ dernier=la;try{if(!PARTAGE)localStorage.setItem(KEY,photo())}catch(e){}
+ envoyer();
+}
+// ---- le zonage commun, quand la page vient de servir.py
+const PARTAGE=location.protocol.startsWith("http");let envoi=false,version=null;
+function lien(ok){$("lien").hidden=ok}
+function recevoir(etat){version=etat.version;recu=table(etat.zones);poserTout(etat.zones);dernier=table(zones);dessiner()}
+function ecart(){const la=table(zones);return{mettre:zones.map(net).filter(z=>recu.get(z.id)!==la.get(z.id)),oter:[...recu.keys()].filter(id=>!la.has(id))}}
+async function envoyer(){
+ if(!PARTAGE||envoi||version===null)return;const e=ecart();if(!e.mettre.length&&!e.oter.length)return;
+ envoi=true;let ok=false;
+ try{const r=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(e)});ok=r.ok;
+  if(ok){for(const z of e.mettre)recu.set(z.id,JSON.stringify(z));for(const id of e.oter)recu.delete(id)}}catch(x){}
+ envoi=false;lien(ok);if(ok)envoyer();   // un geste fait pendant l'envoi part à son tour
+}
+async function relire(){
+ if(envoi||geste)return;
+ try{const r=await fetch(API);if(!r.ok)throw 0;const etat=await r.json();lien(true);if(envoi||geste)return;
+  if(version!==null){const e=ecart();if(e.mettre.length||e.oter.length){envoyer();return}}
+  if(etat.version!==version)recevoir(etat)}catch(x){lien(false)}
+}
+function ajouter(code,x,y,r=OBJ?0:8){const z={id:neuf(),code,x:borne(Math.round(x),0,N-1),y:borne(Math.round(y),0,N-1),r};zones.push(z);choisie=z.id;armee=null;garder();dessiner()}
+const active=()=>zones.find(z=>z.id===choisie);
+// ---- le terrain sous une zone, ou la case d'un objet
+const sol=z=>({nom:D.genres[D.terrain.charCodeAt(z.y*N+z.x)-97],ok:!OBJ||D.cachettes.cases[z.y*N+z.x]>=0});
+const cache=z=>{const c=D.cachettes.cases[z.y*N+z.x];return c?D.cachettes.noms[c-1]:"un tonneau, ajouté ici"};
+function terrain(z){
+ const n=new Map();let total=0,bon=0;const b=par[z.code],terre=b.rencontre!=="Pêche exclusive",peche=b.rencontre!=="Terrestre";
+ for(let y=Math.max(0,z.y-z.r);y<=Math.min(N-1,z.y+z.r);y++)for(let x=Math.max(0,z.x-z.r);x<=Math.min(N-1,z.x+z.r);x++){
+  if((x-z.x)**2+(y-z.y)**2>z.r*z.r)continue;
+  const g=D.terrain.charCodeAt(y*N+x)-97;total++;n.set(g,(n.get(g)||0)+1);
+  if(terre&&D.marche.includes(g)||peche&&D.eau.includes(g))bon++;
+ }
+ return{bon:Math.round(100*bon/total),sols:[...n].sort((a,b)=>b[1]-a[1]).slice(0,3).map(([g,c])=>D.genres[g]+" "+Math.round(100*c/total)+" %").join(", ")};
+}
+// ---- dessin
+function el(nom,attrs,parent){const e=document.createElementNS(NS,nom);for(const k in attrs)e.setAttribute(k,attrs[k]);parent?.append(e);return e}
+const fond=el("image",{href:D.carte,x:0,y:0,width:N,height:N,class:"fond"},svg),calque=el("g",{},svg);
+const tuiles=new Map(D.bestioles.map(b=>{
+ const t=document.createElement("button");t.className="tuile";
+ t.innerHTML='<img alt="" draggable="false"><b></b><small></small><i></i>';
+ t.children[0].src=b.image;t.children[1].textContent=b.nom;t.children[2].textContent=OBJ?b.rarete:RENCONTRE[b.rencontre];
+ t.setAttribute("aria-label",b.nom+", "+b.type+", "+b.rarete+", "+b.rencontre);
+ $("liste").append(t);prise(t,b);return[b.code,t]}));
+function cadrer(){
+ const{width:w,height:h}=svg.getBoundingClientRect(),max=N/Math.min(w,h);
+ vue.s=borne(vue.s,max/10,max);
+ const lx=w*vue.s,ly=h*vue.s;
+ vue.x=lx>=N?(N-lx)/2:borne(vue.x,0,N-lx);vue.y=ly>=N?(N-ly)/2:borne(vue.y,0,N-ly);
+ svg.setAttribute("viewBox",[vue.x,vue.y,lx,ly].join(" "));
+}
+const ICONE=OBJ?34:44;                     // côté d'une bestiole posée, en points d'écran
+function dessiner(){
+ cadrer();const s=vue.s,g=document.createDocumentFragment(),focus=armee||active()?.code;
+ for(const z of[...zones].sort((a,b)=>(a.id===choisie)-(b.id===choisie)||b.r-a.r)){
+  const b=par[z.code],moi=z.id===choisie,c=COULEUR[b.type],G=el("g",{opacity:focus&&focus!==z.code?.75:1},g);
+  if(!OBJ)el("circle",{cx:z.x+.5,cy:z.y+.5,r:z.r,fill:c,"fill-opacity":moi?.32:.2,stroke:"#14201b","stroke-width":(moi?6:4)*s},G);
+  if(!OBJ)el("circle",{cx:z.x+.5,cy:z.y+.5,r:z.r,fill:"none",stroke:c,"stroke-width":(moi?3:2)*s},G);
+  const i=ICONE*s;el("circle",{cx:z.x+.5,cy:z.y+.5,r:i*.54,fill:"#f6f1e1",stroke:moi?"#e9c46a":OBJ&&!sol(z).ok?"#ff4b30":"#14201b","stroke-width":(moi?4:OBJ&&!sol(z).ok?4:2)*s},G);
+  el("image",{href:b.image,x:z.x+.5-i*.42,y:z.y+.5-i*.42,width:i*.84,height:i*.84},G);
+  if(moi&&!OBJ){const p=poignee(z);el("circle",{cx:p.x,cy:p.y,r:12*s,fill:"#e9c46a",stroke:"#14201b","stroke-width":2.5*s},G);
+   el("path",{d:`M${p.x-6*s} ${p.y}h${12*s}m${-4*s} ${-4*s}l${4*s} ${4*s}l${-4*s} ${4*s}M${p.x-2*s} ${p.y-4*s}l${-4*s} ${4*s}l${4*s} ${4*s}`,fill:"none",stroke:"#14201b","stroke-width":2*s},G)}
+ }
+ if(noms)for(const l of D.lieux){const bas=l.y<N-12,t=el("text",{x:borne(l.x,24,N-24),y:l.y+(bas?30:-22)*s,"font-size":14*s,"text-anchor":"middle","font-weight":700,fill:"#fff",stroke:"#14201b","stroke-width":4*s,"paint-order":"stroke","font-family":"system-ui"},g);t.textContent=l.nom}
+ calque.replaceChildren(g);fiche();
+}
+// La poignée reste hors de la bestiole, et dans la carte : à droite, ou à gauche au bord est.
+function poignee(z){const d=Math.max(z.r,(ICONE*.54+16)*vue.s),droite=z.x+d+14*vue.s<vue.x+svg.getBoundingClientRect().width*vue.s;return{x:z.x+.5+(droite?d:-d),y:z.y+.5}}
+function fiche(){
+ const z=active(),vues=new Set(zones.map(a=>a.code));
+ $("compte").textContent=vues.size+" / "+D.bestioles.length+(OBJ?" objets placés · "+zones.length+" en tout":" bestioles placées");$("annuler").disabled=!passe.length;
+ for(const[code,t]of tuiles){const n=zones.filter(a=>a.code===code).length;t.classList.toggle("posee",n>0);t.lastChild.textContent=n||"";t.setAttribute("aria-pressed",String(armee===code))}
+ $("reglages").style.visibility=z?"visible":"hidden";$("texte").className="";
+ if(z&&OBJ){const b=par[z.code],t=sol(z);$("titre").textContent=b.nom+" · "+b.type+" · "+b.rarete;
+  $("texte").textContent=t.ok?"Caché dans : "+cache(z)+". "+b.effet:"Rien à casser ici, ou trop loin pour frapper ("+t.nom+") : déplace-le.";$("texte").className=t.ok?"":"alerte"}
+ else if(z){const b=par[z.code],t=terrain(z);$("titre").textContent=b.nom+" · "+b.type+" · "+b.rarete;
+  $("texte").textContent=t.sols+". Peut y apparaître sur "+t.bon+" % de la zone"+(t.bon?".":" : "+(b.rencontre==="Pêche exclusive"?"il n'y a pas d'eau ici.":"on ne peut pas marcher ici."));
+  $("texte").className=t.bon<15?"alerte":"";$("taille").textContent=(2*z.r+1)+" cases"}
+ else if(armee){const b=par[armee];$("titre").textContent=b.nom+" · "+b.type+" · "+b.rarete;$("texte").textContent=OBJ?b.effet+" Touche la carte à l'endroit où le poser.":"Touche la carte à l'endroit où la poser, ou glisse-la directement dessus."}
+ else if(OBJ){$("titre").textContent="Glisse un objet sur la carte";$("texte").textContent="Tu peux poser le même plusieurs fois. Touche un objet posé pour le déplacer ou le retirer. Chacun sera caché dans quelque chose à casser. Entouré de rouge : impossible ici."}
+ else{$("titre").textContent="Glisse une bestiole sur la carte";$("texte").textContent="Tu peux poser la même plusieurs fois. Touche une zone posée pour la déplacer, l'agrandir ou la retirer. Deux doigts pour zoomer."}
+}
+// ---- gestes
+const point=e=>{const r=svg.getBoundingClientRect();return{x:vue.x+(e.clientX-r.left)*vue.s,y:vue.y+(e.clientY-r.top)*vue.s}};
+const surCarte=e=>{const r=svg.getBoundingClientRect(),p=point(e);return e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom&&p.x>=0&&p.y>=0&&p.x<N&&p.y<N};
+function prise(t,b){
+ let g=null;
+ const lacher=()=>{g?.image?.remove();g=null};
+ t.addEventListener("pointerdown",e=>{if(e.button||g)return;t.setPointerCapture(e.pointerId);g={id:e.pointerId,x:e.clientX,y:e.clientY}});
+ t.addEventListener("pointermove",e=>{if(e.pointerId!==g?.id)return;
+  if(!g.image&&Math.hypot(e.clientX-g.x,e.clientY-g.y)>8){g.image=new Image;g.image.id="fantome";g.image.src=b.image;document.body.append(g.image)}
+  if(g.image)g.image.style.transform=`translate(${e.clientX}px,${e.clientY}px)`});
+ t.addEventListener("pointerup",e=>{if(e.pointerId!==g?.id)return;const glisse=!!g.image;lacher();if(glisse){t.dataset.glisse=1;setTimeout(()=>delete t.dataset.glisse);if(surCarte(e)){const p=point(e);ajouter(b.code,p.x-.5,p.y-.5)}}});
+ t.addEventListener("pointercancel",lacher);
+ t.addEventListener("click",()=>{if(t.dataset.glisse)return;armee=armee===b.code?null:b.code;choisie=null;dessiner()});
+}
+function touche(p){
+ const z=active();
+ if(z&&!OBJ){const h=poignee(z);if(Math.hypot(p.x-h.x,p.y-h.y)<22*vue.s)return{z,quoi:"taille"}}
+ const icone=[...zones].sort((a,b)=>(b.id===choisie)-(a.id===choisie)||a.r-b.r).find(a=>Math.hypot(p.x-a.x-.5,p.y-a.y-.5)<ICONE*.56*vue.s);
+ if(icone)return{z:icone,quoi:"place"};
+ if(z&&Math.hypot(p.x-z.x-.5,p.y-z.y-.5)<z.r)return{z,quoi:"place"};
+ const aire=[...zones].sort((a,b)=>a.r-b.r).find(a=>Math.hypot(p.x-a.x-.5,p.y-a.y-.5)<a.r);
+ return{z:aire,quoi:"vue"};
+}
+const doigts=new Map();let geste=null;
+function pince(){const[a,b]=[...doigts.values()];return{d:Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)||1,clientX:(a.clientX+b.clientX)/2,clientY:(a.clientY+b.clientY)/2}}
+function zoomer(k,e){const p=point(e),r=svg.getBoundingClientRect(),max=N/Math.min(r.width,r.height);vue.s=borne(vue.s*k,max/10,max);vue.x=p.x-(e.clientX-r.left)*vue.s;vue.y=p.y-(e.clientY-r.top)*vue.s;dessiner()}
+svg.addEventListener("pointerdown",e=>{
+ if(e.button)return;svg.setPointerCapture(e.pointerId);doigts.set(e.pointerId,e);
+ if(doigts.size===2){if(geste?.bouge&&geste.quoi!=="vue")garder();geste={quoi:"pince",...pince()};return}
+ if(doigts.size>2)return;
+ const p=point(e);geste={...(armee?{quoi:"vue"}:touche(p)),p,e,vue:{...vue},bouge:false};
+ if(geste.z)geste.depart={x:geste.z.x,y:geste.z.y};
+});
+svg.addEventListener("pointermove",e=>{
+ if(!doigts.has(e.pointerId)||!geste)return;doigts.set(e.pointerId,e);
+ if(geste.quoi==="pince"){if(doigts.size<2)return;const n=pince(),avant=geste;geste={quoi:"pince",...n};
+  vue.x-=(n.clientX-avant.clientX)*vue.s;vue.y-=(n.clientY-avant.clientY)*vue.s;zoomer(avant.d/n.d,n);return}
+ if(!geste.bouge){if(Math.hypot(e.clientX-geste.e.clientX,e.clientY-geste.e.clientY)<7)return;geste.bouge=true;if(geste.quoi!=="vue")choisie=geste.z.id}
+ const p=point(e),z=geste.z;
+ if(geste.quoi==="vue"){vue.x=geste.vue.x-(e.clientX-geste.e.clientX)*vue.s;vue.y=geste.vue.y-(e.clientY-geste.e.clientY)*vue.s}
+ else if(geste.quoi==="taille")z.r=borne(Math.round(Math.hypot(p.x-z.x-.5,p.y-z.y-.5)),2,60);
+ else{z.x=borne(Math.round(geste.depart.x+p.x-geste.p.x),0,N-1);z.y=borne(Math.round(geste.depart.y+p.y-geste.p.y),0,N-1)}
+ dessiner();
+});
+function fin(e){
+ if(!doigts.delete(e.pointerId))return;const g=geste;if(doigts.size){geste=null;return}geste=null;
+ if(!g||g.quoi==="pince")return;
+ if(g.bouge){garder();return}
+ if(e.type==="pointercancel")return;
+ if(armee){if(surCarte(e))ajouter(armee,g.p.x-.5,g.p.y-.5);return}
+ choisie=g.z?g.z.id:null;dessiner();
+}
+svg.addEventListener("pointerup",fin);svg.addEventListener("pointercancel",fin);
+svg.addEventListener("wheel",e=>{e.preventDefault();zoomer(Math.exp(borne(e.deltaY,-80,80)/250),e)},{passive:false});
+document.addEventListener("gesturestart",e=>e.preventDefault());
+// ---- boutons
+const milieu=()=>{const r=svg.getBoundingClientRect();return{clientX:r.left+r.width/2,clientY:r.top+r.height/2}};
+$("plus").onclick=()=>zoomer(1/1.5,milieu());$("moins").onclick=()=>zoomer(1.5,milieu());$("tout").onclick=()=>{vue.s=1e9;dessiner()};
+$("noms").onclick=()=>{noms=!noms;$("noms").setAttribute("aria-pressed",String(noms));dessiner()};
+function defaire(){const pas=passe.pop();if(!pas)return;   // ne touche que les zones de ce geste, jamais celles des autres
+ for(const[id,avant]of pas){zones=zones.filter(z=>z.id!==id);if(avant)zones.push(JSON.parse(avant))}
+ if(!active())choisie=null;garder(false);dessiner()}
+$("annuler").onclick=defaire;
+function changer(f){const z=active();if(!z)return;f(z);garder();dessiner()}
+$("petite").onclick=()=>changer(z=>z.r=borne(z.r-1,2,60));$("grande").onclick=()=>changer(z=>z.r=borne(z.r+1,2,60));
+const retirer=()=>changer(z=>{zones=zones.filter(a=>a!==z);choisie=null});$("retirer").onclick=retirer;
+$("copie").onclick=()=>{const z=active();if(z)ajouter(z.code,z.x+(z.x+z.r+6<N?z.r+6:-z.r-6),z.y,z.r)};
+addEventListener("keydown",e=>{if($("boite").open)return;if((e.ctrlKey||e.metaKey)&&e.key==="z"){e.preventDefault();defaire()}else if(e.key==="Delete"||e.key==="Backspace")retirer();else if(e.key==="Escape"){choisie=armee=null;dessiner()}});
+const texte=()=>(OBJ?"OBJETS MARAIS (x et y en cases)\n":"ZONAGE MARAIS (x et y en cases, r = rayon)\n")+D.bestioles.flatMap(b=>zones.filter(z=>z.code===b.code).map(z=>`${b.code} ${b.nom} x=${z.x} y=${z.y} r=${z.r}`)).join("\n");
+$("sortir").onclick=()=>{$("sortie").value=texte();$("avis").textContent="";$("boite").showModal()};
+$("fermer").onclick=()=>$("boite").close();
+$("copier").onclick=async()=>{const t=$("sortie");let ok=false;try{await navigator.clipboard.writeText(t.value);ok=true}catch(e){t.focus();t.select();try{ok=document.execCommand("copy")}catch(e){}}
+ $("avis").textContent=ok?"Copié. Colle-le dans la conversation.":"Copie refusée par l'appareil : sélectionne le texte et copie-le à la main."};
+$("charger").onclick=()=>{const l=[...$("sortie").value.matchAll(/^([\w-]+) [^\n]*?x=(\d+)\s+y=(\d+)\s+r=(\d+)/gm)].map(m=>({code:m[1],x:+m[2],y:+m[3],r:+m[4]})).filter(z=>par[z.code]);
+ if(!l.length){$("avis").textContent="Aucune zone reconnue dans ce texte.";return}poserTout(l);garder();dessiner();$("boite").close()};
+$("vider").onclick=()=>{zones=[];choisie=null;garder();dessiner();$("boite").close()};   // « Annuler » les ramène
+if(OBJ)for(const id of["petite","taille","grande"])$(id).hidden=true;
+if(PARTAGE){$("autre").hidden=false;$("autre").href=OBJ?"/":"/objets";$("autre").textContent=OBJ?"Voir les bestioles":"Placer les objets";relire();setInterval(relire,2000)}
+else try{poserTout(JSON.parse(localStorage.getItem(KEY)||"[]"));dernier=table(zones)}catch(e){}
+new ResizeObserver(dessiner).observe(svg);vue.s=1e9;dessiner();
+</script></body></html>

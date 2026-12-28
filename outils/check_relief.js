@@ -22,7 +22,7 @@ async (page, site) => {
   page.on("console", (message) => { if (message.type() === "error") errors.push(message.text()); });
   await page.setViewportSize({ width: 1180, height: 820 });
   const open = async (query) => {
-    await page.goto(`${site.page}?carte=opal-coast-village&${query}&pause=1&t=0&n=${Date.now()}`);
+    await page.goto(`${site.page}?carte=opal-coast-village&compagnon=0&${query}&pause=1&t=0&n=${Date.now()}`);
     await page.waitForFunction(() => window.__pret === true, null, { timeout: 10000 });
     // Ce contrôle juge l'image du jeu : l'interface posée dessus (en-tête, aide, manette) est masquée.
     await page.addStyleTag({ content: "#app > :not(#jeu):not(#calque) { visibility: hidden !important; }" });
