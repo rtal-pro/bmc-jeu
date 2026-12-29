@@ -47,6 +47,7 @@ node outils/run_page.cjs outils/walk_village.js        # la promenade : escalier
 node outils/run_page.cjs outils/check_catalogue.js 2   # l'Atelier et le catalogue, aux deux tailles de l'iPad
 node outils/run_page.cjs outils/check_hud.js 2         # mini-carte, images par seconde, voyages entre biomes
 node outils/run_page.cjs outils/walk_marsh.js 2        # le marais : de la maison de Quinquin à chaque lieu
+node outils/run_page.cjs outils/check_restart.js       # « Rejouer » : la question, la partie gardée ou effacée (D76)
 ```
 
 Après un changement **voulu** :

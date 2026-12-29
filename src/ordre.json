@@ -67,6 +67,7 @@
   "app/quest_list.js",
   "app/quest_tracker.js",
   "app/speech.js",
+  "app/restart.js",
   "app/prologue.js",
   "app/ambiance.js",
   "app/catalogue.js",

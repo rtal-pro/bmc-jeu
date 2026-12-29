@@ -71,7 +71,9 @@
       // De quoi nourrir pendant les essais, comme dans le labo.
       for (const [id, count] of [["moules_marinieres", 3], ["tarte_sucre", 3], ["pain_epices", 3], ["betises_cambrai", 3], ["merveilleux", 1]]) if (!itemCount(profile, id)) addItem(profile, id, count);
     }
+    let erased = false;                                   // la partie vient d'être effacée : ne pas la réécrire en partant (D76)
     const saveSatchel = () => {
+      if (erased) return;
       const text = JSON.stringify(profile);
       if (text === savedSatchel) return;
       savedSatchel = text;
@@ -258,6 +260,18 @@
     const bait = createBait({ game: partie, wildlife, actions, sow: semer, say: annoncer });
     dressBaitButton(baitButton, bait, hab);
     const tracker = createQuestTracker(partie, profile, questIcons, (page) => satchelView.toggle(true, "quetes", page), prologue.goal);
+    createRestart({
+      speech, say: annoncer,
+      busy: () => meeting.isOpen() || prologue.halted() || angling.isOpen() || fight.isOpen() || satchelView.isOpen() || actions.busy() || !!partie.dialogue || !!partie.transition,
+      erase: () => {
+        try {
+          localStorage.removeItem(SATCHEL_KEY);
+          return erased = true;
+        } catch {
+          return false;
+        }
+      }
+    });
     entrees.raccourci = (name) => {
       if (meeting.isOpen() || prologue.halted() || angling.isOpen()) return;
       if (name === "appat") {

@@ -1704,3 +1704,14 @@ Demandé avec sa planche `zone 1/BMC_Minot_Sprites.zip` : bob à bande bleue, bl
 - **En combat**, rien ne change (D62).
 
 Ne vaut plus si : il livre un clignement, une course ou des gestes pour la carte.
+
+## D76 — Rejouer depuis le début (29/12/2026)
+
+Demandé : « une fonction rejouer » ; le choix : recommencer la partie (et non rejouer le duel du Minot ni prendre sa revanche).
+
+- **« Rejouer »**, en haut à côté de l'Atelier (`src/app/restart.js`), demande confirmation dans l'encart de parole ; « Continuer » est le choix d'avance.
+- **Tout recommencer** efface la sauvegarde (`SATCHEL_KEY`) et recharge la page, sans les réglages de l'adresse : Quinquin se réveille dans sa chambre.
+  Il n'y a qu'une sauvegarde, et rien ne la récupère.
+- Refusé pendant une parole, une rencontre, un combat, la pêche ou un geste.
+
+Ne vaut plus si : le jeu garde plusieurs parties ; il reçoit un écran titre.
