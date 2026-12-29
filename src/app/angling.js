@@ -223,8 +223,7 @@
       if (pick.prize) context.hauled(pick.prize);
       else if (pick.item) {
         const count = addItem(profile, pick.item, 1);
-        context.took(pick.item, count, true);
-        context.say(count ? `${ITEMS[pick.item].name} × 1 dans le sac.` : "Tu en as déjà 99 : tu la remets à l’eau.");
+        context.took(pick.item, count);
       } else context.meetCaught(wildlife.land(pick.kind, near));
     }
 

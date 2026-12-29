@@ -1,9 +1,10 @@
   // src/app/quest_tracker.js
   // Les quêtes à l'écran (D60, D61) : la principale, puis la secondaire suivie, chacune avec son étape et sa consigne ; toucher l'une
-  // l'ouvre au journal. Pour la suivie, ce qui reste à récolter et le chemin — une flèche autour de
+  // l'ouvre dans la page des quêtes. L'habillage est celui de l'inventaire (D68) : les étapes se cochent, et ce qu'on cherche a son image dans une
+  // case, avec son compte. Pour la suivie, le chemin — une flèche autour de
   // Quinquin et une étoile sur la mini-carte. Le but est le décor attendu le plus proche, ou l'habitant à qui parler ; s'il
   // est dans une maison, sa porte. Les règles sont dans src/core/quests.js.
-  function createQuestTracker(game, profile, onOpen, storyGoal) {
+  function createQuestTracker(game, profile, icons, onOpen, storyGoal) {
     const panel = el("tracker"), ARROW_FROM = 5;             // à moins de cinq cases, le but se voit : plus de flèche
     let goal = null, looked = -Infinity, shown = "";
     const part = (page) => panel.querySelector(`[data-page="${page}"]`);
@@ -51,32 +52,25 @@
       return missing.length ? nearestDecor(missing) : resident(step.who ?? QUESTS[id].giver);
     }
 
-    function fill(page, now, list) {
+    for (const [style, file] of [["--cadre", "cadre"], ["--case", "c0"], ["--parchemin", "par"]]) panel.style.setProperty(style, `url(${bagImage(`img/${file}.png`)})`);
+    // now : { title, steps, at, text, targets } ; at, le rang de l'étape en cours (au bout : tout est fait).
+    function fill(page, now) {
       const box = part(page);
       box.hidden = !now;
       if (!now) return;
-      const [kind, title, text] = ["small", "b", "p"].map((name) => document.createElement(name));
-      kind.textContent = `${page === "story" ? "Quête principale" : "Quête secondaire"} · ${now.step}`;
-      title.textContent = now.title;
-      text.textContent = now.text;
-      box.replaceChildren(kind, title, text, ...list ? [list] : []);
+      const { title, steps, at, text, targets } = now, over = at >= steps.length;
+      const { make } = icons;
+      const head = make("span", "bandeau", make("i", "rouleau"), page === "story" ? "Quête principale" : "Quête secondaire", make("small", "", over ? "Finie" : `${at + 1}/${steps.length}`));
+      box.replaceChildren(head, make("b", "titre", title), icons.steps(now), ...over ? [make("p", "", text)] : []);
     }
     function write(id) {
-      const step = id && questStep(profile, id), tally = step ? questTally(profile, id) : [];
-      const token = JSON.stringify([profile.story, profile.tools.rod, id, profile.quests[id]?.step, tally.map((one) => one.had)]);
+      const targets = id ? questTargets(profile, id) : [], main = storyNow(profile);
+      const seen = [...targets, ...main?.targets ?? []].map(({ beast }) => beast && icons.known(beast));
+      const token = JSON.stringify([main, id, profile.quests[id], targets, seen]);
       if (token === shown) return;
       shown = token;
-      const list = document.createElement("ul");
-      fill("story", storyNow(profile));
-      list.append(...tally.map(({ name: label, had, count }) => {
-        const line = document.createElement("li"), name = document.createElement("span"), number = document.createElement("span");
-        name.textContent = label;
-        number.textContent = `${had}/${count}`;
-        line.classList.toggle("fait", had === count);
-        line.append(name, number);
-        return line;
-      }));
-      fill("side", id && { title: QUESTS[id].title, step: `Étape ${profile.quests[id].step + 1} / ${QUESTS[id].steps.length}`, text: questObjective(profile, id) }, tally.length ? list : null);
+      fill("story", main);
+      fill("side", id && { title: QUESTS[id].title, steps: QUESTS[id].objectives, at: profile.quests[id].step, text: questObjective(profile, id), targets });
     }
 
     function draw(context, view, hero, time, away) {

@@ -90,7 +90,8 @@
             loot.shards(rule.shard, x, y, 6);
             if (!decors.hit(space(), x, y, strong ? 2 : 1)) continue;
             bounty++;
-            loot.drop(context.reap(rule, x, y) ?? rollLoot(rule, random), x, y);
+            context.reap(rule, x, y);
+            loot.drop(rollLoot(rule, random), x, y);
           }
           if (bounty) jolt = 2;
         }
@@ -176,8 +177,8 @@
       return preySources.map((source) => source.nearest(x, y, reach, hero.x + 0.5, hero.y + 0.5)).filter(Boolean).sort((one, other) => one.away - other.away)[0] ?? null;
     }
 
-    // La cachette (D41) : un coup de pied, de canne ou d'épuisette, selon ce qu'il tient ; puis l'objet se ramasse. Les
-    // durées du coup de pied et du ramassage sont celles de son dessinateur (world.js : 0,14 s, 0,15 s, l'impact à 0,31 s…).
+    // La cachette (D41) : un coup de pied, de canne ou d'épuisette, selon ce qu'il tient ; puis l'objet vient à lui tout seul (D68).
+    // Les durées du coup de pied sont celles de son dessinateur (world.js : 0,14 s, 0,15 s, l'impact à 0,31 s…).
     function smash(stash, tool) {
       const { x, y } = stash, blow = () => {
         jolt = 5;
@@ -190,21 +191,12 @@
       if (tool === "foot") play("kick", [8, 10, 11, 10], { 2: blow });
       else play(tool === "net" ? "hitnet" : "hitrod", [5, 6, 4, 8, 6, 5], { 3: blow });
     }
-    function gather(stash) {
-      play("gather", [11, 11, 11, 11, 11, 25], { 2: () => {
-        const count = addItem(profile, stash.item, 1);
-        if (count) stashes.take(stash);
-        took(stash.item, count);
-        if (count) context.say(`${ITEMS[stash.item].name} × 1 dans le sac.`);
-      } });
-    }
-
     // Ce que le bouton ferait ici, sans le faire : { gesture, tool, x, y } ou null. Sert au geste et à son étiquette.
     function plan() {
       const wild = meet?.near();
       if (wild) return { gesture: "meet", wild, x: wild.x, y: wild.y };
       const [x, y] = front(), rule = decors.ruleAt(space(), x, y), held = profile.equipped, stash = stashes.at(space(), x, y);
-      if (stash && stash.state < 2) return { gesture: stash.state ? "gather" : "smash", tool: held === "rod" || held === "net" ? held : "foot", stash, x, y };
+      if (stash && !stash.state) return { gesture: "smash", tool: held === "rod" || held === "net" ? held : "foot", stash, x, y };
       if (rule?.gesture === "search") return { gesture: "search", x, y };
       if (rule?.gesture === "cut" && held !== "net" && profile.tools.sickle) return { gesture: "cut", x, y };
       if (rule?.gesture === "strike" && held !== "sickle") return { gesture: "strike", tool: held ?? (profile.tools.net ? "net" : "rod"), x, y };
@@ -222,7 +214,6 @@
       if (!planned) return false;
       if (planned.gesture === "meet") meet.open(planned.wild.actor);
       else if (planned.gesture === "smash") smash(planned.stash, planned.tool);
-      else if (planned.gesture === "gather") gather(planned.stash);
       else if (planned.gesture === "search") search();
       else if (planned.gesture === "cut") cut();
       else if (planned.gesture === "strike") strike(planned.tool);
@@ -250,13 +241,14 @@
         if (plan()?.stash || plan()?.wild) start();
         else if (profile.equipped === "net") raiseNet();
         else if (profile.equipped === "sickle") cut();
+        else if (!profile.equipped && plan()?.gesture === "cut") cut();                  // « Auto » : la serpe d'abord, la ligne ensuite (D68)
         else if (context.mayFish()) angling.begin();
         return;
       }
       if (shows.length && free() && !act) {
         const { id, text } = shows.shift();
         hero.dir = SUD;
-        play("show", FLOURISH, { 0: () => context.say(text) }, null, { shown: id });
+        play("show", FLOURISH, { 0: () => text && context.say(text) }, null, { shown: id });
         return;
       }
       if ((press || arrived) && free() && start()) press = 0;

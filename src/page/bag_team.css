@@ -61,3 +61,7 @@
 /* une attaque apprise, une évolution possible (D52) */
 .neuf{padding:1px 5px 2px;border-radius:4px;background:#d9412f;color:#fff;font:400 12px/1.1 Marais,monospace;box-shadow:0 0 0 1px #171324}.place .neuf{position:absolute;z-index:4;left:50%;translate:-50% 0;top:46px;white-space:nowrap}
 .volets button{position:relative}.volets .neuf{position:absolute;right:2px;top:-5px}.case.sort.frais{box-shadow:0 0 0 2px #ff8a6b}
+/* la poche des plantes (D70) : une poche de plus dans la rangée */
+:root{--plante:#3f7d2f}[data-p=plante]{--p:var(--plante)}
+@media(min-width:641px) and (min-height:561px){#tabs{grid-template-columns:repeat(9,minmax(0,1fr))}}
+@media(min-width:641px) and (max-width:900px) and (min-height:561px){#tabs strong{font-size:12px;letter-spacing:-.07em}}

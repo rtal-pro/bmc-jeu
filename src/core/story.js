@@ -20,12 +20,18 @@
   var storyStage = ({ story }) => story.given ? 4 : story.outcome ? 3 : story.way ? 2 : story.path >= 0 ? 1 : 0;
   var hasCompanion = ({ story }) => !!story.way;                              // avant sa première rencontre, il est seul
 
-  // Ce que l'écran en rappelle : le titre, l'étape sur quatre et la consigne, dans ses mots.
+  // Ce que l'écran en rappelle : le titre, l'étape sur quatre et la consigne, dans ses mots. steps : les quatre étapes, sans dire
+  // d'avance ce qui attend Quinquin ; targets : ce qu'il cherche (D68).
+  var STORY_STEPS = ["Se préparer à partir", "Trouver un ingrédient", "Rentrer au village", "Soigner ta petite sœur"];
+  var STORY_PROPS = ["quest_poisson", "quest_argile", "quest_fleur", "quest_larme"];
   function storyNow(profile) {
     if (!STORY) return null;
     const stage = storyStage(profile), route = STORY.parcours[profile.story.path], lost = profile.story.outcome === "defaite";
     const start = !profile.story.bag ? "Prends ton sac dans ta chambre, puis descends." : profile.tools.rod ? "Parle à ta famille et choisis ton départ." : "Parle à ta famille. Dehors, ton père a une canne pour toi.";
     const text = [start, route?.consigne, "Le Minot t’attend sur le chemin du retour.",
       `Rapporte ${lost ? route?.secours : route?.ingredient} à ta mère.`, STORY.suite][stage];
-    return { title: STORY.titre, step: stage < 4 ? `Étape ${stage + 1} / 4` : "Terminée", text };
+    const targets = [[profile.story.bag ? { who: "maman", name: "" } : { decor: "quest_sac", name: "Ton sac" }],
+      [{ decor: STORY_PROPS[profile.story.path], name: route?.ingredient ?? "" }, { beast: STARTER_CODES[profile.story.path], name: route?.bestiole ?? "" }],
+      [{ who: "minot", name: "" }], [{ who: "maman", name: "" }], []][stage];
+    return { title: STORY.titre, steps: STORY_STEPS, at: stage, text, targets };
   }

@@ -1,6 +1,6 @@
   // src/core/items.js
   // Les objets du décor (D39), à côté des 42 de Rodolphe (src/core/bmc_objects.js) : son sac ne les montre pas, ils valent des
-  // briques (D44). L'image d'un objet est la pièce item_<id>
+  // briques (D44), sauf les plantes, qui ont leur poche (D70). L'image d'un objet est la pièce item_<id>
   // (art/pieces/items.py). tab : l'onglet du sac ; price : ce qu'il vaudra en briques chez un marchand ; rare : une
   // trouvaille qu'il brandit. bait : ce qu'on peut mettre à l'hameçon.
   var ITEMS = {
@@ -8,23 +8,37 @@
     nail: { name: "Clou", tab: "harvest", price: 1, about: "Tordu. Un coup de marteau et il resservira." },
     hoop: { name: "Cerclage", tab: "harvest", price: 4, about: "Le fer qui tenait un tonneau." },
     log: { name: "Bûchette", tab: "harvest", price: 2, about: "Du bois sec, pour le poêle ou pour un manche." },
-    osier: { name: "Brin d’osier", tab: "harvest", price: 2, about: "Souple. On en fait des nasses et des paniers." },
-    hay: { name: "Foin", tab: "harvest", price: 1, about: "Il sent l’été." },
     clay: { name: "Argile", tab: "harvest", price: 3, about: "La terre grise du marais. Elle soigne, dit-on." },
     scrap: { name: "Vieille ferraille", tab: "harvest", price: 3, about: "Ça se fond, ça se tord, ça se récupère." },
-    fiber: { name: "Fibre de massette", tab: "harvest", price: 2, about: "Solide une fois tressée : corde, toile, semelle." },
-    down: { name: "Duvet de massette", tab: "harvest", price: 2, about: "Léger et chaud. Bon pour garnir un gilet." },
     string: { name: "Ficelle", tab: "harvest", price: 2, about: "Un bout de ligne, sauvé d’une nasse." },
-    meadowsweet: { name: "Reine-des-prés", many: "Reines-des-prés", quest: true, tab: "harvest", price: 3, about: "Elle calme la fièvre. Solange en cherche." },
-    loosestrife: { name: "Salicaire", many: "Salicaires", quest: true, tab: "harvest", price: 3, about: "Une tige pourpre du bord de l’eau. Solange en cherche." },
-    agrimony: { name: "Eupatoire", tab: "harvest", price: 3, about: "Les papillons l’adorent." },
-    iris: { name: "Iris jaune", tab: "harvest", price: 4, about: "La fleur des watergangs." },
 
-    // Ce qu'une quête fait récolter (D59, src/core/quest_steps.json) ; leur image est celle du décor. quest : reste un objet, jamais des briques.
-    carrot: { name: "Carotte", many: "Carottes", quest: true, picture: "marsh_carrots", tab: "harvest", price: 1, about: "Elle sort de terre avec ses fanes." },
-    leek: { name: "Poireau", many: "Poireaux", quest: true, picture: "marsh_leeks", tab: "harvest", price: 1, about: "Le blanc dans la terre, le vert au vent." },
-    lettuce: { name: "Salade", many: "Salades", quest: true, picture: "marsh_lettuces", tab: "harvest", price: 1, about: "Fraîche du matin." },
-    cauliflower: { name: "Chou-fleur", many: "Choux-fleurs", quest: true, picture: "marsh_cauliflowers", tab: "harvest", price: 2, about: "Celui de Saint-Omer, le meilleur." },
+    // Les plantes (D70) : chacune donne la sienne, et reste un objet, jamais des briques ; les noms sont ceux de son zip de quêtes.
+    // picture : à défaut d'un dessin à elle, la plante telle qu'elle pousse. price à 0 : trop commune, l'épicière n'en veut pas.
+    reed: { name: "Roseau commun", many: "Roseaux communs", plant: true, picture: "marsh_reed_a", tab: "harvest", price: 0, about: "Il plie, il ne rompt pas. Il y en a partout." },
+    bulrush: { name: "Massette", many: "Massettes", plant: true, picture: "marsh_bulrush", tab: "harvest", price: 2, about: "Son épi brun part en duvet dès que le vent se lève." },
+    narrow_bulrush: { name: "Massette à feuilles étroites", many: "Massettes à feuilles étroites", plant: true, picture: "marsh_narrow_bulrush", tab: "harvest", price: 2, about: "Plus fine que sa cousine, et bien droite." },
+    club_rush: { name: "Scirpe des lacs", many: "Scirpes des lacs", plant: true, picture: "marsh_club_rush", tab: "harvest", price: 2, about: "De longues tiges rondes, bonnes à tresser." },
+    soft_rush: { name: "Jonc épars", many: "Joncs épars", plant: true, picture: "marsh_soft_rush_a", tab: "harvest", price: 0, about: "Souple et solide : on en fait des liens." },
+    bur_reed: { name: "Rubanier", many: "Rubaniers", plant: true, picture: "marsh_bur_reed", tab: "harvest", price: 2, about: "Ses fruits ont des piquants de hérisson." },
+    tussock: { name: "Touradon de laîche", many: "Touradons de laîche", plant: true, picture: "marsh_tussock", tab: "harvest", price: 1, about: "Une grosse touffe, les pieds dans l’eau." },
+    tall_grass: { name: "Herbe haute", many: "Herbes hautes", plant: true, picture: "marsh_tall_grass_a", tab: "harvest", price: 0, about: "Les bestioles s’y cachent." },
+    arrowhead: { name: "Sagittaire", many: "Sagittaires", plant: true, picture: "marsh_arrowhead", tab: "harvest", price: 3, about: "Ses feuilles sont des pointes de flèche." },
+    flowering_rush: { name: "Butome en ombelle", many: "Butomes en ombelle", plant: true, picture: "marsh_flowering_rush", tab: "harvest", price: 4, about: "Un bouquet rose au bout d’une seule tige." },
+    water_violet: { name: "Hottonie des marais", many: "Hottonies des marais", plant: true, picture: "marsh_water_violet", tab: "harvest", price: 4, about: "Elle fleurit au-dessus de l’eau claire." },
+    iris: { name: "Iris des marais", many: "Iris des marais", plant: true, tab: "harvest", price: 4, about: "La fleur jaune des watergangs." },
+    meadowsweet: { name: "Reine-des-prés", many: "Reines-des-prés", plant: true, tab: "harvest", price: 3, about: "Elle calme la fièvre. Solange en cherche." },
+    loosestrife: { name: "Salicaire", many: "Salicaires", plant: true, tab: "harvest", price: 3, about: "Une tige pourpre du bord de l’eau. Solange en cherche." },
+    agrimony: { name: "Eupatoire chanvrine", many: "Eupatoires chanvrines", plant: true, tab: "harvest", price: 3, about: "Les papillons l’adorent." },
+    yellow_loosestrife: { name: "Lysimaque commune", many: "Lysimaques communes", plant: true, picture: "marsh_yellow_loosestrife", tab: "harvest", price: 3, about: "Des étoiles jaunes, serrées le long de la tige." },
+    water_mint: { name: "Menthe aquatique", many: "Menthes aquatiques", plant: true, picture: "marsh_water_mint", tab: "harvest", price: 3, about: "Froisse une feuille : tout le marais sent bon." },
+    carrot: { name: "Carotte", many: "Carottes", plant: true, picture: "marsh_carrots", tab: "harvest", price: 2, about: "Elle sort de terre avec ses fanes." },
+    leek: { name: "Poireau", many: "Poireaux", plant: true, picture: "marsh_leeks", tab: "harvest", price: 2, about: "Le blanc dans la terre, le vert au vent." },
+    lettuce: { name: "Salade", many: "Salades", plant: true, picture: "marsh_lettuces", tab: "harvest", price: 2, about: "Fraîche du matin." },
+    cauliflower: { name: "Chou-fleur", many: "Choux-fleurs", plant: true, picture: "marsh_cauliflowers", tab: "harvest", price: 3, about: "Celui de Saint-Omer, le meilleur." },
+    pumpkin: { name: "Potiron", many: "Potirons", plant: true, picture: "marsh_pumpkins", tab: "harvest", price: 4, about: "Lourd, orange, et bon pour la soupe." },
+    bean: { name: "Haricot à rames", many: "Haricots à rames", plant: true, picture: "marsh_beans", tab: "harvest", price: 2, about: "Il grimpe tout seul le long de sa perche." },
+    osier: { name: "Brin d’osier", many: "Brins d’osier", plant: true, tab: "harvest", price: 2, about: "Souple. On en fait des nasses et des paniers." },
+    hay: { name: "Foin", many: "Foin", plant: true, tab: "harvest", price: 0, about: "Il sent l’été." },
 
     worm: { name: "Ver de vase", tab: "bait", bait: true, price: 1, about: "Le meilleur ami du pêcheur : tout y mord." },
     grasshopper: { name: "Sauterelle", tab: "bait", bait: true, price: 2, about: "Les poissons de surface en raffolent." },

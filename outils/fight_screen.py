@@ -7,6 +7,7 @@ import base64, json, pathlib, re, zipfile
 from quest_book import picture
 
 import carnet_motion
+from kit import capture_icons
 from added_creatures import BLOWS, added, cells, data_url, join_families, poses
 from spell_book import spell_book
 
@@ -17,6 +18,11 @@ LAB = ROOT / "maquettes/labo-combat-v18/index.html"
 SCRIPTS = ("bestiaire", "sprites", "moteur", "decors", "gabarits", "capture", "acteurs", "effets", "rencontres", "jeu")
 PLACES = ("marais", "ville", "village", "bois", "ponton")
 PATCHES = {
+    "capture": [
+        # l'épuisette s'abat sur la bestiole au lieu de passer dessous (D71, src/page/fight_net.js)
+        ("const durees=[3080,3340,3610];", "const durees=[3700,3340,3610];"),
+        ("   rencontre(ctx,p,a,f,copier,ombre,rides,stable,u,v);\n  }else{", "   rencontre(ctx,p,a,f,copier,ombre,rides,stable,u,v);\n  }else if(outil===0){\n   epuisette(ctx,{p,a,f,u,stable,copier,ombre,rides,sol,centre,temps:u*durees[0]});\n  }else{"),
+    ],
     "rencontres": [
         # l'équipe : Chiconou, et celles que Quinquin a recrutées
         ("if(camp!=='joueur'||r.acces==='Minot')return false;",
@@ -97,6 +103,9 @@ PATCHES = {
         ("}catch(e){console.error(e);$('jouer').textContent='Réessayer';", "}catch(e){JEU.ready(1);console.error(e);$('jouer').textContent='Réessayer';"),
         # changer de combat devient quitter le combat
         ("sauvage?'Changer le combat':'Changer le duel'", "sauvage?'Quitter le combat':'Quitter le duel'"),
+        # combien il en reste de chaque côté (D68), à côté du niveau
+        ("<div class=\"niveaubande\">Niv. '+f.niveau+'</div>'+", "<div class=\"niveaubande\">Niv. '+f.niveau+'<span class=\"reste\" role=\"img\"></span></div>'+"),
+        ("box.querySelector('.bonus').innerHTML=Duel.etiquettes(f);", "box.querySelector('.bonus').innerHTML=Duel.etiquettes(f);compter(box.querySelector('.reste'),f,k);"),
         # les duels des habitants (D64) : leur nom, leur bestiole et son niveau ; seul le Minot est dessiné derrière elle
         ("!Terrains.sauvage&&contreAuto&&cible>=0", "!Terrains.sauvage&&!JEU.foe.name&&contreAuto&&cible>=0"),
         ("const adversaires={duel:", "const adversaires={duel:JEU.foe.name?JEU.rival:"),
@@ -111,7 +120,9 @@ PATCHES = {
         ("$('nouveau').hidden=n==='prepa'||(n==='message'&&!etat.termine);", "$('nouveau').hidden=(n==='message'||!Terrains.sauvage)&&!etat?.termine;"),
         ("$('nouveau').onclick=()=>etat.termine?preparer():", "$('nouveau').onclick=()=>etat.termine||mode==='prepa'?JEU.leave(etat):"),
         ("$('quitter').onclick=()=>{$('confirmation').close();preparer()};", "$('quitter').onclick=()=>{$('confirmation').close();JEU.leave(etat)};"),
-        ("$('rejouer').focus({preventScroll:true});", "if(JEU.foe.more&&g===0)$('nouveau').lastChild.textContent='Adversaire suivant';$('nouveau').focus({preventScroll:true});instruire(gain);"),
+        ("$('rejouer').focus({preventScroll:true});", "instruire(gain);sortir(gain?.niveaux?3200:1700);"),
+        ("['Quinquin glisse l’épuisette sous la bestiole…',", "['Quinquin abat l’épuisette sur la bestiole…',"),
+        ("if(mode!=='menu')return;\n if(k==='escape'", "if(mode!=='menu')return;\n if(releve&&choisirReleve(e,k,validation))return;\n if(k==='escape'"),
         # une attaque apprise se prend avec les mêmes boutons (D52, src/page/fight_lesson.js)
         ("async function lancer(index){\n if(mode!=='menu')return;", "async function lancer(index){\n if(mode!=='menu')return;\n if(lecon){remplacer(index);return}\n if(releve){relayer(index);return}"),
         # changer de bestiole (D54, src/page/fight_relay.js) : à la place d'un tour, ou quand la sienne est K.-O.
@@ -164,6 +175,7 @@ def screen():
 
     lesson = "".join((ROOT / f"src/page/{name}.js").read_text(encoding="utf-8") for name in ("fight_relay", "fight_lesson"))
     texts["jeu"] = once(texts["jeu"], "\nwindow.BMC=", "\n" + lesson + "window.BMC=", "jeu")
+    texts["capture"] = once(texts["capture"], " function dessiner(ctx,p,temps,a,f,copier,ombre,rides,stable){", (ROOT / "src/page/fight_net.js").read_text(encoding="utf-8") + " function dessiner(ctx,p,temps,a,f,copier,ombre,rides,stable){", "capture")
     engine = texts["moteur"] = spells(texts["moteur"])
 
     # Les planches des bestioles : celles du marais (et Chiconou), sans toucher à leur numéro.
@@ -264,6 +276,8 @@ def icons(script, forms):
     for name in {name for names in attacks.values() for name in names}:
         data = base64.b64encode(archive.read(folder + index["icons"][name]["png64"])).decode("ascii")
         pictures[name] = f'<image href="data:image/png;base64,{data}" width="16" height="16"/>'
+    for name, drawn in capture_icons.IN_FIGHT.items():
+        pictures[name] = f'<image href="data:image/png;base64,{base64.b64encode(capture_icons.picture(drawn)).decode("ascii")}" width="16" height="16"/>'
     return {"drawings": {**own, **made["drawings"], **pictures}, "attacks": attacks}
 
 

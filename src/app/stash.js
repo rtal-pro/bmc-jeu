@@ -2,9 +2,9 @@
   // Les objets cachés par Rodolphe (D41) : chacun est dans ce qui se casse à l'endroit précis où il l'a posé — le décor déjà
   // là, un arbre que l'on secoue, ou son tonneau (art/pieces/hero_pack.py). La liste : MAP_DATA.marsh.stashes, faite par
   // art/maps/generate.py. La casse suit son dessin et ses durées (sources/peche/world.js, barrel) : fendu un instant, en
-  // morceaux, douze éclats, deux étoiles, et l'objet qui bondit puis attend qu'on le ramasse.
+  // morceaux, douze éclats, deux étoiles, et l'objet qui bondit puis vient au sac (D68) ; le sac plein, il attend là.
   // profile.stashes[<identifiant>] : 1 ouvert, l'objet attend ; 2 ramassé.
-  function createStashes(game, profile, renderer) {
+  function createStashes(game, profile, renderer, collect) {
     const MAP = "marsh", SHOWN = 0.74, PACK_CELL = 48;              // ses points d'écran par case : 32 × 1,5
     const byKey = new Map();
     let time = 0;
@@ -26,8 +26,22 @@
       if (stash.kind === "barrel") caseEn(space, stash.x, stash.y).bloque = stash.free;
       return true;
     }
-    function take(stash) {
-      stash.state = profile.stashes[stash.id] = 2;
+    // À portée, l'objet vient tout seul. Pas la place : on le dit une fois par passage.
+    const NEAR = 1.7;
+    function step() {
+      time += 1 / 60;
+      if (espaceCourant(game) !== space || game.dialogue) return;
+      for (const stash of byKey.values()) {
+        if (stash.state !== 1 || age(stash) < SHOWN) continue;
+        if (Math.hypot(game.heros.x - stash.x, game.heros.y - stash.y) > NEAR) stash.told = false;
+        else if (roomFor(profile, stash.item) > 0) {
+          stash.state = profile.stashes[stash.id] = 2;
+          collect.drop([[stash.item, 1]], stash.x, stash.y);
+        } else if (!stash.told) {
+          stash.told = true;
+          collect.full(stash.item);
+        }
+      }
     }
 
     // L'étincelle en croix, ses tailles en points de son écran.
@@ -79,5 +93,5 @@
         }
       }
     }
-    return { at, open, take, draw, step: () => { time += 1 / 60; }, all: () => [...byKey.values()] };
+    return { at, open, draw, step, all: () => [...byKey.values()] };
   }

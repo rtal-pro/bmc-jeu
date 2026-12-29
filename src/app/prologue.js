@@ -18,9 +18,9 @@
     }
   }
 
-  // context : { game, profile, companion, wildlife, actions, fight, speech, sow, say, save, handle }.
+  // context : { game, profile, companion, wildlife, actions, fight, speech, took, sow, say, save, handle }.
   function createPrologue(context) {
-    const { game, profile, companion, wildlife, actions, fight, speech, sow, say, save, handle } = context, hero = game.heros, { story } = profile;
+    const { game, profile, companion, wildlife, actions, fight, speech, took, sow, say, save, handle } = context, hero = game.heros, { story } = profile;
     const lines = QUEST_BOOK.prologue, POP = 34, GREET = GREET_FRAMES * GREET_STEP;
     const stage = () => storyStage(profile), route = () => STORY.parcours[story.path], place = () => PROLOGUE_PLACES[story.path];
     const minot = game.pnjs.find((one) => one.id === "minot");
@@ -68,7 +68,9 @@
       profile.tools.rod = true;
       addItem(profile, "bouillette");
       profile.bait = "bouillette";
-      actions.show("rod", "Tu reçois : la canne et la Bouillette");
+      actions.show("rod");
+      took("rod", 1);
+      took("bouillette", 1);
       save();
     }
     function offer(index) {

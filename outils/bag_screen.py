@@ -4,6 +4,7 @@ un texte introuvable arrête l'assemblage."""
 import base64, json, pathlib, re, zipfile
 
 from added_creatures import added, book_frame, registry, still
+from kit import capture_icons
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SCREENS = ROOT / "zone 1/BMC, les écrans du jeu (1).zip"
@@ -11,8 +12,16 @@ THINGS = ROOT / "BMC_Objets_Carte_V01.zip"
 SCRIPTS = ("donnees.js", "commun.js", "glisser.js", "sac.js", "bestiaire.js", "boutique.js")
 GROCER = 99      # Fricadou, qui tient l'épicerie
 # Le menu de l'essai suit l'adresse de la page ; dans un cadre, il garde l'écran choisi en mémoire.
+# La page des quêtes, dans ses propres pièces : ses poches, sa liste, sa carte.
+QUESTS = '''
+<div data-e="quetes"><div class="corps"><div><div class="tabs" id="q-poches"></div><div class="bac"><div class="grid" id="q-grille"></div></div></div>
+<aside class="card" id="q-fiche" aria-label="Quête choisie"></aside></div></div>
+'''
 PATCHES = {
     "commun.js": [
+        # les plantes ont leur poche (D70) ; les plus communes ne se vendent pas
+        ("const unique=id=>", "POC.push(['plante','Plantes']);Object.assign(OBJ,JEU.plants);\nconst unique=id=>"),
+        ("vendable=id=>unique(id)?0:combien(id)", "vendable=id=>unique(id)||OBJ[id][1]==='plante'&&!OBJ[id][3]?0:combien(id)"),
         # une image de son dossier devient une image de la page du jeu
         ('src="img/${n}.png"', 'src="${JEU.file(n)}"'),
         ("for(const t of TOUS)new Image().src='img/t_'+t+'.png';\n", ""),
@@ -46,11 +55,13 @@ PATCHES = {
         ("for(const n of[...Object.keys(OBJ),...MIS.flat().map(q=>q[0]),'cs','dialr'])new Image().src='img/'+n+'.png';\n", ""),
     ],
     "index.html": [
-        # son menu, plus le journal des quêtes (D59) et le retour au jeu ; l'épicerie n'y est que chez l'épicière
-        ('alt="">Épicerie</a></nav>', 'alt="">Épicerie</a><a href="#journal" id="journal">Quêtes</a><a href="#jeu" id="retour">Fermer</a></nav>'),
+        # son menu, plus les quêtes (D69, src/page/bag_quests.js) et le retour au jeu ; l'épicerie n'y est que chez l'épicière
+        ('alt="">Épicerie</a></nav>', 'alt="">Épicerie</a><a href="#quetes"><img src="img/par.png" alt="">Quêtes</a><a href="#jeu" id="retour">Fermer</a></nav>'),
+        ('</section>\n\n<div class="depot"', QUESTS + '</section>\n\n<div class="depot"'),
+        ("boutique:'Épicerie'};", "boutique:'Épicerie',quetes:'Quêtes'};"),
         ("const e=TITRES[location.hash.slice(1)]?location.hash.slice(1):'sac',t=TITRES[e];", "const e=JEU.screen,t=TITRES[e];"),
         ("addEventListener('hashchange',montre);montre();",
-         "document.querySelector('.nav a[href=\"#boutique\"]').hidden=JEU.screen!=='boutique';document.querySelector('.nav').onclick=e=>{e.preventDefault();const a=e.target.closest('a');if(!a)return;if(a.id==='retour')JEU.close();else if(a.id==='journal')JEU.journal();else{JEU.screen=a.hash.slice(1);montre()}};montre();"),
+         "document.querySelector('.nav a[href=\"#boutique\"]').hidden=JEU.screen!=='boutique';if(JEU.noBag)document.querySelectorAll('.nav a:is([href=\"#sac\"],[href=\"#bestiaire\"])').forEach(a=>a.hidden=true);document.querySelector('.nav').onclick=e=>{e.preventDefault();const a=e.target.closest('a');if(!a)return;if(a.id==='retour')JEU.close();else{JEU.screen=a.hash.slice(1);montre()}};montre();"),
     ],
     "bestiaire.js": [
         ("let choix=1,", "let choix=JEU.starter,"),
@@ -98,13 +109,14 @@ def screen(kept):
         page = page.replace(tag, f"<script>{texts[name]}</script>")
     # nos ajouts (D47) : taille fixe, pages au lieu du défilement, moment de la journée
     fit = {kind: (ROOT / f"src/page/bag_fit.{kind}").read_text(encoding="utf-8") for kind in ("css", "js")}
-    team = "\n".join((ROOT / f"src/page/{name}.js").read_text(encoding="utf-8") for name in ("bag_team", "bag_spells"))
+    team = "\n".join((ROOT / f"src/page/{name}.js").read_text(encoding="utf-8") for name in ("bag_team", "bag_spells", "bag_quests"))
     page = once(page, "<script>\n{\nconst TITRES", f"<script>{team}</script><script>\n{{\nconst TITRES")
     page = page.replace("<script>", "<!--moteur--><script>", 1)
-    look = (ROOT / "src/page/bag_team.css").read_text(encoding="utf-8")
+    look = "".join((ROOT / f"src/page/{name}.css").read_text(encoding="utf-8") for name in ("bag_team", "bag_quests"))
     page = page.replace("</head>", f"<style>{fit['css']}{look}</style></head>", 1).replace("</body>", f"<script>{fit['js']}</script></body>", 1)
     files = {name: base64.b64encode(archive.read(name)).decode("ascii") for name in archive.namelist()
              if name.startswith("img/") and not name.endswith("/") and not unseen(name, kept)}
+    files.update({f"img/{name}.png": base64.b64encode(capture_icons.picture(name)).decode("ascii") for name in capture_icons.DRAWN})      # D71
     new, numbers = added(), {record["n"]: int(code[4:]) for code, record in registry().items()}
     numbers.update({one["record"]["n"]: int(one["record"]["code"][4:]) for one in new})
     for one in new:                                    # sa vignette (v) et son image de fiche (b), animée si elle vient du carnet

@@ -1,7 +1,7 @@
   // src/app/satchel_view.js
   // Autour du sac (D39) : le bouton rapide (l'outil en main), le bouton du sac, ce qu'on vient de ramasser. Le sac ouvert est
   // l'écran de Rodolphe (src/app/bag_screen.js, D44) ; le jeu s'arrête tant qu'il est ouvert, comme pour le catalogue.
-  function createSatchelView(profile, skin, extra = [], hour = () => 12, atRefuge = () => false) {
+  function createSatchelView(profile, skin, extra = [], hour = () => 12, atRefuge = () => false, questIcons = null) {
     const quick = el("quick"), choices = el("quickChoices"), feed = el("lootFeed");
     let drawn = "", choicesOpen = false;
     const TOOL_NAMES = { rod: "Canne", net: "Épuisette", sickle: "Serpe" };
@@ -11,7 +11,8 @@
       image.width = image.height = size;
       const context = image.getContext("2d");
       context.imageSmoothingEnabled = false;
-      if (place) context.drawImage(skin.planche, place.x, place.y, place.w, place.h, 0, 0, size, size);
+      const scale = place && Math.min(size / place.w, size / place.h);                // une plante haute garde ses proportions (D70)
+      if (place) context.drawImage(skin.planche, place.x, place.y, place.w, place.h, (size - place.w * scale) / 2, size - place.h * scale, place.w * scale, place.h * scale);
       return image;
     }
     function button(className, label, onPress, ...content) {
@@ -26,9 +27,7 @@
       });
       return made;
     }
-    const screen = createBagScreen(profile, picture, () => toggle(false), hour, atRefuge, () => toggle(true, "journal"));
-    const journal = createJournal(profile, picture, () => toggle(false));
-    const isOpen = () => screen.isOpen() || journal.isOpen();
+    const screen = createBagScreen(profile, picture, () => toggle(false), hour, atRefuge, questIcons), { isOpen } = screen;
     // Son dessin du sac, sur le bouton.
     const bagIcon = new Image();
     bagIcon.src = screen.icon();
@@ -84,31 +83,33 @@
       drawQuick();
     }
     function toggle(open = !isOpen(), first, page) {
-      if (open && first !== "journal" && !profile.story.bag) return;            // il est resté dans la chambre (D62)
+      if (open && first !== "quetes" && !profile.story.bag) return;            // il est resté dans la chambre (D62)
       choicesOpen = false;
-      if (first === "journal" || !open) screen.close();
-      if (!open) journal.close();
-      else if (first === "journal") journal.open(page);
-      else screen.open(first);
+      if (open) screen.open(first, page);
+      else screen.close();
       refresh();
     }
 
-    // « +2 Planche » : les mêmes objets s'ajoutent sur la même ligne tant qu'elle est à l'écran.
+    // Ce qui entre au sac (D68) : son image et son nom, toujours au même endroit, d'où qu'il vienne. Les mêmes objets s'ajoutent sur
+    // la même ligne tant qu'elle est à l'écran. count à 0 : il n'y a plus la place.
     const lines = new Map();
-    function note(id, count, frame) {
+    let now = 0;
+    function note(id, count) {
       let line = lines.get(id);
       if (!line) {
         line = { node: document.createElement("div"), count: 0 };
         line.text = document.createElement("span");
-        line.node.append(picture(id, 28), line.text);
+        line.node.append(picture(id, 64), line.text);
         feed.append(line.node);
         lines.set(id, line);
       }
       line.count += count;
-      line.until = frame + 150;
-      line.text.textContent = `+${line.count} ${ITEMS[id].name}`;
+      line.until = now + (count ? 150 : 210);
+      line.node.classList.toggle("plein", !count);
+      line.text.textContent = count ? `${ITEMS[id].name}${line.count > 1 ? ` × ${line.count}` : ""}` : itemCount(profile, id) > 1 ? `Sac plein : ${ITEMS[id].name} (${itemCount(profile, id)})` : `Tu l’as déjà : ${ITEMS[id].name}`;
     }
     function step(frame, place) {
+      now = frame;
       if (/opal/.test(place) && !profile.towns.includes(2)) profile.towns.push(2);      // la ville s'ouvre dans ses Bricoles
       for (const [id, line] of lines) {
         if (frame < line.until) continue;

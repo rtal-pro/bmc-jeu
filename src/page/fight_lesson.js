@@ -12,6 +12,7 @@ function instruire(gain){
  b.onclick=()=>{lecon=prenables;enseigner()};$('recit').append(b);
 }
 function enseigner(){
+ clearTimeout(sortie);
  const [a,b]=etat.acteurs,r=Registre[a.id];
  $('bilan').innerHTML='<span>À LA PLACE DE ?</span><strong>'+Duel.sorts(a.id)[lecon[0]].name+'</strong>';
  $('retour').textContent='Plus tard';$('passerTour').hidden=true;
@@ -30,5 +31,5 @@ function remplacer(i){
 function finirLecon(){
  const f=etat.acteurs[0];lecon=null;$('retour').textContent='Retour';$('passerTour').hidden=false;$('bilan').hidden=true;
  vue('message');raconter(f.nom,'Ses attaques : '+f.sorts.map(i=>Duel.sorts(f.id)[i].name).join(', ')+'.','Tu peux en changer quand tu veux dans l’encart Équipe.');
- $('nouveau').focus({preventScroll:true});
+ sortir(2600);
 }

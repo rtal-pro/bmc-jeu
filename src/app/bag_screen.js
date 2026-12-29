@@ -23,8 +23,9 @@
       return urls[name] ?? "";
     };
   })();
-  function createBagScreen(profile, picture, onClose, hour, atRefuge, openJournal) {
-    const panel = el("satchel"), { codes } = BAG_SCREEN, url = bagImage;
+  function createBagScreen(profile, picture, onClose, hour, atRefuge, questIcons) {
+    const panel = el("satchel"), url = bagImage, plants = Object.keys(ITEMS).filter((id) => ITEMS[id].plant);
+    const codes = { ...BAG_SCREEN.codes, ...Object.fromEntries(plants.map((id) => [id, `item_${id}`])) };      // ses 42 objets, et les plantes (D70)
     const idOf = Object.fromEntries(Object.entries(codes).map(([id, code]) => [code, id]));
     const quest = (id) => ITEMS[id].kind === "quete";
     const numberOf = (code) => Number(code.slice(4)), codeOf = (number) => `BMC-${String(number).padStart(3, "0")}`, starter = () => numberOf(starterOf(profile));      // ses numéros sont ceux du bestiaire
@@ -33,7 +34,7 @@
 
     // Ses images portent son code ; une plante cueillie pour Solange porte le nom de sa pièce.
     const forme = (number, level) => Math.round(BAG_SCREEN.formes[number] + (level - 1) * Math.max(1, BAG_SCREEN.formes[number] * 0.04)) + (grownOf(profile, codeOf(number)).forme ?? 0);   // la formule du combat (D45)
-    const file = (name) => name.startsWith("item_") ? picture(name.slice(5), 64).toDataURL() : url(`img/${name}.png`) || url(`img/${name}.svg`);
+    const file = (name) => name === "p_plante" ? picture("iris", 64).toDataURL() : name.startsWith("item_") ? picture(name.slice(5), 64).toDataURL() : url(`img/${name}.png`) || url(`img/${name}.svg`);
 
     // Ce que Quinquin possède, dans la forme que son écran enregistre.
     function read() {
@@ -53,9 +54,13 @@
       return JSON.stringify({ ...kept, tout: false, vus: profile.wild.seen.map(numberOf), mon, seq, uid, bag, equipe: teamOf(profile).map(numberOf),
         or: profile.bricks, ligne: codes[profile.bait] ?? null, villes: profile.towns,
         quetes: Object.keys(codes).filter((id) => quest(id) && itemCount(profile, id)).map((id) => codes[id]),
-        cueillette: questWants(profile).filter((want) => want.had).map((want) => [`item_${want.item}`, ITEMS[want.item].name, `Tu en as ${want.had}. Il en faut ${want.count}.`, QUESTS[want.quest].title])
-          .concat(Object.keys(ITEMS).filter((id) => ITEMS[id].keepsake && itemCount(profile, id)).map((id) => [`item_${id}`, ITEMS[id].name, ITEMS[id].about, ITEMS[id].keepsake])) });   // un souvenir se garde après sa quête (D67)
+        cueillette: Object.keys(ITEMS).filter((id) => ITEMS[id].keepsake && itemCount(profile, id)).map((id) => [`item_${id}`, ITEMS[id].name, ITEMS[id].about, ITEMS[id].keepsake]) });   // un souvenir se garde après sa quête (D67)
     }
+    // Les plantes dans la forme de ses objets : nom, poche, rareté, valeur, texte ; le texte dit la quête qui en attend.
+    const plantRows = () => Object.fromEntries(plants.map((id) => {
+      const want = questWants(profile).find((one) => one.item === id), { name, price, about } = ITEMS[id];
+      return [codes[id], [name, "plante", 0, price, want ? `${about} Pour « ${QUESTS[want.quest].title} » : ${Math.min(want.had, want.count)} sur ${want.count}.` : about]];
+    }));
     // Ce que son écran a changé : donné, jeté, mis sur la ligne, rangé.
     function write(key, text) {
       const state = JSON.parse(text);
@@ -90,12 +95,12 @@
       return JSON.parse(read());
     }
 
-    function open(first = "sac") {
+    function open(first = "sac", quest = null) {
       if (frame) return;
       const page = BAG_SCREEN.page.replace(/img\/[\w-]+\.(?:png|webp|woff)/g, (name) => url(name));
       frame = document.createElement("iframe");
       frame.title = "Le sac de Quinquin";
-      frame.game = { journal: openJournal, file, forme, added: BAG_SCREEN.added, icons: BAG_SCREEN.icons, book: BAG_SCREEN.book, get starter() { return starter(); }, screen: first, evolve: change, evolveAt, training: BAG_SCREEN.training, most: BAG_SCREEN.most, get refuge() { return atRefuge(); }, grow, close: onClose, moment: () => dayMoment(hour()), getItem: read, setItem: write };
+      frame.game = { plants: plantRows(), quests: () => questList(profile, questIcons), questNodes: questIcons, follow: (id) => { profile.tracked = id; }, quest, noBag: !profile.story.bag, reputation: profile.reputation, file, forme, added: BAG_SCREEN.added, icons: BAG_SCREEN.icons, book: BAG_SCREEN.book, get starter() { return starter(); }, screen: first, evolve: change, evolveAt, training: BAG_SCREEN.training, most: BAG_SCREEN.most, get refuge() { return atRefuge(); }, grow, close: onClose, moment: () => dayMoment(hour()), getItem: read, setItem: write };
       const start = "<script>const JEU=frameElement.game,localStorage=JEU;</" + "script><style>.lab,#essais,.nav a[hidden]{display:none!important}@media(orientation:landscape) and (max-height:560px){.nav:not(:has([hidden])) a[href=\"#bestiaire\"]{display:none}}</style></head>";
       frame.srcdoc = page.replace("</head>", () => start);
       frame.addEventListener("load", () => {

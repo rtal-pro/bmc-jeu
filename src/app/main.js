@@ -220,19 +220,16 @@
     };
     const semer = (p) => particules.push({ vx: 0, vy: 0, grav: 0, vie: 0, duree: 60, ech0: 1, ech1: 1, a: 1, couche: "dessus", retard: 0, ...p });
     const vie = creerAmbiance(rendu, semer);
-    const decors = createDecorState(partie, profile, rendu), stashes = createStashes(partie, profile, rendu);
+    const decors = createDecorState(partie, profile, rendu), stashes = createStashes(partie, profile, rendu, { drop: (found, x, y) => loot.drop(found, x, y), full: (id) => took(id, 0) });
     // Les bestioles sauvages, l'appât, la rencontre (D42, src/wild/).
     const wildlife = createWildlife({ game: partie, profile, renderer: rendu, decors, sow: semer, hour: () => heure, lives: (wet) => profile.story.given || wet && profile.story.path === 0 });
     const baitButton = document.createElement("button");
-    const satchelView = createSatchelView(profile, hab, [baitButton], () => heure, () => partie.espace.startsWith("refuge")); const showSign = createActionSign(calque);
+    const questIcons = createQuestIcons(profile, hab, partie), satchelView = createSatchelView(profile, hab, [baitButton], () => heure, () => partie.espace.startsWith("refuge"), questIcons); const showSign = createActionSign(calque);
     // Un objet entre au sac (0 : il n'y tient pas). Une trouvaille, il la brandit la première fois.
-    const took = (id, count, quiet = false) => {
-      if (!count) {
-        if (!quiet) annoncer("Tu en as déjà 99.");
-        return;
-      }
-      satchelView.note(id, count, trames);
-      if (ITEMS[id].rare && !profile.seen[id]) actions.show(id, ITEMS[id].name);
+    const took = (id, count) => {
+      satchelView.note(id, count);
+      if (!count) return;
+      if (ITEMS[id].rare && !profile.seen[id]) actions.show(id);
       profile.seen[id] = true;
     };
     const loot = createLoot(partie, profile, semer, took);
@@ -256,11 +253,11 @@
     const actions = createActions({ game: partie, meet, wildlife, meetCaught: (actor) => prologue.caught(actor) || (talks.fished(actor), meeting.open(actor)), mayFish: () => prologue.mayFish(), prize: (x, y) => questHaul(profile, x, y), hauled: (id) => talks.hauled(id), baitNear: (x, y) => bait.near(x, y), profile, decors, loot, stashes, sow: semer, preySources, took, showFrame: (name) => rendu.showFrame(name), say: annoncer, hour: () => heure,
       reap: (rule, x, y) => talks.reap(rule, x, y), fauna: { alarm: vie.fauna.alarm, shoalNear: (x, y) => vie.fauna.shoalNear(espaceCourant(partie), trames, rendu.vue, x, y) }, handle: (event) => traiter(event) });
     const { angling } = actions, fight = createFightScreen(profile, wildlife, () => heure), meeting = createMeeting({ game: partie, profile, wildlife, actions, fight, sow: semer });
-    const prologue = createPrologue({ speech, game: partie, profile, companion, wildlife, actions, fight, sow: semer, say: annoncer, save: () => saveSatchel(), handle: (event) => traiter(event) });
+    const prologue = createPrologue({ took, speech, game: partie, profile, companion, wildlife, actions, fight, sow: semer, say: annoncer, save: () => saveSatchel(), handle: (event) => traiter(event) });
     const talks = createQuestTalk({ prologue, fight, speech, game: partie, profile, wildlife, loot, actions, satchelView, say: annoncer, save: () => saveSatchel() });
     const bait = createBait({ game: partie, wildlife, actions, sow: semer, say: annoncer });
     dressBaitButton(baitButton, bait, hab);
-    const tracker = createQuestTracker(partie, profile, (page) => satchelView.toggle(true, "journal", page), prologue.goal);
+    const tracker = createQuestTracker(partie, profile, questIcons, (page) => satchelView.toggle(true, "quetes", page), prologue.goal);
     entrees.raccourci = (name) => {
       if (meeting.isOpen() || prologue.halted() || angling.isOpen()) return;
       if (name === "appat") {
@@ -402,9 +399,9 @@
       const planned = actions.plan();
       if (planned?.prey) return { text: planned.prey.label, x: planned.x, y: planned.y - 0.9 };
       if (planned?.wild) return { text: planned.wild.actor.kind.name, x: planned.x, y: planned.y - 0.75 };
-      if (planned?.stash) return { text: planned.gesture === "gather" ? "Ramasser" : "Casser", x, y: h.dir === SUD ? y + 1.9 : y - 0.9 };
+      if (planned?.stash) return { text: "Casser", x, y: h.dir === SUD ? y + 1.9 : y - 0.9 };
       const rule = decors.ruleAt(espaceCourant(partie), x, y);
-      if (peutPecher(partie).ok && profile.equipped !== "net" && profile.equipped !== "sickle") return { text: "Pêcher", x, y: h.dir === SUD ? h.y - 1.25 : y - 0.7, above: true };
+      if (planned?.gesture !== "cut" && peutPecher(partie).ok && profile.equipped !== "net" && profile.equipped !== "sickle") return { text: "Pêcher", x, y: h.dir === SUD ? h.y - 1.25 : y - 0.7, above: true };
       if (rule && planned) return { text: planned.gesture === "refuse" ? planned.text : GESTURE_LABELS[rule.gesture], locked: planned.gesture === "refuse", x, y: h.dir === SUD ? y + 1.9 : y - 0.7 };   // jamais sur son visage
       return null;
     }

@@ -16,7 +16,8 @@ html,body{height:100%;overflow:hidden}
 .moment{gap:9px}.moment svg{width:30px;height:30px;flex:none;border-radius:5px;image-rendering:pixelated}.moment strong{font:400 18px/1 Marais,monospace;color:var(--gold)}.moment small{color:#bfe6ea;font-size:15px}
 .card{position:static;overflow:hidden}
 @media(min-height:561px){
-main{height:100dvh;display:flex;flex-direction:column;padding-bottom:14px;padding-top:calc(var(--marche) + 42px);--marche:96px}
+:root{--marche:96px}                     /* sur la racine : la bestiole qui tombe est hors du cadre (D69) */
+main{height:100dvh;display:flex;flex-direction:column;padding-bottom:14px;padding-top:calc(var(--marche) + 42px)}
 .sac{flex:1;min-height:0;display:flex;flex-direction:column}
 .pom{--c:var(--marche)}
 .lab{display:none}
@@ -24,8 +25,8 @@ main{height:100dvh;display:flex;flex-direction:column;padding-bottom:14px;paddin
 .comptoir{flex:none;margin-top:0;padding-top:0}.comptoir .note{height:auto;min-height:84px}
 .top h1 img{height:60px!important}.top{padding-bottom:8px}
 }
-@media(min-height:760px){main{--marche:128px}}
-@media(min-height:1000px){main{--marche:192px}.top h1 img{height:76px!important}}
+@media(min-height:760px){:root{--marche:128px}}
+@media(min-height:1000px){:root{--marche:192px}.top h1 img{height:76px!important}}
 @media(min-width:901px) and (min-height:561px){
 .card{align-self:stretch;height:100%;display:flex;flex-direction:column;gap:9px;padding-bottom:10px}
 .card>*{flex:none}

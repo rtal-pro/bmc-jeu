@@ -1608,3 +1608,51 @@ Ne vaut plus si : Rodolphe veut voir Quinquin répondre.
 - Ses « 3 objets de soin » sont trois gaufres lilloises, comme D63.
 
 Ne vaut plus si : Rodolphe dessine la photographie ; la carte déplace l'un des trois lieux (cases écrites dans la fiche).
+
+## D68 — Ramasser, compter, reconnaître (29/12/2026)
+
+- **Un objet cassé se ramasse tout seul** quand Quinquin est à côté (`src/app/stash.js`). Tout ce qui entre au sac s'annonce au même endroit, en haut
+  au centre (à droite sur téléphone) : l'image et le nom, sans cadre (`note`, `src/app/satchel_view.js`). Sac plein : la même ligne, en rouge.
+- **En automatique, la serpe passe avant la canne** quand une plante est devant lui au bord de l'eau (`src/app/actions.js`).
+- **En combat, un bouchon par bestiole** de chaque équipe, gris quand elle est K.-O. (`compter`, `src/page/fight_relay.js`) ; rien à un contre un.
+- **L'encart des quêtes** a l'habillage de l'inventaire : étapes cochées, et sous l'étape en cours l'image de ce qu'on cherche (`questTargets`,
+  `src/app/quest_icons.js`). Une bestiole jamais croisée reste une ombre.
+
+Ne vaut plus si : Rodolphe redessine l'encart ou l'avis de ramassage.
+
+## D69 — Les quêtes se choisissent et se rangent (29/12/2026)
+
+- **Accepter ou refuser** : l'habitant propose, le joueur tranche. S'il suit déjà une quête : « Accepter et suivre », « Accepter pour plus tard »,
+  « Refuser ». Une quête nouvelle ne prend donc plus la place de celle qu'il suit. Refusée, elle reste « À prendre » (`profile.offered`). Papa et son
+  épuisette n'ont pas d'étape : ce don ne se refuse pas.
+- **La page « Quêtes »** est un écran du sac, comme le sac et le bestiaire : poches, liste, carte (`src/page/bag_quests.js`, `src/app/quest_list.js`).
+  Elle remplace la page de journal du zip, qui n'est plus embarquée (la page du jeu y perd environ 5 Mo).
+- **La bestiole qui marche sur le cadre** tombe de nouveau sous les yeux du joueur : sa taille, posée sur `main` depuis D47, valait 0 hors du cadre.
+
+Ne vaut plus si : Rodolphe veut abandonner une quête en cours (rien ne le permet) ; il livre un nouvel écran de quêtes.
+
+## D70 — Une plante coupée donne sa plante (29/12/2026)
+
+Demandé par Rodolphe : « quand on coupe des végétaux, on devrait avoir les items correspondant aux végétaux qu'on a coupés ».
+
+- **Chaque plante a son objet** (`plant: true`, `src/core/items.js`), avec le nom de ses fiches de quêtes, et le donne à tous les coups
+  (`src/core/harvest.js`) : fleurs, joncs, massettes, légumes, osier, foin. Plus aucune brique à la serpe, hors la pièce rare des meules.
+- **Une poche « Plantes »** dans le sac ; la carte dit quelle quête attend la plante. L'épicerie les reprend 1 ou 2 briques, sauf les plus communes
+  (roseau, jonc épars, herbe haute, foin), qui ne se vendent pas.
+- Les caisses et tonneaux donnent toujours des briques : il ne parlait que des végétaux.
+
+Ne vaut plus si : Rodolphe fixe d'autres prix, ou veut que les objets cassés donnent aussi leur matière.
+
+## D71 — L'épuisette au combat, les outils de capture, l'équipe à choisir, la sortie (29/12/2026)
+
+- **La capture à l'épuisette** (`src/page/fight_net.js`) : Quinquin l'abat par-dessus la bestiole, la poche remue trois fois, puis tient (elle se
+  dore) ou cède (la bestiole saute dehors). Dessinée sur la grille de points de ses sprites. Le filet et la cage gardent ses animations ; le geste
+  sur la carte ne change pas (Rodolphe : « pas in-game »).
+- **Trois icônes redessinées** : épuisette, filet de pêche, cage (`art/kit/capture_icons.py`, seule source), pour le sac, l'épicerie, le menu de
+  capture et la carte. Elles remplacent celles de ses zips.
+- **« Qui y va ? »** montre toute l'équipe, six cartes au plus : portrait, type, niveau, et les jauges de Forme et de Jus des fiches du combat.
+  L'équipe reste à cinq (sa règle).
+- **Fin de combat** : on lit le résultat, puis on repart sans appuyer (`sortir`, `src/page/fight_relay.js`) ; toucher l'écran va plus vite. S'il y a
+  une attaque à prendre, l'écran attend 9 s. Après une capture, sa fiche s'affiche et la fermer fait sortir.
+
+Ne vaut plus si : Rodolphe redessine ces outils ou porte l'équipe à plus de six.

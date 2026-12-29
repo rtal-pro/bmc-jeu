@@ -16,17 +16,37 @@
     }
     function receive() {
       if (!finish) return;
-      const given = finish(), started = given.started && questStep(profile, profile.tracked)?.kind === "accept" ? profile.tracked : null;
+      const given = finish();
       finish = null;
       give(given);
-      if (given.duel ?? started) offer(given.duel ?? started);
+      if (given.duel) offer(given.duel);
+      else if (given.proposed) propose(given.proposed);
+    }
+    // Une quête se prend ou se refuse (D69) ; refusée, l'habitant la proposera encore. Celle qu'on suit reste à l'écran, sauf demande.
+    function propose(id) {
+      const { title, objectives, steps } = QUESTS[id], current = trackedQuest(profile);
+      if (!profile.offered.includes(id)) profile.offered.push(id);                 // refusée, elle reste dans ses quêtes, à prendre
+      const accept = (follow) => () => {
+        give(advance(profile, id, follow));
+        if (questStep(profile, id)?.kind === "accept") offer(id);
+      };
+      speech.choose(speaker(id), title, `Nouvelle quête. ${objectives[steps[0].kind === "note" ? 1 : 0]}`, [
+        ...current ? [["Accepter et suivre", `« ${QUESTS[current].title} » reste dans tes quêtes.`, accept(true)], ["Accepter pour plus tard", "Elle t’attend dans tes quêtes.", accept(false)]]
+          : [["Accepter", "Elle s’ajoute à tes quêtes.", accept(true)]],
+        ["Refuser", "Tu pourras revenir la prendre.", () => {}]
+      ]);
+    }
+    // Il le brandit, et l'avis de butin le nomme.
+    function receiveOne(id) {
+      actions.show(id);
+      satchelView.note(id, 1);
     }
     function give(given) {
       if (given.shop) satchelView.toggle(true, "boutique");
-      if (given.tool) actions.show(given.tool, `Tu reçois : ${ITEMS[given.tool].name}`);
+      if (given.tool) receiveOne(given.tool);
       if (given.items) loot.drop(given.items, hero.x + DX[hero.dir] * 0.4, hero.y + DY[hero.dir] * 0.4);
-      if (given.started && !given.tool) say(`Nouvelle quête : ${given.started}`);
-      if (given.finished && !given.tool) say(`Quête terminée : ${given.finished}`);
+      if (given.started) say(`Nouvelle quête : ${given.started}`);
+      if (given.finished) say(`Quête terminée : ${given.finished}`);
       save();
     }
 
@@ -35,7 +55,7 @@
     function offer(id) {
       const { foe, team, friendly } = questDuel(id, profile), rivals = listed(team.map(({ name, level }) => `${name} niv. ${level}`));
       speech.choose(speaker(id), `${friendly === false ? "Duel" : "Duel amical"} · ${foe}`, `Ses bestioles : ${rivals}. Ton équipe est soignée avant de commencer.`, [
-        ["Accepter", "Le duel commence tout de suite.", () => {
+        ["Se battre", "Le duel commence tout de suite.", () => {
           if (questStep(profile, id)?.kind === "accept") advance(profile, id);
           for (const code of teamOf(profile)) {
             setHealth(profile, code, 100);
@@ -49,7 +69,7 @@
     }
     function duel(id, round) {
       const { foe, place, team, won, lost } = questDuel(id, profile), { code, name, level } = team[round], more = round + 1 < team.length;
-      fight.open({ kind: { code, name }, x: hero.x, y: hero.y, forme: 100, duel: { name: foe, level, place, round, more } }, (result) => {
+      fight.open({ kind: { code, name }, x: hero.x, y: hero.y, forme: 100, duel: { name: foe, level, place, round, more, total: team.length } }, (result) => {
         save();
         if (result === "won" && more) return duel(id, round + 1);
         prologue.talk(speaker(id), result === "won" ? won : lost, () => {
@@ -70,7 +90,7 @@
     // La chasse au trésor (D67) : la bouteille, les indices un à un, puis le coffre qu'on déterre.
     function hauled(id) {
       profile.quests[id].hauled = true;
-      actions.show(questStep(profile, id).item, `Tu remontes : ${ITEMS[questStep(profile, id).item].name}`);
+      receiveOne(questStep(profile, id).item);
       prologue.talk(null, questStep(profile, id).lines, () => {
         advanceAlone(profile, near);
         save();
@@ -118,18 +138,17 @@
     // Une prise au bout de la ligne : la quête la compte tout de suite, gardée ou non.
     function fished({ kind }) {
       for (const id of questFished(profile, kind.code)) {
-        const tally = questTally(profile, id);
+        const tally = questTargets(profile, id);
         const had = tally.filter((one) => one.had).length;
         say(`${kind.name} : ${had} prise${had > 1 ? "s" : ""} sur ${tally.length}`);
       }
       save();
     }
 
-    // Ce que donne un décor coupé pour une quête ; null : son butin d'habitude.
+    // Un décor vient d'être coupé : une quête peut en faire surgir une bestiole.
     function reap(rule, x, y) {
       const decor = Object.keys(HARVEST).find((name) => HARVEST[name] === rule), surprise = questSurprise(profile, decor);
       if (surprise && !guests.length && Math.random() < surprise.chance) startle(surprise.of, x, y);
-      return questHarvest(profile, decor);
     }
     function startle(codes, x, y) {
       const species = wildlife.data.species.findIndex((kind) => kind.code === codes[Math.floor(Math.random() * codes.length)]);

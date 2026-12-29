@@ -77,23 +77,23 @@
       return true;
     });
   }
-  // Ce que l'étape en cours compte : [{ name, had, count }].
-  function questTally(profile, id) {
-    const step = questStep(profile, id);
-    if (step?.kind === "fish") return step.fish.map(({ code, name }) => ({ name, had: profile.quests[id].fished?.includes(code) ? 1 : 0, count: 1 }));
-    if (step?.kind === "trail") return [{ name: "Indices", had: profile.quests[id].clue ?? 0, count: step.clues.length }];
-    if (step?.kind !== "gather") return [];
-    return questNeeds(profile, id).map(({ item, count }) => ({ name: count > 1 ? ITEMS[item].many ?? ITEMS[item].name : ITEMS[item].name, had: Math.min(count, itemCount(profile, item)), count }));
+  // Ce que l'étape en cours fait chercher (D68) : [{ decor | item | who | beast, name, had, count }] ; sans count, rien à compter.
+  // L'image vient de src/app/quest_icons.js.
+  function questTargets(profile, id) {
+    const step = questStep(profile, id), one = profile.quests[id];
+    if (!step) return [];
+    if (step.fish) return step.fish.map(({ code, name }) => ({ beast: code, name, had: one.fished?.includes(code) ? 1 : 0, count: 1 }));
+    if (step.kind === "gather") return step.needs.map(({ item, decor, count }) => ({ decor, name: count > 1 ? ITEMS[item].many ?? ITEMS[item].name : ITEMS[item].name, had: Math.min(count, itemCount(profile, item)), count }));
+    if (step.kind === "reach") return step.near.map((decor) => ({ decor, name: Object.values(ITEMS).find((item) => item.picture === decor)?.many ?? "" }));
+    if (step.kind === "haul") return [{ item: step.item, name: ITEMS[step.item].name }];
+    if (step.kind === "trail") return [{ item: "bottle", name: "Indices", had: one.clue ?? 0, count: step.clues.length }];
+    if (step.kind === "dig") return [{ decor: "marsh_mossy_chest", name: "Le coffre" }];
+    return [{ who: step.who ?? QUESTS[id].giver, name: "" }];                              // quelqu'un à voir ; l'écran connaît son nom
   }
 
   // Ce que les quêtes en cours demandent encore : [{ quest, item, count, had, decor }].
   function questWants(profile) {
     return Object.keys(profile.quests).flatMap((id) => (questStep(profile, id)?.needs ?? []).map((need) => ({ ...need, quest: id, had: itemCount(profile, need.item) })));
-  }
-  // Ce que donne un décor coupé qu'une quête attend, à la place de son butin ; null s'il n'est pas attendu (D59).
-  function questHarvest(profile, decor) {
-    const want = questWants(profile).find((one) => one.decor === decor && one.had < one.count);
-    return want && !HARVEST[decor]?.loot.some(([item]) => item === want.item) ? [[want.item, 1]] : null;      // une plante que son butin donne déjà
   }
   // Ce qui peut surgir pendant la récolte : { of: [bestioles], chance }.
   var questSurprise = (profile, decor) => Object.keys(profile.quests).map((id) => questStep(profile, id)).find((step) => step?.surprise && step.needs.some((need) => need.decor === decor))?.surprise ?? null;
@@ -117,7 +117,7 @@
   var questBeaten = (profile, id) => questStep(profile, id)?.kind === "duel" ? advance(profile, id) : {};
 
   // Finir une étape : elle prend ce qu'elle demandait ; la dernière donne la récompense, une seule fois.
-  function advance(profile, id) {
+  function advance(profile, id, follow = false) {
     const quest = QUESTS[id], step = questStep(profile, id);
     let next = (profile.quests[id]?.step ?? -1) + 1;
     while (quest.steps?.[next]?.kind === "note") next++;
@@ -125,7 +125,7 @@
     if (next < (quest.steps?.length ?? 0)) {
       profile.quests[id] = { step: next };
       if (step) return {};
-      profile.tracked = id;
+      if (!trackedQuest(profile) || follow) profile.tracked = id;             // elle ne prend pas la place de celle qu'on suit (D69)
       return { ...grant(profile, quest.gift), started: quest.title };
     }
     profile.quests[id] = { done: profile.clock || 1 };
@@ -163,7 +163,7 @@
     const quest = QUESTS[found.id], step = questStep(profile, found.id), finish = () => advance(profile, found.id);
     if (found.state === "ready" && ["accept", "duel"].includes(step.kind)) return { lines: step.lines, finish: () => ({ duel: found.id }) };
     if (found.state === "ready") return { lines: questLines(profile, step.lines, step.needs), finish };
-    if (found.state === "offer") return { lines: questLines(profile, quest.ask, quest.steps?.find((one) => one.needs)?.needs), finish };
+    if (found.state === "offer") return { lines: questLines(profile, quest.ask, quest.steps?.find((one) => one.needs)?.needs), finish: quest.steps ? () => ({ proposed: found.id }) : finish };
     if (found.state === "waiting") return { lines: questLines(profile, quest.waiting, questNeeds(profile, found.id)), finish: shop };
     return { hint: quest.unequipped, finish: shop };
   }

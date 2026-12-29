@@ -29,3 +29,20 @@
 @media(min-aspect-ratio:6/5){#choix .invite{width:22%;font-size:1.95cqw;padding-left:.4cqw}#choix .action.recrutement{width:17%}}
 @media(max-aspect-ratio:6/5){#choix #attaquer{grid-column:auto;font-size:4.4cqw}.capacite canvas{width:8cqw;height:7cqw}}
 @media(max-aspect-ratio:3/4){#choix #attaquer{font-size:5.6cqw}.capacite canvas{width:13cqw;height:11.4cqw}}
+/* combien il en reste (D68) */
+.fiche .niveaubande{display:flex;align-items:center;justify-content:space-between;gap:.6cqw}
+.reste{display:flex;gap:.2cqw}.reste[hidden]{display:none}.reste i{display:block;width:1.35em;height:1.35em}.reste svg{display:block;width:100%;height:100%}
+.reste .ko{filter:grayscale(1) brightness(.55);opacity:.75}
+/* toute l'équipe à choisir (D71) : six cartes au plus, les jauges des fiches */
+#coups[hidden]{display:none}#equipiers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:.6cqw .8cqw;flex:1;min-width:0}
+.equipier{position:relative;display:grid;grid-template-columns:5.4cqw minmax(0,1fr);grid-template-rows:auto auto;align-content:center;align-items:center;gap:.1cqw .7cqw;padding:.3cqw .8cqw;border-radius:.68cqw;border-width:.17cqw;text-align:left;font-size:1.5cqw;line-height:1.1;overflow:hidden}
+.equipier canvas{grid-row:1/3;width:5.4cqw;height:4.72cqw;image-rendering:pixelated}
+.qui{display:flex;align-items:center;gap:.4cqw;min-width:0}.nomBete{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.qui [data-pic]{width:1.25em;height:1.25em;flex:none}.qui .plaque{margin-left:auto;flex:none;padding:.1cqw .55cqw;font-size:1.2cqw;box-shadow:0 0 0 .14cqw #071820}
+.jauges{display:block;font:700 1.12cqw/1.2 system-ui,sans-serif}.jauges .metre{grid-template-columns:3.5cqw 1fr 4.1cqw}.jauges .rail{height:.95cqw}
+.equipier:disabled{filter:none;color:#c3ced1;border-color:#537884}.equipier.ko canvas,.equipier.ko .jauges,.equipier.ko [data-pic]{filter:grayscale(1) brightness(.6)}
+.equipier:focus-visible,.equipier:enabled:active{outline:0;border-color:#ffde72;box-shadow:0 0 0 .3cqw #ffd237,0 0 1.2cqw #ffd23780}
+@media(hover:hover){.equipier:enabled:hover{border-color:#ffde72;box-shadow:0 0 0 .3cqw #ffd237}}
+.tampon{grid-area:1/1/3/2;place-self:end center;padding:.12cqw .35cqw;border-radius:.3cqw;background:#c22f35;color:#fff;font-size:1.05cqw;line-height:1.15;white-space:nowrap;letter-spacing:-.04em;box-shadow:0 0 0 .14cqw #1a1124}.tampon.la{background:#0f7f8c;font-size:.98cqw}.equipier canvas{grid-column:1}.equipier .qui{grid-area:1/2}.equipier .jauges{grid-area:2/2}
+@media(min-aspect-ratio:6/5){#commandes.ouvert.releve{height:16cqw;margin-top:-6.072cqw}}
+@media(max-aspect-ratio:6/5){#equipiers{grid-template-columns:repeat(2,minmax(0,1fr));gap:1.2cqw}.equipier{grid-template-columns:8.5cqw minmax(0,1fr);font-size:2.35cqw;padding:.6cqw 1.2cqw;gap:.3cqw 1.2cqw;border-radius:1cqw}.equipier canvas{width:8.5cqw;height:7.4cqw}.qui .plaque{font-size:1.9cqw;padding:.2cqw .8cqw}.jauges{font-size:1.75cqw}.jauges .metre{grid-template-columns:5.6cqw 1fr 6.6cqw}.jauges .rail{height:1.4cqw}.tampon,.tampon.la{font-size:1.65cqw}}
+@media(max-aspect-ratio:3/4){#commandes.ouvert.releve #menu{gap:1.6cqw}.equipier{grid-template-columns:13cqw minmax(0,1fr);font-size:2.9cqw;padding:.8cqw 1.2cqw;gap:.8cqw 1.2cqw}.equipier canvas{width:13cqw;height:11.4cqw}.qui .plaque{font-size:2.5cqw}.jauges{font-size:2.4cqw;line-height:1.3}.jauges .metre{grid-template-columns:7.6cqw 1fr 8.4cqw}.jauges .rail{height:1.9cqw}.tampon,.tampon.la{font-size:2.3cqw}}

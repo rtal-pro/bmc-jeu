@@ -63,7 +63,7 @@
     // La règle du décor d'une case, s'il lui reste quelque chose à donner.
     function ruleAt(space, x, y) {
       const cell = caseEn(space, x, y), rule = cell && HARVEST[cell.decor];
-      if (!rule || rule.soft && profile.equipped !== "sickle") return null;
+      if (!rule || rule.soft && profile.equipped !== "sickle" && !(TYPES[cell.type].eau && !profile.equipped && profile.tools.sickle)) return null;      // au bord de l'eau, « Auto » les coupe (D68)
       return profile.harvested[keyOf(space, x, y)] === void 0 ? rule : null;
     }
 
@@ -125,7 +125,7 @@
   // Le butin : il saute de l'objet, rebondit, puis vient à Quinquin dès qu'il est assez près. Le sac plein, il reste là.
   function createLoot(game, profile, sow, onTake) {
     const PULL_REACH = 1.7, TAKE_REACH = 0.34, REST = 26;
-    let pieces = [], seed = 0, fullSaid = 0;
+    let pieces = [], seed = 0;
     const random = () => hacher(++seed, profile.clock, 171);
 
     function drop(found, x, y) {
@@ -164,12 +164,12 @@
           }
         }
         const away = Math.hypot(heroX - piece.x, heroY - piece.y);
+        if (away > PULL_REACH) piece.told = false;
         if (piece.age < REST || away > PULL_REACH && !piece.pull) continue;
-        if (!roomFor(profile, piece.id)) {
-          if (profile.clock > fullSaid) {
-            fullSaid = profile.clock + 240;
-            onTake(piece.id, 0);
-          }
+        if (roomFor(profile, piece.id) <= 0) {                             // on le dit une fois par passage
+          if (!piece.told) onTake(piece.id, 0);
+          piece.told = true;
+          piece.pull = 0;
           continue;
         }
         piece.pull = Math.min(0.24, (piece.pull || 0.02) + 0.012);

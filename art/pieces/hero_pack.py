@@ -10,6 +10,7 @@ import zipfile
 import numpy as np
 from PIL import Image
 
+from kit.capture_icons import IN_WORLD, picture as redrawn
 from kit.charter import CELL
 from piece_index import FIGURE_VIEWS
 from pieces import Piece
@@ -83,8 +84,16 @@ PROPS = picture(PACK, "sources/v2/Accessoires_V02.png")
 PIECES += [Piece(f"stash_{name}", 2, 2, 1, 55 / CELL, False, cut(PROPS, column, 0, 64, 64), group="stash")
            for column, name in ((0, "barrel"), (1, "cracked"), (2, "broken"), (10, "heart"), (11, "float"))]
 
-# Ses 42 objets, dans sa taille « carte ».
+# Ses 42 objets, dans sa taille « carte » ; les outils de capture sont redessinés (D71).
+def small(thing):
+    if thing["id"] not in IN_WORLD:
+        return picture(OBJECTS, f"BMC_Objets_Carte_V01/images/carte_32/{thing['image']}")
+    sheet = np.asarray(Image.open(io.BytesIO(redrawn(IN_WORLD[thing["id"]]))).resize((32, 32), Image.BOX)).copy()
+    sheet[..., 3] = np.where(sheet[..., 3] > 110, 255, 0)
+    return sheet
+
+
 CATALOGUE = json.loads(read(OBJECTS, "BMC_Objets_Carte_V01/objets.json"))["objets"]
 PIECES += [Piece(f"bmc_{thing['id']}", 1, 1, 0.5, 0.94, False,
-                 cut(picture(OBJECTS, f"BMC_Objets_Carte_V01/images/carte_32/{thing['image']}"), 0, 0, 32, 32), group="bmc")
+                 cut(small(thing), 0, 0, 32, 32), group="bmc")
            for thing in CATALOGUE]

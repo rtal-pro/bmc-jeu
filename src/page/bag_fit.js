@@ -1,6 +1,6 @@
 // src/page/bag_fit.js — D47 : ses listes se feuillettent au lieu de défiler, et le sac dit le moment de la journée.
 {
-const LISTES=['grid','b-grille','m-grille','e-refuge','e-objets'],etat={};
+const LISTES=['grid','b-grille','m-grille','e-refuge','e-objets','q-grille'],etat={};
 const sur=(e,haut)=>{const r=e.getBoundingClientRect();return[r.top-haut,r.bottom-haut]};
 /* une section : un titre qui reste affiché, puis des rangées ; une page ne mélange pas deux sections (les zones du bestiaire) */
 function sections(box){if(box.id!=='b-grille')return[{tete:box.querySelector(':scope>.avance'),cases:[...box.children].filter(e=>!e.matches('.avance'))}];
