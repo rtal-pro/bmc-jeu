@@ -1,6 +1,7 @@
 # Fabriqués, et identiques d'une fabrication à l'autre (python3 -I art/build.py, python3 -I outils/assembler.py).
 art/out/
 dist/
+.wrangler/
 __pycache__/
 node_modules/
 .superpowers/

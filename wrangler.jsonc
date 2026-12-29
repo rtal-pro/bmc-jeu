@@ -1,0 +1,9 @@
+// La mise en ligne du jeu (Cloudflare, Worker « bmc-jeu ») : chaque envoi sur main le fabrique et le publie (D72).
+// Le domaine se règle dans Cloudflare, pas ici.
+{
+  "name": "bmc-jeu",
+  "main": "site/worker.js",
+  "compatibility_date": "2026-12-01",
+  "build": { "command": "bash site/build.sh" },
+  "assets": { "directory": "dist/site", "binding": "ASSETS" }
+}

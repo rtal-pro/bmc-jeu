@@ -1656,3 +1656,15 @@ Ne vaut plus si : Rodolphe fixe d'autres prix, ou veut que les objets cassés do
   une attaque à prendre, l'écran attend 9 s. Après une capture, sa fiche s'affiche et la fermer fait sortir.
 
 Ne vaut plus si : Rodolphe redessine ces outils ou porte l'équipe à plus de six.
+
+## D72 — La mise en ligne automatique sur Cloudflare (29/12/2026)
+
+Demandé : que chaque modification de `main` arrive toute seule sur biloutebagarreclub.fr.
+
+- **Qui publie** : le Worker `bmc-jeu`, déjà relié au dépôt dans Cloudflare. Il fabrique le jeu lui-même (`wrangler.jsonc`, `site/build.sh`) ; `dist/` reste hors de git.
+- **La page en morceaux** (`site/split.py`) : elle pèse 67 Mo et Cloudflare refuse un fichier de plus de 25 Mio. `site/worker.js` les recolle : le joueur
+  reçoit la même page, à l'octet près.
+- **Mise à jour** : le navigateur demande à chaque visite si la version a changé, et ne retélécharge la page que dans ce cas.
+- **Le domaine** se règle dans Cloudflare, pas dans le dépôt.
+
+Ne vaut plus si : la fabrication dépasse la durée permise par Cloudflare ; le jeu se découpe en vrais fichiers.
