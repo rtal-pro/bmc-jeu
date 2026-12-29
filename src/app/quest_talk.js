@@ -38,6 +38,16 @@
       for (const id of advanceAlone(profile, near)) if (questStep(profile, id).kind !== "gather") say(questObjective(profile, id));
     }
 
+    // Une prise au bout de la ligne : la quête la compte tout de suite, gardée ou non.
+    function fished({ kind }) {
+      for (const id of questFished(profile, kind.code)) {
+        const tally = questTally(profile, id);
+        const had = tally.filter((one) => one.had).length;
+        say(`${kind.name} : ${had} prise${had > 1 ? "s" : ""} sur ${tally.length}`);
+      }
+      save();
+    }
+
     // Ce que donne un décor coupé pour une quête ; null : son butin d'habitude.
     function reap(rule, x, y) {
       const decor = Object.keys(HARVEST).find((name) => HARVEST[name] === rule), surprise = questSurprise(profile, decor);
@@ -62,5 +72,5 @@
         return false;
       });
     }
-    return { listen, receive, reap, step };
+    return { listen, receive, reap, fished, step };
   }

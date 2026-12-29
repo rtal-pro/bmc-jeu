@@ -1545,3 +1545,17 @@ Demandé par Rodolphe : la V03 puis la quête principale. Il a tranché : Grand-
 - **Lieux** : le repère de la mare est au milieu de l'eau, l'argile est donc posée sur la berge sud (152, 148).
 
 Ne vaut plus si : une partie doit survivre à un changement de prologue (il faudra convertir au lieu de changer la clé) ; le refuge ouvre avec la remise.
+
+## D63 — QS09 et les trois pêcheurs des pontons (29/12/2026)
+
+Suite des quêtes secondaires (D59) : « Le collectionneur de poissons », la première quête de pêche.
+
+- **Les pêcheurs** (`src/biomes/marsh_fishers.js`) : le n° 1 au ponton est, la n° 2 au ponton nord, le n° 3 au ponton sud, dessinés d'après les
+  portraits de sa V03. Chacun se tient sur la berge, au pied du ponton (`PIERS`, `art/maps/landmarks.py`), jour et nuit. Seul le n° 1 a une quête.
+- **Étape `fish`** (`src/core/quests.js`) : une prise compte dès qu'elle est au bout de la ligne, gardée ou relâchée, comme le dit sa fiche.
+  Deux fois le même poisson compte une fois. L'épuisette ne compte pas.
+- **Étape `note`** : un objectif de sa fiche qui ne fait que préciser une règle ; elle passe toute seule.
+- **Flèche** : elle mène à la zone la plus proche d'un poisson qui manque encore.
+- **Récompense** : ses « 2 objets de soin » sont deux gaufres lilloises, comme pour Solange.
+
+Ne vaut plus si : Rodolphe choisit d'autres objets de soin ; une quête demande un poisson pris à l'épuisette.

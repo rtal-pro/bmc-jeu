@@ -9,12 +9,12 @@
   //   { map: "<intérieur>", x, y }       une case d'un intérieur ;
   //   { door: "<maison>", dx, dy }        à côté de la porte de cette maison, dehors (dy 1 : sur la rue) ;
   //   { landmark: "<repère>", dx, dy }    près d'un repère de la carte : porte-ouest, porte-potagers, porte-marais,
-  //                                       porte-eau, place, cabane-garde, potager-0 … potager-5 (art/maps/landmarks.py).
+  //                                       porte-eau, place, cabane-garde, potager-0 … potager-5, ponton-est, ponton-nord, ponton-sud (art/maps/landmarks.py).
   // lines nomme la liste de répliques de l'entrée (deux à quatre, en ch'ti qui se lit sans dictionnaire) ; une quête
   // pourra plus tard les remplacer, d'où l'identifiant stable de chacun. light : une lumière le suit la nuit.
-  // La famille de Quinquin et le Minot sont dans src/biomes/marsh_family.js.
+  // La famille de Quinquin et le Minot sont dans src/biomes/marsh_family.js ; les pêcheurs, dans src/biomes/marsh_fishers.js.
   var MARSH_PEOPLE = [
-    ...MARSH_FAMILY,
+    ...MARSH_FAMILY, ...MARSH_FISHERS,
     {
       id: "abbe-dewitte", nom: "L’abbé Dewitte", tenue: "marsh_priest", light: false,
       schedule: [

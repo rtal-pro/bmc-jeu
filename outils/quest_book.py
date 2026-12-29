@@ -61,7 +61,7 @@ def once(text, old, new):
 
 
 def residents():
-    text = "".join((ROOT / f"src/biomes/{name}.js").read_text(encoding="utf-8") for name in ("marsh_family", "marsh_people"))
+    text = "".join((ROOT / f"src/biomes/{name}.js").read_text(encoding="utf-8") for name in ("marsh_family", "marsh_fishers", "marsh_people"))
     return dict(re.findall(r'^\s+id: "([\w-]+)", nom: "([^"]+)"', text, re.M))
 
 
@@ -82,6 +82,9 @@ def quest(name, one, cards, things, people):
     for step in made.get("steps", []):
         if step.get("needs") == "ressources":
             step["needs"] = [{**things[found["id"]], "count": found["quantite"]} for found in card["ressources"]]
+        for fish in step.get("fish", []):
+            if not any(fish["name"] in line for line in made["objectives"]):
+                raise SystemExit(f"quête {name} : {fish['name']} n'est pas dans ses objectifs")
         if step.get("near") == "ressources":
             step["near"] = [things[found["id"]]["decor"] for found in card["ressources"]]
     return made

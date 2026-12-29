@@ -73,6 +73,13 @@ OUTFITS = {
     # Le Minot, le rival : bob blanc à bord bleu, veste bleue.
     "marsh_minot": (CHILD, Outfit(top="boat_blue", bottom="navy_wool", hat="bucket", hat_ramp="whitewash", band="boat_blue", collar="linen",
                                   hair="hair_brown", hem=-3.0, shoes="rubber")),
+    # Les trois pêcheurs des pontons, d'après les portraits de Rodolphe (D63).
+    "marsh_fisher_1": (ADULT_MAN, Outfit(top="olive_cloth", bottom="work_brown", collar="linen", hat="bucket", hat_ramp="straw", band="pack_red",
+                                         hair="hair_brown", beard="hair_brown", hem=-3.0, tall_boots=True)),
+    "marsh_fisher_2": (ADULT_WOMAN, Outfit(top="teal_cloth", bottom="navy_wool", hat="beanie", hat_ramp="plum_wool", skin="skin_tan", hair="hair_black",
+                                           hair_style="long", hem=-3.0, tall_boots=True, buttons=False)),
+    "marsh_fisher_3": (ADULT_MAN, Outfit(top="oilskin", bottom="work_brown", collar="linen", hat="beanie", hat_ramp="boat_blue", hair="hair_black",
+                                         hem=-1.0, tall_boots=True)),
     # Le chantier : Albert, faiseur de bacôves, en bleu de travail.
     "marsh_boatwright": (ADULT_MAN, Outfit(top="denim", bottom="denim", hat="cap", hat_ramp="denim", hair="hair_brown",
                                            hem=-2.5, shoes="felt")),

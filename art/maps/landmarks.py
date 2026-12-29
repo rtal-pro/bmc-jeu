@@ -15,6 +15,7 @@ from terrain import SIZE
 from terrain import GARDEN
 
 CABIN = "marsh_cabin_keeper"
+PIERS = {"ponton-est": (168, 134), "ponton-nord": (144, 66), "ponton-sud": (68, 179)}      # le pied des pontons des trois pêcheurs (D63)
 
 
 def landmarks(zone, decors, walk, front, constructions, plan):
@@ -28,7 +29,26 @@ def landmarks(zone, decors, walk, front, constructions, plan):
     found.append(square_landmark(free, plan))
     found.append(cabin_landmark(free, constructions))
     found += [garden_landmark(free, zone, index, garden) for index, garden in enumerate(plan.GARDENS)]
+    found += [pier_landmark(free, name, foot) for name, foot in PIERS.items()]
     return found
+
+
+def pier_landmark(free, name, foot):
+    """La case de la berge la plus proche du pied d'un ponton où le pêcheur se voit et ne gêne pas : hors de
+    l'alignement du ponton (les trois vont du nord au sud), rien de posé juste devant lui, et ses voisines libres se
+    rejoignent sans passer par lui (la règle du vérificateur, src/core/resident_posts.js)."""
+    ys, xs = np.nonzero(free)
+    order = np.argsort((xs - foot[0]) ** 2 + (ys - foot[1]) ** 2, kind="stable")
+    x, y = next((int(xs[at]), int(ys[at])) for at in order
+                if xs[at] != foot[0] and free[ys[at] + 1, xs[at]] and leaves_way(free, int(xs[at]), int(ys[at])))
+    return {"genre": "repere", "id": name, "x": x, "y": y}
+
+
+def leaves_way(free, x, y):
+    """Vrai si les cases libres autour de (x, y) forment un seul passage quand on fait le tour de la case."""
+    ring = [(0, -1), (1, -1), (1, 0), (1, 1), (0, 1), (-1, 1), (-1, 0), (-1, -1)]
+    around = [bool(free[y + dy, x + dx]) for dx, dy in ring]
+    return sum(around[index] and not around[index - 1] for index in range(8)) <= 1
 
 
 def gate_name(passage, centre):

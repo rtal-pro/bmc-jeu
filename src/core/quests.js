@@ -28,18 +28,21 @@
   // Une étape est-elle remplie ? Un genre d'étape de plus est une ligne de plus.
   var STEP_KINDS = {
     talk: () => true,
+    note: () => true,                                                                      // une précision du journal : rien à faire (D63)
+    fish: (profile, step, near, one) => step.fish.every(({ code }) => one?.fished?.includes(code)),      // pêcher ces bestioles, gardées ou non
     reach: (profile, step, near) => !!near?.(step.near),                                  // arriver près d'un de ces décors
     gather: (profile, step) => step.needs.every(({ item, count }) => itemCount(profile, item) >= count),
     bring: (profile, step) => STEP_KINDS.gather(profile, step)
   };
-  var STEPS_ALONE = ["reach", "gather"];
-  var stepReady = (profile, step, near) => STEP_KINDS[step.kind](profile, step, near);
+  var STEPS_ALONE = ["reach", "gather", "fish", "note"];
+  var stepReady = (profile, step, near, one) => STEP_KINDS[step.kind](profile, step, near, one);
   // Les étapes qui passent toutes seules : rend les quêtes qui viennent d'avancer.
   function advanceAlone(profile, near) {
     return Object.keys(profile.quests).filter((id) => {
       const step = questStep(profile, id);
-      if (!STEPS_ALONE.includes(step?.kind) || !stepReady(profile, step, near)) return false;
+      if (!STEPS_ALONE.includes(step?.kind) || !stepReady(profile, step, near, profile.quests[id])) return false;
       advance(profile, id);
+      while (questStep(profile, id)?.kind === "note") advance(profile, id);
       return true;
     });
   }
@@ -51,6 +54,23 @@
   }
   var questObjective = (profile, id) => QUESTS[id].objectives[profile.quests[id].step];
   var questNeeds = (profile, id) => (questStep(profile, id)?.needs ?? QUESTS[id].steps?.find((step) => step.needs)?.needs ?? []);
+
+  // Une bestiole vient d'être pêchée : rend les quêtes qui l'attendaient (D63). profile.quests[<quête>].fished : celles déjà prises.
+  function questFished(profile, code) {
+    return Object.keys(profile.quests).filter((id) => {
+      const one = profile.quests[id];
+      if (!questStep(profile, id)?.fish?.some((fish) => fish.code === code) || one.fished?.includes(code)) return false;
+      one.fished = [...one.fished ?? [], code];
+      return true;
+    });
+  }
+  // Ce que l'étape en cours compte : [{ name, had, count }].
+  function questTally(profile, id) {
+    const step = questStep(profile, id);
+    if (step?.kind === "fish") return step.fish.map(({ code, name }) => ({ name, had: profile.quests[id].fished?.includes(code) ? 1 : 0, count: 1 }));
+    if (step?.kind !== "gather") return [];
+    return questNeeds(profile, id).map(({ item, count }) => ({ name: count > 1 ? ITEMS[item].many ?? ITEMS[item].name : ITEMS[item].name, had: Math.min(count, itemCount(profile, item)), count }));
+  }
 
   // Ce que les quêtes en cours demandent encore : [{ quest, item, count, had, decor }].
   function questWants(profile) {

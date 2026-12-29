@@ -26,6 +26,14 @@
       });
       return best;
     }
+    // Le milieu de la zone la plus proche où vit l'une de ces bestioles.
+    function nearestWater(codes) {
+      const { species, zones } = MAP_DATA.marsh.wild, placed = espaceCourant(game).cartes.find((map) => map.id === "marsh"), hero = game.heros;
+      if (!placed) return null;
+      const spots = zones.filter(([kind]) => codes.includes(species[kind].code)).map(([, x, y]) => ({ x: x + placed.ox + 0.5, y: y + placed.oy + 0.5 }));
+      const away = (spot) => Math.hypot(spot.x - hero.x, spot.y - hero.y);
+      return spots.sort((one, other) => away(one) - away(other))[0] ?? null;
+    }
     function resident(id) {
       const one = game.pnjs.find((other) => other.id === id);
       if (!one?.espace) return null;
@@ -36,6 +44,7 @@
     function find(id) {
       const step = questStep(profile, id);
       if (step.near) return nearestDecor(step.near);
+      if (step.fish) return nearestWater(step.fish.filter(({ code }) => !profile.quests[id].fished?.includes(code)).map(({ code }) => code));
       const missing = (step.needs ?? []).filter((need) => itemCount(profile, need.item) < need.count).map((need) => need.decor);
       return missing.length ? nearestDecor(missing) : resident(step.who ?? QUESTS[id].giver);
     }
@@ -51,21 +60,21 @@
       box.replaceChildren(kind, title, text, ...list ? [list] : []);
     }
     function write(id) {
-      const step = id && questStep(profile, id), needs = step?.kind === "gather" ? questNeeds(profile, id) : [];
-      const token = JSON.stringify([profile.story, profile.tools.rod, id, profile.quests[id]?.step, needs.map((need) => itemCount(profile, need.item))]);
+      const step = id && questStep(profile, id), tally = step ? questTally(profile, id) : [];
+      const token = JSON.stringify([profile.story, profile.tools.rod, id, profile.quests[id]?.step, tally.map((one) => one.had)]);
       if (token === shown) return;
       shown = token;
       const list = document.createElement("ul");
       fill("story", storyNow(profile));
-      list.append(...needs.map(({ item, count }) => {
-        const line = document.createElement("li"), name = document.createElement("span"), number = document.createElement("span"), had = Math.min(count, itemCount(profile, item));
-        name.textContent = count > 1 ? ITEMS[item].many ?? ITEMS[item].name : ITEMS[item].name;
+      list.append(...tally.map(({ name: label, had, count }) => {
+        const line = document.createElement("li"), name = document.createElement("span"), number = document.createElement("span");
+        name.textContent = label;
         number.textContent = `${had}/${count}`;
         line.classList.toggle("fait", had === count);
         line.append(name, number);
         return line;
       }));
-      fill("side", id && { title: QUESTS[id].title, step: `Étape ${profile.quests[id].step + 1} / ${QUESTS[id].steps.length}`, text: questObjective(profile, id) }, needs.length ? list : null);
+      fill("side", id && { title: QUESTS[id].title, step: `Étape ${profile.quests[id].step + 1} / ${QUESTS[id].steps.length}`, text: questObjective(profile, id) }, tally.length ? list : null);
     }
 
     function draw(context, view, hero, time, away) {

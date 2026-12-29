@@ -28,6 +28,7 @@
   "tilesets/marsh.js",
   "biomes/opal_coast.js",
   "biomes/marsh_family.js",
+  "biomes/marsh_fishers.js",
   "biomes/marsh_people.js",
   "biomes/marsh.js",
   "da/habillages.js",
