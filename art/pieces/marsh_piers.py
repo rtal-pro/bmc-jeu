@@ -13,63 +13,60 @@ l'eau (le fossé d'un potager se passe sur une levée de terre, D24) :
 - le pont : un tablier de madriers bruns, ses poutres de rive goudronnées ; un garde-corps de bois à balustres, un
   poteau à chaque bout.
 Et le bout du ponton de pêche : les dernières lames, la poutre de tête, une bitte d'amarrage et l'échelle qui descend
-dans l'eau.
+dans l'eau. Redessinés dans le style des bestioles de combat (D57) : de grosses lames rondes en aplats francs.
 """
 import numpy as np
-from kit.canvas import fbm, noise_2d, outline, to_ramp, to_ramps
-from kit.charter import CELL, RAMPS
-from kit.finish import finish
-from kit.house_parts import FACADE_NORMAL, UP, box, dot
-from kit.strokes import bezier, ellipse, stroke
+from kit.canvas import outline
+from kit.charter import CELL, VIVID
+from kit.house_parts import FACADE_NORMAL, UP, box
+from kit.strokes import ellipse
+from kit.vivid import blob, lay
 from pieces import Piece
+from pieces.marsh_objects_vivid import plank, shine
 
 RAIL_W, RAIL_H, RAIL_FOOT = 0.25, 1.4, 1.36      # comme la rambarde de la côte (opal_pier.py)
 RAIL_EO_H, RAIL_EO_FOOT = 0.75, 0.72              # la rambarde couchée le long d'un bord nord ou sud, en cases
-GREY_WOOD = ("oak", "stone", "wet_chalk")         # le chêne grisé des pontons, lavé par la pluie
-BRIDGE_WOOD = ("oak", "wood", "stone")
+TIMBER, BROWN, STEEL, INK, GOLD, RED, LIME, WHITE, DEEP = (VIVID[name] for name in ("timber", "brown", "steel", "ink", "gold", "red", "lime", "white", "deep_green"))
 
 
-def planks(canvas, mask, plank, seed, woods, silver_range):
-    """Des lames en travers : chacune sa teinte et son usure, un jour d'un point entre deux (transparent)."""
-    row = (canvas.ys // plank).astype(int)
-    within = (canvas.ys % plank).astype(int)
-    gap = within == plank - 1
-    rng = np.random.default_rng(seed)
-    count = CELL // plank
-    tone, silver = rng.uniform(-0.08, 0.08, count)[row % count], rng.uniform(*silver_range, count)[row % count]
-    grain = fbm(canvas, 7, 1, seed + 1) - 0.5
-    value = 0.56 + tone + 0.12 * grain + 0.1 * (within == 0) - 0.14 * (within == plank - 2)
-    wood = mask & ~gap
-    canvas.paint(wood, to_ramps(value, [RAMPS[name] for name in woods], silver + 0.15 * grain, steps=6, substeps=5), normal=UP, height=4)
-    canvas.rgba[mask & gap, 3] = 0
-    return wood, value, row
+def planks(canvas, mask, thick, ramp, value):
+    """De grosses lames en travers : une arête claire, une face, un dessous sombre, un trait entre deux ; chacune sa clarté, un
+    bout de lame et deux clous ici et là."""
+    row, within = (canvas.ys // thick).astype(int), canvas.ys % thick
+    count = CELL // thick
+    tone = np.array([0.0, 0.1, -0.06, 0.05, -0.1, 0.06])[row % count]
+    light = value + tone + 0.22 * (within == 0) - 0.18 * (within == thick - 2)
+    lay(canvas, 0, mask, ramp, light, UP, line=False)
+    joint = np.array([20, 10, 25, 14, 22, 9])[row % count]                       # le bout d'une lame, ses clous
+    canvas.paint(mask & (within == thick - 1) | mask & (canvas.xs == joint), ramp[0])
+    canvas.paint(mask & (np.abs(canvas.xs - joint) == 3) & (within == thick // 2 - 1), ramp[1])
+    canvas.height[mask] = 4
 
 
 def pier_deck(west=False, east=False):
-    """Le plancher du ponton : quatre lames grises par case, d'un bord à l'autre, une lame mousseuse ici et là ; un
-    longeron verdi sur le côté ouest et/ou est quand l'ouvrage s'arrête là (`west`, `east`)."""
+    """Le plancher du ponton : quatre grosses lames blondes par case, d'un bord à l'autre ; un longeron sombre sur le côté ouest
+    et/ou est quand l'ouvrage s'arrête là (`west`, `east`)."""
     def draw(canvas):
-        beams = ((canvas.xs < 3) & west) | ((canvas.xs >= CELL - 3) & east)
-        wood, value, row = planks(canvas, ~beams, 8, 901, GREY_WOOD, (0.35, 0.8))
-        moss = wood & (fbm(canvas, 3, 2, 903) > 0.62) & (np.abs(canvas.xs + 0.5 - CELL / 2) > 8)
-        canvas.paint(moss, to_ramp(0.3 + 0.3 * noise_2d(canvas, 1, 1, 904), RAMPS["algae"]))
-        for nail_x in (5, CELL - 6):                                    # les clous sur les solives, sous chaque lame
-            for plank in range(4):
-                dot(canvas, nail_x, plank * 8 + 3, RAMPS["iron"][1])
-        canvas.paint(beams, to_ramp(0.35 - 0.18 * (canvas.xs >= CELL - 3) + 0.05 * (noise_2d(canvas, 1, 3, 905) - 0.5),
-                                    RAMPS["wood"]), normal=UP, height=3)
-        canvas.paint(beams & (fbm(canvas, 2, 6, 906) > 0.55), to_ramp(0.35, RAMPS["algae"]))
+        planks(canvas, np.ones(canvas.xs.shape, bool), 8, TIMBER, 0.58)
+        for present, start in ((west, 0), (east, CELL - 4)):
+            if present:
+                beam = (canvas.xs >= start) & (canvas.xs < start + 4)
+                canvas.paint(beam, BROWN[1], normal=UP, height=3)
+                canvas.paint(beam & (canvas.xs == start + 1), BROWN[2])
+                canvas.paint(beam & ((canvas.xs == 0) | (canvas.xs == CELL - 1) | (canvas.xs == (3 if start == 0 else start))), BROWN[0])
     return draw
 
 
 def bridge_deck(canvas):
-    """Le pont : des madriers bruns en travers, plus épais, entre deux poutres de rive goudronnées."""
-    rims = (canvas.xs < 4) | (canvas.xs >= CELL - 4)
-    planks(canvas, ~rims, 6, 921, BRIDGE_WOOD, (0.0, 0.45))
-    canvas.paint(rims, to_ramp(0.35 + 0.25 * (canvas.xs == 0) - 0.15 * (canvas.xs >= CELL - 2), RAMPS["tar"]), normal=UP, height=5)
-    for bolt_y in range(2, CELL, 6):
-        dot(canvas, 1, bolt_y, RAMPS["iron"][2])
-        dot(canvas, CELL - 3, bolt_y, RAMPS["iron"][2])
+    """Le pont : de gros madriers roux en travers, entre deux poutres de rive bleu nuit à boulons d'acier."""
+    planks(canvas, np.ones(canvas.xs.shape, bool), 8, BROWN, 0.62)
+    for start in (0, CELL - 5):
+        beam = (canvas.xs >= start) & (canvas.xs < start + 5)
+        canvas.paint(beam, INK[1], normal=UP, height=5)
+        canvas.paint(beam & (canvas.xs == start + 1), INK[2])
+        canvas.paint(beam & (canvas.xs == (4 if start == 0 else start)), INK[0])
+        for bolt_y in (3, 11, 19, 27):
+            canvas.paint(box(canvas, start + 2, bolt_y, start + 3, bolt_y + 1), STEEL[3])
 
 
 def turned(draw):
@@ -101,88 +98,65 @@ def pier_end(canvas):
     lovée, et l'échelle de fer qui descend dans l'eau au bord sud. Les trois autres sens en sont retournés
     (PIER_END_HEADINGS)."""
     end = 24
-    planks(canvas, canvas.ys < end, 8, 941, GREY_WOOD, (0.35, 0.8))
-    head_beam = (canvas.ys >= end) & (canvas.ys < end + 3)
-    canvas.paint(head_beam, to_ramp(0.45 - 0.2 * (canvas.ys >= end + 2), RAMPS["wood"]), normal=FACADE_NORMAL, height=2)
-    for rail_x in (10, 21):                                          # l'échelle : deux montants et leurs barreaux
-        canvas.paint(box(canvas, rail_x, end + 3, rail_x + 1, CELL - 1), RAMPS["iron"][1], normal=FACADE_NORMAL, height=1)
-    for rung_y in (end + 5, CELL - 2):
-        canvas.paint(box(canvas, 11, rung_y, 20, rung_y), RAMPS["iron"][2], normal=UP, height=1)
-    bollard, major, minor = ellipse(canvas, 25, 8, 3.2, 2.4)
-    canvas.paint(bollard, to_ramp(0.75 - 0.4 * major, RAMPS["tar"]), normal=UP, height=8)
-    coil, major, minor = ellipse(canvas, 8, 14, 4, 3)
-    hole, _, _ = ellipse(canvas, 8, 14, 1.6, 1.2)
-    canvas.paint(coil & ~hole, to_ramp(0.55 + 0.25 * (np.mod(np.hypot(canvas.xs - 8, canvas.ys - 14), 1.6) < 0.8) - 0.2 * major,
-                                       RAMPS["straw"]), normal=UP, height=6)
-    outline(canvas, bollard | (coil & ~hole))
+    planks(canvas, canvas.ys < end, 8, TIMBER, 0.58)
+    for rail_x in (9, 21):                                           # l'échelle : deux montants et leurs barreaux
+        lay(canvas, 0, box(canvas, rail_x, end + 3, rail_x + 1, CELL - 1), STEEL, 0.5, FACADE_NORMAL)
+    lay(canvas, 0, box(canvas, 11, end + 5, 20, end + 6), STEEL, 0.75, UP)
+    canvas.paint((canvas.ys >= end) & (canvas.ys < end + 3), BROWN[1], normal=FACADE_NORMAL, height=2)
+    canvas.paint(canvas.ys == end + 3, BROWN[0], normal=FACADE_NORMAL, height=2)
+    blob(canvas, 20, 25, 10, 3.6, 3.4, INK, 0.5)                      # la bitte, son chapeau rouge
+    blob(canvas, 20, 25, 6.6, 4, 2.6, RED, 0.6)
+    for y, half in ((15.6, 5.6), (12.6, 4.2)):                        # la corde lovée
+        blob(canvas, 20, 8.4, y, half, 2.6, GOLD, 0.58)
+    outline(canvas, ellipse(canvas, 25, 8, 4, 5)[0] | ellipse(canvas, 8.4, 14.4, 5.6, 4)[0])
 
 
 def bridge_rail(canvas):
-    """Le garde-corps du pont : une main courante brune sur des balustres serrés, deux poteaux carrés."""
-    width, foot = canvas.width_px, round(RAIL_FOOT * CELL)
-    across = (canvas.xs + 0.5 - width / 2) / (width / 2)
-    handrail = box(canvas, 1, 2, width - 2, foot - 3)
-    canvas.paint(handrail, to_ramps(0.62 - 0.32 * across, [RAMPS[name] for name in BRIDGE_WOOD], np.full(handrail.shape, 0.2), steps=6),
-                 normal=FACADE_NORMAL, height=14)
-    balusters = handrail & (np.mod(canvas.ys, 5) == 0)
-    canvas.paint(balusters, RAMPS["wood"][1])
-    posts = np.zeros(canvas.rgba.shape[:2], bool)
-    for post_y in (4, 40):
-        head = box(canvas, 0, post_y - 3, width - 1, post_y + 3)
-        canvas.paint(head, to_ramp(0.6 - 0.3 * across, RAMPS["oak"]), normal=UP, height=16)
-        posts |= head
-    finish(canvas, foot)
-    outline(canvas, handrail | posts)
+    """Le garde-corps du pont, vu d'en haut le long d'un bord est ou ouest : une grosse main courante, deux poteaux à chapeau."""
+    middle, foot = canvas.width_px / 2, round(RAIL_FOOT * CELL)
+    plank(canvas, foot, (middle, foot - 3), (middle, 4), 4.6, BROWN, 0.62)
+    for post_y in (5, foot - 5):
+        blob(canvas, foot, middle, post_y, 3, 3.6, TIMBER, 0.66)
+    canvas.height[canvas.rgba[..., 3] > 0] = 14
+    outline(canvas, canvas.rgba[..., 3] > 0)
 
 
 def bridge_rail_eo(canvas):
-    """Le garde-corps du pont couché le long d'un bord nord ou sud : la main courante, ses balustres, un demi-poteau
-    carré à chaque bord de la case."""
+    """Le garde-corps du pont couché le long d'un bord nord ou sud : la main courante, trois gros balustres, un demi-poteau
+    à chaque bord de la case : deux cases voisines en font un poteau entier, le dernier tient le bout (D23)."""
     foot = round(RAIL_EO_FOOT * CELL)
-    handrail = box(canvas, 0, foot - 16, CELL - 1, foot - 13)
-    canvas.paint(handrail, to_ramps(0.66 - 0.3 * (canvas.ys - foot + 16) / 3, [RAMPS[name] for name in BRIDGE_WOOD],
-                                     np.full(handrail.shape, 0.2), steps=6), normal=UP, height=16)
-    balusters = box(canvas, 0, foot - 12, CELL - 1, foot - 1) & (np.mod(canvas.xs, 5) == 2)
-    canvas.paint(balusters, to_ramp(0.45 - 0.25 * (canvas.ys - foot + 12) / 11, RAMPS["wood"]), normal=FACADE_NORMAL, height=8)
-    # Un demi-poteau à chaque bord : deux cases voisines en font un poteau entier, le dernier tient le bout (D23).
-    post = box(canvas, 0, foot - 19, 2, foot - 1) | box(canvas, CELL - 3, foot - 19, CELL - 1, foot - 1)
-    canvas.paint(post, to_ramp(0.6 - 0.3 * (np.mod(canvas.xs + 3, CELL) / 6), RAMPS["oak"]), normal=FACADE_NORMAL, height=17)
-    finish(canvas, foot)
-    outline(canvas, handrail | balusters | post)
+    for x in (9, 16, 23):
+        plank(canvas, foot, (x, foot - 2), (x, foot - 12), 3, BROWN, 0.5)
+    plank(canvas, foot, (-3, foot - 14), (35, foot - 14), 5, BROWN, 0.64)
+    for x in (0, CELL):
+        plank(canvas, foot, (x, foot - 2), (x, foot - 17), 7, TIMBER, 0.6)
+    outline(canvas, canvas.rgba[..., 3] > 0)
 
 
 def bacove(canvas):
-    """La bacôve, vue de trois quarts : une longue barque noire à fond plat aux bouts carrés ; son plat-bord de chêne
-    clair, le plancher de lames dans le sens de la longueur, les tablettes des bouts, deux bancs, la perche couchée ;
-    son flanc goudronné et la ligne d'eau (Rodolphe, (39, 148) : les barques « pas très belles » d'un trait plat)."""
-    width, height = canvas.width_px, canvas.height_px
-    foot = height - 3
-    centre_x, centre_y, length, beam, flank = width / 2, 9.0, width / 2 - 3, 6.5, 5.5
+    """La bacôve, vue de trois quarts : une longue barque noire à fond plat ; un gros plat-bord blond, une bande verte sur le
+    flanc, le plancher de lames, deux bancs, la perche couchée, des légumes à l'avant."""
+    width, foot = canvas.width_px, canvas.height_px - 3
+    centre_x, centre_y, length, beam, flank = width / 2, 9.0, width / 2 - 3, 6.5, 6.0
     along = (canvas.xs + 0.5 - centre_x) / length
     half = beam * np.sqrt(np.clip(1 - np.abs(along) ** 7, 0, 1))          # flancs droits, bouts carrés arrondis
     above = canvas.ys + 0.5 - centre_y
-    hull_top = (np.abs(along) < 1) & (np.abs(above) <= half)
+    top = (np.abs(along) < 1) & (np.abs(above) <= half)
     side = (np.abs(along) < 1) & (half > 0.8) & (above > half) & (above <= half + flank)
-    inside = (np.abs(along) < 0.94) & (np.abs(above) <= half - 2)
-    gunwale = hull_top & ~inside
-    grain = fbm(canvas, 6, 1, 931) - 0.5
-    depth = np.clip((above - half) / flank, 0, 1)
-    canvas.paint(side, to_ramp(0.5 - 0.38 * depth + 0.08 * grain + 0.08 * (depth < 0.2), RAMPS["tar"]),
-                 normal=FACADE_NORMAL, height=np.clip(foot - canvas.ys, 0, 255))
-    canvas.paint(inside, to_ramp(0.36 + 0.1 * (np.mod(canvas.ys, 3) == 0) + 0.1 * grain - 0.12 * (above < -half + 4),
-                                 RAMPS["wood"]), normal=UP, height=3)
-    ends = inside & (np.abs(along) > 0.8)                                  # les tablettes, sous les bouts relevés
-    canvas.paint(ends, to_ramp(0.55 + 0.1 * grain, RAMPS["oak"]), normal=UP, height=5)
-    for bench_x in (width * 0.36, width * 0.6):
-        bench = inside & (np.abs(canvas.xs + 0.5 - bench_x) < 1.6)
-        canvas.paint(bench, to_ramp(0.72 - 0.25 * (above > 0), RAMPS["oak"]), normal=UP, height=6)
-    canvas.paint(gunwale, to_ramp(0.62 + 0.16 * (above < 0) + 0.06 * grain, RAMPS["oak"]), normal=UP, height=7)
-    pole, _ = stroke(canvas, bezier((12, centre_y - 2), (width / 2, centre_y - 0.5), (width - 10, centre_y + 2)), 1.1)
-    canvas.paint(pole, to_ramp(0.7 - 0.2 * (canvas.xs > width / 2), RAMPS["oak"]), normal=UP, height=8)
-    waterline = (canvas.ys >= foot - 1) & (canvas.ys <= foot) & (canvas.xs >= 4) & (canvas.xs < width - 4) & ~side
-    canvas.paint(waterline, to_ramp(0.5 + 0.3 * (np.mod(canvas.xs, 4) == 0), RAMPS["wet_chalk"]))
-    finish(canvas, foot)
-    outline(canvas, hull_top | side | pole)
+    inside = (np.abs(along) < 0.94) & (np.abs(above) <= half - 2.4)
+    lay(canvas, foot, side, INK, 0.62 - 0.4 * (above > half + 3.6))
+    canvas.paint(side & (above > half + 1) & (above <= half + 3), DEEP[3])
+    lay(canvas, foot, top, TIMBER, 0.62 + 0.2 * (above < 0))
+    lay(canvas, foot, inside, BROWN, 0.5 - 0.22 * (np.mod(canvas.ys, 4) == 0) - 0.2 * (above < -half + 4.4))
+    for bench_x in (width * 0.38, width * 0.62):
+        plank(canvas, foot, (bench_x, centre_y + 4), (bench_x, centre_y - 4), 5, TIMBER, 0.66)
+    plank(canvas, foot, (12, centre_y - 1), (width * 0.74, centre_y + 2), 2, GOLD, 0.6)
+    for x, y, ramp in ((79, 7, LIME), (84, 9.6, LIME), (78, 11, RED), (84.4, 5.6, WHITE)):
+        blob(canvas, foot, x, y, 3.4, 3, ramp, 0.6)
+    shine(canvas, 77, 10, 0.8, 0.7)
+    outline(canvas, canvas.rgba[..., 3] > 0)
+    foam = (canvas.ys >= foot) & (canvas.ys <= foot + 1) & (canvas.xs >= 5) & (canvas.xs < width - 5) & (np.mod(canvas.xs + canvas.ys * 3, 9) < 6) & (canvas.rgba[..., 3] == 0)
+    canvas.rgba[foam] = (190, 240, 240, 200)
 
 
 PIER_SIDES = (("", False, False), ("_w", True, False), ("_e", False, True), ("_we", True, True))

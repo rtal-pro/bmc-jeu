@@ -1,0 +1,27 @@
+{
+  "about": "Les 21 bestioles du carnet de Rodolphe (D56). Noms, types, attaques et poses : son zip, seule source. Ici, ce que ses fichiers ne donnent pas : stats (Forme, Patate, Couenne, Frite, Pif, Jus), rôle, rareté, zone, heure, forme d'origine, et les huit sorts appris du niveau 3 au niveau 50 (la bestiole du grimoire qui prête le sien, un par niveau). Une évolution garde les sorts appris de sa forme d'origine. Valeurs proposées, à corriger ligne par ligne.",
+  "archive": "zone 1/BMC_Ajout_Animations_V21.zip",
+  "creatures": {
+    "BMC-169": { "stats": [52, 14, 13, 14, 11, 14], "role": "Polyvalence", "rarity": "Commune", "learns": ["085", "103", "103", "103", "085", "085", "103", "103"] },
+    "BMC-170": { "stats": [58, 10, 15, 6, 12, 17], "role": "Soutien", "rarity": "Commune", "learns": ["022", "022", "103", "011", "022", "022", "022", "011"] },
+    "BMC-171": { "stats": [44, 13, 9, 20, 15, 15], "role": "Vitesse", "rarity": "Commune", "learns": ["022", "022", "022", "022", "103", "103", "026", "022"] },
+    "BMC-172": { "stats": [50, 13, 12, 12, 17, 14], "role": "Perturbation", "rarity": "Rare", "night": true, "learns": ["008", "008", "125", "008", "130", "002", "002", "008"] },
+    "BMC-173": { "stats": [50, 18, 11, 10, 14, 14], "role": "Attaque", "rarity": "Commune", "learns": ["011", "009", "103", "010", "026", "021", "010", "009"] },
+    "BMC-174": { "stats": [43, 13, 9, 20, 17, 15], "role": "Vitesse", "rarity": "Très rare", "night": true, "learns": ["026", "085", "103", "022", "022", "026", "085", "085"] },
+    "BMC-175": { "stats": [60, 11, 21, 5, 9, 14], "role": "Protection", "rarity": "Commune", "learns": ["006", "006", "006", "006", "006", "002", "002", "006"] },
+    "BMC-176": { "stats": [47, 15, 14, 18, 11, 12], "role": "Vitesse", "rarity": "Rare", "learns": ["044", "141", "044", "141", "141", "141", "044", "141"] },
+    "BMC-177": { "stats": [50, 19, 11, 11, 14, 13], "role": "Attaque", "rarity": "Rare", "learns": ["136", "064", "064", "136", "064", "136", "062", "136"] },
+    "BMC-178": { "from": "BMC-012", "stats": [58, 20, 19, 6, 10, 13], "role": "Attaque", "rarity": "Rare" },
+    "BMC-179": { "from": "BMC-018", "stats": [49, 14, 9, 19, 21, 13], "role": "Vitesse", "rarity": "Très rare" },
+    "BMC-180": { "from": "BMC-024", "stats": [51, 11, 15, 13, 16, 20], "role": "Soutien", "rarity": "Très rare" },
+    "BMC-181": { "from": "BMC-033", "stats": [55, 16, 13, 16, 12, 15], "role": "Polyvalence", "rarity": "Très rare" },
+    "BMC-182": { "from": "BMC-055", "stats": [54, 14, 14, 12, 15, 18], "role": "Soutien", "rarity": "Rare" },
+    "BMC-183": { "from": "BMC-063", "stats": [57, 22, 12, 13, 9, 13], "role": "Attaque", "rarity": "Rare" },
+    "BMC-184": { "from": "BMC-152", "stats": [67, 14, 24, 6, 10, 15], "role": "Protection", "rarity": "Très rare" },
+    "BMC-185": { "from": "BMC-170", "stats": [63, 11, 18, 6, 13, 17], "role": "Soutien", "rarity": "Rare" },
+    "BMC-186": { "from": "BMC-174", "stats": [48, 15, 10, 22, 18, 16], "role": "Vitesse", "rarity": "Très rare" },
+    "BMC-187": { "from": "BMC-175", "stats": [65, 12, 23, 5, 9, 14], "role": "Protection", "rarity": "Rare" },
+    "BMC-188": { "from": "BMC-176", "stats": [51, 18, 15, 19, 11, 13], "role": "Vitesse", "rarity": "Très rare" },
+    "BMC-189": { "from": "BMC-177", "stats": [55, 21, 13, 11, 14, 13], "role": "Attaque", "rarity": "Très rare" }
+  }
+}

@@ -4,6 +4,12 @@
   var FIGHT_FOODS = ["moules_marinieres", "tarte_sucre", "pain_epices", "betises_cambrai", "merveilleux"];
   var FIGHT_GROUNDS = { marsh_square: "ville", marsh_yard: "ville", marsh_weedy_yard: "ville", marsh_weedy_yard_light: "ville",
     marsh_track: "village", marsh_garden_soil: "village", marsh_willow_floor: "bois" };
+  // Ses données, lues à la première ouverture. Rien n'est embarqué deux fois : ses icônes, son grimoire et ses niveaux d'évolution
+  // sont ceux du sac, et le bestiaire prend ici les planches du carnet (D56).
+  var fightData = (() => {
+    let data = null;
+    return () => data ??= { ...JSON.parse(el("fight-screen").textContent), icons: BAG_SCREEN.icons, book: BAG_SCREEN.book, evolve: BAG_SCREEN.evolve };
+  })();
   function createFightScreen(profile, wildlife, hour) {
     const panel = el("fight");
     let data = null, frame = null;
@@ -29,7 +35,7 @@
     // onEnd reçoit « won », « lost », « recruited » ou « left ».
     function open(actor, onEnd) {
       if (frame) return;
-      data ??= JSON.parse(el("fight-screen").textContent);
+      data ??= fightData();
       const at = wildlife.spot(actor), ground = caseEn(wildlife.space, Math.floor(at.x), Math.floor(at.y))?.sol, time = hour();
       let first = true;
       const view = frame = document.createElement("iframe");

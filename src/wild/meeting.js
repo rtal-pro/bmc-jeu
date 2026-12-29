@@ -23,7 +23,7 @@
       feeding = false;
       game.trajet = null;
       const known = wild.adopted.filter((one) => one.code === actor.kind.code).length;
-      say(actor.fished ? `${actor.kind.name} est au bout de ta ligne ! Elle est fatiguée : l’épuisette peut la prendre.`
+      say(actor.fished ? `${actor.kind.name} est au bout de ta ligne ! Que fais-tu ?`
         : surprised ? "Surprise ! Elle ne t’a pas entendu venir." : known ? `Tu en as déjà ${known} au Refuge.` : "Elle t’a vu. Que fais-tu ?");
     }
     function close() {

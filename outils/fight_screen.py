@@ -4,11 +4,12 @@ PATCHES ci-dessous, chacun vérifié : un texte introuvable arrête l'assemblage
 le jeu n'embarque que celles du marais et les décors sauvages où l'on peut se battre."""
 import base64, json, pathlib, re, zipfile
 
-from added_creatures import added, data_url, poses
+import carnet_motion
+from added_creatures import BLOWS, added, cells, data_url, join_families, poses
 from spell_book import spell_book
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-ICONS = ROOT / "zone 1/BMC_Icones_V01.zip"      # ses icônes de sorts et de boutons
+ICONS = ROOT / "zone 1/BMC_Icones_V02.zip"      # ses icônes de sorts et de boutons
 LAB = ROOT / "maquettes/labo-combat-v18/index.html"
 SCRIPTS = ("bestiaire", "sprites", "moteur", "decors", "gabarits", "capture", "acteurs", "effets", "rencontres", "jeu")
 PLACES = ("marais", "ville", "village", "bois", "ponton")
@@ -132,8 +133,9 @@ def screen():
     if len(found) != len(SCRIPTS):
         raise SystemExit(f"écran de combat : {len(found)} scripts dans le labo, {len(SCRIPTS)} attendus")
     texts, whole = dict(zip(SCRIPTS, found)), dict(zip(SCRIPTS, found))
-    for name, patches in PATCHES.items():
-        for old, new in patches:
+    motion = carnet_motion.patches()
+    for name in {*PATCHES, *motion}:
+        for old, new in [*PATCHES.get(name, []), *motion.get(name, [])]:
             texts[name] = once(texts[name], old, new, name)
 
     lesson = "".join((ROOT / f"src/page/{name}.js").read_text(encoding="utf-8") for name in ("fight_relay", "fight_lesson"))
@@ -144,6 +146,7 @@ def screen():
     records = json.loads(re.search(r"const Registre = (\[.*\]);?", texts["bestiaire"], re.S).group(1))
     new = added()
     records += [one["record"] for one in new]
+    join_families(records)
     texts["bestiaire"] = re.sub(r"const Registre = \[.*\]", lambda _: "const Registre = " + json.dumps(records, ensure_ascii=False, separators=(",", ":")), texts["bestiaire"], count=1, flags=re.S)
     kept = [i for i, one in enumerate(records) if one["zone"].startswith("Z1") and one["categorie"] == "Base" and not one.get("acces")]
     # et les formes en lesquelles elles évoluent (D48)
@@ -155,6 +158,8 @@ def screen():
     for one in new:
         sheets["sources"].append(data_url(one["atlas"]))
         sheets["acteurs"].append(poses(one, len(sheets["sources"]) - 1))
+        if not one["record"].get("atlas"):
+            sheets["frappes"][one["record"]["code"]] = cells(len(sheets["sources"]) - 1, BLOWS)
     used = set()
 
     def walk(cell):
@@ -190,9 +195,12 @@ def screen():
     page = re.sub(r'<button id="equipeInactive".*?</button>', '<button id="equipeInactive" class="action recrutement"><span data-pic="patte"></span><span>Équipe<small id="indiceEquipe"></small></span></button>', page, count=1)
     look = (ROOT / "src/page/fight_card.css").read_text(encoding="utf-8")
     page = once(page, "</head>", f"<style>{look}</style></head>", "la page")
-    return {"page": page, "sheets": sources, "scenes": scenes, "quinquin": quinquin, "music": music,
+    book = spell_book([records[i] for i in kept], new)
+    # le bestiaire montre les mêmes planches : le nom de son image, et leur numéro ici
+    carnet = {f"img/b/{int(records[i]['code'][4:])}.png": str(sheets["acteurs"][i][0]["idle"][0][0]) for i in kept if records[i].get("version") == 20}
+    return {"page": page, "carnet": carnet, "sheets": sources, "scenes": scenes, "quinquin": quinquin, "music": music,
             "numbers": {records[i]["code"]: i for i in kept}, "formes": formes(records, kept, texts["moteur"]),
-            "icons": icons(texts["jeu"], [records[i]["code"] for i in kept], {one["record"]["code"]: one["icons"] for one in new}), "engine": engine, "evolve": evolution(), "book": spell_book([records[i] for i in kept]),
+            "icons": icons(texts["jeu"], book["forms"]), "engine": engine, "evolve": evolution(), "book": book,
             "fighters": {int(records[i]["code"][4:]): {key: records[i][key] for key in ("n", "code", "t", "s", "rang", "types")} for i in kept}}
 
 
@@ -207,13 +215,13 @@ def evolution():
     return {code: one["level"] for code, one in made.items()}
 
 
-def icons(script, codes, chosen):
+def icons(script, forms):
     """Les dessins de son combat, ses icônes pour les sorts de chaque bestiole (D49, D51), et les nôtres pour les gestes."""
     made = json.loads((ROOT / "src/da/action_icons.json").read_text(encoding="utf-8"))
     own = dict(re.findall(r"(\w+):'(<.*?)'", re.search(r"dessins=\{(.*?)\n\s*\};", script, re.S).group(1)))
-    archive, folder = zipfile.ZipFile(ICONS), "BMC_Icones_V01/"
+    archive, folder = zipfile.ZipFile(ICONS), "BMC_Icones_V02/"
     index = json.loads(archive.read(folder + "index.json"))
-    attacks = {code: chosen.get(code) or index["forms"][code]["spells"] for code in codes}
+    attacks = {code: [spell["id"] for spell in form["spells"]] for code, form in forms.items()}      # un sort porte le numéro de son icône
     pictures = {}
     for name in {name for names in attacks.values() for name in names}:
         data = base64.b64encode(archive.read(folder + index["icons"][name]["png64"])).decode("ascii")
@@ -228,4 +236,5 @@ def formes(records, kept, engine):
 
 
 def block(made):
+    made = {key: value for key, value in made.items() if key not in ("icons", "book", "evolve", "carnet")}      # ceux-là partent avec le sac (bag_screen.py)
     return '<script type="application/json" id="fight-screen">' + json.dumps(made, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c") + "</script>\n"

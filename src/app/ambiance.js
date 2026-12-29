@@ -4,10 +4,10 @@
   // et des décors ; ne nomme aucun biome. Et la fumée des cheminées d'un bâtiment (D31, PIECE_SMOKES), les ailes et
   // les roues qui tournent sur une construction (D32, PIECE_TURNS) ; ce qui bouge sur un bâtiment ou un décor, drapeau,
   // store, enseigne, étendard (D33, PIECE_MOVES) ; la faune (D33, src/app/faune.js) ; les lumières et les barques du
-  // lot 10 (D37, src/app/lights.js, src/app/boats.js). Sorti de main.js pour qu'il reste sous 600 lignes. Noms selon D7 (en anglais) ;
+  // lot 10 (D37, src/app/lights.js, src/app/boats.js) ; le grand arbre (D58, src/app/great_tree.js). Sorti de main.js pour qu'il reste sous 600 lignes. Noms selon D7 (en anglais) ;
   // l'interface avec main.js (creerAmbiance, pas, image) et les clés des particules (semer) restent celles du moteur.
   function creerAmbiance(rendu, semer) {
-    const fauna = createFauna(semer), lights = createLights(rendu), boats = createBoats(rendu, semer);
+    const fauna = createFauna(semer), lights = createLights(rendu), boats = createBoats(rendu, semer), tree = createGreatTree(rendu, semer);
     const biomeAt = (space, x, y) => BIOMES[caseEn(space, Math.floor(x), Math.floor(y))?.biome] ?? BIOMES[space.biome] ?? {};
     // Les fontaines et les cheminées d'un espace : relevées une fois, à la première image passée dans cet espace (un
     // décor ne bouge pas). Une bouche de cheminée se place comme la lanterne d'un bâtiment (src/rendu/pose.js).
@@ -102,12 +102,14 @@
       }
       fauna.step(space, frames, view, heroX, heroY);
       boats.step(space, frames, view, ambience);
+      tree.step(space, frames, view);
     }
     // Les ailes et les roues qui tournent, près du champ ; la nuit, le héros porte sa lampe. Les lumières (lot 10)
     // valent aussi dans une maison : le rai de ses fenêtres.
     function image(space, ambience, time, heroX, heroY, sprites, glows, lamps, traits) {
       const view = rendu.vue, frames = Math.floor(time * 60);
       lights.image(space, ambience, time, view, sprites, glows);
+      tree.image(space, ambience, time, view, sprites, glows);
       if (space.interieur) return;
       survey(space);
       for (const turn of turning) {
@@ -139,5 +141,5 @@
           grav: 5e-3, duree: 16, a: 0.95, teinte: tint.map((value) => value * 0.8), tri: step.y + 0.66, ech0: 1.1, ech1: 0.9 });
       }
     }
-    return { pas, image, footprint, fauna };
+    return { pas, image, footprint, fauna, reveal: tree.reveal };
   }

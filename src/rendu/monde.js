@@ -255,7 +255,7 @@
       const p = this.hab.places[s.nom];
       if (!p) return;
       const k = s.ech ?? 1, t = s.teinte ?? BLANC;
-      lot.quad(s.x - p.ax * k, s.y - p.ay * k - (s.haut ?? 0), p.l * k, p.hc * k, p, [t[0], t[1], t[2], s.a ?? 1], s.y, s.vent ?? 0, s.phase ?? 0, s.miroir, s.revers ?? 0);
+      lot.quad(s.x - p.ax * k, s.y - p.ay * k - (s.haut ?? 0), p.l * k, p.hc * k, p, [t[0], t[1], t[2], s.a ?? 1], s.y, s.vent ?? 0, s.phase ?? 0, s.miroir, s.revers ?? 0, s.bas);
     }
     // ---------------------------------------------------------------- une image
     dessiner(sc) {

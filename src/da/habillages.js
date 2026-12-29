@@ -43,27 +43,30 @@
     const ranger = (colonnes) => {
       const L = Math.max(T * colonnes, ...ordre.map((e) => Math.round(e.l * T))) + MARGE * 2 * colonnes;
       const places = {};
-      let x = 0, y = 0, rang = 0;
+      // Des étagères, de la plus haute à la plus basse ; un dessin va dans la première où il reste de la largeur : les
+      // petits comblent les fins d'étagère (D58 : sans cela, le grand arbre passait la surface qu'un iPad accepte).
+      const shelves = [];
+      let height = 0;
       for (const e of ordre) {
         const w = Math.round(e.l * T), h = Math.round(e.h * T);
-        if (x + w + MARGE * 2 > L) {
-          x = 0;
-          y += rang;
-          rang = 0;
+        let shelf = shelves.find((one) => one.x + w + MARGE * 2 <= L);
+        if (!shelf) {
+          shelf = { x: 0, y: height };
+          shelves.push(shelf);
+          height += h + MARGE * 2;
         }
-        places[e.nom] = { x: x + MARGE, y: y + MARGE, w, h, ax: e.ax, ay: e.ay, l: e.l, hc: e.h };
-        x += w + MARGE * 2;
-        rang = Math.max(rang, h + MARGE * 2);
+        places[e.nom] = { x: shelf.x + MARGE, y: shelf.y + MARGE, w, h, ax: e.ax, ay: e.ay, l: e.l, hc: e.h };
+        shelf.x += w + MARGE * 2;
       }
-      return { L, places, y, rang };
+      return { L, places, height };
     };
     let rangement = ranger(16);
-    for (let colonnes = 32; rangement.y + rangement.rang > HAUTEUR_MAX; colonnes += 16) rangement = ranger(colonnes);
-    const { L, places, y, rang } = rangement;
+    for (let colonnes = 32; rangement.height > HAUTEUR_MAX; colonnes += 16) rangement = ranger(colonnes);
+    const { L, places, height } = rangement;
     const newAtlas = () => {
       const atlas = document.createElement("canvas");
       atlas.width = L;
-      atlas.height = y + rang;
+      atlas.height = height;
       const context = atlas.getContext("2d");
       context.imageSmoothingEnabled = false;
       return [atlas, context];

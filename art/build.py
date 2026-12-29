@@ -72,6 +72,8 @@ def main():
                  "ax": piece.anchor_x, "ay": piece.anchor_y, "jointif": piece.tiling}
         if piece.lamp:
             entry["lampe"] = [round(value, 4) for value in piece.lamp]
+        if piece.glows:                                # ses petites lumières, où viennent les lucioles (D58)
+            entry["luit"] = [[round(value, 3) for value in glow] for glow in piece.glows]
         if piece.spout:                                # le jet d'une fontaine (D21)
             entry["jaillit"] = {key: round(value, 4) for key, value in piece.spout.items()}
         if piece.smoke:                                # les bouches de ses cheminées, qui fument (D31)

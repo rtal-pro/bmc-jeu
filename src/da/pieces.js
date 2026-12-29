@@ -6,6 +6,8 @@
   var PIECE_IMAGES = {}, PIECE_RELIEFS = {};
   // La lanterne des pièces qui éclairent (un réverbère) : [x, y] en cases depuis le bord ouest et le pied.
   var PIECE_LAMPS = {};
+  // Les petites lumières d'une pièce, où viennent les lucioles (D58) : [[x, y], …], comptées comme une lanterne.
+  var PIECE_GLOWS = {};
   // Le jet d'une fontaine (D21), écrit dans sa pièce : sa lèvre, ses coupes, la bouche de son jet, en cases.
   var PIECE_SPOUTS = {};
   // Les bouches des cheminées d'un bâtiment (D31) : [[x, y], …] en cases depuis le bord ouest et le pied, d'où la fumée monte.
@@ -66,6 +68,7 @@
   for (const piece of PIECE_ENTRIES) {
     if (LOOSE_FRAMES.has(piece.nom)) continue;
     if (piece.lampe) PIECE_LAMPS[piece.nom] = piece.lampe;
+    if (piece.luit) PIECE_GLOWS[piece.nom] = piece.luit;
     if (piece.jaillit) PIECE_SPOUTS[piece.nom] = piece.jaillit;
     if (piece.fume) PIECE_SMOKES[piece.nom] = piece.fume;
     if (piece.tourne) PIECE_TURNS[piece.nom] = piece.tourne;

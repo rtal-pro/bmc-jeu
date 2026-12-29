@@ -32,5 +32,6 @@ class Piece(NamedTuple):
                                            # ancrées sur leur point (x, y en cases depuis son pied, négatif : au-dessus)
     line_tips: Optional[Callable] = None   # ce personnage pêche : line_tips() rend le bout de sa canne, par direction,
                                            # animation et image, en cases depuis son pied (D39)
+    glows: Optional[tuple] = None          # ses petites lumières (D58) : ((x, y), ...) comme `lamp`, où viennent les lucioles
     group: Optional[str] = None            # une petite image parmi d'autres de même taille (D39) : <groupe>_<nom>, une
                                            # seule entrée d'index pour tout le groupe

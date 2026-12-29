@@ -27,16 +27,23 @@ def ribbon(canvas, foot, start, bend, end, width, ramp, value=0.5, profile="leaf
         half = width / 2 * np.clip((1 - along) * 3.2, 0, 1) ** 0.8
     else:
         half = np.full(70, width / 2)
-    dx, dy = canvas.xs[..., None] + 0.5 - points[:, 0], canvas.ys[..., None] + 0.5 - points[:, 1]
+    pad = half.max() + 2                                     # le calcul se fait dans la seule fenêtre de la feuille
+    left, top = np.maximum(np.floor(points.min(0) - pad), 0).astype(int)
+    right, bottom = np.maximum(np.ceil(points.max(0) + pad), 0).astype(int)
+    window = (slice(top, bottom), slice(left, right))
+    mask, light = np.zeros(canvas.xs.shape, bool), np.zeros(canvas.xs.shape)
+    if mask[window].size == 0:
+        return mask
+    dx, dy = canvas.xs[window][..., None] + 0.5 - points[:, 0], canvas.ys[window][..., None] + 0.5 - points[:, 1]
     gap = np.hypot(dx, dy) - np.maximum(half, 0.5)
     near = gap.argmin(-1)
-    mask = np.take_along_axis(gap, near[..., None], -1)[..., 0] <= 0
+    mask[window] = np.take_along_axis(gap, near[..., None], -1)[..., 0] <= 0
     tangent = np.gradient(points, axis=0)[near]
     off_x, off_y = np.take_along_axis(dx, near[..., None], -1)[..., 0], np.take_along_axis(dy, near[..., None], -1)[..., 0]
     normal_x, normal_y = -tangent[..., 1], tangent[..., 0]
     flip = np.where(normal_x + normal_y > 0, -1, 1)          # la lumière vient du nord-ouest
     lit = (off_x * normal_x + off_y * normal_y) * flip > 0
-    light = value - 0.22 + 0.32 * along[near] + np.where(lit, 0.16, -0.08)
+    light[window] = value - 0.22 + 0.32 * along[near] + np.where(lit, 0.16, -0.08)
     lay(canvas, foot, mask, ramp, light, line=line)
     return mask
 

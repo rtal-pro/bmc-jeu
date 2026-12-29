@@ -221,9 +221,12 @@ CONSTRUCTION_PIECES = {
     "marsh_mill_post": (4, 3), "marsh_mill_pump": (4, 4), "marsh_mill_water": (6, 4),
     "marsh_cabin_fisher": (4, 3), "marsh_cabin_ferry": (4, 3), "marsh_cabin_keeper": (4, 3), "marsh_cabin_ruin": (4, 3),
     "marsh_cabin_mud": (4, 3), "marsh_shelter_brick": (3, 3), "marsh_shelter_planks": (3, 3),
-    "marsh_observatory": (4, 3), "marsh_washhouse": (5, 3), "marsh_great_tree": (3, 2),
+    "marsh_observatory": (4, 3), "marsh_washhouse": (5, 3), "marsh_great_tree": (5, 2),
     "marsh_flower_arbor": (3, 2), "marsh_heronry": (4, 2),
 }
+
+# Les constructions où l'on entre (D58) : l'intérieur (marsh_interior_plans.py) et la colonne de la porte dans l'emprise.
+CONSTRUCTION_ROOMS = {"marsh_great_tree": ("grand_arbre", 2)}
 
 # Les pontons de pêche : près de chaque point voulu, un ponton droit de 6 à 9 cases s'avance sur l'eau libre.
 JETTY_TARGETS = [(26, 160), (62, 182), (36, 138), (124, 178), (70, 36), (132, 36), (178, 126), (150, 70), (40, 86),

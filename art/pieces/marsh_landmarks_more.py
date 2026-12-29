@@ -5,7 +5,7 @@
   et rouges et de clématites violettes ; dessous, un banc de chêne contre un treillage ; à côté, deux ruches de paille
   en cloche sur leur planche ; des pots de fleurs devant, des abeilles.
 
-L'épave sous les nénuphars (coin G) et la héronnière des saules (coin F) sont dans marsh_landmarks_more_2.py. Vue et lumière : celles des repères
+L'épave sous les nénuphars (coin G) et la héronnière des saules (coin F) sont dans marsh_landmarks_vivid.py. Vue et lumière : celles des repères
 (marsh_landmarks.py) : un point à z points au-dessus du sol monte à l'écran de z ; lumière du nord-ouest.
 """
 import numpy as np

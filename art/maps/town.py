@@ -30,6 +30,12 @@ def place_buildings(plan, blocked):
     return placed
 
 
+def rooms_of(plan, constructions):
+    """Les constructions où l'on entre (D58), dites comme des bâtiments : leur intérieur et la case de leur porte."""
+    return [{**thing, "id": room, "door": (thing["x"] + column, thing["y"] + thing["h"] - 1)}
+            for thing in constructions if thing["motif"] in plan.CONSTRUCTION_ROOMS for room, column in [plan.CONSTRUCTION_ROOMS[thing["motif"]]]]
+
+
 def doors(buildings):
     """Les portes du marais vers le rez-de-chaussée de chaque bâtiment ; on y entre face au nord."""
     found = []

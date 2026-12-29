@@ -3,7 +3,7 @@ salades, potirons »). Le maraîchage est le métier du marais audomarois : ses 
 entre deux allées de terre.
 
 Une pièce est un bout de rang d'une case : deux ou trois légumes sur leur butte de terre sombre, vus de trois quarts ;
-l'arrosoir de zinc attend au bout d'un rang.
+l'arrosoir attend au bout d'un rang.
 Dans le trait des bestioles de combat depuis D53 (kit/vivid.py). On marche dans les rangs (D24), et la serpe les coupe.
 """
 import numpy as np
@@ -18,6 +18,7 @@ from pieces.opal_plants import standing
 ROW_FOOT = CELL - 4                   # le pied des légumes, en points
 LIME, SEA, SOIL, WHITE = (VIVID[name] for name in ("lime", "sea_green", "soil", "white"))
 CREAM, BROWN, ORANGE, RED = (VIVID[name] for name in ("cream", "brown", "orange", "red"))
+STEEL, BLUE, GOLD = (VIVID[name] for name in ("steel", "blue", "gold"))
 GLAUCOUS = [RAMPS["marram"], RAMPS["fen_cool"], RAMPS["scrub"]]
 
 
@@ -102,23 +103,18 @@ def beans(canvas):
 
 
 def watering_can(canvas):
-    """L'arrosoir de zinc au bout du rang : un corps rond, une anse, un long bec et sa pomme percée, posé sur la butte."""
+    """L'arrosoir bleu au bout du rang : un corps rond et trapu, une grosse anse, un long bec, sa pomme d'or, posé sur la butte."""
     row(canvas)
-    contact_shadow(canvas, ellipse(canvas, 15, ROW_FOOT, 8, 2)[0], alpha=90)
-    zinc = [RAMPS["chalk_cool"], RAMPS["stone"]]
-    body = (np.abs(canvas.xs + 0.5 - 13) < 6.5) & (canvas.ys + 0.5 > ROW_FOOT - 13) & (canvas.ys + 0.5 <= ROW_FOOT)
-    round_x = (canvas.xs + 0.5 - 13) / 6.5
-    canvas.paint(body, to_ramps(0.62 - 0.4 * round_x + 0.1 * (np.mod(canvas.ys, 4) == 0), zinc, np.full(body.shape, 0.3)),
-                 normal=np.stack([round_x, np.zeros_like(round_x), np.sqrt(np.clip(1 - round_x ** 2, 0, 1))], -1), height=standing(canvas, ROW_FOOT))
-    top, major, minor = ellipse(canvas, 13, ROW_FOOT - 13, 6.5, 2)
-    canvas.paint(top, to_ramp(0.35 + 0.3 * minor, RAMPS["stone"]), normal=UP, height=13)
-    handle, _ = stroke(canvas, bezier((8, ROW_FOOT - 13), (13, ROW_FOOT - 22), (18, ROW_FOOT - 13)), 1.2)
-    canvas.paint(handle, to_ramp(0.5, RAMPS["stone"]), normal=UP, height=18)
-    spout, along = stroke(canvas, bezier((18, ROW_FOOT - 4), (23, ROW_FOOT - 10), (27, ROW_FOOT - 16)), 1.6, 1.0)
-    canvas.paint(spout, to_ramp(0.6 - 0.2 * along, RAMPS["chalk_cool"]), normal=UP, height=12)
-    rose, major, minor = ellipse(canvas, 28, ROW_FOOT - 17, 2.2, 1.6)
-    canvas.paint(rose, to_ramp(0.55 - 0.3 * major + 0.2 * (np.mod(canvas.xs + canvas.ys, 2) == 0), RAMPS["iron"]), normal=UP, height=16)
-    outline(canvas, body | top | handle | spout | rose)
+    foot = ROW_FOOT
+    ribbon(canvas, foot, (7, foot - 12), (13, foot - 34), (20, foot - 12), 2.6, STEEL, 0.6, "stem")
+    ribbon(canvas, foot, (18, foot - 4), (23, foot - 7), (27, foot - 15), 3.6, BLUE, 0.6, "stem")
+    blob(canvas, foot, 27.4, foot - 16.4, 3.4, 2.6, GOLD, 0.62)
+    body = (np.abs(canvas.xs + 0.5 - 13) < 7.5) & (canvas.ys + 0.5 > foot - 13) & (canvas.ys + 0.5 <= foot)
+    lay(canvas, foot, body, BLUE, 0.66 - 0.035 * (canvas.xs - 9))
+    lay(canvas, foot, body & (np.abs(canvas.ys - foot + 6) < 1.5), GOLD, 0.6)
+    blob(canvas, foot, 13, foot - 13, 7.5, 2.6, STEEL, 0.62)
+    canvas.paint(ellipse(canvas, 13, foot - 12.8, 4.6, 1.2)[0], BLUE[0])
+    close(canvas, foot, rx=14, ry=3)
 
 
 PIECES = [

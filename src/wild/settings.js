@@ -11,8 +11,8 @@
     hide: { cycle: 1500, rustle: 150, hop: 20, out: 620 },   // le fourré tremble, elle bondit dehors, reste, rentre
     reach: 2.3, touch: 0.9,                         // engager : assez près ; toucher du doigt
     back: 36000,                                    // une adoptée : une autre vient à sa place après une demi-journée
-    // L'épuisette (V18 : à 50 % de Forme ou moins ; un raté l'énerve de 20 points). Une prise de la ligne arrive fatiguée.
-    net: { most: 50, chance: { "Commune": 0.7, "Peu commune": 0.55, "Rare": 0.4, "Très rare": 0.25 }, anger: 20, flee: 0.3 }, tired: 50,
+    // L'épuisette (V18 : à 50 % de Forme ou moins ; un raté l'énerve de 20 points).
+    net: { most: 50, chance: { "Commune": 0.7, "Peu commune": 0.55, "Rare": 0.4, "Très rare": 0.25 }, anger: 20, flee: 0.3 },
     shadow: 4, surprise: 15,
     bait: { longPress: 14, flight: 26, size: 0.34, wait: [150, 330], eat: 540, empty: 240, walk: 8, water: { near: 1.6, shadows: 3, every: [150, 420], last: 3600 } }
   };

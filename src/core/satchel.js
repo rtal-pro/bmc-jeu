@@ -4,9 +4,10 @@
   var SATCHEL_KEY = "bmc-jeu-sac", SLOT_MOST = 99, TEAM_MOST = 4;          // l'équipe : cinq, Chiconou compris
   var STARTER_CODE = "BMC-003", GROUND_BAITS = ["sauce_samourai", "jeton_porte_bonheur"];   // ces appâts se posent au sol, jamais sur la ligne
   var TOOLS = ["rod", "net", "sickle"];
+  var NUMBERS = 2;      // la numérotation des bestioles : jusqu'à 1, Silurne portait le 169, devenu celui de Bacôtin (D56)
 
   function newProfile() {
-    return { clock: 0, tools: { rod: true, net: false, sickle: false }, equipped: null, bait: "bouillette", bricks: 0, slots: [{ id: "bouillette", count: 1 }], bag: {}, towns: [1], caught: {}, errands: {}, harvested: {}, stashes: {}, companion: { level: 5, xp: 0 }, wild: { gone: {}, adopted: [], team: [], seen: [], respect: 50 }, records: {}, seen: {} };
+    return { numbers: NUMBERS, clock: 0, tools: { rod: true, net: false, sickle: false }, equipped: null, bait: "bouillette", bricks: 0, slots: [{ id: "bouillette", count: 1 }], bag: {}, towns: [1], caught: {}, errands: {}, harvested: {}, stashes: {}, companion: { level: 5, xp: 0 }, wild: { gone: {}, adopted: [], team: [], seen: [], respect: 50 }, records: {}, seen: {} };
   }
 
   // Une sauvegarde relue : ce qui ne ressemble pas à un sac est laissé de côté, le reste est gardé.
@@ -33,7 +34,7 @@
     }
     for (const [cell, until] of Object.entries(table(saved.harvested))) if (Number.isFinite(until)) profile.harvested[cell] = until;
     for (const name of ["errands", "records", "seen", "stashes", "caught"]) profile[name] = { ...table(saved[name]) };
-    const wild = table(saved.wild);
+    const wild = saved.numbers === NUMBERS ? table(saved.wild) : JSON.parse(JSON.stringify(table(saved.wild)).replaceAll('"BMC-169"', '"BMC-190"'));
     profile.wild = { gone: { ...table(wild.gone) }, adopted: (Array.isArray(wild.adopted) ? wild.adopted : []).filter((one) => typeof one?.code === "string"),
       respect: Number.isFinite(wild.respect) ? Math.max(0, Math.min(100, wild.respect)) : 50 };
     profile.wild.seen = (Array.isArray(wild.seen) ? wild.seen : []).filter((code) => typeof code === "string");

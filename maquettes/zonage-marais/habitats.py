@@ -63,13 +63,16 @@ def wildlife(result, terrain):
                 out = next(((x + dx, y + dy) for dx, dy in ((0, 1), (1, 0), (-1, 0), (0, -1)) if exits[y + dy, x + dx]), (x, y)) if mode == HIDDEN else (x, y)
                 places.append([order[zone["code"]], mode, x, y, *out])
     def traits(record):                                   # son rôle, et les trois stats qui comptent à la pêche (D43)
-        return {"role": record["role"], "stats": record["s"][1:4]}
-    records = registry()
+        return {"role": record["role"], "stats": record["s"][1:4], **({"night": True} if record.get("periode") == "nuit" else {})}
+    new = added()
+    records = {**registry(), **{one["record"]["code"]: one["record"] for one in new}}
     species = [{"code": creature["code"], "name": creature["nom"].replace("'", "’"), "type": creature["type"], "rarity": creature["rarete"], **traits(records[creature["code"]]),
                 **{key: looks[creature["code"]][key] for key in ("idle", "times", "walk")}} for creature in creatures]
-    # livrées après le labo (D50) : pas de zone, l'appât et l'heure de leur fiche décident
-    for one in added():
+    # livrées avec leur propre fiche (D50) : pas de zone, l'appât et l'heure décident
+    for one in new:
         record = one["record"]
+        if not one.get("bait"):
+            continue
         species.append({"code": record["code"], "name": record["n"], "type": record["t"], "types": record["types"], "rarity": record["rarete"], **traits(record),
-                        "bait": one["bait"], "night": record["periode"] == "nuit", **{key: looks[record["code"]][key] for key in ("idle", "times", "walk")}})
+                        "bait": one["bait"], **{key: looks[record["code"]][key] for key in ("idle", "times", "walk")}})
     return {"species": species, "zones": zones, "places": places}

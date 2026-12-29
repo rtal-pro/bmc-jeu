@@ -3,7 +3,7 @@ Le jeu l'affiche dans un cadre (src/app/bag_screen.js). Les seules retouches son
 un texte introuvable arrête l'assemblage."""
 import base64, json, pathlib, re, zipfile
 
-from added_creatures import added, still
+from added_creatures import added, book_frame, registry, still
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SCREENS = ROOT / "zone 1/BMC, les écrans du jeu (1).zip"
@@ -18,7 +18,7 @@ PATCHES = {
         ("for(const t of TOUS)new Image().src='img/t_'+t+'.png';\n", ""),
         ('style="background-image:url(img/${p.k===\'labo\'?\'a\':\'b\'}/${n}.png);', 'style="background-image:url(${JEU.file((p.k===\'labo\'?\'a/\':\'b/\')+n)});'),
         ("im.src='img/num'+i+'.png'", "im.src=JEU.file('num'+i)"),
-        ("const vig=(n,k='')=>{const i=D(n).i;", "const vig=(n,k='')=>{const i=D(n).i;if(D(n).seule)return`<i class=\"vig ${k}\" style=\"background:url(${JEU.file('b/'+n)}) center/contain no-repeat\"></i>`;"),
+        ("const vig=(n,k='')=>{const i=D(n).i;", "const vig=(n,k='')=>{const i=D(n).i;if(D(n).seule)return`<i class=\"vig ${k}\" style=\"background:url(${JEU.file('v/'+n)}) center/contain no-repeat\"></i>`;"),
         # un trésor donné fait grandir une stat pour toujours (D49, src/core/training.json)
         ("if(m.pv<1)return null;", "if(m.pv<1)return null;if(JEU.training[id])return grandit(id,n);"),
         # le starter marche sur toute la largeur du sac, téléphone tourné compris (D48)
@@ -105,21 +105,25 @@ def screen(kept):
     page = page.replace("</head>", f"<style>{fit['css']}{look}</style></head>", 1).replace("</body>", f"<script>{fit['js']}</script></body>", 1)
     files = {name: base64.b64encode(archive.read(name)).decode("ascii") for name in archive.namelist()
              if name.startswith("img/") and not name.endswith("/") and not unseen(name, kept)}
-    new = added()
-    files.update({f"img/b/{int(one['record']['code'][4:])}.svg": base64.b64encode(still(one)).decode("ascii") for one in new})
+    new, numbers = added(), {record["n"]: int(code[4:]) for code, record in registry().items()}
+    numbers.update({one["record"]["n"]: int(one["record"]["code"][4:]) for one in new})
+    for one in new:                                    # sa vignette (v) et son image de fiche (b), animée si elle vient du carnet
+        number, animated = int(one["record"]["code"][4:]), not one["record"].get("atlas")
+        if number in kept:
+            files[f"img/v/{number}.{'png' if animated else 'svg'}"] = base64.b64encode(still(one)).decode("ascii")
+            if not animated:
+                files[f"img/b/{number}.svg"] = files[f"img/v/{number}.svg"]
     missing = sorted({name for name in re.findall(r"img/[\w-]+\.\w+", page) if name not in files} - {"img/id.png"})   # id.png n'est qu'un mot de ses commentaires
     if missing:
         raise SystemExit(f"écran du sac : images absentes : {', '.join(missing)}")
-    return {"page": page, "files": files, "codes": codes(texts), "added": [row(one["record"]) for one in new]}
+    return {"page": page, "files": files, "codes": codes(texts), "added": [row(one["record"], numbers) for one in new]}
 
 
-def row(record):
+def row(record, numbers):
     """Sa ligne du bestiaire (l'ordre est écrit en tête de donnees.js)."""
     rarity = {"Commune": 0, "Rare": 1, "Très rare": 2, "Légendaire": 3}[record["rarete"]]
-    met = {"Pêche exclusive": "p", "Terre et pêche": "m", "Terrestre": "t"}[record["rencontre"]]
-    return [int(record["code"][4:]), record["n"], record["types"], int(record["zone"][1]), rarity, met, 0, 0, 0, int(record.get("periode") == "nuit"), 1]
-
-
+    met = {"Pêche exclusive": "p", "Terre et pêche": "m", "Terrestre": "t", "Évolution seule": "e"}[record["rencontre"]]
+    return [int(record["code"][4:]), record["n"], record["types"], int(record["zone"][1]) if record["zone"][1].isdigit() else 0, rarity, met, numbers.get(record["origine"], 0), 0 if record.get("atlas") else 2, 0, int(record.get("periode") == "nuit"), 1]
 
 
 def codes(texts):
@@ -146,4 +150,4 @@ def block(fight):
     made = screen({*fight["fighters"], GROCER})
     data = json.dumps(fight["fighters"], ensure_ascii=False, separators=(",", ":"))
     made["page"] = made["page"].replace("<!--moteur-->", f"<script>const Registre={data};\n{fight.pop('engine')}</script>", 1)
-    return '<script type="application/json" id="bag-screen">' + json.dumps({**made, "formes": fight["formes"], "icons": fight["icons"], "book": fight["book"], "evolve": fight["evolve"], **training(made["codes"])}, ensure_ascii=False).replace("<", "\\u003c") + "</script>\n"
+    return '<script type="application/json" id="bag-screen">' + json.dumps({**made, "formes": fight["formes"], "frame": book_frame(), "sheets": fight["carnet"], "icons": fight["icons"], "book": fight["book"], "evolve": fight["evolve"], **training(made["codes"])}, ensure_ascii=False).replace("<", "\\u003c") + "</script>\n"

@@ -366,7 +366,7 @@
       }
       // La caméra suit le héros ; dehors, elle s'arrête à 2,5 cases au-delà du bord de la carte.
       const pos = position(h), v = rendu.champVisible(), marge = esp.interieur ? 8 : 2.5;
-      const bx = pos.x + 0.5, by = pos.y + 0.35 - pos.haut * 0.4;
+      const bx = pos.x + 0.5, by = pos.y + 0.35 - pos.haut * 0.4 - vie.reveal(esp, bx, pos.y);
       cam.x += (bx - cam.x) * 0.14;
       cam.y += (by - cam.y) * 0.14;
       const borner = (c, taille, vue) => taille + 2 * marge <= vue ? taille / 2 : Math.max(vue / 2 - marge, Math.min(taille - vue / 2 + marge, c));

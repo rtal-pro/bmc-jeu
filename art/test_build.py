@@ -45,8 +45,9 @@ def test_index_is_small():
     l'étendard ajoutent une ligne chacune, D33), puis à 72 000 au lot 10 (mesuré : 65 910 ; 63 190 avant lui ; les 15
     images allumées des bâtiments, les 3 lumières, les 7 images des bêtes dérangées et les 4 bateliers ajoutent une ligne
     chacun, D37), puis à 73 000 avec les cinq espèces de réserve (mesuré : 72 409 ; 71 995 avant elles, une ligne
-    chacune, D53)."""
-    assert INDEX.stat().st_size < 73_000, INDEX.stat().st_size
+    chacune, D53), puis à 76 000 avec le grand arbre et sa pièce (mesuré : 75 203 ; les 13 images de l'arbre et de ce qui
+    vole autour, et les meubles de la pièce, ajoutent une ligne chacun, D58)."""
+    assert INDEX.stat().st_size < 76_000, INDEX.stat().st_size
 
 
 def test_no_duplicate_piece_names():

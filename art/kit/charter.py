@@ -185,7 +185,15 @@ VIVID = {
     "soil": tones("2a1622 47262c 6b3b32 8f5638 b57a48"),
     "cinnamon": tones("3d180c 7a3312 b8581c e58a34 ffc070"),
     "willow": tones("10303f 1f5c66 3f9488 7cc9a0 bdeec0 f4fff0"),
+    "great_willow": tones("0d3540 125a58 1f8a66 4fbf6e a5e67c eefaa8"),   # la couronne du grand arbre (D58)
     "sallow": tones("14323a 1f5a4e 3c8a52 74b548 b9da5e f1f7b4"),
+    # les matières des objets et des ouvrages (D57) : bois clair, bois sombre, métal, bleu peint, noir, pierre
+    "timber": tones("34180f 6e3b1c a9642a d9963f f5c669 ffe9a6"),
+    "teak": tones("24121c 4a2430 7a3f3a a9603f d68c50"),
+    "steel": tones("1c2238 3c4a6e 6b80a8 a3b8d6 dbe6f4 ffffff"),
+    "blue": tones("14204a 1f4590 2f7fd0 5cb6f2 b0e4ff"),
+    "ink": tones("120f1c 262036 443a58"),
+    "stone": tones("33304a 625c78 9a92a0 cdc3b8 f3ead6"),
     "lettuce_red": tones("3d0f2e 74193f ab2a4c dd5a5a ffa07a f7e07a"),
 }
 

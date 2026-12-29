@@ -8,10 +8,10 @@
   // Noms selon D7 (en anglais) ; l'interface avec ambiance.js : createLights, image.
   function createLights(rendu) {
     const TREES = new Set(["marsh_pollard_willow", "marsh_alder", "marsh_grey_willow"]);
-    const WINDOWS = new Set(["wall_window", "pinwheel_window", "stained_window"]);
+    const WINDOWS = new Set(["wall_window", "pinwheel_window", "stained_window", "tree_knot_window"]);
     // Les heures des lampes : la plupart s'allument entre 19 h 12 et 20 h 24 et s'éteignent entre 22 h et minuit ;
     // l'estaminet ferme tard, le boulanger rallume son fournil avant l'aube.
-    const LATE = { marsh_house_estaminet: [18.8, 25.4] };
+    const LATE = { marsh_house_estaminet: [18.8, 25.4], marsh_great_tree: [18.6, 30.4] };   // le grand arbre veille jusqu'à l'aube
     const DAWN = { marsh_house_boulangerie: [3.6, 7.2] };
     const SWITCH = 0.03;                                 // une lampe s'allume ou s'éteint en deux minutes du jeu
     const WARM = [1, 0.86, 0.58], EVENING = [1, 0.7, 0.4], DUST = [1, 0.84, 0.5];

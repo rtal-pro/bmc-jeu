@@ -67,7 +67,7 @@ dialog .outils{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}dialog button
 "use strict";
 const D=JSON.parse(document.getElementById("donnees").textContent),$=id=>document.getElementById(id),N=200,OBJ=D.mode==="objets",KEY=OBJ?"bmc-objets-marais-v1":"bmc-zonage-marais-v1",API=OBJ?"/objets/liste":"/zonage",RMIN=OBJ?0:2;
 const NS="http://www.w3.org/2000/svg",svg=$("svg"),par=Object.fromEntries(D.bestioles.map(b=>[b.code,b]));
-const COULEUR={"Nourriture":"#ffb648","Trésor":"#ffe45c","Combat":"#ff7d6b",Flotte:"#38b6ff",Gadoue:"#d08a4a",Verdure:"#b8f04a",Air:"#ffffff"};
+const COULEUR={"Nourriture":"#ffb648","Trésor":"#ffe45c","Combat":"#ff7d6b",Flotte:"#38b6ff",Gadoue:"#d08a4a",Verdure:"#b8f04a",Air:"#ffffff",Ferraille:"#93add3",Braise:"#ff5a14"};
 const RENCONTRE={"Terrestre":"terre","Terre et pêche":"terre + pêche","Pêche exclusive":"pêche"};
 const borne=(v,a,b)=>Math.max(a,Math.min(b,v));
 let zones=[],passe=[],choisie=null,armee=null,noms=true,vue={x:0,y:0,s:1};   // s : cases par point d'écran
@@ -86,20 +86,21 @@ function garder(historique=true){
  envoyer();
 }
 // ---- le zonage commun, quand la page vient de servir.py
-const PARTAGE=location.protocol.startsWith("http");let envoi=false,version=null;
+const PARTAGE=location.protocol.startsWith("http");let envoi=false,version=null,edition=null;
 function lien(ok){$("lien").hidden=ok}
 function recevoir(etat){version=etat.version;recu=table(etat.zones);poserTout(etat.zones);dernier=table(zones);dessiner()}
 function ecart(){const la=table(zones);return{mettre:zones.map(net).filter(z=>recu.get(z.id)!==la.get(z.id)),oter:[...recu.keys()].filter(id=>!la.has(id))}}
 async function envoyer(){
  if(!PARTAGE||envoi||version===null)return;const e=ecart();if(!e.mettre.length&&!e.oter.length)return;
  envoi=true;let ok=false;
- try{const r=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(e)});ok=r.ok;
+ try{const r=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({edition,...e})});ok=r.ok;
   if(ok){for(const z of e.mettre)recu.set(z.id,JSON.stringify(z));for(const id of e.oter)recu.delete(id)}}catch(x){}
  envoi=false;lien(ok);if(ok)envoyer();   // un geste fait pendant l'envoi part à son tour
 }
 async function relire(){
  if(envoi||geste)return;
  try{const r=await fetch(API);if(!r.ok)throw 0;const etat=await r.json();lien(true);if(envoi||geste)return;
+  if(edition&&etat.edition!==edition){location.reload();return}edition=etat.edition;   // de nouvelles choses à placer : la page se remet à jour
   if(version!==null){const e=ecart();if(e.mettre.length||e.oter.length){envoyer();return}}
   if(etat.version!==version)recevoir(etat)}catch(x){lien(false)}
 }

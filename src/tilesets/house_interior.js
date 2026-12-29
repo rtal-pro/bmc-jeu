@@ -40,3 +40,6 @@
   motif("tiled_wall", { couche: "sol", type: "mur", nom: "carreaux bleus et blancs", faces: ["tiled_wall_a", "tiled_wall_b", "tiled_wall_c"], dessus: "tiled_wall_cap" });
   motif("whitebrick_wall", { couche: "sol", type: "mur", nom: "brique blanchie", faces: ["whitebrick_wall_a", "whitebrick_wall_b", "whitebrick_wall_c"], dessus: "whitebrick_wall_cap" });
   motif("timber_wall", { couche: "sol", type: "mur", nom: "colombages", faces: ["timber_wall_a", "timber_wall_b", "timber_wall_c"], dessus: "timber_wall_cap" });
+  // Le dedans du grand arbre (D58 ; art/pieces/marsh_tree_room.py) : le bois de cœur et la paroi.
+  motif("heartwood_floor", { couche: "sol", type: "sol", nom: "bois de cœur", carreaux: ["heartwood_floor_a", "heartwood_floor_b", "heartwood_floor_c", "heartwood_floor_d"], seuil: "heartwood_floor_mat" });
+  motif("bark_wall", { couche: "sol", type: "mur", nom: "paroi du grand arbre", faces: ["bark_wall_a", "bark_wall_b", "bark_wall_c"], dessus: "bark_wall_cap" });

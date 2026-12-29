@@ -13,6 +13,8 @@
   var bagImage = (() => {
     const urls = {}, kinds = { png: "image/png", webp: "image/webp", woff: "font/woff", svg: "image/svg+xml" };
     return (name) => {
+      const sheet = BAG_SCREEN.sheets[name];                          // une planche du carnet, posée dans la grille de son bestiaire (D56)
+      if (!urls[name] && sheet) urls[name] = URL.createObjectURL(new Blob([BAG_SCREEN.frame.replace("{sheet}", fightData().sheets[sheet])], { type: kinds.svg }));
       if (!urls[name] && BAG_SCREEN.files[name]) {
         const bytes = Uint8Array.from(atob(BAG_SCREEN.files[name]), (letter) => letter.charCodeAt(0));
         urls[name] = URL.createObjectURL(new Blob([bytes], { type: kinds[name.split(".").at(-1)] }));
@@ -25,9 +27,9 @@
     const panel = el("satchel"), { codes } = BAG_SCREEN, url = bagImage;
     const idOf = Object.fromEntries(Object.entries(codes).map(([id, code]) => [code, id]));
     const quest = (id) => ITEMS[id].kind === "quete";
-    const numberOf = (code) => Number(code.slice(4)), codeOf = (n) => `BMC-${String(n).padStart(3, "0")}`, starter = () => numberOf(starterOf(profile));      // ses numéros sont ceux du bestiaire
+    const numberOf = (code) => Number(code.slice(4)), codeOf = (number) => `BMC-${String(number).padStart(3, "0")}`, starter = () => numberOf(starterOf(profile));      // ses numéros sont ceux du bestiaire
     let frame = null, shown = {};
-    const points = (n, level) => Math.ceil(forme(n, level) * healthOf(profile, codeOf(n)) / 100);
+    const points = (number, level) => Math.ceil(forme(number, level) * healthOf(profile, codeOf(number)) / 100);
 
     // Ses images portent son code ; une plante cueillie pour Solange porte le nom de sa pièce.
     const forme = (number, level) => Math.round(BAG_SCREEN.formes[number] + (level - 1) * Math.max(1, BAG_SCREEN.formes[number] * 0.04)) + (grownOf(profile, codeOf(number)).forme ?? 0);   // la formule du combat (D45)
@@ -45,7 +47,7 @@
       });
       const wants = errandStep(profile, "solange")?.needs ?? [];
       // Ses bestioles : Chiconou et les recrues, avec la Forme gardée du dernier combat (D47).
-      const mon = {}, own = (n, { level = 1, xp = 0 }, cf) => { mon[n] ??= { plus: grownOf(profile, codeOf(n)), sorts: spellsOf(profile, codeOf(n)), neufs: recordOf(profile, codeOf(n))?.fresh ?? [], maux: ailmentsOf(profile, codeOf(n)), lv: level, xp, pv: points(n, level), etat: null, cf }; };
+      const mon = {}, own = (number, { level = 1, xp = 0 }, cf) => { mon[number] ??= { plus: grownOf(profile, codeOf(number)), sorts: spellsOf(profile, codeOf(number)), neufs: recordOf(profile, codeOf(number))?.fresh ?? [], maux: ailmentsOf(profile, codeOf(number)), lv: level, xp, pv: points(number, level), etat: null, cf }; };
       shown = mon;
       own(starter(), profile.companion, kept.mon?.[starter()]?.cf);
       for (const one of profile.wild.adopted) if (BAG_SCREEN.formes[numberOf(one.code)]) own(numberOf(one.code), one, one.trust);
@@ -60,15 +62,15 @@
       profile.bag = state;
       profile.bait = idOf[state.ligne] ?? null;
       profile.bricks = state.or;
-      profile.wild.team = state.equipe.filter((n) => n !== starter()).map(codeOf);
+      profile.wild.team = state.equipe.filter((number) => number !== starter()).map(codeOf);
       profile.wild.order = state.equipe.map(codeOf);
-      for (const n in state.mon) {                          // nourrie dans le sac : elle reprend de la Forme
-        const was = shown[n]?.pv, { pv, lv, plus, sorts, neufs } = state.mon[n], one = recordOf(profile, codeOf(n));
+      for (const number in state.mon) {                          // nourrie dans le sac : elle reprend de la Forme
+        const was = shown[number]?.pv, { pv, lv, plus, sorts, neufs } = state.mon[number], one = recordOf(profile, codeOf(number));
         if (one && plus) one.plus = plus;
         if (one && sorts?.length) one.spells = sorts;
         if (one?.fresh && neufs) one.fresh = neufs;
-        if (was !== void 0 && pv !== was) setHealth(profile, codeOf(n), 100 * pv / forme(n, lv));
-        if (was !== void 0) shown[n].pv = pv;
+        if (was !== void 0 && pv !== was) setHealth(profile, codeOf(number), 100 * pv / forme(number, lv));
+        if (was !== void 0) shown[number].pv = pv;
       }
       for (const one of profile.wild.adopted) one.trust = state.mon[numberOf(one.code)]?.cf ?? one.trust;
       for (const id of Object.keys(codes)) {
@@ -80,7 +82,7 @@
     }
 
     // L'évolution demandée dans la fiche (D48) : rend son nouvel état à l'écran, ou rien si elle est refusée.
-    const evolveAt = (n) => BAG_SCREEN.evolve[codeOf(n)] ?? 1;            // chaque bestiole a son niveau (D52)
+    const evolveAt = (number) => BAG_SCREEN.evolve[codeOf(number)] ?? 1;            // chaque bestiole a son niveau (D52)
     function change(from, to) {
       if (!BAG_SCREEN.formes[to] || (recordOf(profile, codeOf(from))?.level ?? 1) < evolveAt(from) || !evolve(profile, codeOf(from), codeOf(to))) return null;
       const known = profile.bag.mon;

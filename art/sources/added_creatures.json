@@ -1,9 +1,11 @@
 [
   {
+    "code": "BMC-190",
     "archive": "zone 1/BMC_Silurne.zip",
     "record": "Silurne/Silurne.json",
     "atlas": "Silurne/jeu/Silurne_atlas.png",
     "bait": "bouillette",
-    "icons": ["BMC-098-01", "BMC-084-02", "BMC-045-06", "BMC-003-03"]
+    "icons": ["BMC-098-01", "BMC-084-02", "BMC-045-06", "BMC-003-03"],
+    "learns": ["011", "011", "021", "011", "085", "011", "010", "011"]
   }
 ]

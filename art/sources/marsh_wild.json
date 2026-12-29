@@ -1,5 +1,5 @@
 {
- "source": "Animations du labo de combat (add-usb/sources/sprites.js) : de face au repos, de profil vers la droite en marche. 64 points, sans retouche. Silurne : zone 1/BMC_Silurne.zip, réduit à 64 points.",
+ "source": "Animations du labo de combat (add-usb/sources/sprites.js) : de face au repos, de profil vers la droite en marche. 64 points, sans retouche. Silurne : zone 1/BMC_Silurne.zip, réduit à 64 points. Sans rangée (row) : les premières poses de sa planche du carnet (art/sources/carnet_creatures.json).",
  "creatures": {
   "BMC-005": {
    "row": 0,
@@ -559,7 +559,7 @@
     0
    ]
   },
-  "BMC-169": {
+  "BMC-190": {
    "row": 21,
    "count": 1,
    "idle": [
@@ -572,6 +572,15 @@
     0
    ],
    "drawn": 64
-  }
+  },
+  "BMC-169": { "count": 4, "idle": [0, 1], "times": [1824, 140], "walk": [2, 0, 3, 0] },
+  "BMC-170": { "count": 4, "idle": [0, 1], "times": [1928, 140], "walk": [2, 0, 3, 0] },
+  "BMC-171": { "count": 4, "idle": [0, 1], "times": [2032, 140], "walk": [2, 0, 3, 0] },
+  "BMC-172": { "count": 4, "idle": [0, 1], "times": [2136, 140], "walk": [2, 0, 3, 0] },
+  "BMC-173": { "count": 4, "idle": [0, 1], "times": [2240, 140], "walk": [2, 0, 3, 0] },
+  "BMC-174": { "count": 4, "idle": [0, 1], "times": [2344, 140], "walk": [2, 0, 3, 0] },
+  "BMC-175": { "count": 4, "idle": [0, 1], "times": [1720, 140], "walk": [2, 0, 3, 0] },
+  "BMC-176": { "count": 4, "idle": [0, 1], "times": [1824, 140], "walk": [2, 0, 3, 0] },
+  "BMC-177": { "count": 4, "idle": [0, 1], "times": [1928, 140], "walk": [2, 0, 3, 0] }
  }
 }

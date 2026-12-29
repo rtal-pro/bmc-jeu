@@ -26,6 +26,7 @@ import town                                           # noqa: E402
 sys.path.insert(0, str(ROOT / "maquettes/zonage-marais"))
 import cachettes                                      # noqa: E402
 import habitats                                       # noqa: E402
+import glade                                          # noqa: E402
 import marsh_interiors                                # noqa: E402
 import objects as object_rules                        # noqa: E402  (objects : la liste des objets de la carte)
 import landmarks                                      # noqa: E402  (les repères des habitants, lot 9, D35)
@@ -447,10 +448,13 @@ def build(plan):
         places.append({"genre": "lieu", "x": place_x, "y": place_y, "nom": name, "lettre": letter, "sorte": kind})
     objects = [{"genre": "depart", "x": start[0], "y": start[1], "dir": SOUTH}]
     objects += [{key: thing[key] for key in ("genre", "motif", "x", "y", "l", "h")} for thing in buildings + constructions]
-    objects += town.doors(buildings) + signs + ([exit_sign] if exit_sign else []) + [boat for boat in boats if boat] + places
+    objects += town.doors(buildings + town.rooms_of(plan, constructions)) + signs + ([exit_sign] if exit_sign else []) + [boat for boat in boats if boat] + places
     objects += [fountain_rim(plan, sizes)] + front.vaults
     soils = soil_rules.lay_soils(zone, plan, route_cells, gates, lawns)
     spring = waters.lay_waters(zone, plan, soils, canal_trace, moat_water)
+    great_tree = glade.host_of(constructions)          # la clairière du grand arbre (D58)
+    if great_tree:
+        zone[glade.lay_ground(soils, great_tree) & (zone == MEADOW)] = PATH      # le parvis est un chemin
     grid, legend, letter_kinds = grid_legend(zone, soils)
     legend = with_decor(grid, legend, letter_kinds, plan.FOUNTAIN[0], plan.FOUNTAIN[1], FOUNTAIN_VASQUE)
     # Un pont : des planches sur un canal ou les douves, seules entre leurs culées de terre ; celles d'un platelage qui
@@ -497,6 +501,8 @@ def build(plan):
               "jetties": jetties, "constructions": constructions, "islets": islets, "buildings": buildings,
               "sluices": [(sluice_x, sluice_y) for sluice_x, sluice_y, _ in waters.sluices(plan)]}
     laid, empty_screens = object_rules.place_objects(decors, zone, walk, barred, soft, bank, can_block, scenes, stand, shown, enclosure)
+    if great_tree:
+        glade.plant_edge(decors, soils, walk, great_tree, barred, can_block)
     objects += landmarks.landmarks(zone, decors, walk, front, constructions, plan)
     game_map = {
         "grille": grid,

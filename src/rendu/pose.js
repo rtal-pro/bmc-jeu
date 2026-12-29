@@ -125,7 +125,10 @@
         // D11, la lumière en relief place la lampe dans l'espace : haut, sa hauteur au-dessus du pied de la façade ;
         // devant, la potence qui la tient en avant du mur. Une maison déclare sa lanterne dans sa pièce (PIECE_LAMPS).
         const foot = o.y + o.h - 0.04, lamp = PIECE_LAMPS[f.dessin];
-        rd.fixes.push({ nom: f.dessin, x: o.x, y: foot, ombre: true });
+        rd.fixes.push({ nom: f.dessin, x: o.x, y: foot, ombre: true, percee: f.percee });
+        // Ses couches (D58, un grand arbre) : au même pied, triées juste derrière ou juste devant lui, dans leur ordre.
+        (f.couches ?? []).forEach(({ dessin, derriere, ...wind }, rank) => rd.fixes.push({ nom: dessin, x: o.x, y: foot, ombre: true, percee: f.percee,
+          tri: foot + (derriere ? -1 : 1) * (0.003 + rank * 1e-4), ...wind }));
         if (lamp) rd.lampesFixes.push({ x: o.x + lamp[0], y: foot + lamp[1], haut: Math.max(0, -lamp[1]), devant: WALL_LAMP_BRACKET });
       } else if (o.genre === "meuble") {
         const foot = o.y + o.h - 0.06, lamp = PIECE_LAMPS[o.motif];
@@ -284,6 +287,10 @@
     const s = { nom: md.dessins[Math.floor(h1 * md.dessins.length)], x: x + px, y: y + py,
       miroir: md.retourne === true || md.miroir !== false && h2 < 0.5, ombre: md.ombre !== false,
       cell: y * rd.esp.l + x };                          // sa case : un décor cassé change de dessin (D39, src/app/loot.js)
+    if (md.epars) {                                      // une fleur pousse où elle veut dans sa case, pas en rang (D58)
+      s.x += (hacher(x, y, 181) - 0.5) * md.epars;
+      s.y += (hacher(x, y, 182) - 0.6) * md.epars * 0.7;
+    }
     if (md.haut) s.haut = md.haut;
     if (md.reflet === false) s.reflet = false;          // un décor qui refuse son reflet (une eau qu'il bat lui-même)
     if (md.percee) s.percee = true;                      // un décor qui s'ouvre autour du héros qu'il cache (D26)

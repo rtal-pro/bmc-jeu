@@ -5,119 +5,97 @@ plus grandes, petite fleur en coupe), la morène (des rosettes de petites feuill
 (leaf_blade) sert encore aux objets du marais. Lumière du nord-ouest : ce qui penche à gauche est plus clair.
 """
 import numpy as np
-from kit.canvas import outline, to_ramp, to_ramps
-from kit.charter import RAMPS
-from kit.strokes import bezier, contact_shadow, dome_normal, ellipse, stroke
+from kit.canvas import outline
+from kit.charter import RAMPS, VIVID
+from kit.strokes import ellipse
+from kit.vivid import blob, lay, ribbon
 from pieces import Piece
 from pieces.opal_plants import blade
 
 FENS = [RAMPS["fen_cool"], RAMPS["fen"], RAMPS["fen_warm"]]
+LIME, DEEP, GOLD, WHITE, ROSE, RED = (VIVID[name] for name in ("lime", "deep_green", "gold", "white", "rose", "red"))
+FLAT = 255                            # le pied fictif d'une feuille à plat : sa hauteur ne compte pas
 UP = np.array([0.0, 0.0, 1.0])
 
 
 # ---------------------------------------------------------------- sur l'eau, à plat (32 × 32 points)
 
-def lily_pad(canvas, x, y, radius, notch, hue, curl=0.0, squash=0.62):
-    """Une feuille de nénuphar vue de trois quarts : un disque aplati fendu d'une encoche (le cœur) dirigée vers
-    `notch` (radians), ses nervures claires en rayons, son bord éclairé au nord-ouest. `curl` relève le bord sud-est,
-    qui montre alors le dessous rouge de la feuille."""
+def lily_pad(canvas, x, y, radius, notch, ramp=LIME, curl=0.0, squash=0.66):
+    """Une feuille de nénuphar vue de trois quarts : un disque aplati fendu d'une encoche dirigée vers `notch` (radians),
+    ses nervures claires, son bord sombre au sud-est. `curl` relève ce bord, qui montre le dessous rouge de la feuille."""
     pad, across, down = ellipse(canvas, x, y, radius, radius * squash)
-    angle = np.arctan2(down, across)
-    gap = np.abs(np.angle(np.exp(1j * (angle - notch)))) < 0.16 + 0.1 * (np.hypot(across, down) > 0.3)
-    pad &= ~gap
-    ring = np.hypot(across, down)
-    veins = (np.abs(np.angle(np.exp(1j * angle * 6))) < 0.22) & (ring > 0.25) & (ring < 0.85)
-    light = 0.42 + 0.22 * (-across - down) / 2 + 0.08 * veins - 0.12 * (ring > 0.9)
-    canvas.paint(pad, to_ramps(light, FENS, np.full(pad.shape, hue), steps=4), normal=UP, height=1)
+    angle, ring = np.arctan2(down, across), np.hypot(across, down)
+    pad &= np.abs(np.angle(np.exp(1j * (angle - notch)))) > 0.3 - 0.12 * ring
+    veins = (np.abs(np.angle(np.exp(1j * (angle - notch) * 5))) > 2.75) & (ring > 0.22) & (ring < 0.8)
+    lay(canvas, FLAT, pad, ramp, 0.56 + 0.2 * veins - 0.17 * (across + down), UP)
     if curl > 0:
-        lip = pad & (ring > 1 - curl) & (across + down > 0.4)
-        canvas.paint(lip, to_ramp(0.35 + 0.3 * ring, RAMPS["earth_red"]), normal=np.array([0.3, 0.5, 0.8]), height=2)
+        canvas.paint(pad & (ring > 1 - curl) & (across + down > 0.35), RED[2], normal=np.array([0.3, 0.5, 0.8]), height=2)
     outline(canvas, pad)
     return pad
 
 
-def star_flower(canvas, x, y, radius, petals_ramp, heart_ramp, rows=2):
-    """La fleur du nénuphar blanc : deux couronnes de pétales pointus, les plus courts devant, un cœur d'étamines."""
-    for row in range(rows):
-        count, length = (12, radius) if row == 0 else (8, radius * 0.68)
+def star_flower(canvas, x, y, radius):
+    """La fleur du nénuphar blanc : trois couronnes de pétales pointus, teintées de rose au bord, un cœur d'étamines."""
+    for count, reach, ramp, light, turn in ((9, 1.0, ROSE, 0.62, 0.0), (8, 0.8, WHITE, 0.55, 0.4), (6, 0.52, WHITE, 0.8, 0.0)):
         for index in range(count):
-            angle = (index + 0.5 * row) * 2 * np.pi / count
-            tip_x, tip_y = x + np.cos(angle) * length, y + np.sin(angle) * length * 0.62 - row * 1.2
-            petal, _ = stroke(canvas, bezier((x, y - row), ((x + tip_x) / 2, (y + tip_y) / 2 - 0.6), (tip_x, tip_y)), 2.6, 0.8)
-            lit = 0.62 + 0.2 * (-np.cos(angle) - np.sin(angle)) / 2 + 0.18 * row
-            canvas.paint(petal, to_ramp(np.full(petal.shape, lit), petals_ramp), normal=UP, height=3 + row)
-    heart, major, minor = ellipse(canvas, x, y - rows, radius * 0.28, radius * 0.2)
-    canvas.paint(heart, to_ramp(0.55 - 0.3 * (major + minor) / 2, heart_ramp), normal=dome_normal(major, minor), height=5)
+            way = index * 2 * np.pi / count + turn
+            tip = (x + np.cos(way) * radius * reach, y + np.sin(way) * radius * reach * 0.72 - (1 - reach) * 3)
+            ribbon(canvas, y + 4, (x, y), ((x + tip[0]) / 2, (y + tip[1]) / 2 - 0.6), tip, radius * 0.5, ramp, light - 0.1 * np.cos(way))
+    blob(canvas, y + 6, x, y - 1.4, radius * 0.32, radius * 0.27, GOLD, 0.62)
 
 
 def white_lily(seed, flower):
-    """Le nénuphar blanc : quatre ou cinq feuilles rondes, une fleur blanche ouverte (a) ou un bouton (b)."""
+    """Le nénuphar blanc : quatre ou cinq feuilles rondes, une grande fleur ouverte (a) ou un bouton (b)."""
     def draw(canvas):
         rng = np.random.default_rng(seed)
-        spots = [(9, 10, 6.5), (23, 9, 5.5), (19, 22, 7.5), (7, 24, 5.0), (27, 25, 4.2)][: 4 + (not flower)]
-        for x, y, radius in spots:
-            lily_pad(canvas, x + rng.uniform(-1, 1), y + rng.uniform(-1, 1), radius, rng.uniform(0, 2 * np.pi),
-                     rng.uniform(0, 1), curl=0.25 * (rng.random() < 0.4))
+        for x, y, radius in [(8.5, 9, 6.8), (24, 8, 6), (22, 23, 7.6), (7, 24.5, 5.6), (15, 17, 6)][: 4 + (not flower)]:
+            lily_pad(canvas, x + rng.uniform(-0.7, 0.7), y + rng.uniform(-0.7, 0.7), radius, rng.uniform(0, 2 * np.pi),
+                     DEEP if rng.random() < 0.5 else LIME, curl=0.24 * (rng.random() < 0.4))
         if flower:
-            contact_shadow(canvas, ellipse(canvas, 17, 17, 6, 2.6)[0], alpha=120)
-            star_flower(canvas, 15.5, 15, 6.5, RAMPS["chalk_cool"][2:], RAMPS["buttercup"])
+            star_flower(canvas, 15, 15.5, 8.6)
         else:
-            bud, major, minor = ellipse(canvas, 15, 13, 2.6, 4.0, angle=0.25)
-            canvas.paint(bud, to_ramp(0.5 - 0.35 * major + 0.25 * (minor < -0.3), RAMPS["chalk_cool"][2:]),
-                         normal=dome_normal(major, minor), height=4)
-            sepal = bud & (minor > 0.35)
-            canvas.paint(sepal, to_ramp(0.45 - 0.3 * major, RAMPS["fen"]))
-            outline(canvas, bud)
+            blob(canvas, 18, 15, 13, 3.2, 4.8, WHITE, 0.62, 0.0)
+            for side in (-1, 1):
+                ribbon(canvas, 18, (15, 18), (15 + side * 4, 16), (15 + side * 2.4, 11), 2.4, DEEP, 0.55)
     return draw
 
 
 def yellow_lily(seed, flower):
-    """Le nénuphar jaune : de grandes feuilles ovales, une petite fleur jaune en coupe dressée (a)."""
+    """Le nénuphar jaune : de grandes feuilles ovales, une fleur jaune en boule dressée sur sa tige (a)."""
     def draw(canvas):
         rng = np.random.default_rng(seed)
-        for x, y, radius in [(10, 11, 8.5), (24, 18, 7.5), (11, 25, 6.5)][: 2 + (not flower)] + [(26, 7, 4.5)]:
-            lily_pad(canvas, x + rng.uniform(-1, 1), y + rng.uniform(-1, 1), radius, rng.uniform(0, 2 * np.pi),
-                     0.55 + rng.uniform(0, 0.45), curl=0.3 * (rng.random() < 0.5), squash=0.58)
+        for x, y, radius in [(10, 10, 8.6), (23, 20, 8), (9, 25, 5.8)][: 2 + (not flower)] + [(26, 6.5, 5)]:
+            lily_pad(canvas, x + rng.uniform(-0.7, 0.7), y + rng.uniform(-0.7, 0.7), radius, rng.uniform(0, 2 * np.pi),
+                     LIME if rng.random() < 0.7 else DEEP, curl=0.26 * (rng.random() < 0.5), squash=0.6)
         if flower:
-            stalk, _ = stroke(canvas, bezier((15, 24), (14, 21), (15, 18)), 1.6)
-            canvas.paint(stalk, RAMPS["fen_warm"][3], normal=UP, height=3)
-            contact_shadow(canvas, ellipse(canvas, 17, 24, 4, 1.6)[0], alpha=120)
-            cup, major, minor = ellipse(canvas, 15, 16, 3.6, 3.0)
-            canvas.paint(cup, to_ramp(0.45 - 0.3 * (major + minor) / 2 + 0.25 * (minor < -0.4), RAMPS["buttercup"]),
-                         normal=dome_normal(major, minor), height=6)
-            mouth = ellipse(canvas, 15, 14.6, 2.0, 1.1)[0]
-            canvas.paint(mouth, RAMPS["buttercup"][1])
-            outline(canvas, cup)
+            ribbon(canvas, 26, (15, 26), (13.5, 21), (15, 17), 2.0, LIME, 0.5, "stem")
+            for x, y in ((11.6, 13), (18.4, 13), (15, 14.6)):
+                blob(canvas, 26, x, y, 3.2, 3.8, GOLD, 0.6)
+            blob(canvas, 26, 15, 10.8, 3.4, 1.6, GOLD, 0.25)
     return draw
 
 
 def frogbit(seed):
-    """La morène : des rosettes de petites feuilles rondes serrées, quelques fleurs blanches à trois pétales."""
+    """La morène : des rosettes de petites feuilles rondes serrées, deux fleurs blanches à trois pétales."""
     def draw(canvas):
         rng = np.random.default_rng(seed)
-        for _ in range(4):
-            centre_x, centre_y = rng.uniform(7, 25), rng.uniform(7, 25)
-            for _ in range(int(rng.integers(3, 6))):
-                angle = rng.uniform(0, 2 * np.pi)
-                distance = rng.uniform(1.5, 4.5)
-                lily_pad(canvas, centre_x + np.cos(angle) * distance, centre_y + np.sin(angle) * distance * 0.6,
-                         rng.uniform(2.4, 3.4), rng.uniform(0, 2 * np.pi), rng.uniform(0.2, 1))
-        for _ in range(2):
-            x, y = rng.uniform(8, 24), rng.uniform(8, 22)
-            for petal in range(3):
-                angle = petal * 2 * np.pi / 3 - np.pi / 2
-                leaf, major, minor = ellipse(canvas, x + np.cos(angle) * 1.4, y + np.sin(angle) * 1.0, 1.6, 1.2, angle=angle)
-                canvas.paint(leaf, to_ramp(0.75 - 0.15 * major, RAMPS["chalk_cool"][2:]), normal=UP, height=3)
-            canvas.paint(ellipse(canvas, x, y, 0.8, 0.8)[0], RAMPS["buttercup"][4])
+        for centre_x, centre_y in ((9, 9), (23, 11), (11, 23), (24, 24)):
+            for index in range(int(rng.integers(3, 5))):
+                way = index * 2.1 + rng.uniform(0, 0.8)
+                lily_pad(canvas, centre_x + np.cos(way) * 3.6, centre_y + np.sin(way) * 2.6, rng.uniform(2.9, 3.8), way,
+                         LIME if index % 2 else DEEP)
+        for x, y in ((10, 8), (23, 22)) if rng.random() < 0.6 else ((22, 10), (11, 22)):
+            for way in (-np.pi / 2, np.pi / 6, np.pi * 5 / 6):
+                blob(canvas, y + 4, x + np.cos(way) * 2.4, y + np.sin(way) * 2, 2.4, 1.9, WHITE, 0.72, way, line=False, contrast=0.2)
+            blob(canvas, y + 5, x, y, 1.2, 1.1, GOLD, 0.6, line=False)
     return draw
 
 
-# ---------------------------------------------------------------- debout, dans l'eau peu profonde ou sur la berge
+# ---------------------------------------------------------------- le brin d'herbe des objets du marais
 
 def leaf_blade(canvas, foot_x, foot_y, lean, height, bend, width, value, hue, ramps=None):
     """Une feuille en ruban, comme un brin (opal_plants.blade), d'un pied posé à foot_y."""
     return blade(canvas, foot_x, lean, height, bend, width, value, hue, ramps or FENS, foot=foot_y)
-
 
 
 PIECES = [

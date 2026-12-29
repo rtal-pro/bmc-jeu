@@ -270,9 +270,24 @@ INTERIORS = {
                            ("rocking_chair", 7, 5), ("flour_sacks", 4, 1), ("flour_sacks", 5, 1),
                            ("crate_stack", 7, 4), ("linen_chest", 1, 7), ("stool", 6, 7), ("clothes_horse", 7, 7)]},
     },
+    # Le dedans du grand arbre de Bourrasque (D58) : une seule pièce, ronde vers la porte (`trimmed` : les cases prises par
+    # le tronc aux deux coins du sud, du rang du bas vers le haut). La source de sève au fond, sous la guirlande ; le hamac
+    # à l'ouest, l'étagère de racines à l'est, la table sur les cernes du tronc, le nid, la chouette.
+    "grand_arbre": {
+        "size": (13, 10), "door": 6, "trimmed": (2, 1),
+        "bas": {"floor": "heartwood_floor", "wall": "bark_wall", "rugs": [("tree_rings_rug", 4, 3)],
+                "items": [("tree_knot_window", 1, 0), ("tree_feather_mobile", 3, 0), ("tree_owl_nook", 4, 0),
+                          ("tree_garland", 5, 0), ("tree_honeycomb", 8, 0),
+                          ("tree_hammock", 1, 1), ("tree_sap_spring", 5, 1), ("tree_root_shelves", 9, 1),
+                          ("tree_nest", 1, 5), ("tree_stump_table", 5, 5), ("tree_mushroom_stool", 4, 5),
+                          ("tree_mushroom_stool", 8, 5), ("tree_glow_mushrooms", 11, 4), ("tree_glow_mushrooms", 1, 4),
+                          ("tree_fern", 11, 6), ("tree_fern", 8, 1),
+                          ("tree_glow_mushrooms", 10, 7), ("tree_acorn_basket", 2, 7), ("tree_fern", 3, 8),
+                          ("tree_acorn_basket", 9, 8)]},
+    },
 }
 
 # La profondeur des meubles qui prennent plus d'une rangée ; les autres en prennent une. La largeur se lit dans la
 # pièce (l'index des pièces, art/piece_index.py).
 DEPTHS = {"stair_up": 2, "stair_down": 2, "double_bed": 2, "child_bed": 2, "quilt_bed": 2, "cot": 2, "council_table": 2,
-          "boat_on_trestles": 2, "creature_pen": 2, "church_bell": 2, "oval_rug": 2, "runner_rug": 3}
+          "boat_on_trestles": 2, "tree_rings_rug": 4, "tree_sap_spring": 2, "tree_hammock": 2, "tree_nest": 2, "creature_pen": 2, "church_bell": 2, "oval_rug": 2, "runner_rug": 3}

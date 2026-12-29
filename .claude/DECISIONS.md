@@ -1367,7 +1367,7 @@ Demandé par Rodolphe : l'équipe ne se change qu'au refuge ; depuis l'encart É
   Pièce d'or Jus +1 ; cinq de chaque au plus par bestiole. Ils se revendent toujours.
 - **Gardé** : `plus` dans la fiche de la bestiole (et du starter), en points ; ajouté par `grow` (`src/core/satchel.js`) au combat comme au bestiaire,
   jamais écrit dans les stats du registre. Il reste après l'évolution.
-- **Icônes d'attaque** : celles de Rodolphe (`zone 1/BMC_Icones_V01.zip`, table `lab`), lues par `outils/fight_screen.py`.
+- **Icônes d'attaque** : celles de Rodolphe (`zone 1/BMC_Icones_V02.zip` depuis D56), lues par `outils/fight_screen.py`.
   `src/da/action_icons.json` ne garde que nos dessins pour les gestes et trois stats.
 
 ## D50 — Une bestiole livrée après le labo : Silurne (28/12/2026)
@@ -1436,3 +1436,55 @@ Demandé par Rodolphe, à la suite de D53 : le saule têtard, l'aulne et le saul
   Têtard argenté à longues feuilles, aulne vert profond à cônes bruns, saule cendré vert tendre.
 - **Inchangé** : tailles, pieds, places sur la carte ; les arbres ne se coupent pas (D47). Le grand arbre de Bourrasque et les arbres de la côte
   gardent leur dessin.
+
+## D56 — Les 21 bestioles du carnet, leurs animations et leurs icônes (29/12/2026)
+
+Demandé par Rodolphe : les icônes V02 remplacent les V01, puis les animations V21 ; ce que ses fichiers ne donnent pas peut être inventé, dans
+la logique et les fourchettes du jeu.
+
+- **Sources** : noms, types, attaques, poses et effets dans `zone 1/BMC_Ajout_Animations_V21.zip` ; icônes dans `zone 1/BMC_Icones_V02.zip`. Rien n'est
+  recopié. Ce que j'ai proposé est dans `art/sources/carnet_creatures.json` (stats, rôle, rareté, nuit, origine, sorts prêtés) et dans
+  `src/core/evolution_levels.json`. Totaux de stats : 116 à 120 pour les bases, 125 à 136 pour les évolutions.
+- **Familles** : neuf bases qui se pêchent (169 à 177) et douze évolutions (178 à 189), dont sept de bestioles du labo. Quatre attendent leur zone :
+  Phocapitaine, Maroigneur, Gaufournaise, Amiraille.
+- **Sorts** : les quatre de sa fiche, puis huit appris du niveau 3 au 50, empruntés au grimoire (`learns`) ou gardés de la forme d'origine, avec le
+  bonus d'évolution du grimoire. Un sort porte le numéro de son icône.
+- **Combat** : `outils/carnet_motion.py` reprend les retouches de son `installer.cjs` et son `motifs.js`, posées sur le labo V18.
+- **Bestiaire** : ses poses dans la grille animée du labo. Icônes, grimoire et planches ne sont embarqués qu'une fois (`fightData`).
+- **Carte** : les neuf bases sont dans l'outil de zonage ; elles n'apparaissent dans l'eau qu'une fois placées par Rodolphe et la carte refaite.
+- **Numéros** : Silurne portait le 169, celui de Bacôtin ; il devient le 190. Les anciennes sauvegardes sont converties (`NUMBERS`).
+- **Pêche** : une prise arrive à 100 % de Forme (elle arrivait à 50 %, choix fait sans Rodolphe en D43). L'épuisette demande toujours 50 % ou moins.
+- **Outil de zonage** : une page restée ouverte d'avant l'ajout effaçait les bestioles qu'elle ne connaissait pas (reproduit : 71 zones, puis 59).
+  Le serveur refuse maintenant ce qui vient d'une page périmée, et la page se recharge seule (`edition`, `servir.py`).
+
+## D57 — Objets, ouvrages, petites bêtes et grands arbres du marais dans le trait des bestioles (29/12/2026)
+
+Demandé par Rodolphe, à la suite de D53 et D55. Il a refusé une passe automatique de recoloration (« quasiment identique à ce qu'on avait ») :
+chaque pièce est redessinée. Style validé par lui sur planche, puis sur captures du jeu.
+
+- **Objets posés** : les 32, dans `art/pieces/marsh_objects_vivid.py` (les outils du trait et dix objets) et `marsh_objects_vivid_gear.py` ; les quatre
+  anciens modules `marsh_objects_*` sont retirés. L'arrosoir aussi (`marsh_gardens.py`).
+- **Végétation** : nénuphars, morène, populage, cardamine, restes et éclats ; le grand arbre de Bourrasque, la héronnière et l'épave dans
+  `marsh_landmarks_vivid.py` (remplace `marsh_landmarks_3.py` et `marsh_landmarks_more_2.py`). Remplace ce que D53 et D55 laissaient inchangé.
+- **Ouvrages** : pontons, pont de bois, bacôve, pont de pierre, les deux vannes. Les règles de D23 (plancher d'un seul tenant, longeron dehors) tiennent.
+- **Petites bêtes** : libellules, papillons, canards, gardon, grenouille ; mêmes images d'animation, un peu plus grandes.
+- **Inchangé** : noms, tailles d'image, ancres, places sur la carte ; bâtiments, remparts, sols et bateliers gardent leur dessin.
+- Matières ajoutées à la charte (`VIVID`) : `timber`, `teak`, `steel`, `blue`, `ink`, `stone`. `ribbon` (`art/kit/vivid.py`) calcule dans la seule
+  fenêtre de la feuille : même image, plus vite.
+
+## D58 — Le grand arbre de Bourrasque, sa pièce et sa clairière (29/12/2026)
+
+Rodolphe : « majestueux, gigantesque, impressionnant, beau, animé », « une pièce pour l'arbre », « des lucioles autour des petites lumières », « le carré
+d'herbe devant l'arbre n'est pas très naturel », « une orée des différentes plantes ». Validé par lui sur films et captures. Remplace l'arbre de D57.
+
+- **L'arbre** (`art/pieces/marsh_great_tree.py`) : environ 20 × 17 cases, en couches (dos, tronc, deux rideaux de rameaux, trois houppiers, lumières de
+  nuit) que le jeu de tuiles nomme (`couches`) ; chacune prend le vent à son rythme, les rameaux par le bas (`bas`). Il s'ouvre autour du héros qu'il cache.
+- **La vie** (`src/app/great_tree.js`) : feuilles et pétales, bourrasque toutes les 11 s, oiseaux blancs le jour, lucioles dans les rameaux et autour de
+  chaque petite lumière (`glows` d'une pièce, `luit` dans l'index). La caméra monte de 3,9 cases au plus quand on s'approche du pied.
+- **La pièce** (`art/pieces/marsh_tree_room.py`, plan `grand_arbre`) : un seul niveau de 13 × 10 cases, coins rognés ; une construction peut désormais avoir
+  une porte et un intérieur (`CONSTRUCTION_ROOMS`).
+- **La clairière** (`art/maps/glade.py`) : parvis de terre arrondi, prairie fleurie, deux rangs de massifs, trois espèces au plus côte à côte (D23). L'emprise passe
+  de 3 × 2 à 5 × 2 cases : le remplissage automatique a changé ou déplacé une centaine de petits objets ailleurs sur la carte ; cachettes et objets, non.
+- **Les fleurs hautes** ne poussent plus en rang : un petit décalage dans leur case (`epars`), sur toute la carte.
+- **La planche** se range sans trous (`src/da/habillages.js`) : 2 304 × 7 273 mesurés avant versement, pour 7 281 qu'un iPad d'avant iOS 18 accepte.
+  Rodolphe : « on s'en fout de la limite ».

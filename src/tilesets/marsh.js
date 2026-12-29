@@ -81,18 +81,18 @@
   // La roselière : des roseaux, et par massifs les massettes, les iris, les rubaniers, les touradons de laîche.
   motif("marsh_reeds", { type: "mur", nom: "roselière", touffes: ["marsh_reed_a", "marsh_reed_b", "marsh_reed_c"], grandesTouffes: 2, ventTouffes: 2.3 });
   motif("marsh_bulrush", { type: "mur", nom: "massettes", dessins: ["marsh_bulrush"], vent: 1.2 });
-  motif("marsh_iris", { type: "mur", nom: "iris des marais", dessins: ["marsh_iris_a", "marsh_iris_b"], vent: 0.9 });
+  motif("marsh_iris", { type: "mur", nom: "iris des marais", dessins: ["marsh_iris_a", "marsh_iris_b"], vent: 0.9, epars: 0.5 });
   motif("marsh_bur_reed", { type: "mur", nom: "rubanier", dessins: ["marsh_bur_reed"], vent: 1 });
   motif("marsh_tussock", { type: "mur", nom: "touradon de laîche", dessins: ["marsh_tussock"], vent: 0.6 });
   // Ce qui se traverse : le jonc épars de la berge, l'herbe haute (la canche cespiteuse) de la prairie.
   motif("marsh_soft_rush", { type: "herbe_haute", nom: "jonc épars", touffes: ["marsh_soft_rush_a", "marsh_soft_rush_b"], grandesTouffes: 1 });
   motif("marsh_tall_grass", { type: "herbe_haute", nom: "herbe haute", touffes: ["marsh_tall_grass_a", "marsh_tall_grass_b"], grandesTouffes: 1 });
   // Les hautes fleurs de la berge, et les arbres : le saule têtard le long des canaux, l'aulne et le saule cendré au bois.
-  motif("marsh_loosestrife", { type: "mur", nom: "salicaire", dessins: ["marsh_loosestrife_a", "marsh_loosestrife_b"], vent: 1 });
-  motif("marsh_meadowsweet", { type: "mur", nom: "reine-des-prés", dessins: ["marsh_meadowsweet_a", "marsh_meadowsweet_b"], vent: 1 });
-  motif("marsh_hemp_agrimony", { type: "mur", nom: "eupatoire chanvrine", dessins: ["marsh_hemp_agrimony"], vent: 0.9 });
-  motif("marsh_yellow_loosestrife", { type: "mur", nom: "lysimaque commune", dessins: ["marsh_yellow_loosestrife"], vent: 0.9 });
-  motif("marsh_water_mint", { type: "herbe_haute", nom: "menthe aquatique", dessins: ["marsh_water_mint"], vent: 0.6 });
+  motif("marsh_loosestrife", { type: "mur", nom: "salicaire", dessins: ["marsh_loosestrife_a", "marsh_loosestrife_b"], vent: 1, epars: 0.5 });
+  motif("marsh_meadowsweet", { type: "mur", nom: "reine-des-prés", dessins: ["marsh_meadowsweet_a", "marsh_meadowsweet_b"], vent: 1, epars: 0.5 });
+  motif("marsh_hemp_agrimony", { type: "mur", nom: "eupatoire chanvrine", dessins: ["marsh_hemp_agrimony"], vent: 0.9, epars: 0.5 });
+  motif("marsh_yellow_loosestrife", { type: "mur", nom: "lysimaque commune", dessins: ["marsh_yellow_loosestrife"], vent: 0.9, epars: 0.5 });
+  motif("marsh_water_mint", { type: "herbe_haute", nom: "menthe aquatique", dessins: ["marsh_water_mint"], vent: 0.6, epars: 0.5 });
   motif("marsh_pollard_willow", { type: "mur", nom: "saule têtard", dessins: ["marsh_pollard_willow_a", "marsh_pollard_willow_b"], vent: 0.6, revers: 1, miroir: false });
   motif("marsh_alder", { type: "mur", nom: "aulne", dessins: ["marsh_alder_a", "marsh_alder_b"], vent: 0.5, miroir: false });
   motif("marsh_grey_willow", { type: "mur", nom: "saule cendré", dessins: ["marsh_grey_willow_a", "marsh_grey_willow_b"], vent: 0.7, revers: 0.7, miroir: false });
@@ -273,6 +273,15 @@
   batiment("marsh_shelter_planks", { dessin: "marsh_shelter_planks" });
   batiment("marsh_observatory", { dessin: "marsh_observatory" });
   batiment("marsh_washhouse", { dessin: "marsh_washhouse" });
-  batiment("marsh_great_tree", { dessin: "marsh_great_tree" });
+  // Le grand arbre (D58) : ses couches de feuillage se posent au même pied que lui, chacune prend le vent à son rythme
+  // (vent, phase, revers : comme un décor ; bas : le vent et la phase du bas de l'image, un rameau pleureur bouge du bout ;
+  // derriere : sous le tronc). percee : il s'ouvre autour du héros qu'il cache. feuillu : src/app/great_tree.js l'anime.
+  batiment("marsh_great_tree", { dessin: "marsh_great_tree", percee: true, feuillu: true, couches: [
+    { dessin: "marsh_great_tree_back", vent: 0.1, phase: 0.4, revers: 0.25, derriere: true },
+    { dessin: "marsh_great_tree_veil_w", vent: 0.2, phase: 1.1, bas: [3.6, 2.3], revers: 0.5 },
+    { dessin: "marsh_great_tree_veil_e", vent: 0.2, phase: 2.6, bas: [3.6, 3.9], revers: 0.5 },
+    { dessin: "marsh_great_tree_crown_w", vent: 0.22, phase: 1.1, revers: 0.35 },
+    { dessin: "marsh_great_tree_crown_e", vent: 0.22, phase: 2.6, revers: 0.35 },
+    { dessin: "marsh_great_tree_crown", vent: 0.17, phase: 0, revers: 0.35 }] });
   batiment("marsh_flower_arbor", { dessin: "marsh_flower_arbor" });
   batiment("marsh_heronry", { dessin: "marsh_heronry" });

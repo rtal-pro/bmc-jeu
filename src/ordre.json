@@ -56,6 +56,7 @@
   "wild/meeting_card.js",
   "wild/meeting.js",
   "wild/approach.js",
+  "app/great_tree.js",
   "app/ambiance.js",
   "app/catalogue.js",
   "app/mesure.js",

@@ -6,7 +6,7 @@ formes : projet-l/recherche/2026-12-18-constructions-objets-marais-audomarois.md
   lit sur la façade), une rangée de trappes d'observation ouvertes, un petit escalier de planches devant la porte, et
   la roselière tout autour, qui monte contre les pilotis.
 - `marsh_washhouse` : le vieux lavoir (coin H), près d'une source claire (marsh_landmarks_2.py).
-- `marsh_great_tree` : le grand arbre de Bourrasque (lieu D), un saule têtard géant (marsh_landmarks_3.py).
+- `marsh_great_tree` : le grand arbre de Bourrasque (lieu D), un saule têtard géant (marsh_great_tree.py, D58).
 
 Vue du jeu (charte) : le sol n'est pas raccourci ; un point à `z` points au-dessus du sol monte à l'écran de `z`. Les
 emprises viennent du plan (CONSTRUCTION_PIECES, seule source) ; l'emprise est centrée en largeur au bas de l'image, son

@@ -18,7 +18,6 @@ from pieces import Piece
 WILLOW_W, WILLOW_H, WILLOW_FOOT = 2, 3, 2.85       # en cases : le saule têtard, son pied
 ALDER_W, ALDER_H, ALDER_FOOT = 2, 3.5, 3.35
 SALLOW_W, SALLOW_H, SALLOW_FOOT = 2, 2, 1.85
-WILLOW_LEAVES = ("marram", "scrub", "fen_cool")     # les feuillages du grand arbre (pieces/marsh_landmarks_3.py)
 WILLOW, SALLOW, DEEP, BROWN, SOIL = (VIVID[name] for name in ("willow", "sallow", "deep_green", "brown", "soil"))
 
 

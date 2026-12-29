@@ -23,23 +23,37 @@ def rules(book):
     return {**kept, "status": {name: {**one, **effects[name]} for name, one in book["rules"]["status"].items()}}
 
 
-def own(record, book):
-    """Une bestiole livrée après le grimoire : les quatre attaques de sa fiche, chacune sur le modèle d'un sort de base du grimoire."""
+def stronger(spells, book, stage):
+    """Le bonus de puissance qu'une forme gagne en évoluant (règle de son grimoire : le rang du sort, puis les points)."""
+    bonus = book["rules"]["evolutionPowerBonus"].get(str(stage), {})
+    return [{**spell, "power": spell["power"] + bonus.get(str(rank), 0)} if spell["power"] else spell for rank, spell in enumerate(spells, 1)]
+
+
+def own(one, book, forms):
+    """Une bestiole livrée après le grimoire (D50, D56) : les quatre attaques de sa fiche, chacune sur le modèle d'un sort de base
+    du grimoire, puis huit sorts appris : ceux de sa forme d'origine, ou ceux que sa fiche emprunte (learns, un par niveau)."""
+    record = one["record"]
     basics = [spell for form in book["forms"] for spell in form["spells"][:4]]
     models = [next(one for one in basics if one["cost"] == 0), next(one for one in basics if one["cost"] and one["power"])]
     for effect in record["eff"]:
         models.append(next(one for one in basics if not one["power"] and (one.get("healPct") if effect == "heal" else one.get("modifier") == effect)))
     kinds = ["Neutre", record["t"], "Technique", "Technique"]
-    spells = [{**model, "name": name, "kind": kind, "id": f"{record['code']}-{i + 1:02}"} for i, (model, name, kind) in enumerate(zip(models, record["moves"], kinds))]
+    spells = [{**model, "name": name, "kind": kind, "id": one["icons"][i] if "icons" in one else f"{record['code']}-{i + 1:02}"} for i, (model, name, kind) in enumerate(zip(models, record["moves"], kinds))]
+    for stage in range(2, record["stade"]):
+        spells = stronger(spells, book, stage)
+    spells += forms[one["from"]]["spells"][4:] if one.get("from") else [forms[f"BMC-{lender}"]["spells"][rank] for rank, lender in enumerate(one["learns"], 4)]
+    spells = stronger(spells, book, record["stade"])
     immune = [status for kind in record["types"].split("/") for status in book["rules"]["defaultImmunity"][kind]]
     return {"spells": spells, "immunities": immune[:book["rules"]["immunityLimit"]]}
 
 
-def spell_book(records):
+def spell_book(records, new):
     book = json.loads(BOOK.read_text(encoding="utf-8"))
     forms = {one["code"]: one for one in book["forms"]}
+    for one in new:
+        forms[one["record"]["code"]] = own(one, book, forms)
     out = {}
     for record in records:
-        form = forms.get(record["code"]) or own(record, book)
+        form = forms[record["code"]]
         out[record["code"]] = {"spells": [{key: value for key, value in spell.items() if key not in UNUSED} for spell in form["spells"]], "immunities": form["immunities"]}
     return {"rules": rules(book), "forms": out}

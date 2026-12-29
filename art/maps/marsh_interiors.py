@@ -1,10 +1,12 @@
-"""Les intérieurs des seize bâtiments du marais (lot 6, D31) : les cartes du jeu, tirées des plans écrits à la main
+"""Les intérieurs du marais (lot 6, D31 ; le grand arbre, D58) : les cartes du jeu, tirées des plans écrits à la main
 (marsh_interior_plans.py), écrites dans art/out/maps/marsh_interiors.json (art/maps/maps.json).
 
 Chaque bâtiment a deux cartes, `<id>-bas` et `<id>-haut`. La porte de la façade mène au bas, sur la case au-dessus
 de la porte de sortie (le seuil, dans le mur du sud) ; la sortie ramène dans la rue, devant la porte. L'escalier
 (2 × 2 cases contre le mur du fond, au même endroit aux deux niveaux) : `stair_up` en bas, `stair_down` en haut ; sa
 rangée du bas est une porte du moteur qui mène à l'autre niveau, sur la case sous l'escalier. Aucun ajout au moteur.
+
+Une construction où l'on entre (le grand arbre, D58 ; marsh_plan.CONSTRUCTION_ROOMS) n'a que son niveau bas.
 
 Ce module vérifie chaque plan avant de l'écrire (un meuble hors de la pièce, deux meubles l'un sur l'autre, une case
 du sol qu'on n'atteint pas depuis la porte, un meuble qu'on n'approche par aucun côté) et refuse un plan faux.
@@ -55,22 +57,25 @@ def level_map(house_id, name, plan, level_name, sizes, door_out):
     légende, ses objets."""
     width, height = plan["size"]
     level = plan[level_name]
-    rows = ["#" * width] + ["#" + "." * (width - 2) + "#" for _ in range(height - 2)]
+    rows = ["#" * width] + ["#" + "." * (width - 2) + "#" for _ in range(height - 2)] + ["#" * width]
     bottom = ["#"] * width
     if level_name == "bas":
         bottom[plan["door"]] = "."
-    rows.append("".join(bottom))
-    stair_x, other = plan["stair"], "haut" if level_name == "bas" else "bas"
+    for up, count in enumerate(plan.get("trimmed", ()), start=2):          # les coins du sud arrondis d'un tronc (D58)
+        rows[height - up] = "#" * (count + 1) + "." * (width - 2 - 2 * count) + "#" * (count + 1)
+    rows[-1] = "".join(bottom)
     objects = []
     if level_name == "bas":
         objects.append({"genre": "porte", "nom": "sortie", "x": plan["door"], "y": height - 1,
                         "vers": {"carte": "marsh", "x": door_out[0], "y": door_out[1] + 1, "dir": SOUTH}})
-    objects.append({"genre": "meuble", "motif": "stair_up" if level_name == "bas" else "stair_down",
-                    "x": stair_x, "y": 1, "l": STAIR_WIDTH, "h": 2})
-    for step in range(STAIR_WIDTH):
-        objects.append({"genre": "porte", "nom": "l'étage" if level_name == "bas" else "le rez-de-chaussée",
-                        "x": stair_x + step, "y": 2,
-                        "vers": {"carte": f"{house_id}-{other}", "x": stair_x + step, "y": 3, "dir": SOUTH}})
+    if "stair" in plan:                                                     # une seule pièce n'a pas d'escalier
+        stair_x, other = plan["stair"], "haut" if level_name == "bas" else "bas"
+        objects.append({"genre": "meuble", "motif": "stair_up" if level_name == "bas" else "stair_down",
+                        "x": stair_x, "y": 1, "l": STAIR_WIDTH, "h": 2})
+        for step in range(STAIR_WIDTH):
+            objects.append({"genre": "porte", "nom": "l'étage" if level_name == "bas" else "le rez-de-chaussée",
+                            "x": stair_x + step, "y": 2,
+                            "vers": {"carte": f"{house_id}-{other}", "x": stair_x + step, "y": 3, "dir": SOUTH}})
     objects += furniture(level, sizes, "tapis") + furniture(level, sizes)
     return {"id": f"{house_id}-{level_name}", "nom": name if level_name == "bas" else f"{name}, l'étage",
             "interieur": True, "grille": rows,
@@ -89,14 +94,14 @@ def problems_of(game_map):
             continue
         cells = [(thing["x"] + i, thing["y"] + j) for j in range(thing["h"]) for i in range(thing["l"])]
         top = 0 if thing.get("mural") else 1
-        if any(not (1 <= x <= width - 2 and top <= y <= height - 2) for x, y in cells):
+        if any(not (1 <= x <= width - 2 and top <= y <= height - 2) or y > 0 and grid[y][x] == "#" for x, y in cells):
             problems.append(f"{thing['motif']} ({thing['x']}, {thing['y']}) sort de la pièce")
         for cell in cells:
             if cell in taken:
                 problems.append(f"{thing['motif']} sur {taken[cell]} en {cell}")
             taken[cell] = thing["motif"]
     blocked = {cell for cell in taken if cell not in doors}
-    floor = {(x, y) for y in range(1, height - 1) for x in range(1, width - 1)} - blocked
+    floor = {(x, y) for y in range(1, height - 1) for x in range(1, width - 1) if grid[y][x] != "#"} - blocked
     starts = [(x, y - 1) for x, y in doors if y == height - 1] or [(x, y + 1) for x, y in doors if y == 2]
     seen, stack = set(), list(starts)
     while stack:
@@ -119,13 +124,25 @@ def problems_of(game_map):
     return problems
 
 
+def rooms():
+    """(intérieur, nom, sa porte dehors) : les bâtiments du plan, puis les constructions où l'on entre, là où le générateur
+    vient de les poser (la carte du marais)."""
+    found = [(house_id, name, (x + door_col, y + depth - 1)) for house_id, name, x, y, width, depth, door_col in marsh_plan.BUILDINGS]
+    marsh = json.loads((ROOT / MAP_FILES["marsh"]).read_text(encoding="utf-8"))
+    names = {piece: name for _, piece, _, _, name in marsh_plan.CONSTRUCTIONS if isinstance(piece, str)}
+    for thing in marsh["objets"]:
+        if thing.get("motif") in marsh_plan.CONSTRUCTION_ROOMS:
+            room, column = marsh_plan.CONSTRUCTION_ROOMS[thing["motif"]]
+            found.append((room, names[thing["motif"]], (thing["x"] + column, thing["y"] + thing["h"] - 1)))
+    return found
+
+
 def build():
     sizes = widths()
     maps, problems = [], []
-    for house_id, name, x, y, width, depth, door_col in marsh_plan.BUILDINGS:
+    for house_id, name, door_out in rooms():
         plan = INTERIORS[house_id]
-        door_out = (x + door_col, y + depth - 1)
-        for level_name in ("bas", "haut"):
+        for level_name in (level for level in ("bas", "haut") if level in plan):
             game_map = level_map(house_id, name, plan, level_name, sizes, door_out)
             problems += [f"{game_map['id']} : {problem}" for problem in problems_of(game_map)]
             maps.append(game_map)

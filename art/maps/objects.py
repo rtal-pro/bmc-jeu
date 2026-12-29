@@ -216,11 +216,11 @@ def place_objects(names, zone, walk, barred, soft, bank, can_block, scenes, stan
     for index, building in enumerate(scenes["buildings"]):
         layer.near(TOWN_OBJECTS[index % len(TOWN_OBJECTS)], ring_around(building, 1, 3),
                    (building["x"], building["y"] + building["h"]))
-    hopeless = fill_screens(layer, stand, shown, town)
+    hopeless = fill_screens(layer, stand, shown, town, scenes["islets"])
     return layer.placed, hopeless
 
 
-def fill_screens(layer, stand, shown, town):
+def fill_screens(layer, stand, shown, town, islets):
     """Le comblement « pas d'écran vide » : tant qu'une case où le héros se tient voit un écran vide, l'objet de son
     coin, au plus près d'elle (à 6 cases au plus : dans ses deux écrans). Rend les cases dont un écran reste vide
     faute de case libre."""
@@ -244,7 +244,8 @@ def fill_screens(layer, stand, shown, town):
             corner = corner_of(layer.zone, town, x, y)
             choices = choices_of[corner]
             name = choices[turns.get(corner, 0) % len(choices)]
-            if name == "marsh_stork_platform" and storks >= STORKS_AT_MOST:
+            beside_islet = any(max(abs(x - islet_x), abs(y - islet_y)) <= 4 for islet_x, islet_y in islets)
+            if name == "marsh_stork_platform" and (storks >= STORKS_AT_MOST or beside_islet):   # un îlot garde sa seule trouvaille
                 name = choices[0]
             if layer.soft[y, x] or layer.bank[y, x]:
                 name = "marsh_windrow"

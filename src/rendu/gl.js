@@ -104,15 +104,17 @@
       d[i + 11] = revers;
     }
     // Rectangle droit. pied = NaN : chaque sommet est son propre pied (objet à plat, ni ombre portée ni reflet).
-    quad(x, y, w, h, r, c, pied2 = NaN, ventPoids = 0, ventPhase = 0, miroir = false, revers = 0) {
+    // bas : le vent et sa phase au bas de l'image, si elle pend au lieu de se dresser (D58).
+    quad(x, y, w, h, r, c, pied2 = NaN, ventPoids = 0, ventPhase = 0, miroir = false, revers = 0, bas = null) {
       const u0 = miroir ? r.x + r.w : r.x, u1 = miroir ? r.x : r.x + r.w, v0 = r.y, v1 = r.y + r.h;
       const pH = Number.isNaN(pied2) ? y : pied2, pB = Number.isNaN(pied2) ? y + h : pied2;
+      const [basPoids, basPhase] = bas ?? [ventPoids, ventPhase];
       this.sommet(x, y, u0, v0, c, pH, ventPoids, ventPhase, revers);
       this.sommet(x + w, y, u1, v0, c, pH, ventPoids, ventPhase, revers);
-      this.sommet(x, y + h, u0, v1, c, pB, ventPoids, ventPhase, revers);
+      this.sommet(x, y + h, u0, v1, c, pB, basPoids, basPhase, revers);
       this.sommet(x + w, y, u1, v0, c, pH, ventPoids, ventPhase, revers);
-      this.sommet(x + w, y + h, u1, v1, c, pB, ventPoids, ventPhase, revers);
-      this.sommet(x, y + h, u0, v1, c, pB, ventPoids, ventPhase, revers);
+      this.sommet(x + w, y + h, u1, v1, c, pB, basPoids, basPhase, revers);
+      this.sommet(x, y + h, u0, v1, c, pB, basPoids, basPhase, revers);
     }
     // Quadrilatère quelconque, à plat, d'une seule couleur (r désigne un pixel plein de la planche).
     libre(p, r, c) {

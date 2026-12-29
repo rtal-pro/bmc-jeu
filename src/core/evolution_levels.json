@@ -17,5 +17,17 @@
   "BMC-022": { "level": 23, "from": "Perche", "to": "Perchécaille" },
   "BMC-023": { "level": 24, "from": "Épinoche", "to": "Épicroc" },
   "BMC-025": { "level": 23, "from": "Pomroule", "to": "Pommassif" },
-  "BMC-148": { "level": 38, "from": "Chicosta", "to": "Chicogne" }
+  "BMC-148": { "level": 38, "from": "Chicosta", "to": "Chicogne" },
+  "BMC-012": { "level": 21, "from": "Pinchon", "to": "Pinçator" },
+  "BMC-018": { "level": 24, "from": "Chauvelune", "to": "Éclipsaile" },
+  "BMC-024": { "level": 25, "from": "Fraizelle", "to": "Fraisimpératrice" },
+  "BMC-033": { "level": 24, "from": "Phoquette", "to": "Phocapitaine" },
+  "BMC-055": { "level": 22, "from": "Maroillou", "to": "Maroigneur" },
+  "BMC-063": { "level": 21, "from": "Gaufrouf", "to": "Gaufournaise" },
+  "BMC-152": { "level": 38, "from": "Ancramiral", "to": "Amiraille" },
+  "BMC-170": { "level": 22, "from": "Carpépère", "to": "Carpempereur" },
+  "BMC-174": { "level": 25, "from": "Lunécaille", "to": "Sélénage" },
+  "BMC-175": { "level": 22, "from": "Coquibrique", "to": "Briquamar" },
+  "BMC-176": { "level": 24, "from": "Vélorouille", "to": "Cyclopirate" },
+  "BMC-177": { "level": 24, "from": "Théièrex", "to": "Chaudiérage" }
 }

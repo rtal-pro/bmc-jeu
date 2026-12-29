@@ -2,7 +2,7 @@
     python3 maquettes/zonage-marais/servir.py <adresse> [port]
 Garde zonage.json (bestioles) et objets-places.json (objets). Ne sert rien d'autre du projet. Chaque appareil envoie ses
 seuls changements, un par un : deux personnes peuvent placer en même temps."""
-import gzip, json, os, re, sys, threading
+import gzip, hashlib, json, os, re, sys, threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -22,6 +22,7 @@ class Board:
     def __init__(self, page, store, radius):
         self.page, self.store, self.radius = page, HERE / store, radius
         self.codes, self.version, self.lock = names(page), 1, threading.Lock()
+        self.edition = hashlib.sha256("".join(sorted(self.codes)).encode()).hexdigest()[:12]      # ce que cette page sait placer
         self.zones = {zone["id"]: zone for zone in json.loads(self.store.read_text(encoding="utf-8"))} if self.store.exists() else {}
 
     def clean(self, zone):
@@ -36,7 +37,7 @@ class Board:
         return {"id": ident, "code": code, "nom": self.codes[code], "x": x, "y": y, "r": r}
 
     def state(self):
-        return json.dumps({"version": f"{os.getpid()}-{self.version}", "zones": list(self.zones.values())}).encode()
+        return json.dumps({"edition": self.edition, "version": f"{os.getpid()}-{self.version}", "zones": list(self.zones.values())}).encode()
 
     def change(self, placed, removed):
         if len(self.zones) + len(placed) > MAX_ZONES:
@@ -106,6 +107,9 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(400, b"{}")
         try:
             change = json.loads(self.rfile.read(size))
+            # Une page restée ouverte d'avant ne connaît pas les nouvelles venues : elle les croirait retirées et les effacerait (29/12).
+            if change.get("edition") != board.edition:
+                return self.reply(409, b"{}")
             placed, removed = [board.clean(zone) for zone in change["mettre"]], [str(ident) for ident in change["oter"]]
             with board.lock:
                 board.change(placed, removed)

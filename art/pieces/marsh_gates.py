@@ -9,7 +9,7 @@ avant le héros : elle assombrit le sol du passage sans le cacher.
 """
 import numpy as np
 from kit.canvas import fbm, noise_2d, outline, shade, to_ramp
-from kit.charter import CELL, RAMPS
+from kit.charter import CELL, RAMPS, VIVID
 from kit.finish import finish
 from kit.house_parts import FACADE_NORMAL, UP, box
 from kit.volume import march
@@ -190,30 +190,31 @@ PARAPET_HEIGHT = 14                  # en points
 PARAPET_WIDTH = 8
 
 
+PAVING = VIVID["stone"]
+
+
 def stone_bridge(canvas):
-    ys, xs = canvas.ys, canvas.xs
-    row = np.floor(ys / 6).astype(int)
-    pos = (xs + 4 * (row % 2)) % 8
-    joint = (ys % 6 == 5) | (pos == 7)
-    tone = np.random.default_rng(971).uniform(-1, 1, 64)[((row % 8) * 8 + np.floor((xs + 4 * (row % 2)) / 8) % 8).astype(int)]
-    wear = fbm(canvas, 16, 16, 973)
-    value = np.where(joint, 0.38, 0.62 + 0.08 * tone + 0.1 * (wear - 0.5) + 0.06 * (ys % 6 == 0) - 0.05 * (pos == 0))
-    canvas.paint(np.ones(xs.shape, bool), to_ramp(value, RAMPS["cobble"]), normal=UP, height=0)
-    moss = joint & (noise_2d(canvas, 5, 5, 977) > 0.7)
-    canvas.paint(moss, to_ramp(np.full(xs.shape, 0.5), RAMPS["algae"]))
+    """La chaussée du pont : de gros pavés clairs arrondis, un trait sombre entre eux (D57)."""
+    ys, xs = canvas.ys.astype(int), canvas.xs.astype(int)
+    row = ys // 8
+    slid = xs + 8 * (row % 2)
+    column, within_x, within_y = (slid // 16) % 2, slid % 16, ys % 8
+    joint = (within_y == 7) | (within_x == 15)
+    corner = ((within_x == 0) | (within_x == 14)) & ((within_y == 0) | (within_y == 6))
+    tone = np.array([3, 2, 3, 3, 2, 3, 3, 2])[(row * 2 + column) % 8]
+    level = tone + ((within_y == 0) | (within_x == 0)) * 1 - ((within_y == 6) | (within_x == 14)) * 1
+    canvas.paint(np.ones(xs.shape, bool), PAVING[np.where(joint | corner, 1, np.clip(level, 1, 4))], normal=UP, height=0)
 
 
 def stone_bridge_rail(canvas):
-    """Un pan de parapet d'une case : sa couvertine vue d'en haut, et sa face sud (cachée par le pan suivant)."""
+    """Un pan de parapet d'une case : sa couvertine vue d'en haut, et sa face sud (cachée par le pan suivant) (D57)."""
     ys, xs = canvas.ys, canvas.xs
-    foot = canvas.height_px
+    foot, last = canvas.height_px, canvas.width_px - 1
     face = ys >= foot - PARAPET_HEIGHT
-    across = (xs + 0.5) / canvas.width_px
-    top_value = 0.84 - 0.18 * across + 0.04 * (noise_2d(canvas, 3, 6, 981) - 0.5) - 0.2 * (ys % 16 == 15)
-    canvas.paint(~face, to_ramp(top_value, RAMPS["stone"]), normal=UP, height=PARAPET_HEIGHT)
+    level = np.where(xs <= 1, 4, np.where(xs >= last - 2, 2, 3))
+    canvas.paint(~face, PAVING[np.where(ys % 16 == 15, 0, level)], normal=UP, height=PARAPET_HEIGHT)
     up = foot - 1 - ys
-    face_value = 0.6 - 0.12 * across - 0.16 * (up % 7 == 6) + 0.1 * (up == PARAPET_HEIGHT - 1) - 0.12 * (up < 3)
-    canvas.paint(face, to_ramp(face_value, RAMPS["stone"]), normal=FACADE_NORMAL, height=up + 1)
+    canvas.paint(face, PAVING[np.where((up % 7 == 6) | (up == 0), 0, np.where(xs >= last - 2, 1, 2))], normal=FACADE_NORMAL, height=up + 1)
     outline(canvas, canvas.rgba[..., 3] > 0)
 
 

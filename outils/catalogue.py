@@ -115,14 +115,14 @@ def marsh_tabs(modules):
          family("marsh_interior_shops", "marsh_interior_trades")),
         ("logis", "Logis", "Les meubles des lieux publics et des maisons (lot 6) : mairie, école, chapelle, estaminet ; "
          "les escaliers, les chambres, les cuisines, le refuge.",
-         family("marsh_interior_civic", "marsh_interior_homes")),
+         family("marsh_interior_civic", "marsh_interior_homes", "marsh_tree_room")),
         ("constructions", "Constructions", "Les petites constructions du marais et les repères de ses lieux (lot 7, "
          "D32) : le moulin à vent sur pivot, le moulin de pompage et le moulin à eau, avec les images de leurs ailes et "
          "de leur roue qui tournent ; les cabanes du pêcheur, du passeur, du garde, du ramasseur de gadoue et la cabane "
          "abandonnée ; les abris de parcelle en brique et en planches ; l'observatoire, le vieux lavoir, le grand "
          "arbre de Bourrasque, la tonnelle de l'îlot fleuri, la héronnière et l'épave sous les nénuphars ; les vannes à "
          "volant des canaux.",
-         family("marsh_mills", "marsh_cabins", "marsh_landmarks", "marsh_sluices")),
+         family("marsh_mills", "marsh_cabins", "marsh_landmarks", "marsh_great_tree", "marsh_sluices")),
         ("objets", "Objets", "Les objets posés du foisonnement (lot 8, D33), là où quelqu'un s'en sert : le potager "
          "(cageots, panier, brouette, outils, châssis, meulon, andain), la pêche (nasses, filet, rames, bourriche, "
          "potrelles, appelants, pieu), la prairie et la berge (barrière, clôture, cigogne, pompe, fagots, bûches, "

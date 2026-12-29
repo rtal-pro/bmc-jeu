@@ -221,7 +221,7 @@
       return actor;
     }
     // La pêche (D43) : ce qui vit dans cette eau d'après les zones ; l'ombre la plus proche du bouchon, qui s'en approche ; et
-    // la prise, posée sur la berge près du héros, fatiguée par la ligne.
+    // la prise, posée sur la berge près du héros, en pleine Forme (D56).
     const fishable = (x, y, bait) => espaceCourant(game) !== space ? [] : data.zones.filter(([, zoneX, zoneY, r]) => (x - map.ox - zoneX) ** 2 + (y - map.oy - zoneY) ** 2 <= r * r)
       .map(([species]) => species).filter((species, index, all) => all.indexOf(species) === index && data.places.some(([other, mode]) => other === species && mode === WATER)).map((species) => data.species[species])
       .concat(data.species.filter((kind) => kind.bait === bait)).filter(awake);     // et celles qui ne vont qu'à un appât, partout dans l'eau (D50)
@@ -246,7 +246,7 @@
       const sides = hero.dir < 2 ? [3, 2] : [0, 1], dir = [...sides, OPPOSE[hero.dir], hero.dir].find((one) => walkable(hero.x + DX[one], hero.y + DY[one])) ?? hero.dir;
       const wide = wildSlot(kind.code, "") === WILD_LARGE ? [[-2, 0], [2, 0]].filter(([x, y]) => walkable(hero.x + x, hero.y + y)).map(([x, y]) => [hero.x + x, hero.y + y]) : [];   // une grande prise se pose à côté de lui, pas derrière
       const actor = invite(data.species.indexOf(kind), [...wide, [hero.x + DX[dir], hero.y + DY[dir]]].slice(0, 1), false);
-      Object.assign(actor, { fade: 1, forme: WILD.tired, fished: true, left: dir === 3 });
+      Object.assign(actor, { fade: 1, fished: true, left: dir === 3 });
       if (from) {
         if (!from.guest) {
           actor.origin = from.index;
