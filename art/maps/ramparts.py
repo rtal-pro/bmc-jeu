@@ -8,7 +8,7 @@ nord : celle-ci reste du rempart nu. Toute autre case de mur porte son seul dess
 l'ouest et de l'est, dont la face n'a pas de largeur à l'écran, et les angles rentrants des redans) ; son nom dit
 quels bords donnent sur le fossé (moat) et la ville (town). Chaque joint vertical d'une file de colonnes porte l'une de
 deux matières, tirée ici ; une colonne prend la matière de ses deux joints (son motif : marsh_curtain_<ouest><est>,
-src/tilesets/marsh.js, qui tire lui-même son détail). Au coude d'un redan, la colonne dont le mur continue au nord
+levels/marsh/tileset.js, qui tire lui-même son détail). Au coude d'un redan, la colonne dont le mur continue au nord
 prend un coude, son dessus continue le chemin de ronde (elbow_motif).
 
 La porte et les tours de porte sont des décors posés sur la case de leur pied, à la fraction de case près (leur
@@ -45,7 +45,7 @@ CORNER_TOWER = "marsh_tower_corner"      # la tour d'un coin, à l'angle du mili
 GATE_TOWER_WEST, GATE_TOWER_EAST = "marsh_tower_gate_w", "marsh_tower_gate_e"     # d'une porte d'un mur nord ou sud
 GATE_TOWER_NORTH, GATE_TOWER_SOUTH = "marsh_tower_gate_n", "marsh_tower_gate_s"   # d'une porte d'un mur ouest ou est
 DRY = "_dry"                              # le motif d'une tour au pied hors de l'eau : sans la vase (relecture du lot 5)
-WALL_HEIGHT = 3                           # le relief du mur, en cases : le `haut` des dessus (src/tilesets/marsh.js)
+WALL_HEIGHT = 3                           # le relief du mur, en cases : le `haut` des dessus (levels/marsh/tileset.js)
 # Les dessins de chaque motif, pour mesurer ce que son image couvre (l'index des pièces donne taille et ancre).
 DRAWINGS = {CORNER_TOWER: "marsh_tower_corner", GATE_TOWER_WEST: "marsh_tower_gate",
             GATE_TOWER_EAST: "marsh_tower_gate", GATE_TOWER_NORTH: "marsh_tower_gate", GATE_TOWER_SOUTH: "marsh_tower_gate",
@@ -282,7 +282,7 @@ def enclosure_front(zone, wall_rects, towers, gates, entries):
         motif += "" if in_water(zone, foot_x, foot_y, radius) else DRY
         cell_x, cell_y = foot_cell(foot_x, foot_y)
         # La case au nord du pied, cachée par la tour : celle du pied garde son dessus de mur, dessiné devant elle
-        # (src/tilesets/marsh.js : pos y au-delà de 1). Toujours pour une tour d'angle ou de redan ; pour une tour de
+        # (levels/marsh/tileset.js : pos y au-delà de 1). Toujours pour une tour d'angle ou de redan ; pour une tour de
         # porte, quand son pied tombe sur le mur (celles des portes de l'ouest et de l'est).
         if radius != GATE_TOWER_RADIUS or wall[cell_y, cell_x]:
             cell_y -= 1

@@ -1,6 +1,6 @@
 """L'habillage des faces de l'enceinte (D29, tâche 40 : « plus de lierre, des fissures ») : les nappes de lierre et les
 fissures (art/pieces/marsh_wall_dressing.py), posées sur la case devant une colonne de courtine — le fossé ou le talus —,
-leur pied au pied de la face (leur `pos`, src/tilesets/marsh.js), dessinées juste après elle.
+leur pied au pied de la face (leur `pos`, levels/marsh/tileset.js), dessinées juste après elle.
 
 Une face est une suite de colonnes de courtine voisines sur un rang, hors des abords d'une porte (GATE_MARGIN
 colonnes de part et d'autre de son passage) et des colonnes dont la case de devant n'est pas libre. Sur chaque face,

@@ -15,6 +15,6 @@
     };
     const ids = Object.keys(QUESTS).filter((id) => profile.quests[id] || profile.offered.includes(id));
     const rank = (one) => (one.main ? -20 : 0) + (one.followed ? 0 : 2) + ["cours", "prendre", "fini"].indexOf(one.state) * 4;
-    const first = story && { ...story, id: "story", main: true, state: story.at < story.steps.length ? "cours" : "fini", followed: false, who: "maman", person: icons.person("maman"), summary: STORY.objectif, reward: [], rewardText: "" };
+    const first = story && { ...story, id: "story", main: true, state: story.at < story.steps.length ? "cours" : "fini", followed: false, who: LEVEL.story.cast.mother, person: icons.person(LEVEL.story.cast.mother), summary: STORY.objectif, reward: [], rewardText: "" };
     return [...first ? [first] : [], ...ids.map(row)].sort((one, other) => rank(one) - rank(other));
   }

@@ -1,4 +1,4 @@
-"""Les objets que Quinquin ramasse (D39) : une petite image d'une case par objet de src/core/items.js, nommée item_<id>. Elle
+"""Les objets que Quinquin ramasse (D39) : une petite image d'une case par objet de levels/*/items.json, nommée item_<id>. Elle
 sert au sol, au-dessus de sa tête quand il la brandit, et dans le sac.
 """
 import numpy as np

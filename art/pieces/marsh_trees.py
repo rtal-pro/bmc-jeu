@@ -1,5 +1,5 @@
 """Les arbres du marais audomarois (lot 4, tâche 18 ; cahier, « La faune et la flore », les trois arbres) : ils
-bloquent et bougent au vent (src/tilesets/marsh.js). Dans le trait des bestioles de combat depuis D55 (kit/vivid.py) : un
+bloquent et bougent au vent (levels/marsh/tileset.js). Dans le trait des bestioles de combat depuis D55 (kit/vivid.py) : un
 cerne sombre, des masses de feuilles nettes en aplats francs, quelques grandes feuilles lisibles.
 
 - Le saule blanc têtard : un tronc court et trapu, creusé, coiffé d'une tête noueuse d'où jaillissent des rejets en

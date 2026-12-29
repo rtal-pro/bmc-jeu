@@ -1,0 +1,23 @@
+{
+  "hour": 8,
+  "cast": { "mother": "maman", "father": "papa", "sick": "petite-soeur", "rival": "minot" },
+  "home": "quinquin-bas",
+  "steps": ["Se préparer à partir", "Trouver un ingrédient", "Rentrer au village", "Soigner ta petite sœur"],
+  "now": {
+    "bag": "Prends ton sac dans ta chambre, puis descends.",
+    "leave": "Parle à ta famille et choisis ton départ.",
+    "rod": "Parle à ta famille. Dehors, ton père a une canne pour toi.",
+    "rival": "Le Minot t’attend sur le chemin du retour.",
+    "deliver": "Rapporte {item} à ta mère."
+  },
+  "start": { "carte": "quinquin-haut", "x": 2, "y": 5, "dir": 3 },
+  "bag": { "x": 5, "y": 6 },
+  "door": { "x": 74.5, "y": 107.5 },
+  "town": { "x0": 71, "x1": 127, "y0": 82, "y1": 113 },
+  "places": [
+    { "x": 50, "y": 154, "around": 14, "icon": "quest_poisson" },
+    { "x": 152, "y": 148, "prop": "quest_argile" },
+    { "x": 133, "y": 173, "prop": "quest_fleur" },
+    { "x": 102, "y": 29, "prop": "quest_larme" }
+  ]
+}

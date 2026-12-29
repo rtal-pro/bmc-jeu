@@ -1,5 +1,5 @@
   // src/app/great_tree.js
-  // Ce qui vit autour d'un bâtiment « feuillu » (D58, le grand arbre de Bourrasque ; src/tilesets/marsh.js) et dans son
+  // Ce qui vit autour d'un bâtiment « feuillu » (D58, le grand arbre de Bourrasque ; levels/marsh/tileset.js) et dans son
   // tronc, du décor sans état (l'heure, le temps, hacher). Dehors : des feuilles et des pétales qui tombent de la couronne ;
   // la bourrasque, un tourbillon de feuilles qui monte autour du tronc toutes les GUST_EVERY secondes ; le jour, un vol
   // d'oiseaux blancs autour de la cime ; la nuit, des lucioles autour de ses petites lumières et dans les rameaux (ses lanternes : l'image _lit, lights.js). La caméra se lève

@@ -1123,7 +1123,7 @@ def test_fountain_spout_comes_from_its_piece():
     assert vasque.spout, "la vasque ne déclare pas son jet"
     entry = next(entry for entry in read_index() if entry.get("nom") == "marsh_fountain_vasque")
     assert entry.get("jaillit") == {key: round(value, 4) for key, value in vasque.spout.items()}, entry
-    copied = re.findall(r"jaillit: \{", (ART.parent / "src/tilesets/marsh.js").read_text(encoding="utf-8"))
+    copied = re.findall(r"jaillit: \{", (ART.parent / "levels/marsh/tileset.js").read_text(encoding="utf-8"))
     assert not copied, "le jeu de tuiles recopie la géométrie de la fontaine"
 
 
@@ -1186,7 +1186,7 @@ def test_names_follow_d7():
 # Les contrôles neufs du lot 4 du marais y entrent (relecture du lot 4 : `b` dans check_works.js) ; les lumières et
 # les barques du lot 10 (D37) aussi.
 D7_CLEAN_JS = ("src/app/ambiance.js", "src/app/faune.js", "outils/check_works.js", "outils/check_leaf_underside.js",
-               "src/app/lights.js", "src/app/boats.js", "src/app/companion.js", "src/core/items.js",
+               "src/app/lights.js", "src/app/boats.js", "src/app/companion.js", "src/core/level.js", "src/biomes/level.js", "src/core/items.js",
                "src/core/harvest.js", "src/core/fishing.js", "src/core/satchel.js", "src/core/quests.js", "src/app/quest_beast.js", "src/app/quest_talk.js", "src/app/quest_icons.js", "src/app/quest_list.js", "src/app/quest_tracker.js", "src/app/prologue.js", "src/app/speech.js", "src/core/story.js", "src/app/loot.js",
                "src/app/action_fx.js", "src/app/angling.js", "src/app/actions.js", "src/app/satchel_view.js", "src/app/bag_screen.js", "src/app/fight_screen.js",
                "src/wild/settings.js", "src/wild/creatures.js", "src/wild/bait.js", "src/wild/meeting.js", "src/wild/approach.js")

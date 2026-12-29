@@ -1,6 +1,6 @@
 """Les huit eaux du marais et son courant (lot 3, D21 ; cahier, « L'eau, le cœur du marais »). Le genre d'une case
 (terrain.py) dit qu'elle est de l'eau ; son sol dit laquelle, et le moteur en tire sa couleur et sa clarté
-(src/tilesets/marsh.js, waterSoil). Le courant de chaque case est écrit dans la carte, comme la grille.
+(levels/marsh/tileset.js, waterSoil). Le courant de chaque case est écrit dans la carte, comme la grille.
 
 - Le sens du marais : l'eau entre au nord-ouest, traverse par les canaux et sort au sud-est. Les canaux coulent, plus
   vite au milieu qu'au bord et sous les ponts ; les fossés des potagers et ceux de la ville tournent lentement autour

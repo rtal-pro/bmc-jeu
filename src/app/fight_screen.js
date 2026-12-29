@@ -2,8 +2,8 @@
   // L'écran de combat de Rodolphe (D45) : son labo V18, tel quel, dans un cadre (outils/fight_screen.py). Il reçoit de la
   // partie la bestiole engagée, le lieu, l'heure, l'équipe et le sac ; il y rend l'issue. Rien de son dessin n'est ici.
   var FIGHT_FOODS = ["moules_marinieres", "tarte_sucre", "pain_epices", "betises_cambrai", "merveilleux"];
-  var FIGHT_GROUNDS = { marsh_square: "ville", marsh_yard: "ville", marsh_weedy_yard: "ville", marsh_weedy_yard_light: "ville",
-    marsh_track: "village", marsh_garden_soil: "village", marsh_willow_floor: "bois" };
+  // Où l'on se bat, selon le sol : levels/<zone>/fight.json (D75).
+  var FIGHT_PLACES = LEVEL.fight;
   // Ses données, lues à la première ouverture. Rien n'est embarqué deux fois : ses icônes, son grimoire et ses niveaux d'évolution
   // sont ceux du sac, et le bestiaire prend ici les planches du carnet (D56).
   var fightData = (() => {
@@ -63,7 +63,7 @@
         fresh: (id, news) => { const one = recordOf(profile, codeOf(id)); one.fresh = [...new Set([...one.fresh ?? [], ...news])]; },
         learn: (id, spells) => { const one = recordOf(profile, codeOf(id)); one.spells = spells; one.fresh = (one.fresh ?? []).filter((spell) => !spells.includes(spell)); },
         rival: data.numbers[actor.kind.code],
-        place: actor.duel?.place ? actor.duel.place : actor.fished ? "ponton" : FIGHT_GROUNDS[ground] ?? "marais", hour: time >= WILD.dusk || time < WILD.dawn ? "nuit" : "jour",
+        place: actor.duel?.place ? actor.duel.place : actor.fished ? FIGHT_PLACES.fished : FIGHT_PLACES.grounds[ground] ?? FIGHT_PLACES.usual, hour: time >= WILD.dusk || time < WILD.dawn ? "nuit" : "jour",
         tools: [profile.tools.net, itemCount(profile, "filet_peche") > 0, itemCount(profile, "cage_metallique") > 0],
         eat: (index) => removeItem(profile, FIGHT_FOODS[index], 1),
         tired: (rival) => { rival.forme = Math.max(1, Math.floor(rival.formeMax * actor.forme / 100)); },

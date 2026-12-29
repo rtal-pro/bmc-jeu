@@ -15,7 +15,7 @@ import terrain
 from terrain import BOARDWALK, CANAL, DEEP, GARDEN, MEADOW, PATH, REEDS, SIZE, STEPS, STREET, TALL_GRASS, WATER, WOOD
 
 # Le rôle de chaque décor (bloquer, flotter, se laisser traverser) est son type dans le jeu de tuiles
-# (src/tilesets/marsh.js), et là seulement ; test_generate.test_every_plant_has_its_role le vérifie.
+# (levels/marsh/tileset.js), et là seulement ; test_generate.test_every_plant_has_its_role le vérifie.
 CROPS = ("marsh_carrots", "marsh_cauliflowers", "marsh_leeks", "marsh_lettuces", "marsh_pumpkins", "marsh_beans")
 # Là où flottent les nénuphars ; le fossé d'un potager (« marsh_ditch ») reste nu (D24).
 CALM_WATERS = ("marsh_pond", "marsh_moat", "marsh_duckweed")
@@ -246,7 +246,7 @@ def place_flora(zone, soils, walk, keep_clear, can_block, walls_clear):
         plant(names, layers, "terre", name, mask)
     # Les potagers (tâche 20, D24) : un rang de légumes une rangée sur deux, sur la terre seule (l'allée et le liseré
     # de l'abri sont des pelouses, gardées libres) ; chaque bout de rang de trois cases a son légume. Un légume se
-    # traverse (son type, src/tilesets/marsh.js) : on marche dans les rangs, on y cueillera. L'arrosoir, qui bloque,
+    # traverse (son type, levels/marsh/tileset.js) : on marche dans les rangs, on y cueillera. L'arrosoir, qui bloque,
     # attend au premier bout de rang où le potager et son fossé restent d'un seul tenant (la règle de la case seule,
     # can_block, le refuserait contre le fossé).
     rows = (zone == GARDEN) & ~keep_clear & (np.arange(SIZE)[:, None] % 2 == 0)

@@ -3,7 +3,7 @@ parité (D20).
 
 - Le chemin de terre du marais : une terre battue plus sombre et plus verte que celle de la côte, tassée par les pas
   et les roues, des cailloux rares, de la mousse ; ses pleins portent des flaques, des traces, une touffe, une
-  feuille de saule. L'herbe qui le borde passe par-dessus son bord (src/tilesets/marsh.js : elle est posée après).
+  feuille de saule. L'herbe qui le borde passe par-dessus son bord (levels/marsh/tileset.js : elle est posée après).
 - Le chemin herbeux, son humeur (D20) : l'herbe reprend la terre, les ornières gardent l'eau.
 - La terre noire des potagers : des sillons d'est en ouest, des semis ; coupée net à la bêche (D24) — son bord suit
   la case, droit, une lèvre de terre retournée le long de la coupe.

@@ -6,7 +6,6 @@ octet. Usage : python3 -I art/maps/generate.py"""
 import json
 import pathlib
 import sys
-import zipfile
 
 import numpy as np
 
@@ -36,7 +35,7 @@ from terrain import (BOARDWALK, CANAL, DEEP, FLOWERS, FOUNTAIN, GARDEN, MEADOW, 
 
 OUT = ROOT / "art" / "out" / "maps"
 # Les cartes fabriquées et le fichier de chacune : la liste unique, lue aussi par l'assembleur et le rejeu.
-MAP_FILES = json.loads((MAPS / "maps.json").read_text(encoding="utf-8"))
+MAP_FILES = json.loads((ROOT / "levels/marsh/level.json").read_text(encoding="utf-8"))["maps"]
 GENERATED = "Carte générée par art/maps/generate.py depuis art/maps/marsh_plan.py : ne pas la modifier ; retoucher le plan, puis relancer."
 PIECE_INDEX = ROOT / "src" / "da" / "pieces_index.js"
 SOUTH = 0                                             # le sens « sud » du jeu (src/core/types.js, SUD)
@@ -44,7 +43,7 @@ CLEARING = 3                                          # les abords dégagés d'u
 
 # La grille du jeu : chaque genre de case a sa lettre et son entrée de légende ; son sol vient de soils.py (lot 2),
 # et une lettre de plus est prise pour chaque genre qui a plusieurs sols (ALPHABET). Le décor de la légende est celui
-# du genre (src/tilesets/marsh.js) ; la flore et les ouvrages posés case par case sont dans la couche de décors (D22,
+# du genre (levels/marsh/tileset.js) ; la flore et les ouvrages posés case par case sont dans la couche de décors (D22,
 # flora.py). La roselière est de l'eau où pousse un décor qui bloque ; un ponton est un décor « pont » posé sur l'eau.
 # L'eau est à l'étage 1, la terre à l'étage 3 : les berges ont leur relief (cahier, règle 6).
 LEGEND = {
@@ -521,9 +520,6 @@ def build(plan):
               "objects": laid, "empty_screens": empty_screens,
               "decor_blocked": blocked | ~walk & np.isin(zone, WALKABLE)}
     result["map"]["stashes"] = cachettes.stashes(result, terrain)   # les objets cachés par Rodolphe (D41)
-    with zipfile.ZipFile(ROOT / "BMC_Objets_Carte_V01.zip") as archive:
-        things = json.loads(archive.read("BMC_Objets_Carte_V01/objets.json"))["objets"]
-    result["map"]["things"] = [{key: thing.get(key) for key in ("id", "nom", "categorie", "effet", "types")} for thing in things]
     result["map"]["wild"] = habitats.wildlife(result, terrain)      # les bestioles dans leurs zones (D42)
     return result
 

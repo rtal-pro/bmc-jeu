@@ -5,7 +5,7 @@
   function createMeeting(context) {
     const { game, profile, wildlife, actions, fight, sow } = context, hero = game.heros;
     const panel = el("meeting"), card = createMeetingCard(panel, profile), text = panel.querySelector(".texte"), buttons = panel.querySelector(".choix-rencontre");
-    const FOODS = (MAP_DATA.marsh?.things ?? []).filter((thing) => thing.categorie === "nourriture" && thing.types);
+    const FOODS = LEVEL_DATA.common.things.filter((thing) => thing.categorie === "nourriture" && thing.types);
     let met = null, feeding = false, drawn = "";
     const wild = profile.wild;
 

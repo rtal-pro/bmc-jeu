@@ -1,12 +1,12 @@
-"""Les quêtes de Rodolphe (D59, D61) : ses fiches, lues dans son zip, seule source ; src/core/quest_steps.json y ajoute l'habitant, les
+"""Les quêtes de Rodolphe (D59, D61) : ses fiches, lues dans son zip, seule source ; levels/<zone>/quests.json (D75) y ajoute l'habitant, les
 étapes et les répliques. Elles se consultent dans la page « Quêtes » du sac (D69) ; sa page de journal reste dans le zip."""
 import base64, io, json, pathlib, re, zipfile
 
 import fight_screen
+import levels
 from PIL import Image
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-BOOK = ROOT / "zone 1/BMC_Quetes_Z01_V03.zip"
 
 
 def picture(data):
@@ -14,11 +14,6 @@ def picture(data):
     out = io.BytesIO()
     Image.open(io.BytesIO(data)).save(out, "WEBP", lossless=True, quality=80, method=4)
     return "data:image/webp;base64," + base64.b64encode(out.getvalue()).decode("ascii")
-
-
-def residents():
-    text = "".join((ROOT / f"src/biomes/{name}.js").read_text(encoding="utf-8") for name in ("marsh_family", "marsh_fishers", "marsh_villagers", "marsh_people"))
-    return dict(re.findall(r'^\s+id: "([\w-]+)", nom: "([^"]+)"', text, re.M))
 
 
 def quest(name, one, cards, things, people):
@@ -54,23 +49,21 @@ def quest(name, one, cards, things, people):
     return made
 
 
-# L'habitant et son portrait portent le même nom, à ceci près.
-FACES = {"papa": "pere", "maman": "mere", "minot": "le_minot", "pecheur-1": "pecheur_01", "pecheur-2": "pecheur_02", "pecheur-3": "pecheur_03", "habitant-4": "habitant_04"}
-FACELESS = {"pepere-marcel"}                    # pas dans sa planche
-
-
 def faces(archive, people):
-    """Ses portraits, et la case de chaque habitant : l'encart de parole (D66, src/app/speech.js) et les quêtes les montrent."""
+    """Ses portraits, et la case de chaque habitant : l'encart de parole (D66, src/app/speech.js) et les quêtes les montrent.
+    face, dans residents.json : le nom de son portrait s'il n'a pas le sien ; null, absent de la planche."""
     cells = {one["id"]: one["index"] for one in json.loads(archive.read("pnj/portraits.json"))["portraits"]}
-    return {"sheet": picture(archive.read("pnj/PNJ_128.png")), "cells": {who: cells[FACES.get(who, who.replace("-", "_"))] for who in people if who not in FACELESS}}
+    named = {who: one.get("face", who.replace("-", "_")) for who, one in people.items()}
+    return {"sheet": picture(archive.read("pnj/PNJ_128.png")), "cells": {who: cells[face] for who, face in named.items() if face}}
 
 
 def block():
-    archive = zipfile.ZipFile(BOOK)
-    ours = json.loads((ROOT / "src/core/quest_steps.json").read_text(encoding="utf-8"))
+    level = levels.level()
+    if level["quests"] is None:                             # posées à la finition de la zone (D74)
+        return '<script type="application/json" id="quest-data">{"quests":{}}</script>\n'
+    archive, ours = zipfile.ZipFile(ROOT / level["questBook"]), level["quests"]
     cards = json.loads(archive.read("quetes.json"))
-    people, by_id = residents(), {card["id"]: card for card in cards}
+    people, by_id = {one["id"]: one for one in level["residents"]}, {card["id"]: card for card in cards}
     quests = {name: quest(name, one, by_id, ours["things"], people) for name, one in ours["quests"].items()}
-    prologue = json.loads((ROOT / "src/core/prologue_lines.json").read_text(encoding="utf-8"))
-    data = {"faces": faces(archive, people), "prologue": prologue, "quests": quests, "main": json.loads(archive.read("principale.json"))}
+    data = {"faces": faces(archive, people), "prologue": level["prologue"], "quests": quests, "main": json.loads(archive.read("principale.json"))}
     return '<script type="application/json" id="quest-data">' + json.dumps(data, ensure_ascii=False).replace("<", "\\u003c") + "</script>\n"

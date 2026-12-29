@@ -1679,3 +1679,39 @@ Ne vaut plus si : Rodolphe change les choix d'une fiche ; le compas reçoit son 
   et reste à prendre dans l'encart Équipe. Une action interrompue par une erreur fait sortir aussi.
 
 Ne vaut plus si : Rodolphe veut lire plus longtemps le résultat.
+
+## D74 — Une nouvelle zone suit la même marche, avec ses propres dessins et des étapes selon le lieu (29/12/2026)
+
+Dit par Rodolphe. Marche à suivre : `docs/conception/2026-12-29-nouveau-niveau.md` (les listes par type de lieu y sont une proposition, à valider).
+
+- **Le moteur est réutilisé, obligatoirement** ; ce qui est écrit en dur pour le marais passe en fichiers de configuration par zone.
+- **Rien du marais n'est recopié** dans une zone où il n'a pas lieu d'être : ni ses jeux de tuiles, ni son village au milieu.
+- **Chaque étape de génération est validée par une personne.**
+- **Les étapes dépendent du lieu** : une ville comme Arras a des routes, des bouches d'égout, des bornes incendie, des immeubles et des rues mitoyennes.
+- **Les quêtes sont des ajouts ponctuels, à la finalisation du niveau**, en même temps que les bestioles (étape 13, lu ainsi). Leur création revient à la
+  personne qui en a la charge ; Claude les branche et n'en invente pas.
+
+Ne vaut plus si : Rodolphe confie à Claude la création des bestioles ou des quêtes d'une zone.
+
+## D75 — Une zone est un dossier : `levels/<zone>/` (29/12/2026, demandé par Rodolphe, forme proposée par Claude)
+
+Tout ce qui est propre à une zone sort du code et va dans son dossier : `level.json` (nom, carte, réglages du biome, qui fabrique
+ses cartes), `residents`, `items`, `harvest`, `creatures`, `fishing`, `fight`, `ambience`, `story`, `quests`, `prologue`, et
+`tileset.js`, ses sols et ses décors. `levels/start.json` nomme la zone jouée ; `levels/common/` porte ce que toutes partagent.
+`outils/levels.py` lit le dossier pour la page, `outils/replay.mjs` pour le rejeu ; le moteur lit `LEVEL` (`src/core/level.js`).
+
+- Un fichier manquant arrête l'assemblage en le nommant. Seuls l'histoire, les quêtes et le prologue peuvent attendre (`pending`) :
+  ils se posent à la finition (D74).
+- Les 42 objets de Rodolphe (D41) étaient dans la carte du marais : ils sont communs à toutes les zones.
+- Le moteur parle de rôles (`grocer`, `keeper`, `cast` du prologue), jamais d'un habitant par son nom.
+- `BMC_LEVEL=<dossier>` assemble une autre zone que celle du jeu, pour l'essayer.
+- Restent communs au jeu, et nommés dans le code : le héros, les quatre bestioles de départ, le Minot en duel, la Bouillette et les
+  aliments donnés en combat.
+
+Écarté : tout mettre en JSON, `tileset.js` compris. Il ne contient que des déclarations, et ses commentaires disent pourquoi.
+
+Reste lié au marais : son générateur de carte (`art/maps/`, plan, remparts, flore), ses onglets du catalogue de l'Atelier
+(`outils/catalogue.py`) et ses contrôles (`outils/walk_marsh.js`, `check_*.js`).
+Rodolphe (29/12/2026) : l'outil de carte devra savoir choisir la carte à fabriquer ; on le fera à la deuxième carte, pas avant.
+
+Ne vaut plus si : deux zones doivent vivre dans la même page (on passe de l'une à l'autre sans recharger) ; `LEVEL` n'en porte qu'une.

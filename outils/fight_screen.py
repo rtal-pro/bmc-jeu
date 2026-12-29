@@ -7,6 +7,7 @@ import base64, json, pathlib, re, zipfile
 from quest_book import picture
 
 import carnet_motion
+import levels
 from kit import capture_icons
 from added_creatures import BLOWS, added, cells, data_url, join_families, poses
 from spell_book import spell_book
@@ -16,7 +17,8 @@ ICONS = ROOT / "zone 1/BMC_Icones_V02.zip"      # ses icônes de sorts et de bou
 DUEL = ROOT / "zone 1/BMC_Ajout_Minot_V18.zip"      # le Minot en duel : ses gestes, son entrée en scène (D62)
 LAB = ROOT / "maquettes/labo-combat-v18/index.html"
 SCRIPTS = ("bestiaire", "sprites", "moteur", "decors", "gabarits", "capture", "acteurs", "effets", "rencontres", "jeu")
-PLACES = ("marais", "ville", "village", "bois", "ponton")
+LEVEL = levels.level()                          # la zone jouée : ses bestioles, ses décors de combat (D75)
+PLACES = LEVEL["fight"]["places"]
 PATCHES = {
     "capture": [
         # l'épuisette s'abat sur la bestiole au lieu de passer dessous (D71, src/page/fight_net.js)
@@ -123,7 +125,7 @@ PATCHES = {
         ("$('rejouer').focus({preventScroll:true});", "instruire(gain);sortir(gain?.niveaux?1900:1100);"),
         # l'expérience gagnée monte pendant la fin de combat (D73, src/page/fight_gain.js) ; un combat interrompu fait sortir aussi
         ("try{await FX.fin(g,reduit.matches)}", "try{await Promise.all([FX.fin(g,reduit.matches),montrerGain(gain)])}"),
-        ("raconter('Pause','Action interrompue.','Relance le duel.');$('nouveau').hidden=$('rejouer').hidden=false}", "raconter('Pause','Action interrompue.','Retour au marais.');sortir(1700)}"),
+        ("raconter('Pause','Action interrompue.','Relance le duel.');$('nouveau').hidden=$('rejouer').hidden=false}", f"raconter('Pause','Action interrompue.','{LEVEL['fight']['back']}');sortir(1700)}}"),
         ("['Quinquin glisse l’épuisette sous la bestiole…',", "['Quinquin abat l’épuisette sur la bestiole…',"),
         ("if(mode!=='menu')return;\n if(k==='escape'", "if(mode!=='menu')return;\n if(releve&&choisirReleve(e,k,validation))return;\n if(k==='escape'"),
         # une attaque apprise se prend avec les mêmes boutons (D52, src/page/fight_lesson.js)
@@ -187,7 +189,7 @@ def screen():
     records += [one["record"] for one in new]
     join_families(records)
     texts["bestiaire"] = re.sub(r"const Registre = \[.*\]", lambda _: "const Registre = " + json.dumps(records, ensure_ascii=False, separators=(",", ":")), texts["bestiaire"], count=1, flags=re.S)
-    kept = [i for i, one in enumerate(records) if one["zone"].startswith("Z1") and one["categorie"] == "Base" and not one.get("acces")]
+    kept = [i for i, one in enumerate(records) if one["zone"].startswith(LEVEL["zone"]) and one["categorie"] == "Base" and not one.get("acces")]
     # et les formes en lesquelles elles évoluent (D48)
     named = {one["n"]: i for i, one in enumerate(records)}
     for i in kept:

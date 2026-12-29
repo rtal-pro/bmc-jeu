@@ -22,16 +22,14 @@
 
   // Ce que l'écran en rappelle : le titre, l'étape sur quatre et la consigne, dans ses mots. steps : les quatre étapes, sans dire
   // d'avance ce qui attend Quinquin ; targets : ce qu'il cherche (D68).
-  var STORY_STEPS = ["Se préparer à partir", "Trouver un ingrédient", "Rentrer au village", "Soigner ta petite sœur"];
-  var STORY_PROPS = ["quest_poisson", "quest_argile", "quest_fleur", "quest_larme"];
   function storyNow(profile) {
     if (!STORY) return null;
+    const place = LEVEL.story.places[profile.story.path];                    // là où se joue son départ (D75)
     const stage = storyStage(profile), route = STORY.parcours[profile.story.path], lost = profile.story.outcome === "defaite";
-    const start = !profile.story.bag ? "Prends ton sac dans ta chambre, puis descends." : profile.tools.rod ? "Parle à ta famille et choisis ton départ." : "Parle à ta famille. Dehors, ton père a une canne pour toi.";
-    const text = [start, route?.consigne, "Le Minot t’attend sur le chemin du retour.",
-      `Rapporte ${lost ? route?.secours : route?.ingredient} à ta mère.`, STORY.suite][stage];
-    const targets = [[profile.story.bag ? { who: "maman", name: "" } : { decor: "quest_sac", name: "Ton sac" }],
-      [{ decor: STORY_PROPS[profile.story.path], name: route?.ingredient ?? "" }, { beast: STARTER_CODES[profile.story.path], name: route?.bestiole ?? "" }],
-      [{ who: "minot", name: "" }], [{ who: "maman", name: "" }], []][stage];
-    return { title: STORY.titre, steps: STORY_STEPS, at: stage, text, targets };
+    const { cast, now, steps } = LEVEL.story, start = !profile.story.bag ? now.bag : profile.tools.rod ? now.leave : now.rod;
+    const text = [start, route?.consigne, now.rival, now.deliver.replace("{item}", lost ? route?.secours : route?.ingredient), STORY.suite][stage];
+    const targets = [[profile.story.bag ? { who: cast.mother, name: "" } : { decor: "quest_sac", name: "Ton sac" }],
+      [{ decor: place?.prop ?? place?.icon, name: route?.ingredient ?? "" }, { beast: STARTER_CODES[profile.story.path], name: route?.bestiole ?? "" }],
+      [{ who: cast.rival, name: "" }], [{ who: cast.mother, name: "" }], []][stage];
+    return { title: STORY.titre, steps, at: stage, text, targets };
   }

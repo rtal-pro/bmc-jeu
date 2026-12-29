@@ -31,7 +31,7 @@
     }
     // Le milieu de la zone la plus proche où vit l'une de ces bestioles.
     function nearestWater(codes) {
-      const { species, zones } = MAP_DATA.marsh.wild, placed = espaceCourant(game).cartes.find((map) => map.id === "marsh"), hero = game.heros;
+      const { species, zones } = MAP_DATA[LEVEL.map].wild, placed = espaceCourant(game).cartes.find((map) => map.id === LEVEL.map), hero = game.heros;
       if (!placed) return null;
       const spots = zones.filter(([kind]) => codes.includes(species[kind].code)).map(([, x, y]) => ({ x: x + placed.ox + 0.5, y: y + placed.oy + 0.5 }));
       const away = (spot) => Math.hypot(spot.x - hero.x, spot.y - hero.y);
@@ -49,7 +49,7 @@
       const missing = (step.needs ?? []).filter((need) => itemCount(profile, need.item) < need.count).map((need) => need.decor), beast = questBeast(profile, id);
       if (step.near) return nearestDecor(step.near);
       const spot = beast ? { x: profile.quests[id].at?.[0] ?? step.x, y: profile.quests[id].at?.[1] ?? step.y } : step.clues ? questClue(profile, id) : ["haul", "dig"].includes(step.kind) ? step : null;
-      if (spot) return game.espace === game.espaceDe.marsh ? { x: spot.x + 0.5, y: spot.y + 0.5 } : null;
+      if (spot) return game.espace === game.espaceDe[LEVEL.map] ? { x: spot.x + 0.5, y: spot.y + 0.5 } : null;
       if (step.fish) return nearestWater(step.fish.filter(({ code }) => !profile.quests[id].fished?.includes(code)).map(({ code }) => code));
       return missing.length ? nearestDecor(missing) : resident(step.who ?? QUESTS[id].giver);
     }

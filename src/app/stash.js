@@ -1,11 +1,11 @@
   // src/app/stash.js
   // Les objets cachés par Rodolphe (D41) : chacun est dans ce qui se casse à l'endroit précis où il l'a posé — le décor déjà
-  // là, un arbre que l'on secoue, ou son tonneau (art/pieces/hero_pack.py). La liste : MAP_DATA.marsh.stashes, faite par
+  // là, un arbre que l'on secoue, ou son tonneau (art/pieces/hero_pack.py). La liste : MAP_DATA[<carte>].stashes, faite par
   // art/maps/generate.py. La casse suit son dessin et ses durées (sources/peche/world.js, barrel) : fendu un instant, en
   // morceaux, douze éclats, deux étoiles, et l'objet qui bondit puis vient au sac (D68) ; le sac plein, il attend là.
   // profile.stashes[<identifiant>] : 1 ouvert, l'objet attend ; 2 ramassé.
   function createStashes(game, profile, renderer, collect) {
-    const MAP = "marsh", SHOWN = 0.74, PACK_CELL = 48;              // ses points d'écran par case : 32 × 1,5
+    const MAP = LEVEL.map, SHOWN = 0.74, PACK_CELL = 48;              // ses points d'écran par case : 32 × 1,5
     const byKey = new Map();
     let time = 0;
     const space = game.espaces[game.espaceDe[MAP]], map = space?.cartes.find((placed) => placed.id === MAP);

@@ -8,13 +8,10 @@
     weights: [55, 25, 15, 5],
     widths: [0.39, 0.31, 0.235, 0.17], speeds: [0.6, 0.77, 0.94, 1.1],
     strengths: [0.8, 1, 1.2, 1.4], sways: [0.05, 0.12, 0.2, 0.28],
-    // Sa répartition de test : ces deux-là sont peu communes à la pêche, communes au registre.
-    temporary: { "BMC-008": "Peu commune", "BMC-014": "Peu commune" },
-    // Ce que ramène une ligne sans appât : ses deux exemples d'abord, puis les objets de sa liste du même genre.
-    useful: ["gaufre_lilloise", "gaufre_lilloise", "gaufre_lilloise", "flamiche", "soupe_poireaux", "moules_marinieres", "tarte_sucre", "pain_epices", "betises_cambrai"],
-    treasures: ["coquille_nacree", "etoile_mer", "fossile_fougere", "clochette_doree", "ambre_moustique", "piece_or_ancienne"]
+    // Celles qui changent de rareté à la pêche, et ce que ramène une ligne sans appât : levels/<zone>/fishing.json (D75).
+    ...LEVEL.fishing
   };
-  var fishingRank = (kind) => FISHING.temporary[kind.code] ?? kind.rarity;
+  var fishingRank = (kind) => FISHING.ranks[kind.code] ?? kind.rarity;
   // Le tirage : { item } sans appât, { species } avec ; la largeur de la zone verte et la vitesse du curseur.
   function drawCatch(kinds, random) {
     const pick = (list) => list[Math.floor(random() * list.length)];

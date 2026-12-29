@@ -20,8 +20,13 @@ import crypto from "node:crypto";
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
 const referencePath = path.join(root, "outils/references/empreinte-rejeu.txt");
 const order = JSON.parse(fs.readFileSync(path.join(root, "src/ordre.json"), "utf8"));
+// Le dossier de la zone jouée (D75) : celui de levels/start.json, ou celui que nomme BMC_LEVEL (outils/levels.py).
+const levels = path.join(root, "levels");
+const zone = path.resolve(levels, process.env.BMC_LEVEL ?? JSON.parse(fs.readFileSync(path.join(levels, "start.json"), "utf8")).start);
+const readJson = (file, folder = zone) => JSON.parse(fs.readFileSync(path.join(folder, file), "utf8"));
+const zoneFiles = fs.readdirSync(zone).filter((file) => file.endsWith(".json") && file !== "level.json");
 // Les jeux de tuiles (src/tilesets/, D15) portent les types et les blocages des sols et décors : des règles.
-const rulesFiles = order.filter((file) => file.endsWith(".js") && /^(core|da|tilesets|biomes)\//.test(file));
+const rulesFiles = order.filter((file) => file.endsWith(".js") && /^(core|da|tilesets|level|biomes)\//.test(file));
 
 // Chaque entrée de l'API : son nom français, puis son nom anglais.
 const API = {
@@ -43,14 +48,19 @@ const exportLine = `globalThis.__api = {${Object.entries(API)
 
 const context = vm.createContext({ console, Math, JSON, Map, Set, WeakMap, Array, Object, Number, String, Error, Infinity });
 // Les cartes fabriquées, que la page lit dans son bloc « map-data » (src/biomes/registre.js, MAP_DATA).
-// Leur liste : art/maps/maps.json, la même que pour le générateur et l'assembleur.
-const mapFiles = JSON.parse(fs.readFileSync(path.join(root, "art/maps/maps.json"), "utf8"));
+// Leur liste : maps, dans level.json, la même que pour le générateur et l'assembleur.
+const { maps: mapFiles, mapMaker } = readJson("level.json");
 context.MAP_DATA_SOURCE = {};
 for (const [name, file] of Object.entries(mapFiles)) {
-  if (!fs.existsSync(path.join(root, file))) throw new Error(`carte absente : ${file} (lancer python3 -I art/maps/generate.py)`);
-  context.MAP_DATA_SOURCE[name] = JSON.parse(fs.readFileSync(path.join(root, file), "utf8"));
+  if (!fs.existsSync(path.resolve(root, file))) throw new Error(`carte absente : ${file} (la fabriquer : ${mapMaker})`);
+  context.MAP_DATA_SOURCE[name] = JSON.parse(fs.readFileSync(path.resolve(root, file), "utf8"));
 }
-vm.runInContext(rulesFiles.map((file) => fs.readFileSync(path.join(root, "src", file), "utf8")).join("\n") + "\n" + exportLine, context, { filename: "rules.js" });
+// Ses réglages, que la page lit dans son bloc « level-data » (src/core/level.js).
+context.LEVEL_DATA_SOURCE = {
+  common: { items: readJson("common/items.json", levels), things: [] },      // les 42 objets : dans un zip, et sans effet sur les règles
+  level: { ...readJson("level.json"), ...Object.fromEntries(zoneFiles.map((file) => [file.slice(0, -5), readJson(file)])) },
+};
+vm.runInContext(rulesFiles.map((file) => fs.readFileSync(file.startsWith("level/") ? path.join(zone, file.slice(6)) : path.join(root, "src", file), "utf8")).join("\n") + "\n" + exportLine, context, { filename: "rules.js" });
 const api = context.__api;
 for (const [key, value] of Object.entries(api)) if (value === undefined) throw new Error(`API introuvable : ${key}`);
 

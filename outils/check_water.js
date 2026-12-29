@@ -1,5 +1,5 @@
 // Contrôle de l'eau de chaque case (D21). Usage : node outils/run_page.cjs outils/check_water.js
-// 1. Le marais : chaque case d'eau prend le style de son sol, tel que le jeu de tuiles l'écrit (src/tilesets/marsh.js,
+// 1. Le marais : chaque case d'eau prend le style de son sol, tel que le jeu de tuiles l'écrit (levels/marsh/tileset.js,
 //    waterSoil) ; les huit eaux sont là. Les canaux coulent vers le sud-est, les mares et l'étang dorment, les fossés
 //    de la ville tournent : le courant de la carte arrive bien sur les cases.
 //    Les décors du bord d'une eau calme s'y reflètent (les roseaux). La règle « eau magnifique » (cahier) : la carte
@@ -15,7 +15,7 @@ async (page, site) => {
   const read = (file) => site.fs.readFileSync(site.path.join(site.root, file), "utf8");
   // Les styles écrits : un objet littéral par eau, lu dans le texte du jeu de tuiles et du biome.
   const literal = (text) => Function(`return (${text});`)();
-  const tilesetStyles = Object.fromEntries([...read("src/tilesets/marsh.js").matchAll(/waterSoil\("([a-z_]+)", \{.*?eau: (\{[^}]*\})/g)]
+  const tilesetStyles = Object.fromEntries([...read("levels/marsh/tileset.js").matchAll(/waterSoil\("([a-z_]+)", \{.*?eau: (\{[^}]*\})/g)]
     .map(([, name, style]) => [name, literal(style)]));
   const coastStyle = literal(read("src/biomes/opal_coast.js").match(/\n    eau: (\{[^}]*\})/)[1]);
   const same = (a, b) => JSON.stringify(Object.entries(a).sort()) === JSON.stringify(Object.entries(b).sort());

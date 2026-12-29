@@ -1,7 +1,7 @@
   // src/core/quests.js
   // Le moteur des quêtes (D59) : une fiche par quête, aucun code par quête. Une fiche dit qui la donne (giver), ce qu'il faut
   // avant (tool, after), ses étapes et sa récompense. Les fiches arrivent de l'assemblage (outils/quest_book.py) : les textes,
-  // quantités et icônes viennent du zip de Rodolphe ; l'habitant, les étapes et les répliques, de src/core/quest_steps.json.
+  // quantités et icônes viennent du zip de Rodolphe ; l'habitant, les étapes et les répliques, de levels/<zone>/quests.json.
   // Une étape par objectif du journal (D60) ; celles de STEPS_ALONE passent toutes seules, les autres en parlant à l'habitant.
   // profile.quests[<quête>] : { step } en cours, { done } finie (l'heure de la partie) ; absente, jamais proposée.
   var QUEST_BOOK = (() => {
@@ -95,7 +95,7 @@
     if (step.kind === "haul") return [{ item: step.item, name: ITEMS[step.item].name }];
     if (step.kind === "trail") return [{ ...step.sign ?? { item: "bottle" }, name: "Indices", had: one.clue ?? 0, count: step.clues.length }];
     if (questBeast(profile, id)) return [{ beast: step.beast.code, name: step.beast.name }];
-    if (step.kind === "dig") return [{ decor: "marsh_mossy_chest", name: "Le coffre" }];
+    if (step.kind === "dig") return [{ decor: step.decor, name: "Le coffre" }];
     return [{ who: step.who ?? QUESTS[id].giver, name: "" }];                              // quelqu'un à voir ; l'écran connaît son nom
   }
 
@@ -163,7 +163,7 @@
 
   // Ce que dit l'habitant, et ce qui change quand il a fini de parler ; hint : une phrase de plus après ses répliques d'habitude.
   function questTalk(profile, who) {
-    const found = questOf(profile, who), shop = who === "ginette" && profile.story.given ? () => ({ shop: true }) : null;      // l'épicière ouvre son étal (D46)
+    const found = questOf(profile, who), shop = LEVEL.residents.some((one) => one.id === who && one.role === "grocer") && profile.story.given ? () => ({ shop: true }) : null;      // l'épicière ouvre son étal (D46)
     if (!found) {
       const beaten = Object.keys(QUESTS).find((id) => QUESTS[id].giver === who && questDone(profile, id) && questDuel(id));
       if (beaten && QUESTS[beaten].again) return { lines: QUESTS[beaten].again, finish: () => ({ duel: beaten }) };

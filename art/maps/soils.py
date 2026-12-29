@@ -1,6 +1,6 @@
 """Les sols peints du marais (lot 2 ; cahier, « Les nouveaux jeux de tuiles » et « La variété des surfaces
 planes ») : le sol de chaque case, tiré de son genre et de sa place. Le genre (terrain.py) dit ce qu'est la case pour
-le jeu (eau, chemin, prairie) ; le sol dit comment elle est peinte. Les sols sont ceux de src/tilesets/marsh.js.
+le jeu (eau, chemin, prairie) ; le sol dit comment elle est peinte. Les sols sont ceux de levels/marsh/tileset.js.
 
 - Le genre donne le sol : la prairie fleurie (FLOWERS), le sous-bois de saules (WOOD), la terre du potager (GARDEN).
 - La berge : la terre naturelle au bord de l'eau, sur une ou deux cases selon un bruit doux ; le sol de roselière là

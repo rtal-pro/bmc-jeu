@@ -83,7 +83,8 @@ La **mini-carte**, en bas à droite, montre toute la carte et le héros ; la tou
 | `src/rendu/` | le rendu WebGL2 : pose des pièces, lumière, eau, heure du jour |
 | `src/da/` | la planche d'images et l'index des pièces |
 | `src/tilesets/` | les jeux de tuiles : la côte, les intérieurs |
-| `src/biomes/` | les biomes : le marais (réglages ; sa carte est fabriquée), le village et ses 5 intérieurs |
+| `src/biomes/` | les biomes : celui de la zone jouée (`level.js`, lu dans son dossier), le village et ses 5 intérieurs |
+| `levels/` | une zone par dossier (D75) : habitants, objets, récoltes, quêtes, réglages, sols et décors ; `start.json` dit laquelle se joue |
 | `src/app/` | la boucle de jeu, l'interface |
 | `src/page/` | l'enveloppe HTML ; `src/ordre.json` dit l'ordre d'assemblage ; `bag_*` et `fight_*`, nos ajouts dans les écrans de Rodolphe |
 | `zone 1/`, `Starter/` | ses livraisons (zip, grimoire), seules sources de ses écrans, icônes, sorts et bestioles : on y dépose, on ne recopie pas |

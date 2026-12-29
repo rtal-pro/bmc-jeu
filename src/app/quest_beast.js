@@ -7,7 +7,7 @@
     const { game, profile, wildlife, fight, meeting, speech, prologue, save } = context, hero = game.heros;
     const SIGHT = 8, AWAY = 1200;                  // elle attend qu'il soit à huit cases ; enfuie, elle revient au bout de vingt secondes
     const actors = new Map(), back = new Map();
-    const outside = () => game.espace === game.espaceDe.marsh;
+    const outside = () => game.espace === game.espaceDe[LEVEL.map];
     const idle = () => !game.dialogue && !game.transition && !fight.isOpen() && !meeting.isOpen() && !speech.choosing() && !hero.mouv;
 
     function settle(id, outcome) {

@@ -103,7 +103,7 @@
       return /eau/.test(cases[hero.y * width + hero.x].type);
     }
     function hunt() {
-      if (game.espace !== game.espaceDe.marsh || hero.mouv || actions.busy()) return;
+      if (game.espace !== game.espaceDe[LEVEL.map] || hero.mouv || actions.busy()) return;
       const close = ({ x, y }, far) => Math.max(Math.abs(hero.x - x), Math.abs(hero.y - y)) <= far;
       for (const [id, one] of Object.entries(profile.quests)) {
         const step = questStep(profile, id), clue = questClue(profile, id);
@@ -126,8 +126,8 @@
     }
     // Le coffre déterré reste là jusqu'à ce qu'on s'éloigne.
     function sprites() {
-      if (chest && (game.espace !== game.espaceDe.marsh || Math.hypot(hero.x - chest.x, hero.y - chest.y) > 12)) chest = null;
-      return chest ? [{ nom: "marsh_mossy_chest", x: chest.x + 0.5, y: chest.y + 0.8, ombre: true }] : [];
+      if (chest && (game.espace !== game.espaceDe[LEVEL.map] || Math.hypot(hero.x - chest.x, hero.y - chest.y) > 12)) chest = null;
+      return chest ? [{ nom: chest.step.decor, x: chest.x + 0.5, y: chest.y + 0.8, ombre: true }] : [];
     }
     function follow() {
       if (game.dialogue || profile.clock % 20) return;

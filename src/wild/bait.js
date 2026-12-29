@@ -5,7 +5,7 @@
   // context : { game, wildlife, actions, sow, say, profile }.
   function createBait(context) {
     const { game, wildlife, actions, sow, say } = context, hero = game.heros, ID = "bouillette";
-    const thing = MAP_DATA.marsh?.things?.find((one) => one.id === ID);
+    const thing = LEVEL_DATA.common.things.find((one) => one.id === ID);
     let laid = null, press = null;
     const space = () => espaceCourant(game);
     const ready = () => !laid && !actions.busy() && !hero.mouv && !game.dialogue && !game.transition;

@@ -1,6 +1,7 @@
 """Les règles qui gardent le marais jouable (cahier, « Les règles qui gardent la carte jouable »), une par test, sur
 la carte que le générateur écrit pour le jeu. Usage : python3 -I art/maps/test_generate.py (pas de pytest ici).
 Le moteur la relit aussi, par son vérificateur, dans le rejeu (outils/replay.mjs)."""
+import json
 import math
 import pathlib
 import re
@@ -48,7 +49,7 @@ def blocked_by_objects():
 
 # Le décor de chaque case (D22) : celui de la couche de décors, à défaut celui de la légende ; son type, celui que le jeu
 # de tuiles du marais lui donne (un décor « mur » bloque la case).
-TILESET = (MAPS.parent.parent / "src/tilesets/marsh.js").read_text(encoding="utf-8")
+TILESET = (MAPS.parent.parent / "levels/marsh/tileset.js").read_text(encoding="utf-8")
 MOTIF_TYPES = dict(re.findall(r'motif\("([a-z0-9_]+)", \{ type: "([a-z_]+)"', TILESET))
 
 
@@ -81,9 +82,9 @@ def test_same_plan_same_map():
 
 def test_map_on_disk_matches_the_plan():
     """Cahier, « Comment on fabrique la carte », point 3 : la carte fine que lit le jeu (le fichier nommé dans
-    art/maps/maps.json) est celle que donne le plan aujourd'hui, et porte en tête qu'elle est générée."""
+    levels/marsh/level.json, maps) est celle que donne le plan aujourd'hui, et porte en tête qu'elle est générée."""
     import json
-    map_files = json.loads((MAPS / "maps.json").read_text(encoding="utf-8"))
+    map_files = json.loads((MAPS.parents[1] / "levels/marsh/level.json").read_text(encoding="utf-8"))["maps"]
     on_disk = (MAPS.parent.parent / map_files["marsh"]).read_text(encoding="utf-8")
     assert on_disk == generate.to_json(RESULT), "carte périmée : lancer python3 -I art/maps/generate.py"
     assert next(iter(json.loads(on_disk))) == "generee", "la carte ne porte pas en tête « générée, ne pas modifier »"
@@ -239,7 +240,7 @@ def test_every_marsh_soil_is_laid():
     """Chaque sol du jeu de tuiles du marais est posé sur la carte (plan du lot 2, T10), sauf ceux des lots suivants :
     les planches des pontons (lot 4), la terre du chemin de ronde et les briques des ruelles (lot 5), et ceux que D23
     retire de la carte (la ville n'a qu'un pavé : ni pavés en rangs, ni dalles ; ils restent au catalogue)."""
-    tileset = (MAPS.parents[1] / "src/tilesets/marsh.js").read_text(encoding="utf-8")
+    tileset = (MAPS.parents[1] / "levels/marsh/tileset.js").read_text(encoding="utf-8")
     declared = re.findall(r'paintedTerrain\("([a-z_]+)"', tileset)
     later = {"marsh_planks", "marsh_wall_walk", "marsh_herringbone"} | {"marsh_street", "marsh_slabs"}
     laid = set(RESULT["soils"].ravel().tolist())
@@ -379,7 +380,7 @@ def test_narrow_soils_get_full_tiles():
 # Les eaux (lot 3, D21) : les cases d'eau, leur sol et leur courant relus dans la carte écrite pour le jeu.
 WET_KINDS = (terrain.WATER, terrain.DEEP, terrain.CANAL, terrain.REEDS, terrain.BOARDWALK, terrain.FOUNTAIN)
 WET_CELLS = np.isin(KINDS, WET_KINDS)
-TILESET = (MAPS.parents[1] / "src/tilesets/marsh.js").read_text(encoding="utf-8")
+TILESET = (MAPS.parents[1] / "levels/marsh/tileset.js").read_text(encoding="utf-8")
 
 
 def flow_of_map():
@@ -462,7 +463,7 @@ def test_fountain_basin_is_round():
 
 def test_fountain_has_its_rim_and_vasque():
     """La margelle et la rosace : un tapis centré sur le bassin, posé sur la place ; la vasque : le décor de la case du
-    centre, qui reste de l'eau de source (le décor la déclare eau, src/tilesets/marsh.js)."""
+    centre, qui reste de l'eau de source (le décor la déclare eau, levels/marsh/tileset.js)."""
     fountain_x, fountain_y, _ = marsh_plan.FOUNTAIN
     rims = [thing for thing in GAME_MAP["objets"] if thing.get("motif") == "marsh_fountain_rim"]
     assert len(rims) == 1 and rims[0]["genre"] == "tapis", rims
@@ -556,10 +557,10 @@ def test_banks_teem():
 
 def test_no_coast_decor_left():
     """Tâches 19 et 21 : plus aucun dessin de la Côte d'Opale sur la carte du marais (décors, meubles), ni dans le
-    pourtour que le biome du marais pose au-delà de son bord (src/biomes/marsh.js, hors)."""
+    pourtour que le biome du marais pose au-delà de son bord (levels/marsh/level.json, biome.hors)."""
     used = {name for name in DECORS.ravel() if name} | {thing["motif"] for thing in GAME_MAP["objets"] if "motif" in thing}
-    biome = (MAPS.parent.parent / "src/biomes/marsh.js").read_text(encoding="utf-8")
-    used |= set(re.findall(r'decor: "([a-z_]+)"', biome))
+    level = json.loads((MAPS.parent.parent / "levels/marsh/level.json").read_text(encoding="utf-8"))
+    used.add(level["biome"]["hors"]["decor"])
     coast = sorted(name for name in used if name.startswith("opal_") or name == "boat")
     assert not coast, coast
 

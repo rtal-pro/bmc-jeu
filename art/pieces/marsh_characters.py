@@ -1,6 +1,6 @@
 """Les habitants du marais (lot 9, D35) : vingt-cinq personnages peints comme ceux de la côte (art/pieces/characters.py,
 D16), qui marchent au pas (RESIDENT_POSES). Leurs noms sont les tenues que leur donne la distribution
-(src/biomes/marsh_people.js). Aucun objet tenu : chacun se reconnaît à son habit, ses cheveux et sa barbe.
+(levels/marsh/residents.json). Aucun objet tenu : chacun se reconnaît à son habit, ses cheveux et sa barbe.
 """
 from dataclasses import replace
 

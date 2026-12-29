@@ -1,0 +1,15 @@
+{
+  "places": ["marais", "ville", "village", "bois", "ponton"],
+  "usual": "marais",
+  "fished": "ponton",
+  "back": "Retour au marais.",
+  "grounds": {
+    "marsh_square": "ville",
+    "marsh_yard": "ville",
+    "marsh_weedy_yard": "ville",
+    "marsh_weedy_yard_light": "ville",
+    "marsh_track": "village",
+    "marsh_garden_soil": "village",
+    "marsh_willow_floor": "bois"
+  }
+}

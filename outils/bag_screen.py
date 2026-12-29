@@ -3,12 +3,12 @@ Le jeu l'affiche dans un cadre (src/app/bag_screen.js). Les seules retouches son
 un texte introuvable arrête l'assemblage."""
 import base64, json, pathlib, re, zipfile
 
+import levels
 from added_creatures import added, book_frame, registry, still
 from kit import capture_icons
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SCREENS = ROOT / "zone 1/BMC, les écrans du jeu (1).zip"
-THINGS = ROOT / "BMC_Objets_Carte_V01.zip"
 SCRIPTS = ("donnees.js", "commun.js", "glisser.js", "sac.js", "bestiaire.js", "boutique.js")
 GROCER = 99      # Fricadou, qui tient l'épicerie
 # Le menu de l'essai suit l'adresse de la page ; dans un cadre, il garde l'écran choisi en mémoire.
@@ -144,7 +144,7 @@ def codes(texts):
     named = {name.replace("\\'", "'"): code for code, name in re.findall(r"\b(\w{3}):\['((?:[^'\\]|\\.)+)'", scripts)}
     named.update({name: code for code, name in re.findall(r"\b(\w{3}):\[\"([^\"]+)\"", scripts)})
     named.update({name.replace("\\'", "'"): code for code, name in re.findall(r"\['(\w{3})','((?:[^'\\]|\\.)+)'", scripts)})
-    things = json.loads(zipfile.ZipFile(THINGS).read("BMC_Objets_Carte_V01/objets.json"))["objets"]
+    things = levels.things()
     lost = [thing["nom"] for thing in things if thing["nom"] not in named]
     if lost or len(things) != 42:
         raise SystemExit(f"écran du sac : objets sans dessin dans l'écran : {lost}")

@@ -1,14 +1,17 @@
   // src/app/prologue.js
   // Le prologue (D62) : la quête principale « Le premier remède », jouée. Son déroulé et ses consignes viennent du zip de Rodolphe
-  // (STORY, src/core/story.js) ; les répliques, de src/core/prologue_lines.json ; où l'on en est, de profile.story. Quatre moments :
+  // (STORY, src/core/story.js) ; les répliques, de levels/<zone>/prologue.json ; où l'on en est, de profile.story. Quatre moments :
   // la maison (sac, canne, départ), la bestiole (Adoption ou Capture), le duel du Minot au retour, la remise à la mère.
-  var PROLOGUE_START = { carte: "quinquin-haut", x: 2, y: 5, dir: 3 }, PROLOGUE_BAG = { x: 5, y: 6 }, PROLOGUE_HOUR = 8;
-  var PROLOGUE_HOME = { x: 74.5, y: 107.5 }, PROLOGUE_TOWN = { x0: 71, x1: 127, y0: 82, y1: 113 };      // la porte de la maison ; les rues, passé les portes de la ville
-  // Où se joue chaque départ : la case de l'objet qui brille. À la pêche, tout le tour du ponton.
-  var PROLOGUE_PLACES = [{ x: 50, y: 154, around: 14 }, { x: 152, y: 148, prop: "quest_argile" }, { x: 133, y: 173, prop: "quest_fleur" }, { x: 102, y: 29, prop: "quest_larme" }];
+  // Les lieux et les rôles viennent de levels/<zone>/story.json (D75) : cast, qui joue la mère, le père, la malade et le rival ; start,
+  // le réveil ; bag, le sac ; home, la salle où l'on remet le remède ; door, la porte de la maison ; town, les rues, passé les portes de
+  // la ville ; places, la case de l'objet qui brille à chaque départ (à la pêche, tout le tour du ponton). Une zone sans histoire
+  // (en attente, D74) commence comme après le prologue.
+  var { cast: PROLOGUE_CAST, start: PROLOGUE_START, bag: PROLOGUE_BAG, home: PROLOGUE_HOME, door: PROLOGUE_DOOR,
+    town: PROLOGUE_TOWN, places: PROLOGUE_PLACES } = LEVEL.story ?? { cast: {}, places: [] };
 
   // Une partie neuve commence au réveil. Les adresses des contrôles (?carte=, ?x=, ?sac=…) le sautent, sauf ?prologue=1.
   function opensPrologue(query) {
+    if (!LEVEL.story) return false;
     if (query.get("prologue") === "1") return true;
     if (["carte", "x", "h", "t", "sac", "fige", "pause", "relief", "outils"].some((name) => query.has(name))) return false;
     try {
@@ -23,11 +26,11 @@
     const { game, profile, companion, wildlife, actions, fight, speech, took, sow, say, save, handle } = context, hero = game.heros, { story } = profile;
     const lines = QUEST_BOOK.prologue, POP = 34, GREET = GREET_FRAMES * GREET_STEP;
     const stage = () => storyStage(profile), route = () => STORY.parcours[story.path], place = () => PROLOGUE_PLACES[story.path];
-    const minot = game.pnjs.find((one) => one.id === "minot");
+    const rival = game.pnjs.find((one) => one.id === PROLOGUE_CAST.rival), named = (id) => game.pnjs.find((one) => one.id === id).nom;
     let after = null, scene = null, clock = 0, leaving = false;
 
     const indoors = (map) => game.espace === game.espaceDe[map];
-    const outside = () => game.espace === game.espaceDe.marsh;
+    const outside = () => game.espace === game.espaceDe[LEVEL.map];
     const wide = (x, y) => Math.max(Math.abs(hero.x - x), Math.abs(hero.y - y));
     const inTown = () => outside() && hero.x > PROLOGUE_TOWN.x0 && hero.x < PROLOGUE_TOWN.x1 && hero.y > PROLOGUE_TOWN.y0 && hero.y < PROLOGUE_TOWN.y1;
     const capital = (text) => text[0].toUpperCase() + text.slice(1);
@@ -50,12 +53,12 @@
         after = then;
         return true;
       };
-      if (who === "petite-soeur") return speak(lines.sick);
+      if (who === PROLOGUE_CAST.sick) return speak(lines.sick);
       const index = lines.routes.findIndex((one) => one.who === who);
       if (stage() === 0) {
         if (index < 0) return false;
         if (!story.bag) return speak(lines.noBag);
-        if (who === "papa" && !profile.tools.rod) return speak(lines.lesson, giveRod);
+        if (who === PROLOGUE_CAST.father && !profile.tools.rod) return speak(lines.lesson, giveRod);
         return speak(lines.routes[index].ask, () => offer(index));
       }
       if (stage() === 1) {
@@ -114,7 +117,7 @@
 
     // Le Minot arrive au-devant de Quinquin : la plus longue ligne droite libre, celle où Quinquin regarde d'abord.
     function approach() {
-      const space = espaceCourant(game), taken = (x, y) => !!pnjEn(game, x, y) && pnjEn(game, x, y) !== minot;
+      const space = espaceCourant(game), taken = (x, y) => !!pnjEn(game, x, y) && pnjEn(game, x, y) !== rival;
       const reach = (dir) => {
         let [x, y, level] = [hero.x, hero.y, hero.etage], far = 0;
         for (; far < 5; far++) {
@@ -127,22 +130,22 @@
       return [hero.dir, ...[0, 1, 2, 3].filter((dir) => dir !== hero.dir)].map(reach).reduce((best, one) => one.far > best.far + (best.dir === hero.dir ? 1 : 0) ? one : best);
     }
     function challenge(from) {
-      Object.assign(minot, { espace: game.espace, x: from.x, y: from.y, etage: from.level, etagePrec: from.level, dir: OPPOSE[from.dir], mouv: null, regard: Infinity });
-      Object.assign(minot.routine, { talking: false, wait: 0, route: Array(from.far - 1).fill(OPPOSE[from.dir]) });
+      Object.assign(rival, { espace: game.espace, x: from.x, y: from.y, etage: from.level, etagePrec: from.level, dir: OPPOSE[from.dir], mouv: null, regard: Infinity });
+      Object.assign(rival.routine, { talking: false, wait: 0, route: Array(from.far - 1).fill(OPPOSE[from.dir]) });
       hero.dir = from.dir;
-      scene = { kind: "minot", from, age: 0 };
+      scene = { kind: "rival", from, age: 0 };
     }
     function duel() {
-      const foe = fight.foeOf(starterOf(profile)), said = lines.minot;
-      talk(minot.nom, [...said.stop, said[story.way].replace("{foe}", foe.name)], () => {
+      const foe = fight.foeOf(starterOf(profile)), said = lines.rival;
+      talk(rival.nom, [...said.stop, said[story.way].replace("{foe}", foe.name)], () => {
         setHealth(profile, starterOf(profile), 100);
         setAilments(profile, starterOf(profile), []);
-        fight.open({ kind: foe, x: minot.x, y: minot.y, forme: 100, duel: { first: story.way === "adoption" ? 0 : 1 } }, (result) => {
+        fight.open({ kind: foe, x: rival.x, y: rival.y, forme: 100, duel: { first: story.way === "adoption" ? 0 : 1 } }, (result) => {
           story.outcome = result === "won" ? "victoire" : "defaite";
           save();
-          talk(minot.nom, [said[story.outcome]], () => talk(null, [route()[story.outcome]], () => {
-            minot.routine.route = Array(Math.max(1, scene.from.far - 1)).fill(scene.from.dir);
-            minot.routine.wait = 0;
+          talk(rival.nom, [said[story.outcome]], () => talk(null, [route()[story.outcome]], () => {
+            rival.routine.route = Array(Math.max(1, scene.from.far - 1)).fill(scene.from.dir);
+            rival.routine.wait = 0;
             scene = null;
             leaving = true;
           }));
@@ -151,15 +154,15 @@
     }
     // Il s'éloigne, puis rentre chez lui.
     function leave() {
-      if (minot.mouv || minot.routine.route.length && minot.espace === game.espace) return;
-      if (minot.espace === game.espace) burst(minot.x + 0.5, minot.y + 0.4, 5);
-      Object.assign(minot, { espace: null, regard: 0 });
-      Object.assign(minot.routine, { post: null, entry: null, route: [] });
+      if (rival.mouv || rival.routine.route.length && rival.espace === game.espace) return;
+      if (rival.espace === game.espace) burst(rival.x + 0.5, rival.y + 0.4, 5);
+      Object.assign(rival, { espace: null, regard: 0 });
+      Object.assign(rival.routine, { post: null, entry: null, route: [] });
       leaving = false;
     }
 
     function deliver() {
-      talk("Maman", lines.mother, () => talk(null, [STORY.conclusion, lines.healed.replace("{name}", route().bestiole)], () => {
+      talk(named(PROLOGUE_CAST.mother), lines.mother, () => talk(null, [STORY.conclusion, lines.healed.replace("{name}", route().bestiole)], () => {
         story.given = true;
         setHealth(profile, starterOf(profile), 100);
         setAilments(profile, starterOf(profile), []);
@@ -172,19 +175,19 @@
     // Ce qui part tout seul là où se tient Quinquin ; null : rien.
     function next() {
       const step = stage();
-      if (step === 0 && !story.bag && indoors("quinquin-haut") && Math.abs(hero.x - PROLOGUE_BAG.x) + Math.abs(hero.y - PROLOGUE_BAG.y) <= 1) return () => {
+      if (step === 0 && !story.bag && indoors(PROLOGUE_START.carte) && Math.abs(hero.x - PROLOGUE_BAG.x) + Math.abs(hero.y - PROLOGUE_BAG.y) <= 1) return () => {
         story.bag = true;
         burst(PROLOGUE_BAG.x + 0.5, PROLOGUE_BAG.y + 0.5);
         say(lines.bag);
         save();
       };
-      if (step <= 1 && outside() && !profile.tools.rod && story.bag) return () => talk("Papa", lines.lesson, giveRod);
+      if (step <= 1 && outside() && !profile.tools.rod && story.bag) return () => talk(named(PROLOGUE_CAST.father), lines.lesson, giveRod);
       if (step === 1 && outside() && place().prop && wide(place().x, place().y) <= 2) return () => meet(place().x, place().y);
-      if (step === 2 && inTown() && minot) {
+      if (step === 2 && inTown() && rival) {
         const from = approach();
         return from.far >= 2 ? () => challenge(from) : null;
       }
-      if (step === 3 && indoors("quinquin-bas")) return deliver;
+      if (step === 3 && indoors(PROLOGUE_HOME)) return deliver;
       return null;
     }
     const quiet = () => !scene && !speech.choosing() && !after && !game.dialogue && !game.transition && !actions.busy();
@@ -213,9 +216,9 @@
       scene.age++;
       if (game.dialogue || speech.choosing()) return;
       if (scene.kind === "meet" && scene.age === Math.round(POP + GREET)) talk(null, [route().rencontre], decide);
-      else if (scene.kind === "minot" && !scene.met && !minot.mouv && !minot.routine.route.length) {
+      else if (scene.kind === "rival" && !scene.met && !rival.mouv && !rival.routine.route.length) {
         scene.met = true;
-        minot.dir = OPPOSE[hero.dir];
+        rival.dir = OPPOSE[hero.dir];
         duel();
       }
     }
@@ -227,7 +230,7 @@
         made.push({ nom, x, y, haut: 0.06 + bob, ombre: true });
         shine(x, y);
       };
-      if (!story.bag && indoors("quinquin-haut")) put("quest_sac", PROLOGUE_BAG.x + 0.5, PROLOGUE_BAG.y + 0.8);
+      if (!story.bag && indoors(PROLOGUE_START.carte)) put("quest_sac", PROLOGUE_BAG.x + 0.5, PROLOGUE_BAG.y + 0.8);
       if (stage() !== 1 || !outside()) return made;
       if (place().prop && !(scene?.kind === "meet")) put(place().prop, place().x + 0.5, place().y + 0.7);
       if (scene?.kind !== "meet") return made;
@@ -256,10 +259,10 @@
         say(profile.tools.rod ? lines.noFish : "Il te faut une canne.");
         return false;
       },
-      calls: (who) => stage() === 0 && story.bag && lines.routes.some((one) => one.who === who) || stage() === 3 && who === "maman",
+      calls: (who) => stage() === 0 && story.bag && lines.routes.some((one) => one.who === who) || stage() === 3 && who === PROLOGUE_CAST.mother,
       goal: () => {
         if (stage() === 1) return { x: place().x + 0.5, y: place().y + 0.5 };
-        return stage() < 4 && profile.tools.rod ? PROLOGUE_HOME : null;
+        return stage() < 4 && profile.tools.rod ? PROLOGUE_DOOR : null;
       }
     };
   }

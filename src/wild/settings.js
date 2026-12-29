@@ -5,7 +5,7 @@
     period: 18000,                                  // au bout de ce temps, hors de vue, on retire qui est là
     presence: { "Commune": 0.85, "Rare": 0.5, "Très rare": 0.2 },
     weight: { "Commune": 55, "Rare": 15, "Très rare": 5 },   // qui vient à l'appât
-    nocturnal: ["BMC-018"], dusk: 20, dawn: 6,      // Chauvelune
+    dusk: 20, dawn: 6,                              // celles qui ne sortent que la nuit : levels/<zone>/creatures.json (D75)
     near: 5,                                        // elles vivent jusqu'à cette distance hors de l'écran
     step: 34, rest: [70, 260], roam: 4,             // un pas, une pause, l'écart à sa place
     hide: { cycle: 1500, rustle: 150, hop: 20, out: 620 },   // le fourré tremble, elle bondit dehors, reste, rentre

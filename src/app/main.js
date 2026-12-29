@@ -47,7 +47,7 @@
     }
     const calme = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const fresh = opensPrologue(q);                       // une partie neuve : le réveil, au matin (D62, src/app/prologue.js)
-    let heure = Number(q.get("h") ?? (fresh ? PROLOGUE_HOUR : etat.heure ?? 15.5)), cours = q.get("fige") ? false : etat.cours ?? !calme;
+    let heure = Number(q.get("h") ?? (fresh ? LEVEL.story.hour : etat.heure ?? 15.5)), cours = q.get("fige") ? false : etat.cours ?? !calme;
     let trames = Number(q.get("t") ?? 0) * 60, temps = trames / 60, dernieresImages = [];
     const cam = { x: h.x + 0.5, y: h.y + 0.35 };
     // Les habitants du marais (lot 9, D35, src/core/residents.js), chacun déjà au poste de l'heure.
@@ -65,7 +65,7 @@
     }
     const profile = readProfile(savedSatchel);
     if (fresh) startStory(profile);
-    if (!profile.story.bag) teleporter(partie, PROLOGUE_START);
+    if (!profile.story.bag) teleporter(partie, LEVEL.story.start);
     if (q.get("outils") === "tous") {
       for (const tool of TOOLS) profile.tools[tool] = true;
       // De quoi nourrir pendant les essais, comme dans le labo.
@@ -224,7 +224,7 @@
     // Les bestioles sauvages, l'appât, la rencontre (D42, src/wild/).
     const wildlife = createWildlife({ game: partie, profile, renderer: rendu, decors, sow: semer, hour: () => heure, lives: (wet) => profile.story.given || wet && profile.story.path === 0 });
     const baitButton = document.createElement("button");
-    const questIcons = createQuestIcons(profile, hab, partie), satchelView = createSatchelView(profile, hab, [baitButton], () => heure, () => partie.espace.startsWith("refuge"), questIcons); const showSign = createActionSign(calque);
+    const questIcons = createQuestIcons(profile, hab, partie), satchelView = createSatchelView(profile, hab, [baitButton], () => heure, () => partie.espace.startsWith(LEVEL.shelter), questIcons); const showSign = createActionSign(calque);
     // Un objet entre au sac (0 : il n'y tient pas). Une trouvaille, il la brandit la première fois.
     const took = (id, count) => {
       satchelView.note(id, count);

@@ -18,12 +18,8 @@
   function createFauna(semer) {
     const BLOCK = 8;
     // Les décors sur lesquels on voit des fleurs, ou qui laissent l'eau libre dessous.
-    const FLOWERY = new Set(["marsh_loosestrife", "marsh_meadowsweet", "marsh_hemp_agrimony", "marsh_iris", "marsh_carrots",
-      "marsh_cauliflowers", "marsh_leeks", "marsh_lettuces", "marsh_pumpkins", "marsh_beans", "marsh_flowering_rush",
-      "marsh_yellow_loosestrife", "marsh_water_mint", "marsh_water_violet"]);
-    const FLOATING = new Set(["marsh_white_lily", "marsh_yellow_lily", "marsh_frogbit"]);
-    const LILIES = new Set(["marsh_white_lily", "marsh_yellow_lily"]);
-    const BUTTERFLIES = ["white", "yellow", "peacock"];
+    const { flowery, flowerGround, floating, lilies, butterflies, shoal, jumper, sprites: names } = LEVEL.ambience.fauna;      // (D75)
+    const FLOWERY = new Set(flowery), FLOATING = new Set(floating), LILIES = new Set(lilies);
     let blocks = new Map(), scared = new Map(), taken = new Map(), spaceSeen = null, quiet = 1, lastX = 0, lastY = 0;
     const wet = (space, x, y) => {
       const cell = caseEn(space, x, y);
@@ -42,7 +38,7 @@
           for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) water += wet(space, x + dx, y + dy);
           (water === 9 ? found.open : found.edges).push([x, y]);
           if (LILIES.has(cell.decor)) found.lilies.push([x, y]);
-        } else if (FLOWERY.has(cell.decor) || cell.sol === "marsh_meadow_flowers") found.flowers.push([x, y]);
+        } else if (FLOWERY.has(cell.decor) || cell.sol === flowerGround) found.flowers.push([x, y]);
         else if (!cell.decor) {
           // Un bord de berge nu, l'eau à côté : une grenouille peut s'y tenir, tournée vers l'eau.
           const side = [[1, 0], [-1, 0], [0, 1], [0, -1]].find(([dx, dy]) => wet(space, x + dx, y + dy));
@@ -129,7 +125,7 @@
       if (!found.banks.length || hacher(blockX * 5 + pass, blockY, 181) > 0.55) return null;
       const [bankX, bankY, dx, dy] = pick(found.banks, blockX + pass * 3, blockY, 182), x = bankX + dx, y = bankY + dy, phase = hacher(x, y, 183) * 6.283, swim = frames * 0.013 + phase;
       return { x: x + 0.5 + Math.sin(swim) * 0.26, y: y + 0.55 + Math.sin(swim * 0.7) * 0.12, west: Math.cos(swim) < 0,
-        id: ["bleak", "bleak", "bleak", "roach", "rudd"][Math.floor(hacher(x, y + pass, 184) * 5)] };
+        id: shoal[Math.floor(hacher(x, y + pass, 184) * shoal.length)] };
     }
     // Les rides : sous le canard qui nage, là où le poisson sort et retombe ; l'eau gicle à l'envol d'un canard et fait
     // « ploc » au plongeon d'une grenouille.
@@ -174,11 +170,11 @@
       if (time < DUCK_FLIGHT) {
         const travel = 0.04 * time + 0.00035 * time * time, rising = 1 - (1 - time / DUCK_FLIGHT) ** 2;
         const east = Math.abs(flight.dirX) > 0.2 ? flight.dirX > 0 : flight.east, y = flight.y + flight.dirY * travel * 0.4;
-        return { nom: `marsh_duck_flying_${flight.kind}_${(time >> 2) & 1}`, x: flight.x + flight.dirX * travel, y, haut: 3 * rising,
+        return { nom: `${names.duck}_flying_${flight.kind}_${(time >> 2) & 1}`, x: flight.x + flight.dirX * travel, y, haut: 3 * rising,
           miroir: !east, a: Math.min(1, (DUCK_FLIGHT - time) / 40), tri: y };
       }
       if (!duck || time < DUCK_AWAY) return null;
-      return { nom: `marsh_duck_${duck.kind}_${Math.floor(frames / 24) % 2}`, x: duck.x, y: duck.y, miroir: !duck.east, reflet: true, tri: duck.y,
+      return { nom: `${names.duck}_${duck.kind}_${Math.floor(frames / 24) % 2}`, x: duck.x, y: duck.y, miroir: !duck.east, reflet: true, tri: duck.y,
         a: Math.min(1, (time - DUCK_AWAY) / RETURN) };
     }
     // La grenouille assise (sa gorge se gonfle de temps en temps), en plein saut vers l'eau, ou qui revient en fondu.
@@ -186,12 +182,12 @@
       const time = jump ? frames - jump.start : Infinity;
       if (time < FROG_LEAP) {
         const along = time / FROG_LEAP;
-        return { nom: "marsh_frog_2", x: jump.x + (jump.toX - jump.x) * along, y: jump.y + (jump.toY - jump.y) * along,
+        return { nom: `${names.frog}_2`, x: jump.x + (jump.toX - jump.x) * along, y: jump.y + (jump.toY - jump.y) * along,
           haut: Math.sin(Math.PI * along) * 0.55, miroir: !jump.east, tri: Math.max(jump.tri, jump.toY) };
       }
       if (!frog || time < FROG_AWAY) return null;
       const croak = (frames + frog.seed * 37) % 260 < 22;
-      return { nom: `marsh_frog_${croak ? 1 : 0}`, x: frog.x, y: frog.y, miroir: !frog.east, tri: frog.tri,
+      return { nom: `${names.frog}_${croak ? 1 : 0}`, x: frog.x, y: frog.y, miroir: !frog.east, tri: frog.tri,
         a: jump ? Math.min(1, (time - FROG_AWAY) / RETURN) : 1 };
     }
     // Les lucioles (un bloc sur deux et demi qui a un bord d'eau, de 21 h à 2 h) : quatre points qui errent au-dessus
@@ -250,7 +246,7 @@
         const shoal = shoalOf(blockX, blockY, found, frames);
         if (shoal && !scared.has(`s${block}`)) offer(shoal.id, shoal, `s${block}`, () => scared.set(`s${block}`, { start: frames - SHOAL_DART, ...shoal, dirX: 0, dirY: 0 }));
         const fish = fishOf(blockX, blockY, found, frames);
-        if (fish) offer("bleak", fish, `p${block}`, gone(`p${block}`, frames + FISH_EVERY));
+        if (fish) offer(jumper, fish, `p${block}`, gone(`p${block}`, frames + FISH_EVERY));
         if (night) for (let i = 0; i < 4; i++) offer("firefly", fireflyAt(blockX, blockY, found, frames, i), `l${blockX},${blockY},${i}`, gone(`l${blockX},${blockY},${i}`, frames + FROG_AWAY));
         if (!daylight) continue;
         const dragonfly = dragonflyOf(blockX, blockY, found, frames), butterfly = butterflyOf(blockX, blockY, found, frames);
@@ -273,7 +269,7 @@
         const shoal = shoalSprite(shoalOf(blockX, blockY, found, frames), scared.get(`s${key}`), frames);
         if (shoal) sprites.push(shoal);
         const fish = fishOf(blockX, blockY, found, frames);
-        if (fish) sprites.push({ nom: `marsh_fish_jump_${Math.floor(fish.local / FISH_STEP)}`, x: fish.x, y: fish.y, reflet: true, tri: fish.y });
+        if (fish) sprites.push({ nom: `${names.fish}_${Math.floor(fish.local / FISH_STEP)}`, x: fish.x, y: fish.y, reflet: true, tri: fish.y });
         if (night > 0) fireflies(blockX, blockY, found, frames, glows, night);
         if (!daylight) continue;
         const dragonfly = dragonflyOf(blockX, blockY, found, frames);
@@ -296,7 +292,7 @@
       const move = held < HOLD - DART ? 0 : (held - (HOLD - DART)) / DART, ease = move * move * (3 - 2 * move);
       const fade = Math.min(1, local / 24, (DRAGONFLY_FRAMES - local) / 24);
       const kind = hacher(blockX, blockY, 86) < 0.6 ? "blue" : "red";
-      return { nom: `marsh_dragonfly_${kind}_${(frames >> 1) & 1}`, x: fromX + (toX - fromX) * ease + Math.sin(frames / 9) * 0.03,
+      return { nom: `${names.dragonfly}_${kind}_${(frames >> 1) & 1}`, x: fromX + (toX - fromX) * ease + Math.sin(frames / 9) * 0.03,
         y: fromY + (toY - fromY) * ease, haut: 0.8 + Math.sin(frames / 13) * 0.06, a: fade, miroir: toX < fromX, tri: fromY + (toY - fromY) * ease };
     }
     // Un papillon (un bloc fleuri sur deux) volette autour d'une fleur, en boucles lentes.
@@ -309,9 +305,9 @@
       const [anchorX, anchorY] = pick(found.flowers, blockX + pass * 17, blockY, 93);
       const x = anchorX + 0.5 + Math.cos(seconds * 0.9) * 1.1 + Math.sin(seconds * 2.3) * 0.25;
       const y = anchorY + 0.6 + Math.sin(seconds * 0.7) * 0.7;
-      const kind = BUTTERFLIES[Math.floor(hacher(blockX, blockY + pass, 94) * BUTTERFLIES.length)];
+      const kind = butterflies[Math.floor(hacher(blockX, blockY + pass, 94) * butterflies.length)];
       // Les ailes ouvertes 9 images sur 12 : fermées, à taille réelle, elles ne font qu'une tache.
-      return { nom: `marsh_butterfly_${kind}_${frames % 12 < 9 ? 0 : 1}`, x, y, haut: 0.45 + Math.abs(Math.sin(seconds * 3.1)) * 0.3,
+      return { nom: `${names.butterfly}_${kind}_${frames % 12 < 9 ? 0 : 1}`, x, y, haut: 0.45 + Math.abs(Math.sin(seconds * 3.1)) * 0.3,
         a: Math.min(1, local / 30, (BUTTERFLY_FRAMES - local) / 30), miroir: Math.sin(seconds * 0.9) > 0, tri: y };
     }
     return { step, image, nearest, alarm: () => { quiet = ALARM; },
