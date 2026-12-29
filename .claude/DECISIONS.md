@@ -1665,6 +1665,7 @@ Demandé : que chaque modification de `main` arrive toute seule sur biloutebagar
 - **La page en morceaux** (`site/split.py`) : elle pèse 67 Mo et Cloudflare refuse un fichier de plus de 25 Mio. `site/worker.js` les recolle : le joueur
   reçoit la même page, à l'octet près.
 - **Mise à jour** : le navigateur demande à chaque visite si la version a changé, et ne retélécharge la page que dans ce cas.
-- **Le domaine** se règle dans Cloudflare, pas dans le dépôt.
+- **L'adresse** : biloutebagarreclub.fr/bestiole/ (`routes`). L'accueil du domaine reste le portail « Biloute Arcade », un autre Worker, hors de ce dépôt.
+- **Même code, même page** : les icônes du combat sont rangées (`outils/fight_screen.py`), sinon chaque fabrication changeait la version.
 
 Ne vaut plus si : la fabrication dépasse la durée permise par Cloudflare ; le jeu se découpe en vrais fichiers.

@@ -30,7 +30,7 @@ python3 -I outils/assembler.py   # la page du jeu, avec le catalogue de chaque b
 
 ## Mettre en ligne
 
-Chaque envoi sur `main` est fabriqué et publié par Cloudflare (Worker `bmc-jeu`, `wrangler.jsonc`, D72). Pour vérifier la
+Chaque envoi sur `main` est fabriqué et publié par Cloudflare sur biloutebagarreclub.fr/bestiole/ (Worker `bmc-jeu`, `wrangler.jsonc`, D72). Pour vérifier la
 fabrication sans rien publier : `npx wrangler deploy --dry-run`.
 
 ## Contrôler

@@ -273,7 +273,7 @@ def icons(script, forms):
     index = json.loads(archive.read(folder + "index.json"))
     attacks = {code: [spell["id"] for spell in form["spells"]] for code, form in forms.items()}      # un sort porte le numéro de son icône
     pictures = {}
-    for name in {name for names in attacks.values() for name in names}:
+    for name in sorted({name for names in attacks.values() for name in names}):      # rangés : la page reste identique d'une fabrication à l'autre
         data = base64.b64encode(archive.read(folder + index["icons"][name]["png64"])).decode("ascii")
         pictures[name] = f'<image href="data:image/png;base64,{data}" width="16" height="16"/>'
     for name, drawn in capture_icons.IN_FIGHT.items():

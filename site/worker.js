@@ -24,7 +24,8 @@ async function join(env, origin, writable) {
 export default {
   async fetch(request, env, ctx) {
     const { pathname } = new URL(request.url);
-    if (pathname !== "/" && pathname !== "/index.html") return new Response("Page introuvable", { status: 404 });
+    if (pathname === "/bestiole") return Response.redirect(new URL("/bestiole/", request.url), 301);
+    if (pathname !== "/bestiole/" && pathname !== "/") return new Response("Page introuvable", { status: 404 });
     if (request.method !== "GET" && request.method !== "HEAD") return new Response(null, { status: 405 });
     if ((request.headers.get("if-none-match") ?? "").includes(manifest.version)) {
       return new Response(null, { status: 304, headers: HEADERS });
