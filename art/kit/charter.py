@@ -99,6 +99,7 @@ RAMPS = {
     "mussel": ramp("#151827", "#22283f", "#33405e", "#4c6487", "#7b9bbf", "#b5d1ea"),
     "starfish": ramp("#5e1f2a", "#932f2f", "#c8502f", "#ec7b3c", "#ffad5c", "#ffd88a"),
     "clover_flower": ramp("#9a7b9a", "#d3bfd4", "#fbf2fb"),
+    "plum_wool": ramp("#3d2557", "#573779", "#744f9b", "#9670b9", "#b896d4"),      # le pull de la grande sœur (D62)
     "boat_blue": ramp("#142245", "#1f3a73", "#2d5ca6", "#4a86cc", "#7fb4e6", "#bfe0f7"),
     "oak": ramp("#3a2620", "#5c3b2a", "#7f5634", "#a37843", "#c69c5c", "#e3c184"),
     "cave_dark": ramp("#07070f", "#0e0f1e", "#16192d", "#1f263d", "#2a344f"),

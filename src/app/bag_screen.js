@@ -48,7 +48,7 @@
       // Ses bestioles : Chiconou et les recrues, avec la Forme gardée du dernier combat (D47).
       const mon = {}, own = (number, { level = 1, xp = 0 }, cf) => { mon[number] ??= { plus: grownOf(profile, codeOf(number)), sorts: spellsOf(profile, codeOf(number)), neufs: recordOf(profile, codeOf(number))?.fresh ?? [], maux: ailmentsOf(profile, codeOf(number)), lv: level, xp, pv: points(number, level), etat: null, cf }; };
       shown = mon;
-      own(starter(), profile.companion, kept.mon?.[starter()]?.cf);
+      if (hasCompanion(profile)) own(starter(), profile.companion, kept.mon?.[starter()]?.cf ?? profile.companion.trust);
       for (const one of profile.wild.adopted) if (BAG_SCREEN.formes[numberOf(one.code)]) own(numberOf(one.code), one, one.trust);
       return JSON.stringify({ ...kept, tout: false, vus: profile.wild.seen.map(numberOf), mon, seq, uid, bag, equipe: teamOf(profile).map(numberOf),
         or: profile.bricks, ligne: codes[profile.bait] ?? null, villes: profile.towns,

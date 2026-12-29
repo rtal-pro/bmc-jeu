@@ -1,7 +1,8 @@
   // src/core/satchel.js
   // Le sac de Quinquin et tout ce que la partie retient de lui (D39) : ses outils, ses briques, ses missions, les décors
   // qu'il a cassés, le temps joué. Gardé dans le navigateur, sous une clé à part de l'heure (src/app/main.js).
-  var SATCHEL_KEY = "bmc-jeu-sac", SLOT_MOST = 99, TEAM_MOST = 4;          // l'équipe : cinq, Chiconou compris
+  var SATCHEL_KEY = "bmc-jeu-sac-2", SLOT_MOST = 99, TEAM_MOST = 4;          // l'équipe : cinq, Chiconou compris
+  // « -2 » : le prologue se joue, tout le monde recommence au réveil (D62) ; l'ancienne partie reste sous « bmc-jeu-sac », sans être lue.
   var STARTER_CODE = "BMC-003", GROUND_BAITS = ["sauce_samourai", "jeton_porte_bonheur"];   // ces appâts se posent au sol, jamais sur la ligne
   var TOOLS = ["rod", "net", "sickle"];
   var NUMBERS = 2;      // la numérotation des bestioles : jusqu'à 1, Silurne portait le 169, devenu celui de Bacôtin (D56)
@@ -23,7 +24,8 @@
     const table = (value) => value && typeof value === "object" && !Array.isArray(value) ? value : {};
     profile.clock = count(saved.clock);
     profile.bricks = count(saved.bricks);
-    for (const tool of TOOLS) profile.tools[tool] = profile.tools[tool] || !!table(saved.tools)[tool];
+    for (const tool of TOOLS) profile.tools[tool] = !!table(saved.tools)[tool];
+    if (Array.isArray(saved.slots)) profile.slots = [];
     if (profile.tools[saved.equipped]) profile.equipped = saved.equipped;
     if (saved.bag) profile.bait = ITEMS[saved.bait]?.kind === "appat" ? saved.bait : null;      // ce qu'il a mis sur sa ligne
     if (Array.isArray(table(saved.bag).bag)) profile.bag = saved.bag;
@@ -47,6 +49,7 @@
     const companion = table(saved.companion);
     if (count(companion.level)) profile.companion = { level: Math.min(50, count(companion.level)), xp: count(companion.xp), hurt: companion.hurt };
     if (companion.plus && typeof companion.plus === "object") profile.companion.plus = companion.plus;
+    if (Number.isFinite(companion.trust)) profile.companion.trust = companion.trust;
     for (const key of ["spells", "ailments", "fresh"]) if (Array.isArray(companion[key])) profile.companion[key] = companion[key];
     if (/^BMC-\d{3}$/.test(companion.code)) profile.companion.code = companion.code;
     profile.wild.order = (Array.isArray(wild.order) ? wild.order : [wild.lead]).filter((code) => typeof code === "string");
@@ -91,7 +94,7 @@
   // L'équipe dans l'ordre choisi (D48) : la première ouvre le combat, les nouvelles se rangent à la fin.
   function teamOf(profile) {
     const { team, order = [] } = profile.wild, rank = (code) => order.includes(code) ? order.indexOf(code) : Infinity;
-    const all = [starterOf(profile), ...team];
+    const all = [...hasCompanion(profile) ? [starterOf(profile)] : [], ...team];
     return all.sort((one, other) => rank(one) === rank(other) ? 0 : rank(one) - rank(other));
   }
   // Une bestiole évolue (D48, règles de la V18) : c'est la même, avec son niveau, son XP, sa confiance, ses coups et sa place.

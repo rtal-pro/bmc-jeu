@@ -61,7 +61,7 @@ def once(text, old, new):
 
 
 def residents():
-    text = (ROOT / "src/biomes/marsh_people.js").read_text(encoding="utf-8")
+    text = "".join((ROOT / f"src/biomes/{name}.js").read_text(encoding="utf-8") for name in ("marsh_family", "marsh_people"))
     return dict(re.findall(r'^\s+id: "([\w-]+)", nom: "([^"]+)"', text, re.M))
 
 
@@ -109,5 +109,6 @@ def block():
     for name in ("atlas.png", "marais.png", "compas.png", "principale.png", "objets/objets_64.png", "pnj/PNJ_128.png"):
         page = once(page, f"'{name}'", f"'{picture(archive.read(name))}'")
     page = once(page, "'Marais.woff'", f"'data:font/woff;base64,{base64.b64encode(archive.read('Marais.woff')).decode('ascii')}'")
-    data = {"quests": quests, "order": [card["id"] for card in cards], "missions": [mission(name, one, people) for name, one in ours["quests"].items() if not one.get("source")], "main": json.loads(archive.read("principale.json")), "journal": page}
+    prologue = json.loads((ROOT / "src/core/prologue_lines.json").read_text(encoding="utf-8"))
+    data = {"prologue": prologue, "quests": quests, "order": [card["id"] for card in cards], "missions": [mission(name, one, people) for name, one in ours["quests"].items() if not one.get("source")], "main": json.loads(archive.read("principale.json")), "journal": page}
     return '<script type="application/json" id="quest-data">' + json.dumps(data, ensure_ascii=False).replace("<", "\\u003c") + "</script>\n"

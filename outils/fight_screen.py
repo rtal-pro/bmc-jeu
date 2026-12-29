@@ -4,12 +4,15 @@ PATCHES ci-dessous, chacun vérifié : un texte introuvable arrête l'assemblage
 le jeu n'embarque que celles du marais et les décors sauvages où l'on peut se battre."""
 import base64, json, pathlib, re, zipfile
 
+from quest_book import picture
+
 import carnet_motion
 from added_creatures import BLOWS, added, cells, data_url, join_families, poses
 from spell_book import spell_book
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 ICONS = ROOT / "zone 1/BMC_Icones_V02.zip"      # ses icônes de sorts et de boutons
+DUEL = ROOT / "zone 1/BMC_Ajout_Minot_V18.zip"      # le Minot en duel : ses gestes, son entrée en scène (D62)
 LAB = ROOT / "maquettes/labo-combat-v18/index.html"
 SCRIPTS = ("bestiaire", "sprites", "moteur", "decors", "gabarits", "capture", "acteurs", "effets", "rencontres", "jeu")
 PLACES = ("marais", "ville", "village", "bois", "ponton")
@@ -49,8 +52,10 @@ PATCHES = {
         # qui se bat, où, à quelle heure : la partie le dit
         ("const ids=[0,4],", "const ids=[JEU.lead,JEU.rival],"),
         ("sauvage:4};", "sauvage:JEU.rival};"),
+        # le duel du Minot (D62) : sa bestiole colore son entrée, et on ne le quitte pas en route
+        (" ajusterDuo();\n duelActif=false;", " ajusterDuo();\n $('terrain').dataset.element=Registre[ids[1]].types;\n duelActif=false;"),
         ("if(!autorise(ids[0],0))ids[0]=0;", "if(!autorise(ids[0],0))ids[0]=JEU.lead;"),
-        ("changerTerrain(Terrains.choix);\nwindow.BMC", "changerTerrain({mode:'sauvage',lieu:JEU.place,heure:JEU.hour});\nwindow.BMC"),
+        ("changerTerrain(Terrains.choix);\nwindow.BMC", "changerTerrain({mode:JEU.mode,lieu:JEU.place,heure:JEU.hour});\nwindow.BMC"),
         # ses stats comptent les objets reçus (D49) ; on change d'équipe au refuge du village, pas ici
         ("p=refuge.prises[id],f=Duel.acteur(id,p),actif", "p=refuge.prises[id],f=JEU.grown(Duel.acteur(id,p)),actif"),
         ("$('ouvrirRefuge').hidden=n!=='prepa'||!Terrains.sauvage;", "$('ouvrirRefuge').hidden=true;"),
@@ -90,8 +95,8 @@ PATCHES = {
         ("if(await Scene.chargerDuel(ids))$('jouer').disabled=false;", "if(await Scene.chargerDuel(ids)){$('jouer').disabled=false;if(JEU.ready(refuge.equipe.length))depart()}"),
         ("}catch(e){console.error(e);$('jouer').textContent='Réessayer';", "}catch(e){JEU.ready(1);console.error(e);$('jouer').textContent='Réessayer';"),
         # changer de combat devient quitter le combat
-        ("sauvage?'Changer le combat':", "sauvage?'Quitter le combat':"),
-        ("$('nouveau').hidden=n==='prepa'||(n==='message'&&!etat.termine);", "$('nouveau').hidden=n==='message'&&!etat.termine;"),
+        ("sauvage?'Changer le combat':'Changer le duel'", "sauvage?'Quitter le combat':'Quitter le duel'"),
+        ("$('nouveau').hidden=n==='prepa'||(n==='message'&&!etat.termine);", "$('nouveau').hidden=(n==='message'||!Terrains.sauvage)&&!etat?.termine;"),
         ("$('nouveau').onclick=()=>etat.termine?preparer():", "$('nouveau').onclick=()=>etat.termine||mode==='prepa'?JEU.leave(etat):"),
         ("$('quitter').onclick=()=>{$('confirmation').close();preparer()};", "$('quitter').onclick=()=>{$('confirmation').close();JEU.leave(etat)};"),
         ("$('rejouer').focus({preventScroll:true});", "$('nouveau').focus({preventScroll:true});instruire(gain);"),
@@ -133,6 +138,7 @@ def screen():
     if len(found) != len(SCRIPTS):
         raise SystemExit(f"écran de combat : {len(found)} scripts dans le labo, {len(SCRIPTS)} attendus")
     texts, whole = dict(zip(SCRIPTS, found)), dict(zip(SCRIPTS, found))
+    minot = duel(texts)
     motion = carnet_motion.patches()
     for name in {*PATCHES, *motion}:
         for old, new in [*PATCHES.get(name, []), *motion.get(name, [])]:
@@ -154,6 +160,8 @@ def screen():
     for i in kept:
         if records[i]["evolution"] in named:
             kept.append(named[records[i]["evolution"]])
+    # celles du Minot, une par bestiole de départ : elles se battent, mais ne sont ni au bestiaire ni dans le marais (D62)
+    foes = [i for i, one in enumerate(records) if one.get("acces") == "Minot" and one["stade"] == 1]
     sheets = json.loads(re.search(r"const Planches=(\{.*\});?", texts["sprites"], re.S).group(1))
     for one in new:
         sheets["sources"].append(data_url(one["atlas"]))
@@ -168,7 +176,7 @@ def screen():
         elif isinstance(cell, (list, dict)):
             for one in cell.values() if isinstance(cell, dict) else cell:
                 walk(one)
-    for i in kept:
+    for i in kept + foes:
         code = records[i]["code"]
         walk([sheets["acteurs"][i], sheets["frappes"].get(code), sheets["grands"].get(code)])
     sources = {str(i): sheets["sources"][i] for i in sorted(used)}
@@ -194,14 +202,26 @@ def screen():
     page = once(page, '<button id="retour">Retour</button>', '<button id="retour">Retour</button><button id="passerTour" title="Reprend du Jus">Passer</button>', "la page")
     page = re.sub(r'<button id="equipeInactive".*?</button>', '<button id="equipeInactive" class="action recrutement"><span data-pic="patte"></span><span>Équipe<small id="indiceEquipe"></small></span></button>', page, count=1)
     look = (ROOT / "src/page/fight_card.css").read_text(encoding="utf-8")
+    look += "".join(line + "\n" for line in minot["style"])
     page = once(page, "</head>", f"<style>{look}</style></head>", "la page")
-    book = spell_book([records[i] for i in kept], new)
+    book = spell_book([records[i] for i in kept + foes], new)
     # le bestiaire montre les mêmes planches : le nom de son image, et leur numéro ici
     carnet = {f"img/b/{int(records[i]['code'][4:])}.png": str(sheets["acteurs"][i][0]["idle"][0][0]) for i in kept if records[i].get("version") == 20}
-    return {"page": page, "carnet": carnet, "sheets": sources, "scenes": scenes, "quinquin": quinquin, "music": music,
-            "numbers": {records[i]["code"]: i for i in kept}, "formes": formes(records, kept, texts["moteur"]),
+    return {"page": page, "carnet": carnet, "sheets": sources, "scenes": scenes, "quinquin": quinquin, "minot": minot["sheet"], "music": music,
+            "numbers": {records[i]["code"]: i for i in kept + foes}, "foes": {records[i]["contre"]: {"code": records[i]["code"], "name": records[i]["n"]} for i in foes}, "formes": formes(records, kept, texts["moteur"]),
             "icons": icons(texts["jeu"], book["forms"]), "engine": engine, "evolve": evolution(), "book": book,
             "fighters": {int(records[i]["code"][4:]): {key: records[i][key] for key in ("n", "code", "t", "s", "rang", "types")} for i in kept}}
+
+
+def duel(texts):
+    """Le Minot dans ses duels (D62) : son ajout au labo V18, tel quel. Ses versions des animations et des effets remplacent celles
+    du labo avant nos retouches ; son dessinateur (minot.js) part avec elles."""
+    archive = zipfile.ZipFile(DUEL)
+    read = lambda name: archive.read(f"sources/{name}").decode("utf-8")
+    texts["effets"] = read("effets.js")
+    texts["acteurs"] = once(read("minot.js"), "'Minot.png'", "JEU.minot", "minot.js") + "\n" + read("acteurs.js").replace("'use strict';", "", 1)
+    texts["decors"] = once(texts["decors"], "const cle=mode+'/'+lieu+'-'+heure;", "const cle='sauvage/'+lieu+'-'+heure;", "decors")
+    return {"sheet": picture(archive.read("sources/Minot.png")), "style": [line for line in read("jeu.css").split("\n") if "defiMinot" in line]}
 
 
 def spells(engine):

@@ -250,7 +250,7 @@
         if (plan()?.stash || plan()?.wild) start();
         else if (profile.equipped === "net") raiseNet();
         else if (profile.equipped === "sickle") cut();
-        else angling.begin();
+        else if (context.mayFish()) angling.begin();
         return;
       }
       if (shows.length && free() && !act) {

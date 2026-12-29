@@ -132,21 +132,23 @@ def marsh_tabs(modules):
          "chaque image de leur mouvement. Celles que le héros dérange (lot 10, D37) : le colvert et la cane qui "
          "s'envolent, la grenouille verte assise, la gorge gonflée, en plein saut.",
          family("marsh_fauna")),
-        ("habitants", "Habitants", "Les vingt-cinq habitants du marais (lot 9, D35), de face, de profil, de dos : le père de Quinquin (D39), le "
+        ("habitants", "Habitants", "Les trente habitants du marais (lot 9, D35), de face, de profil, de dos : la famille de Quinquin et le Minot (D39, D62), le "
          "curé, le maître et ses trois élèves, le maire, l'épicière, le charron et son apprenti, le boulanger, le patron "
          "de l'estaminet, la postière, l'herboriste, le fumeur d'anguilles, les deux maraîchers, le faiseur de bacôves, "
          "la soigneuse, Pépère Marcel, le garde du marais et les quatre gardes des portes. Les quatre bateliers des "
          "bacôves (lot 10, D37) : Désiré le passeur, Zoé la maraîchère, Baptiste le pêcheur d'anguilles, Mémé Rosalie la "
-         "vannière. Et Chiconou, qui suit Quinquin (D38) : sa marche et son salut.",
+         "vannière. Et les quatre bestioles du premier départ (D38, D62) : Chiconou, Marmotte d'eau, Boule de vase, Cerf-volant.",
          [[[f"{figure}_{direction}_idle0" for direction in DIRECTIONS] for figure in people],
           [[f"{figure}_{direction}_idle0" for direction in DIRECTIONS] for figure in boatmen],
           [[f"chiconou_{direction}_idle0" for direction in DIRECTIONS], [f"chiconou_e_walk{frame}" for frame in range(8)],
-           [f"chiconou_greet{frame}" for frame in range(8)]]]),
+           [f"chiconou_greet{frame}" for frame in range(8)],
+           *[row for name in ("marmotte", "boule_de_vase", "cerf_volant") for row in (
+               [f"{name}_{direction}_idle0" for direction in DIRECTIONS], [f"{name}_greet{frame}" for frame in range(8)])]]]),
         ("sac", "Sac", "Ce que Quinquin ramasse, pêche et porte (D39) : les récoltes, les appâts, les prises, les "
          "trouvailles, ses trois outils et la brique, la monnaie ; ce qui reste d'un décor cassé ou coupé, et ses éclats. "
          "Ses gestes, de profil : lancer, attendre, ferrer, viser, sortir la prise ; l'affût et le coup d'épuisette ; frapper, couper, "
          "fouiller, ramasser, brandir.",
-         [plain("items"), [[f"bmc_{thing['id']}"] for thing in CATALOGUE], [[f"stash_{name}"] for name in ("barrel", "cracked", "broken", "heart", "float")], plain("remains"), plain("action_fx"),
+         [plain("items"), [[f"bmc_{thing['id']}"] for thing in CATALOGUE], [[f"stash_{name}"] for name in ("barrel", "cracked", "broken", "heart", "float")], plain("remains"), plain("quest_objects"), plain("action_fx"),
           [[f"heros_act_e_{clip}{frame}" for clip in ("cast", "wait", "bite", "aim", "land", "miss", "net")
             for frame in range(ACTION_FRAMES[clip])]],
           [[f"heros_act_e_{clip}{frame}" for clip in ("sneak", "swing") for frame in range(ACTION_FRAMES[clip])]],

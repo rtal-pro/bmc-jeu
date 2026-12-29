@@ -94,6 +94,7 @@
 
   // Ce que cet habitant a de plus pressé à dire : une quête à rendre, puis une nouvelle, puis une en cours.
   function questOf(profile, who) {
+    if (!profile.story.given) return null;            // le village attend la fin du prologue (D62)
     const running = Object.keys(profile.quests).filter((id) => questStep(profile, id) && (questStep(profile, id).who ?? QUESTS[id].giver) === who);
     const fresh = Object.keys(QUESTS).filter((id) => QUESTS[id].giver === who && questOpen(profile, id));
     const ready = running.find((id) => !STEPS_ALONE.includes(questStep(profile, id).kind) && stepReady(profile, questStep(profile, id))), offered = fresh.find((id) => questEquipped(profile, id));
@@ -107,7 +108,7 @@
 
   // Ce que dit l'habitant, et ce qui change quand il a fini de parler ; hint : une phrase de plus après ses répliques d'habitude.
   function questTalk(profile, who) {
-    const found = questOf(profile, who), shop = who === "ginette" ? () => ({ shop: true }) : null;      // l'épicière ouvre son étal (D46)
+    const found = questOf(profile, who), shop = who === "ginette" && profile.story.given ? () => ({ shop: true }) : null;      // l'épicière ouvre son étal (D46)
     if (!found) return shop && { finish: shop };
     const quest = QUESTS[found.id], step = questStep(profile, found.id), finish = () => advance(profile, found.id);
     if (found.state === "ready") return { lines: questLines(profile, step.lines, step.needs), finish };

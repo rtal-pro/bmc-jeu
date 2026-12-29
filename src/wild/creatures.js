@@ -3,7 +3,7 @@
   // habitats.py). Seules vivent celles qui sont près de l'écran. À terre, elles se promènent ; les Verdure se cachent : le
   // fourré tremble, elles sortent toutes seules, puis y retournent ; dans l'eau, une tache sans visage et des ronds (D47). Les pas du joueur ne
   // déclenchent rien : l'horloge de chacune est la sienne. Engager vient toujours de lui (src/wild/meeting.js).
-  // context : { game, profile, renderer, decors, sow, hour() }.
+  // context : { game, profile, renderer, decors, sow, hour(), lives(eau) }.
   function createWildlife(context) {
     const { game, profile, renderer, decors, sow } = context, hero = game.heros, MAP = "marsh", LAND = 0, HIDDEN = 1, WATER = 2, SLOTS = 8;
     const data = MAP_DATA[MAP]?.wild ?? { species: [], zones: [], places: [] };
@@ -13,6 +13,7 @@
     const night = () => context.hour() >= WILD.dusk || context.hour() < WILD.dawn;
     const awake = (kind) => !(kind.night || WILD.nocturnal.includes(kind.code)) || night();
     const present = (index, kind) => {
+      if (!context.lives(data.places[index][1] === WATER)) return false;      // pendant le prologue, le marais attend (D62)
       const until = profile.wild.gone[index];
       if (until > profile.clock) return false;
       return awake(kind) && hacher(index, Math.floor(profile.clock / WILD.period), 211) < WILD.presence[kind.rarity];
@@ -185,6 +186,7 @@
 
     // Celles qu'un appât en (x, y) peut attirer : leur zone couvre l'endroit, leur type l'aime, et l'endroit leur va.
     function drawn(x, y, types, wet) {
+      if (!profile.story.given) return [];
       const near = new Set(data.zones.filter(([, zoneX, zoneY, r]) => (x - map.ox - zoneX) ** 2 + (y - map.oy - zoneY) ** 2 <= r * r).map(([species]) => species));
       return [...near].filter((species) => types.includes(data.species[species].type) && awake(data.species[species])
         && data.places.some(([other, mode]) => other === species && (mode === WATER) === wet));

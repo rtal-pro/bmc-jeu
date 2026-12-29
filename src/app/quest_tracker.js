@@ -3,7 +3,7 @@
   // l'ouvre au journal. Pour la suivie, ce qui reste à récolter et le chemin — une flèche autour de
   // Quinquin et une étoile sur la mini-carte. Le but est le décor attendu le plus proche, ou l'habitant à qui parler ; s'il
   // est dans une maison, sa porte. Les règles sont dans src/core/quests.js.
-  function createQuestTracker(game, profile, onOpen) {
+  function createQuestTracker(game, profile, onOpen, storyGoal) {
     const panel = el("tracker"), ARROW_FROM = 5;             // à moins de cinq cases, le but se voit : plus de flèche
     let goal = null, looked = -Infinity, shown = "";
     const part = (page) => panel.querySelector(`[data-page="${page}"]`);
@@ -52,7 +52,7 @@
     }
     function write(id) {
       const step = id && questStep(profile, id), needs = step?.kind === "gather" ? questNeeds(profile, id) : [];
-      const token = JSON.stringify([profile.story, id, profile.quests[id]?.step, needs.map((need) => itemCount(profile, need.item))]);
+      const token = JSON.stringify([profile.story, profile.tools.rod, id, profile.quests[id]?.step, needs.map((need) => itemCount(profile, need.item))]);
       if (token === shown) return;
       shown = token;
       const list = document.createElement("ul");
@@ -71,11 +71,9 @@
     function draw(context, view, hero, time, away) {
       const id = trackedQuest(profile);
       panel.hidden = away;
-      if (!id) goal = null;
       if (away) return;
       write(id);
-      if (!id) return;
-      if (profile.clock - looked >= 30 || profile.clock < looked) [looked, goal] = [profile.clock, find(id)];
+      if (profile.clock - looked >= 30 || profile.clock < looked) [looked, goal] = [profile.clock, id ? find(id) : storyGoal()];
       if (!goal || espaceCourant(game).interieur) return;
       const angle = Math.atan2(goal.y - hero.y, goal.x - hero.x), far = Math.hypot(goal.x - hero.x, goal.y - hero.y);
       if (far < ARROW_FROM) return;

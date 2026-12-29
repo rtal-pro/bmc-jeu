@@ -1523,8 +1523,25 @@ Demandé par Rodolphe : brancher sa V03, puis « encart quête principale et sec
 
 - **Source** : `zone 1/BMC_Quetes_Z01_V03.zip` remplace la V01 (D59) : quête principale, 39 portraits, objets de quête. L'habitant qui donne une quête est celui de son portrait.
 - **Quête principale** (`src/core/story.js`) : `profile.story` a la forme de son journal (départ, approche, duel, remise). C'est la partie qui la fait avancer : ses
-  boutons de suivi à la main sont retirés. Tant que le prologue ne se joue pas, une partie commence après lui, avec Chiconou.
+  boutons de suivi à la main sont retirés. Une partie commence avant le prologue depuis D62.
 - **À l'écran** : la principale, puis la secondaire suivie, chacune avec son étape ; en toucher une ouvre sa page du journal.
 - **Caché pour l'instant** : ses 23 petites quêtes du village, et les quêtes pas encore proposées dans la fiche d'un habitant.
 
-Ne vaut plus si : le prologue se joue (la partie commencera avant lui) ; les 23 quêtes du village entrent dans le jeu.
+Ne vaut plus si : les 23 quêtes du village entrent dans le jeu.
+
+## D62 — Le prologue se joue : « Le premier remède » (29/12/2026)
+
+Demandé par Rodolphe : la V03 puis la quête principale. Il a tranché : Grand-père est un nouveau personnage ; tout le monde recommence.
+
+- **Déroulé** (`src/app/prologue.js`) : le réveil dans la chambre, le sac, la canne donnée par Papa, un départ sur quatre choisi auprès d'un proche, la
+  bestiole (Adoption ou Capture), le duel du Minot dans les rues au retour, la remise à Maman. Consignes et récits viennent de son `principale.json` ;
+  les répliques en ch'ti sont de nous (`src/core/prologue_lines.json`).
+- **Sauvegarde** : la clé devient `bmc-jeu-sac-2`. L'ancienne partie reste dans le navigateur, sans être lue. Les adresses des contrôles (`?carte=`,
+  `?sac=`…) sautent le prologue et commencent avec Chiconou ; `?prologue=1` le force.
+- **Fermé jusqu'à la remise** : quêtes du village, bestioles sauvages, pêche (sauf au vieux ponton pour le départ de Papa), étal de l'épicière.
+- **Adoption ou Capture** : respect à 60 ou 35, confiance de la bestiole à 60 ou 40. Quinquin ouvre le duel s'il a adopté, le Minot s'il a capturé.
+- **Duel** : son ajout `BMC_Ajout_Minot_V18.zip`, tel quel. Le Minot oppose sa bestiole contraire, au même niveau (5, celui du départ) ; pas de fuite.
+  Perdre ne bloque rien : l'ingrédient de secours prend le relais.
+- **Lieux** : le repère de la mare est au milieu de l'eau, l'argile est donc posée sur la berge sud (152, 148).
+
+Ne vaut plus si : une partie doit survivre à un changement de prologue (il faudra convertir au lieu de changer la clé) ; le refuge ouvre avec la remise.

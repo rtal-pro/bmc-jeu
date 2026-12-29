@@ -32,7 +32,7 @@
       }
     }
 
-    // onEnd reçoit « won », « lost », « recruited » ou « left ».
+    // actor.duel : le duel du Minot (D62), { first } qui joue en premier (0 Quinquin, 1 le Minot). onEnd reçoit « won », « lost », « recruited » ou « left ».
     function open(actor, onEnd) {
       if (frame) return;
       data ??= fightData();
@@ -43,7 +43,7 @@
       view.allow = "autoplay";
       view.style.visibility = "hidden";
       view.game = {
-        sheets: data.sheets, scenes: data.scenes, quinquin: data.quinquin, music: data.music,
+        sheets: data.sheets, scenes: data.scenes, quinquin: data.quinquin, minot: data.minot, mode: actor.duel ? "duel" : "sauvage", first: actor.duel?.first ?? -1, music: data.music,
         icons: data.icons, starter: data.numbers[starterOf(profile)], lead: data.numbers[teamOf(profile).find((code) => healthOf(profile, code)) ?? starterOf(profile)],
         book: data.book, out: (id) => !healthOf(profile, codeOf(id)),
         grown: (friend) => grow(friend, grownOf(profile, codeOf(friend.id))),
@@ -102,5 +102,7 @@
       panel.hidden = true;
       window.focus();
     }
-    return { open, able: () => teamOf(profile).some((code) => healthOf(profile, code)), isOpen: () => !!frame };
+    // La bestiole que le Minot oppose à celle-ci : { code, name }.
+    const foeOf = (code) => (data ??= fightData()).foes[code];
+    return { open, foeOf, able: () => teamOf(profile).some((code) => healthOf(profile, code)), isOpen: () => !!frame };
   }

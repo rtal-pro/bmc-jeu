@@ -12,7 +12,9 @@
   //                                       porte-eau, place, cabane-garde, potager-0 … potager-5 (art/maps/landmarks.py).
   // lines nomme la liste de répliques de l'entrée (deux à quatre, en ch'ti qui se lit sans dictionnaire) ; une quête
   // pourra plus tard les remplacer, d'où l'identifiant stable de chacun. light : une lumière le suit la nuit.
+  // La famille de Quinquin et le Minot sont dans src/biomes/marsh_family.js.
   var MARSH_PEOPLE = [
+    ...MARSH_FAMILY,
     {
       id: "abbe-dewitte", nom: "L’abbé Dewitte", tenue: "marsh_priest", light: false,
       schedule: [
@@ -426,30 +428,6 @@
         evening: [
           "« D’main, j’mets eune bacôve à l’iau. S’y a point d’fuite, j’paie eune tournée. »",
           "« La nuit, j’intinds chés barques craquer dins l’watergang. Ch’est comme eune canchon. »"
-        ]
-      }
-    },
-    {
-      id: "papa", nom: "Papa", tenue: "marsh_father", light: false,
-      schedule: [
-        { from: 6, post: { door: "quinquin", dx: 1, dy: 1 }, lines: "work" },
-        { from: 12, post: { map: "quinquin-bas", x: 8, y: 6 }, lines: "break" },
-        { from: 14, post: { door: "quinquin", dx: 1, dy: 1 }, lines: "work" },
-        { from: 20, post: { map: "quinquin-bas", x: 8, y: 6 }, lines: "evening" }
-      ],
-      lines: {
-        work: [
-          "« Pus tu lances loin, pus ch’est gros. Mais au bord, y a d’quo faire aussi. »",
-          "« Quand l’fil y rougit, lâche ! Un poichon, cha s’fatigue. Un fil, cha casse. »",
-          "« Un ver d’vase, cha s’trouve dins chés tas d’curage. Mets-le à t’n hameçon, tu verras. »"
-        ],
-        break: [
-          "« Assis-te, min fiu. On minge, et après on r’tourne à l’iau. »",
-          "« T’mère al dit qu’on sint l’poichon. Mi j’trouve point. »"
-        ],
-        evening: [
-          "« L’nuit, ch’est l’heure d’chés anguilles. Et du sandre. »",
-          "« T’tiote sœur, al dort. Fais point d’bruit. »"
         ]
       }
     },

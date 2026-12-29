@@ -181,7 +181,7 @@ function resoudre(s,index,rand,seul,ouverture){
  if(!seul&&etat.contact&&coup(m,m.prep?.i??index)?.power)etat.contact.agressivite=Math.min(100,etat.contact.agressivite+10);
  const choix=[index,c.prep?c.prep.i:choisir(etat,rand)],tot=qui=>{const f=etat.acteurs[qui];return f.prep||choix[qui]===PASSER?0:coup(f,choix[qui]).priority};
  let ordre=[1];
- if(!seul){const d=tot(0)-tot(1)||frite(m)-frite(c);ordre=d>0||(!d&&rand()<.5)?[0,1]:[1,0]}
+ if(!seul){const d=tot(0)-tot(1)||frite(m)-frite(c);ordre=s.tour===1&&JEU.first>=0?[JEU.first,1-JEU.first]:d>0||(!d&&rand()<.5)?[0,1]:[1,0]}   /* JEU.first : qui ouvre un duel (D62) */
  if(!ouverture)for(const f of etat.acteurs)decompte(f,['frite']);
  if(seul&&!ouverture){decompte(m,['precision','patate','pifDown'])}
  ordre.forEach((qui,n)=>{

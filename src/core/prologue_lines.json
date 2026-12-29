@@ -1,0 +1,29 @@
+{
+  "wake": ["Le jour se lève sur le marais.", "« Quinquin… J’ai caud… » Dans le lit d’en face, ta petite sœur a de la fièvre.", "Prends ton sac, puis descends voir ta mère."],
+  "bag": "Tu prends ton sac.",
+  "noBag": ["« T’as oublié tin sac ! Y est in haut, dins t’chambre. »"],
+  "lesson": [
+    "« Quinquin ! Viens ichi, j’ai queq’cose pour ti. »",
+    "« V’là m’vieille canne, et eune Bouillette pour l’hameçon. »",
+    "« Mets-te face à l’iau, lance, et ferre dès qu’l’bouchon y s’infonce. »",
+    "« Si l’fil y rougit, lâche un peu. Te peux r’commincher autant qu’te veux. »"
+  ],
+  "sick": ["« J’ai caud, Quinquin… Te r’viens vite, hein ? »"],
+  "noFish": "Pas ici, pas maintenant : ta petite sœur attend son remède.",
+  "routes": [
+    { "who": "papa", "ask": ["« In poichon du vieux ponton, ch’est bon contre l’fièvre. »", "« T’as l’canne. Y t’reste pus qu’à y aller. »"], "hint": "« L’vieux ponton ? Ch’est au sud-ouest du village, au bord de l’iau. »" },
+    { "who": "grand-pere", "ask": ["« D’min temps, ch’est l’argile d’l’vieille mare qui soignait les fièvres. »", "« J’y ai eune vieille amie. Al sort quand on vient douch’mint. »"], "hint": "« L’vieille mare ? Au sud-est du village. Attintion où qu’te mets tes pieds. »" },
+    { "who": "maman", "ask": ["« T’tiote sœur, al a d’l’fièvre. Y m’faut in premier ingrédient pour l’soigner. »", "« Y a eune fleur qui brille, dins l’marais. Mais coupe point chés plantes, hein ! »"], "hint": "« Eune fleur qui brille ? Au sud-est, dins l’végétation, bin après les remparts. »" },
+    { "who": "grande-soeur", "ask": ["« Dins min livre, y a eune larme qui guérit tout. Al tombe du grand arbre. »", "« Tiens, prinds mes deux fioles vides. On sait jamais. »"], "hint": "« L’grand arbre ? Tout drot au nord. Te l’verras d’loin. »" }
+  ],
+  "minot": {
+    "stop": ["« Halte-là, Quinquin ! Quo qu’t’as trouvé ? »", "« Y m’in faut aussi, pour min r’mède à mi. Donne ! »"],
+    "adoption": "« Te l’as adoptée, t’bestiole ? Mi, {foe}, j’l’ai capturée. Allez, duel ! Ch’est ti qui c’minche. »",
+    "capture": "« Te l’as capturée, t’bestiole ? Mi, {foe}, j’l’ai adoptée. Allez, duel ! Ch’est mi qui c’minche. »",
+    "victoire": "« Bon, t’as gagné. Garde-le, tin r’mède… »",
+    "defaite": "« Ha ! J’te l’avos bin dit. Ch’est à mi, acht’heure. »"
+  },
+  "mother": ["« Te v’là, min tiot ! J’étos morte d’inquiétude. »", "« Fais vir… Ch’est tout juste cha qu’y m’fallot ! »"],
+  "healed": "{name} a retrouvé toute sa Forme.",
+  "open": "Les quêtes du village, la pêche et l’épicerie sont ouvertes."
+}

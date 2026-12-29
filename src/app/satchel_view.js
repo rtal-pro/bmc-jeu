@@ -50,6 +50,7 @@
     }
 
     function drawQuick() {
+      quick.classList.toggle("sans-sac", !profile.story.bag);
       const tool = profile.equipped;
       const held = button("rapide", `Outil en main : ${tool ? TOOL_NAMES[tool] : "automatique"}. Changer`, () => {
         choicesOpen = !choicesOpen;
@@ -79,10 +80,11 @@
       return made;
     }
     function refresh() {
-      drawn = JSON.stringify([profile.slots, profile.bricks, profile.tools, profile.equipped, profile.bait]);
+      drawn = JSON.stringify([profile.slots, profile.bricks, profile.tools, profile.equipped, profile.bait, profile.story.bag]);
       drawQuick();
     }
     function toggle(open = !isOpen(), first, page) {
+      if (open && first !== "journal" && !profile.story.bag) return;            // il est resté dans la chambre (D62)
       choicesOpen = false;
       if (first === "journal" || !open) screen.close();
       if (!open) journal.close();
@@ -113,7 +115,7 @@
         line.node.remove();
         lines.delete(id);
       }
-      if (frame % 10 === 0 && drawn !== JSON.stringify([profile.slots, profile.bricks, profile.tools, profile.equipped, profile.bait])) refresh();
+      if (frame % 10 === 0 && drawn !== JSON.stringify([profile.slots, profile.bricks, profile.tools, profile.equipped, profile.bait, profile.story.bag])) refresh();
     }
     refresh();
     return { toggle, cycle, equipAt, note, step, refresh, isOpen, closeChoices: () => {

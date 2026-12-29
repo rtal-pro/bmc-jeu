@@ -46,23 +46,26 @@
       h.etage = h.etagePrec = Number(q.get("z") ?? 3);
     }
     const calme = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let heure = Number(q.get("h") ?? etat.heure ?? 15.5), cours = q.get("fige") ? false : etat.cours ?? !calme;
+    const fresh = opensPrologue(q);                       // une partie neuve : le réveil, au matin (D62, src/app/prologue.js)
+    let heure = Number(q.get("h") ?? (fresh ? PROLOGUE_HOUR : etat.heure ?? 15.5)), cours = q.get("fige") ? false : etat.cours ?? !calme;
     let trames = Number(q.get("t") ?? 0) * 60, temps = trames / 60, dernieresImages = [];
     const cam = { x: h.x + 0.5, y: h.y + 0.35 };
     // Les habitants du marais (lot 9, D35, src/core/residents.js), chacun déjà au poste de l'heure.
     addResidents(partie, SOURCES, heure);
     // Chiconou, qui suit le héros (D38) ; il salue au début de la partie.
     const companion = createCompanion(partie);
-    const alone = q.get("compagnon") === "0";              // ?compagnon=0 : sans lui (images de référence)
+    const alone = () => q.get("compagnon") === "0" || !hasCompanion(profile);              // ?compagnon=0 : sans lui (images de référence)
     companion.place();
     companion.greet();
     // Le sac, les outils et les décors cassés de la partie (D39). ?sac=neuf : repartir de rien ; ?outils=tous : tout avoir.
     let savedSatchel = null;
     try {
-      if (q.get("sac") !== "neuf") savedSatchel = localStorage.getItem(SATCHEL_KEY);
+      if (q.get("sac") !== "neuf" && !fresh) savedSatchel = localStorage.getItem(SATCHEL_KEY);
     } catch {
     }
     const profile = readProfile(savedSatchel);
+    if (fresh) startStory(profile);
+    if (!profile.story.bag) teleporter(partie, PROLOGUE_START);
     if (q.get("outils") === "tous") {
       for (const tool of TOOLS) profile.tools[tool] = true;
       // De quoi nourrir pendant les essais, comme dans le labo.
@@ -186,14 +189,14 @@
       entrees.utilisees = true;
       satchelView.closeChoices();
       entrees.appuis.add("scene");
-      if (meeting.isOpen() || angling.isOpen() && !angling.ready()) return;
+      if (meeting.isOpen() || prologue.halted() || angling.isOpen() && !angling.ready()) return;
       if (partie.dialogue || actions.busy()) {
         entrees.agir();
         return;
       }
       const r = canvas.getBoundingClientRect(), v = rendu.vue;
       const px = v.camX + (e.clientX - r.left) / v.px, py = v.camY + (e.clientY - r.top) / v.px;
-      if (!alone && companion.touched(px, py)) {
+      if (!alone() && companion.touched(px, py)) {
         companion.greet();
         return;
       }
@@ -219,7 +222,7 @@
     const vie = creerAmbiance(rendu, semer);
     const decors = createDecorState(partie, profile, rendu), stashes = createStashes(partie, profile, rendu);
     // Les bestioles sauvages, l'appât, la rencontre (D42, src/wild/).
-    const wildlife = createWildlife({ game: partie, profile, renderer: rendu, decors, sow: semer, hour: () => heure });
+    const wildlife = createWildlife({ game: partie, profile, renderer: rendu, decors, sow: semer, hour: () => heure, lives: (wet) => profile.story.given || wet && profile.story.path === 0 });
     const baitButton = document.createElement("button");
     const satchelView = createSatchelView(profile, hab, [baitButton], () => heure, () => partie.espace.startsWith("refuge")); const showSign = createActionSign(calque);
     // Un objet entre au sac (0 : il n'y tient pas). Une trouvaille, il la brandit la première fois.
@@ -250,15 +253,16 @@
     } };
     const preySources = [critters, wildPrey];
     const meet = createApproach(partie, wildlife, () => meeting);
-    const actions = createActions({ game: partie, meet, wildlife, meetCaught: (actor) => meeting.open(actor), baitNear: (x, y) => bait.near(x, y), profile, decors, loot, stashes, sow: semer, preySources, took, showFrame: (name) => rendu.showFrame(name), say: annoncer, hour: () => heure,
+    const actions = createActions({ game: partie, meet, wildlife, meetCaught: (actor) => prologue.caught(actor) || meeting.open(actor), mayFish: () => prologue.mayFish(), baitNear: (x, y) => bait.near(x, y), profile, decors, loot, stashes, sow: semer, preySources, took, showFrame: (name) => rendu.showFrame(name), say: annoncer, hour: () => heure,
       reap: (rule, x, y) => talks.reap(rule, x, y), fauna: { alarm: vie.fauna.alarm, shoalNear: (x, y) => vie.fauna.shoalNear(espaceCourant(partie), trames, rendu.vue, x, y) }, handle: (event) => traiter(event) });
     const { angling } = actions, fight = createFightScreen(profile, wildlife, () => heure), meeting = createMeeting({ game: partie, profile, wildlife, actions, fight, sow: semer });
-    const talks = createQuestTalk({ game: partie, profile, wildlife, loot, actions, satchelView, say: annoncer, save: () => saveSatchel() });
+    const prologue = createPrologue({ game: partie, profile, companion, wildlife, actions, fight, sow: semer, say: annoncer, save: () => saveSatchel(), handle: (event) => traiter(event) });
+    const talks = createQuestTalk({ prologue, game: partie, profile, wildlife, loot, actions, satchelView, say: annoncer, save: () => saveSatchel() });
     const bait = createBait({ game: partie, wildlife, actions, sow: semer, say: annoncer });
     dressBaitButton(baitButton, bait, hab);
-    const tracker = createQuestTracker(partie, profile, (page) => satchelView.toggle(true, "journal", page));
+    const tracker = createQuestTracker(partie, profile, (page) => satchelView.toggle(true, "journal", page), prologue.goal);
     entrees.raccourci = (name) => {
-      if (meeting.isOpen() || angling.isOpen()) return;
+      if (meeting.isOpen() || prologue.halted() || angling.isOpen()) return;
       if (name === "appat") {
         bait.hold();
         return;
@@ -299,6 +303,7 @@
         if (trames % 30 === 0) majHeure();
       }
       let e = entrees.lire();
+      if (prologue.still()) e = { ...e, dir: null, action: false };
       const d = partie.dialogue, avant = d ? d.i : -1;
       if (d) {
         const ligne = d.lignes[d.i];
@@ -317,7 +322,7 @@
       talks.step();
       if (meeting.isOpen()) meeting.refresh();
       if (actions.busy()) actions.step(e);
-      else if (meeting.isOpen()) partie.trame++;
+      else if (meeting.isOpen() || prologue.halted()) partie.trame++;
       else {
         const busy = !!(partie.dialogue || partie.transition), arriving = !!partie.trajet?.agir && !partie.trajet.dirs.length;
         const input = actions.before(e);
@@ -328,6 +333,7 @@
         if (e.action && !busy && !partie.dialogue && !actions.busy() && companion.faced()) companion.greet();
       }
       companion.step();
+      prologue.step();
       loot.step();
       decors.step(viewBox());
       stashes.step();
@@ -390,7 +396,7 @@
     };
     // Ce que ferait le bouton ici : « Casser », « Attraper », « Parler »…
     function actionLabel() {
-      if (meeting.isOpen() || angling.isOpen() || actions.busy() || partie.dialogue || h.mouv || partie.trajet || partie.transition || satchelView.isOpen()) return null;
+      if (meeting.isOpen() || prologue.halted() || angling.isOpen() || actions.busy() || partie.dialogue || h.mouv || partie.trajet || partie.transition || satchelView.isOpen()) return null;
       const x = h.x + DX[h.dir], y = h.y + DY[h.dir], npc = pnjEn(partie, x, y);
       if (npc) return { text: "Parler", x: npc.x, y: h.dir === SUD ? npc.y + 1.9 : npc.y - 1.2 };
       const planned = actions.plan();
@@ -417,14 +423,15 @@
       stashes.draw(esp, viewBox(), sprites, traits);
       wildlife.draw(viewBox(), sprites);
       bait.draw(sprites);
-      const follower = alone ? null : companion.sprite(temps, rendu, starterOf(profile));
+      sprites.push(...prologue.sprites(temps));
+      const follower = alone() ? null : companion.sprite(temps, rendu, starterOf(profile));
       if (follower) sprites.push(follower);
       const champ = rendu.champVisible();
       for (const n of partie.pnjs) {
         if (n.espace !== partie.espace || !n.tenue) continue;
         const spot = position(n), nx = spot.x + 0.5, ny = spot.y + 0.86;          // un habitant entre deux cases (D35)
         sprites.push({ nom: figureFrame(n.tenue, n, temps), x: nx, y: ny, ombre: true, reflet: true });
-        if (!partie.dialogue && questCalls(profile, n.id)) sprites.push({ nom: "bulle", x: nx, y: ny - 1.9 + Math.sin(temps * 3) * 0.05, tri: 1e6 });
+        if (!partie.dialogue && (questCalls(profile, n.id) || prologue.calls(n.id))) sprites.push({ nom: "bulle", x: nx, y: ny - 1.9 + Math.sin(temps * 3) * 0.05, tri: 1e6 });
         // La nuit, une lumière suit les gardes des portes, comme la lampe du héros (src/app/ambiance.js), s'ils sont près
         // de l'écran : les lampes du jeu sont comptées (src/rendu/monde.js).
         if (n.routine?.light && amb.nuit > 0.3 && Math.abs(nx - cam.x) < champ.l / 2 + 4 && Math.abs(ny - cam.y) < champ.h / 2 + 4)
@@ -452,7 +459,7 @@
       dessinerCalque(c2, lw, lh, rendu.vue, esp, calques, cible2, temps);
       drawActionOverlay(c2, rendu.vue, { x: hx, y: hy }, actions.gauges());
       showSign(rendu.vue, actionLabel(), h.dir === SUD);
-      tracker.draw(c2, rendu.vue, { x: hx, y: hy }, temps, !!partie.dialogue || meeting.isOpen() || angling.isOpen());
+      tracker.draw(c2, rendu.vue, { x: hx, y: hy }, temps, !!partie.dialogue || meeting.isOpen() || prologue.halted() || angling.isOpen());
       angling.overlay(c2, rendu.vue, lw, lh, { x: hx, y: hy });
       const d = partie.dialogue;
       boite.hidden = !d;
@@ -512,6 +519,7 @@
       if (meter.tick(t)) showMeter();
       requestAnimationFrame(boucle);
     }
+    if (!profile.story.bag) prologue.start();
     pas();
     image();
     requestAnimationFrame(boucle);
@@ -528,7 +536,7 @@
       stashes,
       wildlife,
       bait,
-      meeting, fight,
+      meeting, fight, prologue,
       satchel: satchelView,
       rendu,
       meter,

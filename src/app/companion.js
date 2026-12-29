@@ -1,8 +1,8 @@
   // src/app/companion.js
-  // Chiconou, le compagnon qui suit le héros (D38). Il refait les pas du héros avec un pas de retard : il passe donc
+  // Chiconou, ou la bestiole du premier départ : le compagnon qui suit le héros (D38). Il refait les pas du héros avec un pas de retard : il passe donc
   // toujours où le héros est passé. Il est hors des règles (src/core/regles.js) : il ne bloque personne, le héros
   // peut le traverser, et le rejeu ne le connaît pas.
-  var COMPANION_FIGURE = "chiconou";
+  var STARTER_FIGURES = { "BMC-001": "marmotte", "BMC-002": "boule_de_vase", "BMC-003": "chiconou", "BMC-004": "cerf_volant" };      // D62
   var GREET_FRAMES = 8;                 // les images de son salut
   var GREET_STEP = 7.5;                 // images du jeu par image du salut (8 par seconde, sa fiche)
   var LOOK_DELAY = 16;                  // au repos depuis ce temps, il se tourne vers le héros
@@ -104,9 +104,9 @@
       },
       sprite: (time, renderer, code) => {
         if (hidden()) return null;
-        const evolved = code !== STARTER_CODE && evolvedSprite(code, time, renderer);
+        const figure = STARTER_FIGURES[code] ?? STARTER_FIGURES[STARTER_CODE], evolved = !STARTER_FIGURES[code] && evolvedSprite(code, time, renderer);
         if (evolved) return evolved;
-        const nom = greeting >= 0 ? `${COMPANION_FIGURE}_greet${Math.floor(greeting / GREET_STEP)}` : figureFrame(COMPANION_FIGURE, self, time);
+        const nom = greeting >= 0 ? `${figure}_greet${Math.floor(greeting / GREET_STEP)}` : figureFrame(figure, self, time);
         return { nom, ...spot(), ombre: true, reflet: true };
       },
       state: () => ({ x: self.x, y: self.y, dir: self.dir, moving: !!self.mouv, waiting: steps.length, hidden: hidden(), greeting: greeting >= 0 })
