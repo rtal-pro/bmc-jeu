@@ -90,6 +90,7 @@ La **mini-carte**, en bas à droite, montre toute la carte et le héros ; la tou
 | `zone 1/`, `Starter/` | ses livraisons (zip, grimoire), seules sources de ses écrans, icônes, sorts et bestioles : on y dépose, on ne recopie pas |
 | `maquettes/` | son labo de combat V18 (`labo-combat-v18/index.html`, lu par `outils/fight_screen.py`) ; l'outil de zonage et ce qu'il a enregistré (`zonage-marais/`) |
 | `outils/fight_screen.py`, `bag_screen.py`, `spell_book.py`, `added_creatures.py` | ses écrans de combat et de sac, son grimoire, les bestioles livrées après : lus, retouchés par des retouches vérifiées, mis dans la page (D44 à D51) |
+| `outils/map_return.py` | son animation de retour à la carte, après un combat ou une rencontre (D78) |
 | `art/` | le générateur des pièces : `kit/` dessine, `pieces/` dit quoi dessiner ; `charte.md` est la charte graphique |
 | `art/maps/` | le générateur des cartes : le plan de masse du marais, le terrain, la pose, le plan en image |
 | `outils/` | assemblage, catalogue, rejeu et contrôles |

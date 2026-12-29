@@ -1,9 +1,9 @@
   // src/wild/meeting.js
   // La rencontre (D42) : le joueur a engagé une bestiole, elle s'arrête, et il choisit. Les choix, leurs mots et leur habillage
   // sont ceux de son pack de pêche (sources/peche/hud.js) ; adopter et capturer suivent les règles de la V18 : l'épuisette
-  // ne tient qu'à 50 % de Forme ou moins, et l'essayer ferme l'adoption. Combattre ouvre son écran (D45). context : { game, profile, wildlife, actions, fight, sow }.
+  // ne tient qu'à 50 % de Forme ou moins, et l'essayer ferme l'adoption. Combattre ouvre son écran (D45). context : { game, profile, wildlife, actions, fight, mapReturn, sow }.
   function createMeeting(context) {
-    const { game, profile, wildlife, actions, fight, sow } = context, hero = game.heros;
+    const { game, profile, wildlife, actions, fight, mapReturn, sow } = context, hero = game.heros;
     const panel = el("meeting"), card = createMeetingCard(panel, profile), text = panel.querySelector(".texte"), buttons = panel.querySelector(".choix-rencontre");
     const FOODS = LEVEL_DATA.common.things.filter((thing) => thing.categorie === "nourriture" && thing.types);
     let met = null, feeding = false, drawn = "";
@@ -36,6 +36,8 @@
       panel.hidden = true;
       drawn = "";
     }
+    // Le joueur la quitte : le retour à la carte (D78). Après un combat, il vient d'être joué : close() seul.
+    const leave = () => mapReturn.play(null, close);
     function say(line) {
       text.textContent = line;
       refresh();
@@ -71,7 +73,7 @@
         feeding = false;
         say("Que fais-tu ?");
       },
-      quit: close
+      quit: leave
     };
     // Après le combat : quitté en route, on se retrouve face à elle ; sinon elle s'en va, avec Quinquin ou sans lui.
     function settle(result) {
@@ -164,7 +166,7 @@
       refresh();
     });
     addEventListener("keydown", (event) => {
-      if (event.code === "Escape" && met && !fight.isOpen() && !actions.busy()) close();
+      if (event.code === "Escape" && met && !fight.isOpen() && !actions.busy()) leave();
     });
     return { open, close, refresh, isOpen: () => !!met, state: () => met && { name: met.kind.name, temper: met.temper, text: text.textContent, feeding } };
   }

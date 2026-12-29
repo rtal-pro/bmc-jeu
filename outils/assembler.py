@@ -58,6 +58,8 @@ import bag_screen                                        # noqa: E402  le sac, l
 data_block += bag_screen.block(fight)
 import quest_book                                        # noqa: E402  les quêtes et leur journal (D59)
 data_block += quest_book.block()
+import map_return                                        # noqa: E402  le retour à la carte (D78)
+data_block += map_return.block()
 page = page.replace("<script>", data_block + "<script>", 1)
 sortie = ici / (sys.argv[1] if len(sys.argv) > 1 else "dist/bmc-jeu.html")
 sortie.parent.mkdir(parents=True, exist_ok=True)

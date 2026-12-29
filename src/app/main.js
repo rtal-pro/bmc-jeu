@@ -252,7 +252,8 @@
     const meet = createApproach(partie, wildlife, () => meeting);
     const actions = createActions({ game: partie, meet, wildlife, meetCaught: (actor) => prologue.caught(actor) || (talks.fished(actor), meeting.open(actor)), mayFish: () => prologue.mayFish(), prize: (x, y) => questHaul(profile, x, y), hauled: (id) => talks.hauled(id), baitNear: (x, y) => bait.near(x, y), profile, decors, loot, stashes, sow: semer, preySources, took, showFrame: (name) => rendu.showFrame(name), say: annoncer, hour: () => heure,
       reap: (rule, x, y) => talks.reap(rule, x, y), fauna: { alarm: vie.fauna.alarm, shoalNear: (x, y) => vie.fauna.shoalNear(espaceCourant(partie), trames, rendu.vue, x, y) }, handle: (event) => traiter(event) });
-    const { angling } = actions, fight = createFightScreen(profile, wildlife, () => heure), meeting = createMeeting({ game: partie, profile, wildlife, actions, fight, sow: semer });
+    const { angling } = actions, mapReturn = createMapReturn(hatOnScreen), fight = createFightScreen(profile, wildlife, () => heure, mapReturn);
+    const meeting = createMeeting({ game: partie, profile, wildlife, actions, fight, mapReturn, sow: semer });
     const prologue = createPrologue({ took, speech, game: partie, profile, companion, wildlife, actions, fight, sow: semer, say: annoncer, save: () => saveSatchel(), handle: (event) => traiter(event) });
     const talks = createQuestTalk({ prologue, fight, meeting, speech, game: partie, profile, wildlife, loot, actions, satchelView, say: annoncer, save: () => saveSatchel() });
     const bait = createBait({ game: partie, wildlife, actions, sow: semer, say: annoncer });
@@ -471,6 +472,12 @@
       }
       el("aide").hidden = entrees.utilisees && trames > 600 || !!d || speech.choosing();
     }
+    // Son chapeau à l'écran, la carte redessinée d'abord : elle ne l'était plus pendant le combat (D78).
+    function hatOnScreen() {
+      image();
+      const { x, y, haut } = position(h), { camX, camY, px } = rendu.vue;
+      return [(x + 0.5 - camX) * px, (y - 0.4 - haut - camY) * px];
+    }
     rendu.definirHabillage(hab);
     rendu.definirEspace(espaceCourant(partie));
     decors.attach(espaceCourant(partie));
@@ -501,7 +508,7 @@
       reste += Math.min(0.1, (t - dernier) / 1e3);
       dernier = t;
       let n = 0;
-      while (reste >= 1 / 60 && n < 4 && !fige) {
+      while (reste >= 1 / 60 && n < 4 && !fige && !mapReturn.isOpen()) {
         pas();
         reste -= 1 / 60;
         n++;
@@ -528,7 +535,7 @@
       stashes,
       wildlife,
       bait,
-      meeting, fight, prologue,
+      meeting, fight, mapReturn, prologue,
       satchel: satchelView,
       rendu,
       meter,
