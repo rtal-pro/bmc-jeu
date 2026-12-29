@@ -13,9 +13,11 @@
       shown = who;
       const cell = QUEST_BOOK.faces?.cells[game.pnjs.find((one) => one.nom === who)?.id], beast = /^BMC-\d+$/.test(who ?? "");
       face.hidden = cell === void 0 && !beast;
+      const alone = beast && !!bagImage(`img/a/${Number(who.slice(4))}.png`);      // une sauvage a son portrait seul (src/app/quest_icons.js)
       face.classList.toggle("bestiole", beast);
+      face.style.backgroundSize = alone ? "contain" : "";
       face.style.backgroundImage = beast ? `url(${bagImage(`img/b/${Number(who.slice(4))}.png`)})` : "";
-      face.style.backgroundPosition = cell === void 0 ? beast ? `0 ${EVOLVED_ROWS[0] * 100 / 3}%` : "" : `${cell % 6 * 20}% ${Math.floor(cell / 6) * 100 / 6}%`;
+      face.style.backgroundPosition = cell === void 0 ? beast ? alone ? "center" : `0 ${EVOLVED_ROWS[0] * 100 / 3}%` : "" : `${cell % 6 * 20}% ${Math.floor(cell / 6) * 100 / 6}%`;
     }
     // La réplique en cours, lettre à lettre ; rien : l'encart se ferme, sauf si une réponse est attendue.
     function draw(said, letters) {

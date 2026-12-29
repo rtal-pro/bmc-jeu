@@ -120,7 +120,10 @@ PATCHES = {
         ("$('nouveau').hidden=n==='prepa'||(n==='message'&&!etat.termine);", "$('nouveau').hidden=(n==='message'||!Terrains.sauvage)&&!etat?.termine;"),
         ("$('nouveau').onclick=()=>etat.termine?preparer():", "$('nouveau').onclick=()=>etat.termine||mode==='prepa'?JEU.leave(etat):"),
         ("$('quitter').onclick=()=>{$('confirmation').close();preparer()};", "$('quitter').onclick=()=>{$('confirmation').close();JEU.leave(etat)};"),
-        ("$('rejouer').focus({preventScroll:true});", "instruire(gain);sortir(gain?.niveaux?3200:1700);"),
+        ("$('rejouer').focus({preventScroll:true});", "instruire(gain);sortir(gain?.niveaux?1900:1100);"),
+        # l'expérience gagnée monte pendant la fin de combat (D73, src/page/fight_gain.js) ; un combat interrompu fait sortir aussi
+        ("try{await FX.fin(g,reduit.matches)}", "try{await Promise.all([FX.fin(g,reduit.matches),montrerGain(gain)])}"),
+        ("raconter('Pause','Action interrompue.','Relance le duel.');$('nouveau').hidden=$('rejouer').hidden=false}", "raconter('Pause','Action interrompue.','Retour au marais.');sortir(1700)}"),
         ("['Quinquin glisse l’épuisette sous la bestiole…',", "['Quinquin abat l’épuisette sur la bestiole…',"),
         ("if(mode!=='menu')return;\n if(k==='escape'", "if(mode!=='menu')return;\n if(releve&&choisirReleve(e,k,validation))return;\n if(k==='escape'"),
         # une attaque apprise se prend avec les mêmes boutons (D52, src/page/fight_lesson.js)
@@ -173,7 +176,7 @@ def screen():
         for old, new in [*PATCHES.get(name, []), *motion.get(name, [])]:
             texts[name] = once(texts[name], old, new, name)
 
-    lesson = "".join((ROOT / f"src/page/{name}.js").read_text(encoding="utf-8") for name in ("fight_relay", "fight_lesson"))
+    lesson = "".join((ROOT / f"src/page/{name}.js").read_text(encoding="utf-8") for name in ("fight_relay", "fight_lesson", "fight_gain"))
     texts["jeu"] = once(texts["jeu"], "\nwindow.BMC=", "\n" + lesson + "window.BMC=", "jeu")
     texts["capture"] = once(texts["capture"], " function dessiner(ctx,p,temps,a,f,copier,ombre,rides,stable){", (ROOT / "src/page/fight_net.js").read_text(encoding="utf-8") + " function dessiner(ctx,p,temps,a,f,copier,ombre,rides,stable){", "capture")
     engine = texts["moteur"] = spells(texts["moteur"])

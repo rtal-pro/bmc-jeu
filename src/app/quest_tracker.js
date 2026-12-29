@@ -22,7 +22,9 @@
       let best = null, least = Infinity;
       space.cases.forEach((cell, index) => {
         if (!decors.includes(cell.decor)) return;
-        const x = index % space.l, y = Math.floor(index / space.l), away = Math.hypot(x - hero.x, y - hero.y);
+        // En pleine eau, une plante ne compte que s'il n'y en a pas à portée de main (D72).
+        const dry = [1, -1, space.l, -space.l].some((side) => { const by = space.cases[index + side]; return by && !by.bloque && !TYPES[by.type].eau; });
+        const x = index % space.l, y = Math.floor(index / space.l), away = Math.hypot(x - hero.x, y - hero.y) + (dry ? 0 : 1e3);
         if (away < least) [least, best] = [away, { x: x + 0.5, y: y + 0.5 }];
       });
       return best;
@@ -44,11 +46,11 @@
     }
     function find(id) {
       const step = questStep(profile, id);
+      const missing = (step.needs ?? []).filter((need) => itemCount(profile, need.item) < need.count).map((need) => need.decor), beast = questBeast(profile, id);
       if (step.near) return nearestDecor(step.near);
-      const spot = step.clues ? step.clues[profile.quests[id].clue ?? 0] : ["haul", "dig"].includes(step.kind) ? step : null;
+      const spot = beast ? { x: profile.quests[id].at?.[0] ?? step.x, y: profile.quests[id].at?.[1] ?? step.y } : step.clues ? questClue(profile, id) : ["haul", "dig"].includes(step.kind) ? step : null;
       if (spot) return game.espace === game.espaceDe.marsh ? { x: spot.x + 0.5, y: spot.y + 0.5 } : null;
       if (step.fish) return nearestWater(step.fish.filter(({ code }) => !profile.quests[id].fished?.includes(code)).map(({ code }) => code));
-      const missing = (step.needs ?? []).filter((need) => itemCount(profile, need.item) < need.count).map((need) => need.decor);
       return missing.length ? nearestDecor(missing) : resident(step.who ?? QUESTS[id].giver);
     }
 

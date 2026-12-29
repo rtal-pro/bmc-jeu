@@ -37,7 +37,12 @@ def quest(name, one, cards, things, people):
             raise SystemExit(f"quête {name} : {bricks} briques, mais sa fiche dit « {card['recompense']} »")
     for step in made.get("steps", []):
         if step.get("needs") == "ressources":
-            step["needs"] = [{**things[found["id"]], "count": found["quantite"]} for found in card["ressources"]]
+            only = step.pop("only", None)                   # une partie de ses ressources seulement (D72)
+            step["needs"] = [{**things[found["id"]], "count": found["quantite"]} for found in card["ressources"] if not only or found["id"] in only]
+        if step.get("ways"):                                # ses choix, dans son ordre : à nous ce que chacun entraîne (D72)
+            if len(step["ways"]) != len(card["choix"]):
+                raise SystemExit(f"quête {name} : {len(step['ways'])} suites pour {len(card['choix'])} choix")
+            step["ways"] = [{**way, "text": text} for way, text in zip(step["ways"], card["choix"])]
         for fish in step.get("fish", []):
             if not any(fish["name"] in line for line in made["objectives"]):
                 raise SystemExit(f"quête {name} : {fish['name']} n'est pas dans ses objectifs")
