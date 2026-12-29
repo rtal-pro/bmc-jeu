@@ -184,7 +184,7 @@
       annonce.hidden = false;
       annonceFin = trames + 150;
     }
-    const boite = el("dialogue"), boiteQui = boite.querySelector(".qui"), boiteTexte = boite.querySelector(".texte");
+    const speech = createSpeech(partie);
     canvas.addEventListener("pointerdown", (e) => {
       entrees.utilisees = true;
       satchelView.closeChoices();
@@ -256,8 +256,8 @@
     const actions = createActions({ game: partie, meet, wildlife, meetCaught: (actor) => prologue.caught(actor) || (talks.fished(actor), meeting.open(actor)), mayFish: () => prologue.mayFish(), baitNear: (x, y) => bait.near(x, y), profile, decors, loot, stashes, sow: semer, preySources, took, showFrame: (name) => rendu.showFrame(name), say: annoncer, hour: () => heure,
       reap: (rule, x, y) => talks.reap(rule, x, y), fauna: { alarm: vie.fauna.alarm, shoalNear: (x, y) => vie.fauna.shoalNear(espaceCourant(partie), trames, rendu.vue, x, y) }, handle: (event) => traiter(event) });
     const { angling } = actions, fight = createFightScreen(profile, wildlife, () => heure), meeting = createMeeting({ game: partie, profile, wildlife, actions, fight, sow: semer });
-    const prologue = createPrologue({ game: partie, profile, companion, wildlife, actions, fight, sow: semer, say: annoncer, save: () => saveSatchel(), handle: (event) => traiter(event) });
-    const talks = createQuestTalk({ prologue, fight, game: partie, profile, wildlife, loot, actions, satchelView, say: annoncer, save: () => saveSatchel() });
+    const prologue = createPrologue({ speech, game: partie, profile, companion, wildlife, actions, fight, sow: semer, say: annoncer, save: () => saveSatchel(), handle: (event) => traiter(event) });
+    const talks = createQuestTalk({ prologue, fight, speech, game: partie, profile, wildlife, loot, actions, satchelView, say: annoncer, save: () => saveSatchel() });
     const bait = createBait({ game: partie, wildlife, actions, sow: semer, say: annoncer });
     dressBaitButton(baitButton, bait, hab);
     const tracker = createQuestTracker(partie, profile, (page) => satchelView.toggle(true, "journal", page), prologue.goal);
@@ -462,22 +462,17 @@
       tracker.draw(c2, rendu.vue, { x: hx, y: hy }, temps, !!partie.dialogue || meeting.isOpen() || prologue.halted() || angling.isOpen());
       angling.overlay(c2, rendu.vue, lw, lh, { x: hx, y: hy });
       const d = partie.dialogue;
-      boite.hidden = !d;
+      speech.draw(d, lettres);
       el("quick").style.display = d || meeting.isOpen() ? "none" : "";
       el("quick").classList.toggle("efface", angling.isOpen());                   // jamais retiré : un doigt peut encore tenir l’appât
       el("minimap").classList.toggle("cache", !!d);
-      if (d) {
-        boiteQui.textContent = d.nom ?? "";
-        boiteQui.hidden = !d.nom;
-        boiteTexte.textContent = d.lignes[d.i].slice(0, Math.floor(lettres));
-      }
       const l = lecture(esp, h.x, h.y, h.etagePrec);
       showPosition(esp);
       if (l !== dernierLecture) {
         el("lecture").textContent = l;
         dernierLecture = l;
       }
-      el("aide").hidden = entrees.utilisees && trames > 600;
+      el("aide").hidden = entrees.utilisees && trames > 600 || !!d || speech.choosing();
     }
     rendu.definirHabillage(hab);
     rendu.definirEspace(espaceCourant(partie));

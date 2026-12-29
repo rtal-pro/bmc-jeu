@@ -62,7 +62,7 @@ def once(text, old, new):
 
 
 def residents():
-    text = "".join((ROOT / f"src/biomes/{name}.js").read_text(encoding="utf-8") for name in ("marsh_family", "marsh_fishers", "marsh_people"))
+    text = "".join((ROOT / f"src/biomes/{name}.js").read_text(encoding="utf-8") for name in ("marsh_family", "marsh_fishers", "marsh_villagers", "marsh_people"))
     return dict(re.findall(r'^\s+id: "([\w-]+)", nom: "([^"]+)"', text, re.M))
 
 
@@ -104,6 +104,17 @@ def mission(name, one, people):
             "image": (one.get("gift") or one["reward"])["tool"]}
 
 
+# L'habitant et son portrait portent le même nom, à ceci près.
+FACES = {"papa": "pere", "maman": "mere", "minot": "le_minot", "pecheur-1": "pecheur_01", "pecheur-2": "pecheur_02", "pecheur-3": "pecheur_03", "habitant-4": "habitant_04"}
+FACELESS = {"pepere-marcel"}                    # pas dans sa planche
+
+
+def faces(archive, people):
+    """Ses portraits, et la case de chaque habitant : l'encart de parole (D66, src/app/speech.js) et son journal les montrent."""
+    cells = {one["id"]: one["index"] for one in json.loads(archive.read("pnj/portraits.json"))["portraits"]}
+    return {"sheet": picture(archive.read("pnj/PNJ_128.png")), "cells": {who: cells[FACES.get(who, who.replace("-", "_"))] for who in people if who not in FACELESS}}
+
+
 def block():
     archive = zipfile.ZipFile(BOOK)
     ours = json.loads((ROOT / "src/core/quest_steps.json").read_text(encoding="utf-8"))
@@ -113,9 +124,10 @@ def block():
     page = archive.read("index.html").decode("utf-8")
     for old, new in PATCHES:
         page = once(page, old, new)
-    for name in ("atlas.png", "marais.png", "compas.png", "principale.png", "objets/objets_64.png", "pnj/PNJ_128.png"):
+    for name in ("atlas.png", "marais.png", "compas.png", "principale.png", "objets/objets_64.png"):
         page = once(page, f"'{name}'", f"'{picture(archive.read(name))}'")
+    page = once(page, "'pnj/PNJ_128.png'", "'@faces@'")
     page = once(page, "'Marais.woff'", f"'data:font/woff;base64,{base64.b64encode(archive.read('Marais.woff')).decode('ascii')}'")
     prologue = json.loads((ROOT / "src/core/prologue_lines.json").read_text(encoding="utf-8"))
-    data = {"prologue": prologue, "quests": quests, "order": [card["id"] for card in cards], "missions": [mission(name, one, people) for name, one in ours["quests"].items() if not one.get("source")], "main": json.loads(archive.read("principale.json")), "journal": page}
+    data = {"faces": faces(archive, people), "prologue": prologue, "quests": quests, "order": [card["id"] for card in cards], "missions": [mission(name, one, people) for name, one in ours["quests"].items() if not one.get("source")], "main": json.loads(archive.read("principale.json")), "journal": page}
     return '<script type="application/json" id="quest-data">' + json.dumps(data, ensure_ascii=False).replace("<", "\\u003c") + "</script>\n"

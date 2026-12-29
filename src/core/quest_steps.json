@@ -213,6 +213,32 @@
         "« J’ai r’sorti m’vieille casquette ed’ combattant. Huguette, al dit qu’al me va bin. »"
       ],
       "reward": { "items": [["brick", 70], ["gaufre_lilloise", 2]] }
+    },
+    "QS14": {
+      "source": "QS14",
+      "giver": "habitant-4",
+      "ask": [
+        "« Hé, ti ! L’tiot au capiau d’paille ! In m’a dit qu’t’avos eune bestiole. »",
+        "« Ichi, l’caïd, ch’est mi. Quatre bestioles, et point eune qui a perdu. T’oses ? »"
+      ],
+      "steps": [
+        { "kind": "accept", "lines": ["« Te r’viens ? J’croyos qu’t’avos eu les pètes. Allez, in y va ? »"] },
+        {
+          "kind": "duel",
+          "foe": "Le caïd",
+          "place": "ville",
+          "team": "equipe",
+          "friendly": false,
+          "lines": ["« Incore ti ? T’as du cran, j’dois dire. In r’met cha ? »"],
+          "won": ["« Quo ? Mes quatre… Nan, mais là, y avot du vint. »", "« Laiche-mi souffler. R’viens m’vir, et dis rin à personne. »"],
+          "lost": ["« Ha ha ! L’caïd, ch’est toudis mi ! Va t’intraîner, min tiot. »"]
+        },
+        { "kind": "talk", "lines": ["« Bon. T’es pus fort qu’t’in as l’air. Tiens, t’l’as point volé. »", "« Mais j’vas m’intraîner, mi aussi. Et l’prochain coup… te verras bin ! »"] }
+      ],
+      "waiting": ["« Alors, t’oses ou t’oses point ? »"],
+      "again": ["« J’m’ai intraîné tous les jours. Mes bestioles, al ont pris du muscle. Eune revanche ? »"],
+      "stronger": 3,
+      "reward": { "items": [["brick", 120]], "reputation": 5 }
     }
   }
 }

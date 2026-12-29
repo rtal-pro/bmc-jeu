@@ -11,6 +11,7 @@ from pieces import Piece
 from pieces.characters import ADULT_MAN, ADULT_WOMAN, ANCHOR_X, ANCHOR_Y, CHILD, ELDER, GIRL, IMAGE_H, IMAGE_W, OLD_WOMAN, frame
 
 GIRL_TALL = replace(GIRL, hip=14.6, shoulder=26.4, head=35.8)
+TEEN = replace(CHILD, hip=15.0, shoulder=27.2, head=36.6)
 GIRL_SMALL = replace(GIRL, hip=10.4, shoulder=19.6, head=28.4)
 GUARD = dict(top="guard_cloth", bottom="guard_cloth", hat="kepi", hat_ramp="guard_cloth", band="pack_red", hem=-4.0, shoes="rubber")
 
@@ -80,6 +81,9 @@ OUTFITS = {
                                            hair_style="long", hem=-3.0, tall_boots=True, buttons=False)),
     "marsh_fisher_3": (ADULT_MAN, Outfit(top="oilskin", bottom="work_brown", collar="linen", hat="beanie", hat_ramp="boat_blue", hair="hair_black",
                                          hem=-1.0, tall_boots=True)),
+    # Les habitants de ses fiches de quête (D65) : le caïd, en survêtement rouge.
+    "marsh_villager_4": (TEEN, Outfit(top="pack_red", bottom="pack_red", hat="none", hat_ramp="pack_red", hair="hair_brown", hair_style="tousled",
+                                      collar="linen", hem=-2.0, buttons=False, sole="linen")),
     # Le chantier : Albert, faiseur de bacôves, en bleu de travail.
     "marsh_boatwright": (ADULT_MAN, Outfit(top="denim", bottom="denim", hat="cap", hat_ramp="denim", hair="hair_brown",
                                            hem=-2.5, shoes="felt")),

@@ -2,7 +2,7 @@
   // Les quêtes dans la partie (D59) : l'habitant dit ce que sa quête lui fait dire et donne quand il a fini ; une plante
   // attendue entre au sac au lieu de son butin ; une bestiole surgit parfois de la récolte. Les règles sont dans src/core/quests.js.
   function createQuestTalk(context) {
-    const { game, profile, wildlife, loot, actions, fight, satchelView, prologue, say, save } = context, hero = game.heros;
+    const { game, profile, wildlife, loot, actions, fight, speech, satchelView, prologue, say, save } = context, hero = game.heros;
     const STAY = 900;                              // une bestiole surgie de la récolte reste un quart de minute
     let finish = null, guests = [];
 
@@ -31,9 +31,10 @@
     }
 
     // Un duel (D64) : accepté, les bestioles de l'habitant se suivent ; l'équipe de Quinquin garde ses coups de l'une à l'autre.
+    const speaker = (id) => game.pnjs.find((one) => one.id === QUESTS[id].giver).nom;
     function offer(id) {
-      const { foe, team } = questDuel(id), rivals = listed(team.map(({ name, level }) => `${name} niv. ${level}`));
-      prologue.choose(`Duel amical · ${foe}`, `Ses bestioles : ${rivals}. Ton équipe est soignée avant de commencer.`, [
+      const { foe, team, friendly } = questDuel(id, profile), rivals = listed(team.map(({ name, level }) => `${name} niv. ${level}`));
+      speech.choose(speaker(id), `${friendly === false ? "Duel" : "Duel amical"} · ${foe}`, `Ses bestioles : ${rivals}. Ton équipe est soignée avant de commencer.`, [
         ["Accepter", "Le duel commence tout de suite.", () => {
           if (questStep(profile, id)?.kind === "accept") advance(profile, id);
           for (const code of teamOf(profile)) {
@@ -47,12 +48,11 @@
       ]);
     }
     function duel(id, round) {
-      const { foe, place, team, won, lost } = questDuel(id), { code, name, level } = team[round], more = round + 1 < team.length;
-      const speaker = game.pnjs.find((one) => one.id === QUESTS[id].giver);
+      const { foe, place, team, won, lost } = questDuel(id, profile), { code, name, level } = team[round], more = round + 1 < team.length;
       fight.open({ kind: { code, name }, x: hero.x, y: hero.y, forme: 100, duel: { name: foe, level, place, round, more } }, (result) => {
         save();
         if (result === "won" && more) return duel(id, round + 1);
-        prologue.talk(speaker.nom, result === "won" ? won : lost, () => {
+        prologue.talk(speaker(id), result === "won" ? won : lost, () => {
           if (result !== "won") return;
           give(questBeaten(profile, id));
           if (questStep(profile, id)) say(questObjective(profile, id));

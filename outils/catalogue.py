@@ -132,7 +132,7 @@ def marsh_tabs(modules):
          "chaque image de leur mouvement. Celles que le héros dérange (lot 10, D37) : le colvert et la cane qui "
          "s'envolent, la grenouille verte assise, la gorge gonflée, en plein saut.",
          family("marsh_fauna")),
-        ("habitants", "Habitants", "Les trente-trois habitants du marais (lot 9, D35), de face, de profil, de dos : la famille de Quinquin et le Minot (D39, D62), le "
+        ("habitants", "Habitants", "Les trente-quatre habitants du marais (lot 9, D35), de face, de profil, de dos : la famille de Quinquin et le Minot (D39, D62), le "
          "curé, le maître et ses trois élèves, le maire, l'épicière, le charron et son apprenti, le boulanger, le patron "
          "de l'estaminet, la postière, l'herboriste, le fumeur d'anguilles, les deux maraîchers, le faiseur de bacôves, "
          "la soigneuse, Pépère Marcel, le garde du marais et les quatre gardes des portes. Les quatre bateliers des "

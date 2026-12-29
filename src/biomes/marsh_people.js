@@ -12,9 +12,9 @@
   //                                       porte-eau, place, cabane-garde, potager-0 … potager-5, ponton-est, ponton-nord, ponton-sud (art/maps/landmarks.py).
   // lines nomme la liste de répliques de l'entrée (deux à quatre, en ch'ti qui se lit sans dictionnaire) ; une quête
   // pourra plus tard les remplacer, d'où l'identifiant stable de chacun. light : une lumière le suit la nuit.
-  // La famille de Quinquin et le Minot sont dans src/biomes/marsh_family.js ; les pêcheurs, dans src/biomes/marsh_fishers.js.
+  // La famille de Quinquin et le Minot sont dans src/biomes/marsh_family.js ; les pêcheurs, dans src/biomes/marsh_fishers.js ; ceux des fiches, dans src/biomes/marsh_villagers.js.
   var MARSH_PEOPLE = [
-    ...MARSH_FAMILY, ...MARSH_FISHERS,
+    ...MARSH_FAMILY, ...MARSH_FISHERS, ...MARSH_VILLAGERS,
     {
       id: "abbe-dewitte", nom: "L’abbé Dewitte", tenue: "marsh_priest", light: false,
       schedule: [

@@ -95,7 +95,11 @@
   }
 
   // Le duel d'une quête (D64) : { foe, place, team: [{ code, name, level }], won, lost }.
-  var questDuel = (id) => QUESTS[id].steps?.find((step) => step.kind === "duel") ?? null;
+  // stronger : ce que son équipe gagne en niveaux pour la revanche.
+  function questDuel(id, profile = null) {
+    const duel = QUESTS[id].steps?.find((step) => step.kind === "duel"), more = profile && questDone(profile, id) ? QUESTS[id].stronger ?? 0 : 0;
+    return duel ? { ...duel, team: duel.team.map((one) => ({ ...one, level: one.level + more })) } : null;
+  }
   // Il l'a gagné : rend ce que la quête donne ; une revanche ne donne que l'expérience du combat.
   var questBeaten = (profile, id) => questStep(profile, id)?.kind === "duel" ? advance(profile, id) : {};
 

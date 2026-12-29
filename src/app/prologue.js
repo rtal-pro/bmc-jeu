@@ -18,14 +18,13 @@
     }
   }
 
-  // context : { game, profile, companion, wildlife, actions, fight, sow, say, save, handle }.
+  // context : { game, profile, companion, wildlife, actions, fight, speech, sow, say, save, handle }.
   function createPrologue(context) {
-    const { game, profile, companion, wildlife, actions, fight, sow, say, save, handle } = context, hero = game.heros, { story } = profile;
+    const { game, profile, companion, wildlife, actions, fight, speech, sow, say, save, handle } = context, hero = game.heros, { story } = profile;
     const lines = QUEST_BOOK.prologue, POP = 34, GREET = GREET_FRAMES * GREET_STEP;
-    const panel = el("choice"), stage = () => storyStage(profile), route = () => STORY.parcours[story.path], place = () => PROLOGUE_PLACES[story.path];
+    const stage = () => storyStage(profile), route = () => STORY.parcours[story.path], place = () => PROLOGUE_PLACES[story.path];
     const minot = game.pnjs.find((one) => one.id === "minot");
-    for (const [name, file] of [["--dore", "b-or"], ["--sombre", "b-cr"]]) panel.style.setProperty(name, `url(${bagImage(`img/${file}.png`)})`);
-    let after = null, scene = null, choosing = false, clock = 0, leaving = false;
+    let after = null, scene = null, clock = 0, leaving = false;
 
     const indoors = (map) => game.espace === game.espaceDe[map];
     const outside = () => game.espace === game.espaceDe.marsh;
@@ -39,36 +38,6 @@
       after = then;
       handle({ t: "dialogue" });
     }
-    // Un choix, dans l'habillage de la rencontre : options, [[titre, ce que ça fait, la suite], …].
-    function choose(title, text, options) {
-      choosing = true;
-      panel.querySelector(".qui").textContent = title;
-      panel.querySelector(".texte").textContent = text;
-      panel.querySelector(".choix-rencontre").replaceChildren(...options.map(([name, effect, then]) => {
-        const button = document.createElement("button"), detail = document.createElement("small");
-        button.type = "button";
-        detail.textContent = effect;
-        button.append(name, detail);
-        button.addEventListener("click", () => {
-          choosing = false;
-          panel.hidden = true;
-          document.activeElement?.blur();
-          then();
-        });
-        return button;
-      }));
-      panel.hidden = false;
-      setTimeout(() => choosing && panel.querySelector("button").focus({ preventScroll: true }), 350);      // l'appui qui ferme la parole ne choisit pas
-    }
-    addEventListener("keydown", (event) => {
-      if (!choosing) return;
-      const buttons = [...panel.querySelectorAll("button")], at = buttons.indexOf(document.activeElement);
-      if (/^Arrow/.test(event.code)) buttons[(at + 1) % buttons.length].focus({ preventScroll: true });
-      else if (["Enter", "Space"].includes(event.code) && at >= 0 && !event.repeat) buttons[at].click();
-      else return;
-      event.preventDefault();
-      event.stopImmediatePropagation();
-    }, true);
     function burst(x, y, count = 8) {
       for (let i = 0; i < count; i++) sow({ nom: "fx_star", x, y, vx: Math.cos(i * 6.283 / count) * 0.05, vy: Math.sin(i * 6.283 / count) * 0.04, duree: 28, ech0: 1, ech1: 0.25, a: 1.6, tri: 1e5 });
     }
@@ -103,8 +72,8 @@
       save();
     }
     function offer(index) {
-      const { titre, lieu, direction, bestiole, consigne } = STORY.parcours[index];
-      choose(`${titre} · ${lieu}`, consigne, [
+      const { titre, lieu, direction, bestiole, consigne } = STORY.parcours[index], who = game.pnjs.find((one) => one.id === lines.routes[index].who).nom;
+      speech.choose(who, `${titre} · ${lieu}`, consigne, [
         ["Partir", `${direction}. Tu y rencontreras ${bestiole}.`, () => {
           story.path = index;
           say(`Quête principale : ${titre}`);
@@ -123,7 +92,7 @@
     }
     function decide() {
       const { adoption, capture } = STORY.approches, { bestiole } = route();
-      choose(bestiole, "Comment l’emmènes-tu ?", [[adoption.titre, adoption.effet, () => take("adoption")], [capture.titre, capture.effet, () => take("capture")]]);
+      speech.choose(STARTER_CODES[story.path], bestiole, "Comment l’emmènes-tu ?", [[adoption.titre, adoption.effet, () => take("adoption")], [capture.titre, capture.effet, () => take("capture")]]);
     }
     function take(way) {
       const adopted = way === "adoption";
@@ -216,7 +185,7 @@
       if (step === 3 && indoors("quinquin-bas")) return deliver;
       return null;
     }
-    const quiet = () => !scene && !choosing && !after && !game.dialogue && !game.transition && !actions.busy();
+    const quiet = () => !scene && !speech.choosing() && !after && !game.dialogue && !game.transition && !actions.busy();
     // Quelque chose va partir : Quinquin finit son pas et s'arrête.
     const still = () => stage() < 4 && quiet() && !!next();
 
@@ -240,7 +209,7 @@
     }
     function play() {
       scene.age++;
-      if (game.dialogue || choosing) return;
+      if (game.dialogue || speech.choosing()) return;
       if (scene.kind === "meet" && scene.age === Math.round(POP + GREET)) talk(null, [route().rencontre], decide);
       else if (scene.kind === "minot" && !scene.met && !minot.mouv && !minot.routine.route.length) {
         scene.met = true;
@@ -269,8 +238,8 @@
     }
 
     return {
-      step, sprites, listen, still, talk, choose,
-      halted: () => choosing || !!scene && !game.dialogue,
+      step, sprites, listen, still, talk,
+      halted: () => speech.choosing() || !!scene && !game.dialogue,
       start: () => talk(null, lines.wake),
       // La première prise au ponton : la Marmotte d'eau s'en empare. Faux : ce n'est pas l'heure.
       caught: (actor) => {

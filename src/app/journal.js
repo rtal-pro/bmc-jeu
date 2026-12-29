@@ -30,7 +30,7 @@
           return need ? `${Math.min(need.count, itemCount(profile, need.item))} / ${need.count}` : null;
         }
       };
-      frame.srcdoc = QUEST_BOOK.journal;
+      frame.srcdoc = QUEST_BOOK.journal.replace("@faces@", () => QUEST_BOOK.faces.sheet);      // les portraits servent aussi aux paroles (D66)
       frame.addEventListener("load", () => {
         frame?.contentDocument?.addEventListener("keydown", (event) => {
           if (frame.contentDocument.querySelector("dialog[open]")) return;            // Échap ferme d'abord sa fenêtre

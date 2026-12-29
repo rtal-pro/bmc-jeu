@@ -95,10 +95,6 @@ button { font: inherit; color: inherit; cursor: pointer; }
 #rapport.refus { border-color: var(--alerte); }
 #rapport.accord { border-color: var(--accord); }
 
-#dialogue { position: absolute; left: 50%; transform: translateX(-50%); bottom: 18px; width: min(620px, calc(100% - var(--g) - var(--d))); box-sizing: border-box; background: var(--verre-fort); border: 2px solid var(--sable); border-radius: 12px; padding: 12px 34px 14px 16px; pointer-events: none; }
-#dialogue .qui { margin: 0 0 3px; font: 700 12px/1.2 var(--titre); letter-spacing: 0.08em; text-transform: uppercase; color: var(--sable); }
-#dialogue .texte { margin: 0; font-size: 16px; line-height: 1.4; min-height: 2.8em; text-wrap: pretty; }
-#dialogue .suite { position: absolute; right: 13px; bottom: 9px; color: var(--sable); animation: rebond 0.9s ease-in-out infinite; }
 @keyframes rebond { 50% { transform: translateY(3px); } }
 #annonce { position: absolute; left: 50%; transform: translateX(-50%); top: 70px; background: var(--verre); border: 1px solid var(--filet); border-radius: 999px; padding: 6px 16px; font: 700 14px/1.2 var(--titre); pointer-events: none; white-space: nowrap; }
 #aide { position: absolute; left: var(--g); bottom: 14px; background: var(--verre); border: 1px solid var(--filet); border-radius: 9px; padding: 6px 11px; font-size: 12px; color: var(--sourdine); pointer-events: none; max-width: calc(100% - var(--g) - var(--d) - 24px); }
@@ -144,8 +140,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 /* La rencontre (D42, D47) : l'habillage de son inventaire. Hauteurs fixes : rien ne bouge d'un choix à l'autre. */
 .rencontre { position: absolute; z-index: 7; left: 50%; transform: translateX(-50%); bottom: 14px; width: min(660px, calc(100% - var(--g) - var(--d) - 12px)); box-sizing: border-box; padding: 12px 14px; background: linear-gradient(#0d4452, #042431); border: 4px solid #c0622d; border-radius: 10px; box-shadow: 0 0 0 2px #071820, 0 0 0 4px #ffcf52, 0 0 0 6px #071820, inset 0 0 0 2px #071820; color: #fff8e0; font: 600 16px/1.35 system-ui; user-select: none; -webkit-user-select: none; }
 .rencontre[hidden], #quick.sans-sac { display: none !important; }
-/* Un choix du prologue (D62) : deux grands boutons, chacun dit ce qu’il entraîne. */
-.decision .texte { min-height: 0; margin-top: 6px; } .decision .choix-rencontre { grid-template-columns: 1fr 1fr; grid-auto-rows: auto; min-height: 0; }
+/* Une réponse à donner (D62, D66) : deux grands boutons, chacun dit ce qu’il entraîne. */
+.decision .choix-rencontre { grid-template-columns: 1fr 1fr; grid-auto-rows: auto; min-height: 0; }
 .decision .choix-rencontre button { padding: 4px 6px 8px; font-size: 20px; } .decision small { display: block; margin-top: 4px; font: 14px/1.3 system-ui, sans-serif; }
 .rencontre .carte { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 4px 14px; align-content: start; }
 .rencontre canvas { grid-row: 1 / 4; width: 104px; height: 104px; image-rendering: pixelated; border-radius: 8px; background: linear-gradient(#1f6f80, #3f97a0 66%, #5c9c50 66%, #3c7a3c); box-shadow: 0 0 0 2px #ffcf52, 0 0 0 4px #071820; }
@@ -168,6 +164,15 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .choix-rencontre button[data-id="fight"], .choix-rencontre button:active { border-image-source: var(--dore); color: #151523; }
 .choix-rencontre button:disabled, .choix-rencontre .ferme { opacity: 0.5; }
 @media (max-height: 560px) { .rencontre { padding: 7px 10px; bottom: 8px; } .rencontre .carte { grid-template-columns: 78px minmax(0, 1fr); gap: 2px 12px; } .rencontre canvas { width: 78px; height: 78px; } .rencontre .texte { font-size: 14px; } .choix-rencontre { grid-auto-rows: 42px; min-height: 88px; gap: 4px; margin-top: 6px; } .choix-rencontre button { min-height: 40px; font-size: 14px; } }
+/* L’encart de parole (D66) : le portrait, ce qu’il dit, et les réponses dessous. */
+#dialogue { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 16px; align-items: center; pointer-events: none; }
+#dialogue .visage { width: 128px; height: 128px; border-radius: 8px; background: var(--planche) 0 0 / 600% 700% no-repeat, linear-gradient(#1f6f80, #3f97a0); box-shadow: 0 0 0 2px #ffcf52, 0 0 0 4px #071820; image-rendering: pixelated; }
+#dialogue .visage.bestiole { background-size: 800% 400%; background-color: #2f8590; } #dialogue .visage[hidden] { display: none; }
+#dialogue .dit { grid-column: 2; align-self: start; } #dialogue .visage[hidden] + .dit { grid-column: 1 / 3; }
+#dialogue .texte { margin-top: 8px; font-size: 18px; line-height: 1.4; min-height: 4.2em; text-wrap: pretty; } #dialogue .visage[hidden] + .dit .texte { min-height: 2.8em; margin-top: 0; }
+#dialogue .choix-rencontre { grid-column: 1 / 3; } #dialogue:not(.decision) .choix-rencontre, #dialogue.decision .suite { display: none; } #dialogue.decision { pointer-events: auto; }
+#dialogue .suite { position: absolute; right: 16px; bottom: 9px; color: #ffcf52; animation: rebond 0.9s ease-in-out infinite; }
+@media (max-width: 560px), (max-height: 560px) { #dialogue { gap: 0 12px; } #dialogue .visage { width: 88px; height: 88px; image-rendering: auto; } #dialogue .texte { font-size: 16px; margin-top: 5px; } #dialogue .qui { font-size: 19px; } }
 @media (max-width: 560px) { .plaque { font-size: 12px; padding: 2px 6px; } }
 /* L'encart d'action (D47, src/app/action_sign.js) : le bouton de son inventaire. */
 #sign { position: absolute; left: 0; top: 0; z-index: 4; pointer-events: none; }
@@ -201,7 +206,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 @media (pointer: fine) { #manette { display: none; } }
 #app.atelier-ouvert #manette, #app.atelier-ouvert #aide { display: none; }
-@media (pointer: coarse) { #aide { display: none; } #dialogue { bottom: 176px; } }
+@media (pointer: coarse) { #aide { display: none; } #dialogue { bottom: 176px; } #dialogue.decision { bottom: 14px; } }
 @media (max-width: 560px) {
   #atelier { top: auto; left: var(--g); right: var(--d); width: auto; max-height: 62%; bottom: 10px; }
   .marque h1 { font-size: 15px; }
@@ -285,10 +290,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
   <div id="quickChoices" hidden></div>
   <div id="quick"></div>
 
-  <div id="choice" class="rencontre decision" hidden><p class="qui"></p><p class="texte"></p><div class="choix-rencontre"></div></div>
   <div id="meeting" class="rencontre" hidden><div class="carte"><canvas aria-hidden="true"></canvas><div class="tete"><p class="qui"></p><div class="plaques"></div></div><div class="forme"><span>Forme</span><i><u></u></i><b></b></div><p class="texte"></p></div><div class="choix-rencontre"></div></div>
   <div id="annonce" hidden></div>
-  <div id="dialogue" hidden><p class="qui"></p><p class="texte"></p><span class="suite" aria-hidden="true">▼</span></div>
+  <div id="dialogue" class="rencontre" hidden><div class="visage" aria-hidden="true"></div><div class="dit"><p class="qui"></p><p class="texte"></p></div><div class="choix-rencontre"></div><span class="suite" aria-hidden="true">▼</span></div>
   <div id="aide"><kbd>←↑↓→</kbd> ou <kbd>ZQSD</kbd> marcher · <kbd>Espace</kbd> agir, tenir pour un geste fort · <kbd>Maj</kbd> courir · <kbd>R</kbd> outil · <kbd>F</kbd> appât · <kbd>I</kbd> sac · clic : y aller</div>
 
   <div id="manette">

@@ -1574,3 +1574,26 @@ Ne vaut plus si : Rodolphe choisit d'autres objets de soin ; une quête demande 
 - **Récompense** : ses « 2 objets de soin » sont deux gaufres lilloises, comme D63.
 
 Ne vaut plus si : Rodolphe dessine d'autres dresseurs de combat ; un habitant doit changer d'équipe à la revanche (QS14).
+
+## D65 — « Le caïd des marais » (QS14) et sa revanche renforcée (29/12/2026)
+
+- **Le caïd** (`src/biomes/marsh_villagers.js`, dessiné d'après son portrait) se tient sur la place de 9 h à 22 h. Ce fichier reçoit les habitants de
+  ses fiches qui n'étaient pas au village.
+- **Revanche** : sa fiche promet « une équipe renforcée » sans la détailler. Ce sont ses quatre mêmes bestioles, trois niveaux de plus (`stronger`).
+- **Récompense** : 120 briques et +5 de réputation, une seule fois.
+
+Ne vaut plus si : Rodolphe donne la composition de l'équipe renforcée.
+
+## D66 — L'encart de parole : le portrait, ce qu'il dit, et les réponses (29/12/2026)
+
+Demandé par Rodolphe : « un portrait bien dessiné du personnage, un petit encart avec à côté ce qu'il dit […] et mettre les décisions aussi dedans ».
+
+- **Portraits** : ceux de sa V03, tels quels. La planche est embarquée une fois (`QUEST_BOOK.faces`) et sert aussi au journal. Un habitant sans
+  portrait arrête l'assemblage, sauf Pépère Marcel, absent de sa planche.
+- **Un seul encart** (`src/app/speech.js`) pour les paroles et les décisions (départ, Adoption ou Capture, duels). Une bestiole y montre son image du
+  bestiaire. Un récit que personne ne dit n'a pas de portrait.
+- La rencontre d'une bestiole sauvage garde son propre panneau (D42).
+
+- Les réponses de Quinquin restent des boutons, sans son portrait (choix de Rodolphe).
+
+Ne vaut plus si : Rodolphe veut voir Quinquin répondre.

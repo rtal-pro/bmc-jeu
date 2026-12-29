@@ -134,6 +134,7 @@
     {"figure":"marsh_fisher_1","poses":{"idle":4,"blink":1,"walk":8},"l":2,"h":2,"ax":1,"ay":1.85},
     {"figure":"marsh_fisher_2","poses":{"idle":4,"blink":1,"walk":8},"l":2,"h":2,"ax":1,"ay":1.85},
     {"figure":"marsh_fisher_3","poses":{"idle":4,"blink":1,"walk":8},"l":2,"h":2,"ax":1,"ay":1.85},
+    {"figure":"marsh_villager_4","poses":{"idle":4,"blink":1,"walk":8},"l":2,"h":2,"ax":1,"ay":1.85},
     {"figure":"marsh_boatwright","poses":{"idle":4,"blink":1,"walk":8},"l":2,"h":2,"ax":1,"ay":1.85},
     {"figure":"marsh_bird_keeper","poses":{"idle":4,"blink":1,"walk":8},"l":2,"h":2,"ax":1,"ay":1.85},
     {"figure":"marsh_old_marcel","poses":{"idle":4,"blink":1,"walk":8},"l":2,"h":2,"ax":1,"ay":1.85},
