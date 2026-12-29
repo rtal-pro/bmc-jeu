@@ -101,6 +101,7 @@
         return;
       }
       if (act.time < act.patience || context.baitNear(spot.x, spot.y)) return;
+      if (context.prize(spot.x, spot.y)) return bite(null);         // une quête attend ce qui flotte ici (D67)
       const kinds = profile.bait && !GROUND_BAITS.includes(profile.bait) ? wildlife.fishable(x, y, profile.bait).filter((kind) => ITEMS[profile.bait].types?.includes(kind.type)) : [];
       // Dans une eau où rien d'autre ne vit, une bestiole rare reste rare.
       const alone = kinds.length && kinds.every((kind) => kind.bait);
@@ -114,6 +115,8 @@
     }
     function bite(kinds) {
       act.round = newCast(kinds, random);
+      const prize = !kinds && context.prize(act.spot.x, act.spot.y);
+      if (prize) Object.assign(act.round.pick, { item: prize.item, prize: prize.id });
       stage("bite");
       if (act.shadow) act.shadow.netted = true;                      // elle est au bout du fil : c'est lui qui la dessine
       fx.splash(act.spot.x, act.spot.y, 0.45);
@@ -217,7 +220,8 @@
       const { pick } = act.round, near = act.shadow;
       act = null;
       finish();
-      if (pick.item) {
+      if (pick.prize) context.hauled(pick.prize);
+      else if (pick.item) {
         const count = addItem(profile, pick.item, 1);
         context.took(pick.item, count, true);
         context.say(count ? `${ITEMS[pick.item].name} × 1 dans le sac.` : "Tu en as déjà 99 : tu la remets à l’eau.");

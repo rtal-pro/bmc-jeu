@@ -253,7 +253,7 @@
     } };
     const preySources = [critters, wildPrey];
     const meet = createApproach(partie, wildlife, () => meeting);
-    const actions = createActions({ game: partie, meet, wildlife, meetCaught: (actor) => prologue.caught(actor) || (talks.fished(actor), meeting.open(actor)), mayFish: () => prologue.mayFish(), baitNear: (x, y) => bait.near(x, y), profile, decors, loot, stashes, sow: semer, preySources, took, showFrame: (name) => rendu.showFrame(name), say: annoncer, hour: () => heure,
+    const actions = createActions({ game: partie, meet, wildlife, meetCaught: (actor) => prologue.caught(actor) || (talks.fished(actor), meeting.open(actor)), mayFish: () => prologue.mayFish(), prize: (x, y) => questHaul(profile, x, y), hauled: (id) => talks.hauled(id), baitNear: (x, y) => bait.near(x, y), profile, decors, loot, stashes, sow: semer, preySources, took, showFrame: (name) => rendu.showFrame(name), say: annoncer, hour: () => heure,
       reap: (rule, x, y) => talks.reap(rule, x, y), fauna: { alarm: vie.fauna.alarm, shoalNear: (x, y) => vie.fauna.shoalNear(espaceCourant(partie), trames, rendu.vue, x, y) }, handle: (event) => traiter(event) });
     const { angling } = actions, fight = createFightScreen(profile, wildlife, () => heure), meeting = createMeeting({ game: partie, profile, wildlife, actions, fight, sow: semer });
     const prologue = createPrologue({ speech, game: partie, profile, companion, wildlife, actions, fight, sow: semer, say: annoncer, save: () => saveSatchel(), handle: (event) => traiter(event) });
@@ -423,7 +423,7 @@
       stashes.draw(esp, viewBox(), sprites, traits);
       wildlife.draw(viewBox(), sprites);
       bait.draw(sprites);
-      sprites.push(...prologue.sprites(temps));
+      sprites.push(...prologue.sprites(temps), ...talks.sprites());
       const follower = alone() ? null : companion.sprite(temps, rendu, starterOf(profile));
       if (follower) sprites.push(follower);
       const champ = rendu.champVisible();

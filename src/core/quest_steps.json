@@ -208,10 +208,12 @@
         }
       ],
       "waiting": ["« Mes légumes, y s’impatientent. »"],
-      "later": [
-        "« Mes bestioles, al parlent incore d’ti. Enfin… à leur manière. »",
-        "« J’ai r’sorti m’vieille casquette ed’ combattant. Huguette, al dit qu’al me va bin. »"
-      ],
+      "later": {
+        "maurice": [
+          "« Mes bestioles, al parlent incore d’ti. Enfin… à leur manière. »",
+          "« J’ai r’sorti m’vieille casquette ed’ combattant. Huguette, al dit qu’al me va bin. »"
+        ]
+      },
       "reward": { "items": [["brick", 70], ["gaufre_lilloise", 2]] }
     },
     "QS14": {
@@ -239,6 +241,87 @@
       "again": ["« J’m’ai intraîné tous les jours. Mes bestioles, al ont pris du muscle. Eune revanche ? »"],
       "stronger": 3,
       "reward": { "items": [["brick", 120]], "reputation": 5 }
+    },
+    "QS10": {
+      "source": "QS10",
+      "giver": "pecheur-2",
+      "ask": [
+        "« Te veux rire d’mi, ti aussi ? Tout l’village y rigole. Mais j’sais bin cha qu’j’ai vu. »",
+        "« Deux têtes ! Deux têtes qui sortottent d’l’iau, in même temps, et qui m’argardottent. »",
+        "« Ch’étot à min poste, au nord-ouest d’ichi, su’ l’canal, avant l’grand arbre. Prinds t’canne, et ramène-mi l’preuve ! »"
+      ],
+      "steps": [
+        { "kind": "note" },
+        { "kind": "fish", "fish": [{ "code": "BMC-009", "name": "Anguibulle" }] },
+        {
+          "kind": "talk",
+          "lines": [
+            "« Eune bestiole avec deux têtes ? Un Anguibulle ! J’étos point folle, alors ! »",
+            "« Merci, Quinquin. Acht’heure, y vont moins rigoler, au Poney Fringant. Tiens, ch’est pour ti. »"
+          ]
+        }
+      ],
+      "waiting": ["« Au nord-ouest, su’ l’canal, avant l’grand arbre. Y est point pressé d’morde : laiche-li l’temps. »"],
+      "later": {
+        "pecheur-1": ["« Alors ch’étot vrai, chés deux têtes ? J’dos des excuses à l’pêcheuse. Et eune chope. »"],
+        "pecheur-2": ["« L’pêcheur du ponton est, y m’a payé eune chope. Y a point dit pourquoi. Mi, j’sais. »"],
+        "pecheur-3": ["« Un Anguibulle, al a dit, l’pêcheuse. Mi qui croyos qu’al avot forcé su’ l’genièvre… »"]
+      },
+      "reward": { "items": [["brick", 100]] }
+    },
+    "QS11": {
+      "source": "QS11",
+      "giver": "pecheur-3",
+      "ask": [
+        "« T’as d’bons yeux, ti ? R’garde là-bas, intre chés roseaux. Eune bouteille verte ! »",
+        "« Y a un papier d’dins, j’in mettros m’main au fu. Mais mi, j’arrive point à l’accrocher. »",
+        "« Lance t’ligne du ponton. Si ch’est un trésor, te m’racontras ! »"
+      ],
+      "steps": [
+        {
+          "kind": "haul",
+          "item": "bottle",
+          "x": 68, "y": 176, "around": 14,
+          "lines": [
+            "Le bouchon cède. Dans la bouteille, une carte dessinée à la main, et trois phrases.",
+            "« Un. Cherche l’abri de briques, au potager du sud. »"
+          ]
+        },
+        {
+          "kind": "trail",
+          "clues": [
+            {
+              "x": 76, "y": 151,
+              "text": "Premier indice : « Cherche l’abri de briques, au potager du sud. »",
+              "found": ["Une flèche est gravée dans la brique. Elle montre le sud-ouest.", "« Deux. Va voir la cabane où plus personne n’habite. »"]
+            },
+            {
+              "x": 38, "y": 189,
+              "text": "Deuxième indice : « Va voir la cabane où plus personne n’habite. »",
+              "found": ["Sous une planche, le même dessin : une barque, et des nénuphars.", "« Trois. À l’ouest, une barque dort sous les nénuphars. »"]
+            },
+            {
+              "x": 17, "y": 180,
+              "text": "Troisième indice : « À l’ouest, une barque dort sous les nénuphars. »",
+              "found": ["L’épave ! Sa proue montre la berge d’en face. La terre y a été retournée, il y a longtemps."]
+            }
+          ]
+        },
+        {
+          "kind": "dig",
+          "x": 12, "y": 180,
+          "lines": [
+            "Tu creuses. Sous la mousse, un coffre !",
+            "Dedans, une photographie jaunie : le village, avant la catastrophe. Le beffroi est neuf, et la place est pleine de monde.",
+            "Au dos, quelques mots : « Pour ceux qui viendront. »"
+          ]
+        }
+      ],
+      "waiting": ["« Alors, ch’trésor ? Te m’racontras, hein ! »"],
+      "later": {
+        "pecheur-3": ["« Eune photo du village d’avant… Garde-l’ bin, min tiot. Des comme cha, y in a pus. »"]
+      },
+      "reward": { "items": [["brick", 80], ["gaufre_lilloise", 3], ["old_photo", 1]] }
     }
   }
 }

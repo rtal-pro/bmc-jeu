@@ -54,6 +54,7 @@
     pipe: { name: "Pipe en terre", tab: "finds", rare: true, price: 25, about: "On en faisait à Saint-Omer, dans le temps." },
     medal: { name: "Médaille", tab: "finds", rare: true, price: 40, about: "Le ruban a pourri, pas le courage." },
     compass: { name: "Boussole", tab: "finds", rare: true, price: 60, about: "Elle montre encore le nord. À peu près." },
+    old_photo: { name: "Vieille photographie", quest: true, keepsake: "Le message en bouteille", picture: "quest_photo", tab: "finds", rare: true, price: 0, about: "Le village, avant la catastrophe. Au dos : « Pour ceux qui viendront. »" },
     bottle: { name: "Bouteille cachetée", tab: "finds", rare: true, price: 35, about: "Il y a un papier dedans." },
 
     rod: { name: "Canne à pêche", tab: "gear", tool: true, about: "Face à l’eau. Quand le bouchon plonge, ferre !" },

@@ -31,12 +31,15 @@
     note: () => true,                                                                      // une précision du journal : rien à faire (D63)
     accept: () => true,                                                                    // accepter un duel (D64)
     duel: () => true,
+    haul: (profile, step, near, one) => !!one?.hauled,                                     // remonter un objet au bout de la ligne (D67)
+    trail: (profile, step, near, one) => (one?.clue ?? 0) >= step.clues.length,            // suivre des indices, l'un après l'autre
+    dig: () => false,                                                                      // elle se finit sur place (src/app/quest_talk.js)
     fish: (profile, step, near, one) => step.fish.every(({ code }) => one?.fished?.includes(code)),      // pêcher ces bestioles, gardées ou non
     reach: (profile, step, near) => !!near?.(step.near),                                  // arriver près d'un de ces décors
     gather: (profile, step) => step.needs.every(({ item, count }) => itemCount(profile, item) >= count),
     bring: (profile, step) => STEP_KINDS.gather(profile, step)
   };
-  var STEPS_ALONE = ["reach", "gather", "fish"];
+  var STEPS_ALONE = ["reach", "gather", "fish", "haul", "trail"];
   var stepReady = (profile, step, near, one) => STEP_KINDS[step.kind](profile, step, near, one);
   // Les étapes qui passent toutes seules : rend les quêtes qui viennent d'avancer.
   function advanceAlone(profile, near) {
@@ -53,7 +56,16 @@
     if (!questStep(profile, profile.tracked)) profile.tracked = Object.keys(profile.quests).findLast((id) => questStep(profile, id)) ?? null;
     return profile.tracked;
   }
-  var questObjective = (profile, id) => QUESTS[id].objectives[profile.quests[id].step];
+  // L'objectif en cours ; sur une piste, l'indice à suivre.
+  var questObjective = (profile, id) => questStep(profile, id)?.clues?.[profile.quests[id].clue ?? 0]?.text ?? QUESTS[id].objectives[profile.quests[id].step];
+  // L'objet qu'une quête fait remonter là où l'on pêche : { id, item } (D67).
+  function questHaul(profile, x, y) {
+    const id = Object.keys(profile.quests).find((one) => {
+      const step = questStep(profile, one);
+      return step?.kind === "haul" && !profile.quests[one].hauled && Math.hypot(x - step.x, y - step.y) <= step.around;
+    });
+    return id ? { id, item: questStep(profile, id).item } : null;
+  }
   var questNeeds = (profile, id) => (questStep(profile, id)?.needs ?? QUESTS[id].steps?.find((step) => step.needs)?.needs ?? []);
 
   // Une bestiole vient d'être pêchée : rend les quêtes qui l'attendaient (D63). profile.quests[<quête>].fished : celles déjà prises.
@@ -69,6 +81,7 @@
   function questTally(profile, id) {
     const step = questStep(profile, id);
     if (step?.kind === "fish") return step.fish.map(({ code, name }) => ({ name, had: profile.quests[id].fished?.includes(code) ? 1 : 0, count: 1 }));
+    if (step?.kind === "trail") return [{ name: "Indices", had: profile.quests[id].clue ?? 0, count: step.clues.length }];
     if (step?.kind !== "gather") return [];
     return questNeeds(profile, id).map(({ item, count }) => ({ name: count > 1 ? ITEMS[item].many ?? ITEMS[item].name : ITEMS[item].name, had: Math.min(count, itemCount(profile, item)), count }));
   }
@@ -144,7 +157,8 @@
     if (!found) {
       const beaten = Object.keys(QUESTS).find((id) => QUESTS[id].giver === who && questDone(profile, id) && questDuel(id));
       if (beaten && QUESTS[beaten].again) return { lines: QUESTS[beaten].again, finish: () => ({ duel: beaten }) };
-      return beaten && QUESTS[beaten].later ? { hint: QUESTS[beaten].later } : shop && { finish: shop };
+      const news = Object.keys(QUESTS).filter((id) => questDone(profile, id)).flatMap((id) => QUESTS[id].later?.[who] ?? []);      // ce qu'on dit au village d'une quête finie
+      return news.length ? { hint: news, finish: shop } : shop && { finish: shop };
     }
     const quest = QUESTS[found.id], step = questStep(profile, found.id), finish = () => advance(profile, found.id);
     if (found.state === "ready" && ["accept", "duel"].includes(step.kind)) return { lines: step.lines, finish: () => ({ duel: found.id }) };

@@ -1597,3 +1597,14 @@ Demandé par Rodolphe : « un portrait bien dessiné du personnage, un petit enc
 - Les réponses de Quinquin restent des boutons, sans son portrait (choix de Rodolphe).
 
 Ne vaut plus si : Rodolphe veut voir Quinquin répondre.
+
+## D67 — Les deux autres pêcheurs : QS10 et QS11 (29/12/2026)
+
+- **« La légende des deux têtes »** (la pêcheuse du ponton nord) : pêcher un Anguibulle à son poste, au nord-ouest de son ponton. Il reste rare : aucune
+  aide au tirage. Une fois la quête finie, les trois pêcheurs en parlent (`later`, par habitant, dans `src/core/quest_steps.json`).
+- **« Le message en bouteille »** (le pêcheur du ponton sud) : la bouteille mord au premier lancer près de son ponton (`haul`) ; trois indices, chacun
+  dans un lieu qui existait déjà (`trail` : l'abri de briques, la cabane abandonnée, l'épave) ; le coffre sort de la berge d'en face (`dig`).
+- **La photographie** est la nôtre (`art/pieces/quest_objects.py`) : sa fiche la promet sans image. Elle se garde dans la poche Quête (`keepsake`).
+- Ses « 3 objets de soin » sont trois gaufres lilloises, comme D63.
+
+Ne vaut plus si : Rodolphe dessine la photographie ; la carte déplace l'un des trois lieux (cases écrites dans la fiche).

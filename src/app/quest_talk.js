@@ -4,7 +4,7 @@
   function createQuestTalk(context) {
     const { game, profile, wildlife, loot, actions, fight, speech, satchelView, prologue, say, save } = context, hero = game.heros;
     const STAY = 900;                              // une bestiole surgie de la récolte reste un quart de minute
-    let finish = null, guests = [];
+    let finish = null, guests = [], chest = null;
 
     function listen() {
       const who = pnjEn(game, hero.x + DX[hero.dir], hero.y + DY[hero.dir])?.id;
@@ -67,8 +67,51 @@
       for (let y = hero.y - NEAR; y <= hero.y + NEAR; y++) for (let x = hero.x - NEAR; x <= hero.x + NEAR; x++) if (decors.includes(caseEn(space, x, y)?.decor)) return true;
       return false;
     }
+    // La chasse au trésor (D67) : la bouteille, les indices un à un, puis le coffre qu'on déterre.
+    function hauled(id) {
+      profile.quests[id].hauled = true;
+      actions.show(questStep(profile, id).item, `Tu remontes : ${ITEMS[questStep(profile, id).item].name}`);
+      prologue.talk(null, questStep(profile, id).lines, () => {
+        advanceAlone(profile, near);
+        save();
+      });
+    }
+    // On creuse depuis la berge, pas les pieds dans l'eau.
+    function wading() {
+      const { cases, l: width } = game.espaces[game.espace];
+      return /eau/.test(cases[hero.y * width + hero.x].type);
+    }
+    function hunt() {
+      if (game.espace !== game.espaceDe.marsh || hero.mouv || actions.busy()) return;
+      const close = ({ x, y }, far) => Math.max(Math.abs(hero.x - x), Math.abs(hero.y - y)) <= far;
+      for (const [id, one] of Object.entries(profile.quests)) {
+        const step = questStep(profile, id), clue = step?.clues?.[one.clue ?? 0];
+        if (clue && close(clue, 3)) {
+          game.trajet = null;
+          one.clue = (one.clue ?? 0) + 1;
+          save();
+          return prologue.talk(null, clue.found);
+        }
+        if (step?.kind === "dig" && chest?.step !== step && close(step, 1) && !wading()) {
+          game.trajet = null;
+          chest = { step, x: step.x, y: step.y - (hero.x === step.x && hero.y === step.y ? 1 : 0) };      // jamais sous ses pieds
+          hero.dir = chest.x < hero.x ? 2 : chest.x > hero.x ? 3 : chest.y < hero.y ? 1 : 0;
+          return prologue.talk(null, step.lines, () => {
+            give(advance(profile, id));
+            save();
+          });
+        }
+      }
+    }
+    // Le coffre déterré reste là jusqu'à ce qu'on s'éloigne.
+    function sprites() {
+      if (chest && (game.espace !== game.espaceDe.marsh || Math.hypot(hero.x - chest.x, hero.y - chest.y) > 12)) chest = null;
+      return chest ? [{ nom: "marsh_mossy_chest", x: chest.x + 0.5, y: chest.y + 0.8, ombre: true }] : [];
+    }
     function follow() {
       if (game.dialogue || profile.clock % 20) return;
+      hunt();
+      if (game.dialogue) return;
       for (const id of advanceAlone(profile, near)) if (questStep(profile, id).kind !== "gather") say(questObjective(profile, id));
     }
 
@@ -106,5 +149,5 @@
         return false;
       });
     }
-    return { listen, receive, reap, fished, step };
+    return { listen, receive, reap, fished, hauled, sprites, step };
   }

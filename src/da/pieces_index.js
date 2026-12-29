@@ -868,6 +868,7 @@
     {"nom":"quest_fleur","l":1,"h":1,"ax":0.5,"ay":0.9,"jointif":false},
     {"nom":"quest_larme","l":1,"h":1,"ax":0.5,"ay":0.9,"jointif":false},
     {"nom":"quest_fiole_pleine","l":1,"h":1,"ax":0.5,"ay":0.9,"jointif":false},
+    {"nom":"quest_photo","l":1,"h":1,"ax":0.5,"ay":0.9,"jointif":false},
     {"groupe":"remains","noms":["crate","crates","barrel","reeds","flowers","faggots","hay"],"l":1,"h":1,"ax":0.5,"ay":0.93},
     {"groupe":"shard","noms":["wood","leaf","hay","mud"],"l":0.5,"h":0.5,"ax":0.25,"ay":0.25},
     {"nom":"workbench","l":3,"h":1.75,"ax":0,"ay":1.69,"jointif":false},

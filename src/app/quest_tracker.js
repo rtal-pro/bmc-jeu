@@ -44,6 +44,8 @@
     function find(id) {
       const step = questStep(profile, id);
       if (step.near) return nearestDecor(step.near);
+      const spot = step.clues ? step.clues[profile.quests[id].clue ?? 0] : ["haul", "dig"].includes(step.kind) ? step : null;
+      if (spot) return game.espace === game.espaceDe.marsh ? { x: spot.x + 0.5, y: spot.y + 0.5 } : null;
       if (step.fish) return nearestWater(step.fish.filter(({ code }) => !profile.quests[id].fished?.includes(code)).map(({ code }) => code));
       const missing = (step.needs ?? []).filter((need) => itemCount(profile, need.item) < need.count).map((need) => need.decor);
       return missing.length ? nearestDecor(missing) : resident(step.who ?? QUESTS[id].giver);

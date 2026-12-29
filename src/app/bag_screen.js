@@ -53,7 +53,8 @@
       return JSON.stringify({ ...kept, tout: false, vus: profile.wild.seen.map(numberOf), mon, seq, uid, bag, equipe: teamOf(profile).map(numberOf),
         or: profile.bricks, ligne: codes[profile.bait] ?? null, villes: profile.towns,
         quetes: Object.keys(codes).filter((id) => quest(id) && itemCount(profile, id)).map((id) => codes[id]),
-        cueillette: questWants(profile).filter((want) => want.had).map((want) => [`item_${want.item}`, ITEMS[want.item].name, `Tu en as ${want.had}. Il en faut ${want.count}.`, QUESTS[want.quest].title]) });
+        cueillette: questWants(profile).filter((want) => want.had).map((want) => [`item_${want.item}`, ITEMS[want.item].name, `Tu en as ${want.had}. Il en faut ${want.count}.`, QUESTS[want.quest].title])
+          .concat(Object.keys(ITEMS).filter((id) => ITEMS[id].keepsake && itemCount(profile, id)).map((id) => [`item_${id}`, ITEMS[id].name, ITEMS[id].about, ITEMS[id].keepsake])) });   // un souvenir se garde après sa quête (D67)
     }
     // Ce que son écran a changé : donné, jeté, mis sur la ligne, rangé.
     function write(key, text) {
