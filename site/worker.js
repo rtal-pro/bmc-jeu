@@ -1,4 +1,4 @@
-// Sert la page du jeu : recolle, dans l'ordre et sans les garder en mémoire, les morceaux de site/split.py (D72).
+// Sert la page du jeu : recolle, dans l'ordre et sans les garder en mémoire, les morceaux de site/split.py (D74).
 import manifest from "../dist/site_manifest.json";
 
 const HEADERS = {

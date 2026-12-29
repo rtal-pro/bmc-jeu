@@ -1657,7 +1657,30 @@ Ne vaut plus si : Rodolphe fixe d'autres prix, ou veut que les objets cassés do
 
 Ne vaut plus si : Rodolphe redessine ces outils ou porte l'équipe à plus de six.
 
-## D72 — La mise en ligne automatique sur Cloudflare (29/12/2026)
+## D72 — Les bestioles des quêtes, et les choix de leurs fiches (29/12/2026)
+
+« Le filet déchiré » (QS01) et « Qui bouffe mes légumes ? » (QS03).
+
+- **Une étape de plus dans le moteur, « settle »** (`src/app/quest_beast.js`) : la bestiole sort près de Quinquin quand la récolte est faite, et reste
+  tant que rien n'est réglé. Les choix sont ceux de la fiche, mot pour mot ; combattre, adopter et capturer passent par la rencontre habituelle.
+  Perdu ou échappée, elle revient au bout de vingt secondes. Sur un ponton, elle attend à l'endroit écrit dans la fiche.
+- **L'habitant répond selon l'issue** (`done`). Pour QS03, la réputation aussi : 1 en la chassant, 3 en la recrutant, 5 en lui laissant un coin.
+- QS01 est ouverte dès qu'on a la serpe ; QS03 après « La récolte du matin ». Refuser une quête ne bloque plus les autres du même habitant.
+- **La boîte à asticots** est la sienne (son zip, `boite`), gardée avec les souvenirs. Le compas n'a pas encore d'écran : 1 pièce sur 8.
+- La flèche mène d'abord aux plantes qu'on atteint à pied.
+
+Ne vaut plus si : Rodolphe change les choix d'une fiche ; le compas reçoit son écran.
+
+## D73 — L'expérience se voit, et le combat se quitte seul (29/12/2026)
+
+- **« +55 XP »** s'élève de la bestiole et sa barre se remplit ; au niveau suivant elle éclate, le panneau dit « Niveau 13 ! », la barre repart
+  (`src/page/fight_gain.js`).
+- **Aucune fin de combat n'attend un appui** : une seconde après l'animation, deux s'il y a un niveau. Une attaque à prendre laisse 4 s (9 s avant, D71)
+  et reste à prendre dans l'encart Équipe. Une action interrompue par une erreur fait sortir aussi.
+
+Ne vaut plus si : Rodolphe veut lire plus longtemps le résultat.
+
+## D74 — La mise en ligne automatique sur Cloudflare (29/12/2026)
 
 Demandé : que chaque modification de `main` arrive toute seule sur biloutebagarreclub.fr.
 
@@ -1670,7 +1693,7 @@ Demandé : que chaque modification de `main` arrive toute seule sur biloutebagar
 
 Ne vaut plus si : la fabrication dépasse la durée permise par Cloudflare ; le jeu se découpe en vrais fichiers.
 
-## D73 — Le Minot sur la carte est celui de sa planche (29/12/2026)
+## D75 — Le Minot sur la carte est celui de sa planche (29/12/2026)
 
 Demandé avec sa planche `zone 1/BMC_Minot_Sprites.zip` : bob à bande bleue, blouson bleu et blanc, sac à dos, canne et bouchon.
 

@@ -4,7 +4,13 @@
     "carottes": { "item": "carrot", "decor": "marsh_carrots" },
     "poireaux": { "item": "leek", "decor": "marsh_leeks" },
     "salades": { "item": "lettuce", "decor": "marsh_lettuces" },
-    "choux-fleurs": { "item": "cauliflower", "decor": "marsh_cauliflowers" }
+    "choux-fleurs": { "item": "cauliflower", "decor": "marsh_cauliflowers" },
+    "joncs_épars": { "item": "soft_rush", "decor": "marsh_soft_rush" },
+    "scirpes_des_lacs": { "item": "club_rush", "decor": "marsh_club_rush" },
+    "massettes": { "item": "bulrush", "decor": "marsh_bulrush" },
+    "potirons": { "item": "pumpkin", "decor": "marsh_pumpkins" },
+    "haricots_à_rames": { "item": "bean", "decor": "marsh_beans" },
+    "herbes_hautes": { "item": "tall_grass", "decor": "marsh_tall_grass" }
   },
   "quests": {
     "don-papa": {
@@ -130,6 +136,59 @@
         ]
       }
     },
+    "QS01": {
+      "source": "QS01",
+      "giver": "pecheur-1",
+      "tool": "sickle",
+      "unequipped": ["« J’aros bin d’l’ouvrage pour ti, mais faut eune serpe. Solange, au refuge, al in a eune. »"],
+      "ask": [
+        "« Argarde-mi cha ! Tous les matins, mes filets y sont in morciaux. Et point déchirés, nan : taillés ! »",
+        "« Y a eune bestiole là-d’sous, j’te l’dis. Va vir chés coupures, su’ l’séchoir, à côté d’mi. »",
+        "« Et pour les réparer, y m’faut {liste}. »"
+      ],
+      "steps": [
+        {
+          "kind": "trail",
+          "sign": { "decor": "marsh_net_drying" },
+          "clues": [
+            {
+              "x": 168, "y": 137, "around": 1,
+              "text": "Examiner les coupures, sur le filet qui sèche au ponton.",
+              "found": ["Les mailles sont tranchées net, deux par deux. Aucun couteau ne coupe comme ça.", "Dans la vase, des marques de pinces longent le ponton et filent vers les joncs."]
+            }
+          ],
+          "waiting": ["« Mes filets, y sont là, su’ l’séchoir. Argarde d’près, min tiot. »"]
+        },
+        { "kind": "gather", "needs": "ressources" },
+        {
+          "kind": "settle",
+          "needs": "ressources",
+          "beast": { "code": "BMC-012", "name": "Pinchon" },
+          "x": 170, "y": 138,
+          "found": ["Les tiges bougent encore, et tu n’y touches plus. Deux pinces sortent des roseaux…", "Un Pinchon ! Un bout de filet pend à sa pince gauche."],
+          "ways": [
+            { "way": "fight", "detail": "Le combat commence. Battu, il s’en va." },
+            { "way": "feed", "detail": "Offre-lui de quoi manger. S’il t’adopte, il te suit." },
+            { "way": "net", "detail": "L’épuisette ne tient qu’à 50 % de Forme ou moins : fatigue-le d’abord." },
+            { "way": "talk", "detail": "Pinchon garde son coin. Tu l’expliques au pêcheur." }
+          ],
+          "after": {
+            "won": ["Pinchon claque une dernière fois des pinces et file vers le large. Les fibres sont pour le pêcheur."],
+            "recruited": ["Pinchon te suit. Plus personne ne taillera les filets. Les fibres sont pour le pêcheur."],
+            "talk": ["Pinchon te regarde, puis retourne à ses joncs. Ce coin est à lui. Reste à convaincre le pêcheur."]
+          },
+          "waiting": ["« T’as chés fibres, ch’est bin. Mais l’bestiole ? Al rode incore, j’l’intinds claquer. »"],
+          "done": {
+            "won": ["« Un Pinchon ! Et te l’as fait filer ? T’as point peur, ti. »", "« Avec chés fibres, mes filets y s’ront comme neufs. Tiens, prinds aussi cheule vieille boîte : al étot à min père. »"],
+            "recruited": ["« Ch’est li, l’couturier ? Bé, garde-l’ avec ti, et loin d’mes filets ! »", "« Avec chés fibres, y s’ront comme neufs. Tiens, prinds aussi cheule vieille boîte : al étot à min père. »"],
+            "talk": ["« Ch’est mi qui sus chez li ? … T’as point tort. J’vas tinde mes filets d’l’aute côté, cha coûte rin. »", "« Merci pour chés fibres. Tiens, prinds cheule vieille boîte : al étot à min père. »"]
+          }
+        }
+      ],
+      "waiting": ["« Y m’manque incore {manque}. Cha pousse au bord d’l’iau, les pieds d’dins. »"],
+      "later": { "pecheur-1": ["« Mes filets, y ont pus un accroc. J’dors mieux, mi. »"] },
+      "reward": { "items": [["brick", 30], ["bait_tin", 1]] }
+    },
     "QS09": {
       "source": "QS09",
       "giver": "pecheur-1",
@@ -185,6 +244,58 @@
       "waiting": ["« L’ponton, y attind. »"],
       "again": ["« Eune revanche, champion ? Mes bestioles, al demandent qu’cha. »"],
       "reward": { "items": [["brick", 60]] }
+    },
+    "QS03": {
+      "source": "QS03",
+      "giver": "maurice",
+      "after": ["QS02"],
+      "tool": "sickle",
+      "unequipped": ["« Va vir Solange, au refuge : sans serpe, te peux rin faire ichi. »"],
+      "ask": [
+        "« Quinquin ! In m’bouffe mes légumes ! Toutes les nuits, y in a qui disparaissent. »",
+        "« Ramasse chés abîmés, dins chés potagers : {liste}. Au moins, y s’ront point perdus. »",
+        "« Et là-bas, au sud, l’herbe al est couchée. Y a quéqu’un qui passe par là, et ch’est point mi ! »"
+      ],
+      "steps": [
+        { "kind": "gather", "needs": "ressources", "only": ["potirons", "haricots_à_rames", "carottes"] },
+        {
+          "kind": "trail",
+          "needs": "ressources",
+          "only": ["herbes_hautes"],
+          "sign": { "beast": "BMC-005" },
+          "clues": [
+            { "x": 148, "y": 104, "text": "Chercher des empreintes dans l’herbe, au sud du potager de Maurice.", "found": ["Sous l’herbe coupée, des empreintes rondes, fendues en deux. Un bout de fane de carotte traîne à côté.", "Elles partent vers le sud."] },
+            { "x": 145, "y": 111, "text": "Suivre les empreintes vers le sud.", "found": ["Un haricot croqué, et d’autres empreintes. Elles tournent vers l’est."] },
+            { "x": 153, "y": 111, "text": "Suivre les empreintes vers l’est.", "found": ["Les empreintes s’arrêtent. Tout près, quelqu’un mâche, sans se presser."] }
+          ]
+        },
+        {
+          "kind": "settle",
+          "needs": "ressources",
+          "beast": { "code": "BMC-005", "name": "Boucassin" },
+          "x": 153, "y": 111,
+          "found": ["Un Boucassin ! Il a une feuille de salade au coin de la bouche.", "Il te regarde, mâche encore une fois, et avale."],
+          "ways": [
+            { "way": "fight", "detail": "Le combat commence. Le village en sera un peu content." },
+            { "way": "talk", "detail": "Personne n’est chassé. Le village t’en saura gré." }
+          ],
+          "after": {
+            "won": ["Boucassin baisse les cornes et s’en va dans les herbes. Il faut prévenir Maurice."],
+            "recruited": ["Boucassin te suit, et laisse les potagers tranquilles. Il faut prévenir Maurice."],
+            "talk": ["Boucassin a faim, c’est tout. Un coin de potager lui suffirait. Il faut en parler à Maurice."]
+          },
+          "waiting": ["« Alors, ch’est qui, l’voleur ? Suis chés traces, min fiu ! »"],
+          "reputation": { "won": 1, "recruited": 3, "talk": 5 },
+          "done": {
+            "won": ["« Un Boucassin ! Et y est parti ? Bon… Y r’viendra p’tête, mais point d’sitôt. »", "« Merci pour chés légumes. L’herbe, al f’ra du paillage. Tiens, vlo pour ti. »"],
+            "recruited": ["« Ch’est li qui mingeot mes légumes ? Y a l’air bin nourri, faut dire ! Garde-l’ à l’œil. »", "« Merci pour tout cha. L’herbe, al f’ra du paillage. Tiens, vlo pour ti. »"],
+            "talk": ["« Li réserver un coin ? À ch’voleur ? … Bah. Mi aussi, quand j’ai faim, j’sus point aimable. »", "« Va pour l’bout d’rang, au fond. L’herbe, al li f’ra un lit. T’es un brave tiot, tout l’village va l’savoir. »"]
+          }
+        }
+      ],
+      "waiting": ["« Y m’manque incore {manque}. Y in a dins tous chés potagers, point seulemint ichi. »"],
+      "later": { "maurice": ["« Mes légumes, y dorment tranquilles. Et mi aussi. »"] },
+      "reward": { "items": [["brick", 30]] }
     },
     "QS13": {
       "source": "QS13",

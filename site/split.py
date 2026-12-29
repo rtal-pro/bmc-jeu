@@ -1,4 +1,4 @@
-"""Découpe dist/bmc-jeu.html en morceaux dans dist/site/ : Cloudflare refuse un fichier de plus de 25 Mio (D72)."""
+"""Découpe dist/bmc-jeu.html en morceaux dans dist/site/ : Cloudflare refuse un fichier de plus de 25 Mio (D74)."""
 import hashlib, json, pathlib, shutil
 root = pathlib.Path(__file__).resolve().parent.parent
 PART = 20 * 1024 * 1024

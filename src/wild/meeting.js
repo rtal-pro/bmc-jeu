@@ -9,7 +9,9 @@
     let met = null, feeding = false, drawn = "";
     const wild = profile.wild;
 
-    function open(actor, surprised = false) {
+    // La bestiole d'une quête mène à ses choix (actor.quest, src/app/quest_beast.js) ; ils reviennent ici avec un geste tout choisi, deed (D72).
+    function open(actor, surprised = false, deed = null) {
+      if (actor.quest && !deed) return actor.quest();
       const at = wildlife.spot(actor), dx = at.x - hero.x - 0.5, dy = at.y - hero.y - 0.86;
       hero.dir = Math.abs(dx) > Math.abs(dy) ? dx > 0 ? 3 : 2 : dy > 0 ? 0 : 1;
       actor.held = true;
@@ -25,9 +27,11 @@
       const known = wild.adopted.filter((one) => one.code === actor.kind.code).length;
       say(actor.fished ? `${actor.kind.name} est au bout de ta ligne ! Que fais-tu ?`
         : surprised ? "Surprise ! Elle ne t’a pas entendu venir." : known ? `Tu en as déjà ${known} au Refuge.` : "Elle t’a vu. Que fais-tu ?");
+      if (deed) DEEDS[deed]();
     }
     function close() {
-      if (met) wildlife.dismiss(met);
+      if (met?.quest) met.held = false;
+      else if (met) wildlife.dismiss(met);
       met = null;
       panel.hidden = true;
       drawn = "";
@@ -75,6 +79,7 @@
         say(met.forme > WILD.net.most ? "Vous reprenez votre souffle. Que fais-tu ?" : "Elle est fatiguée : l’épuisette peut la prendre.");
         return;
       }
+      met.outcome = result;
       if (result === "lost") wildlife.flee(met);
       else wildlife.adopted(met);
       close();
@@ -91,6 +96,7 @@
         if (held) {
           const goes = recruit(profile, actor.kind.code, true);
           wildlife.adopted(actor);
+          actor.outcome = "recruited";
           actor.gone = true;
           say(`${name} est capturée ! Elle ${goes}.`);
           return;
@@ -123,6 +129,7 @@
         const { name, code } = met.kind, goes = recruit(profile, code);
         hearts(8);
         wildlife.adopted(met);
+        met.outcome = "recruited";
         met.gone = true;
         say(`${name} est adoptée ! Elle ${goes}.`);
       });

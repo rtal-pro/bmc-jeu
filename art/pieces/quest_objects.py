@@ -9,7 +9,7 @@ from PIL import Image
 from pieces import Piece
 
 BOOK = pathlib.Path(__file__).resolve().parents[2] / "zone 1/BMC_Quetes_Z01_V03.zip"
-NAMES = ("sac", "poisson", "ecaille", "argile", "fleur", "larme", "fiole_pleine")
+NAMES = ("sac", "poisson", "ecaille", "argile", "fleur", "larme", "fiole_pleine", "boite")
 
 
 def copy(picture):

@@ -4,6 +4,7 @@
   function createQuestTalk(context) {
     const { game, profile, wildlife, loot, actions, fight, speech, satchelView, prologue, say, save } = context, hero = game.heros;
     const STAY = 900;                              // une bestiole surgie de la récolte reste un quart de minute
+    const beasts = createQuestBeast(context);
     let finish = null, guests = [], chest = null;
 
     function listen() {
@@ -25,7 +26,7 @@
     // Une quête se prend ou se refuse (D69) ; refusée, l'habitant la proposera encore. Celle qu'on suit reste à l'écran, sauf demande.
     function propose(id) {
       const { title, objectives, steps } = QUESTS[id], current = trackedQuest(profile);
-      if (!profile.offered.includes(id)) profile.offered.push(id);                 // refusée, elle reste dans ses quêtes, à prendre
+      profile.offered = [...profile.offered.filter((one) => one !== id), id];                 // refusée, elle reste dans ses quêtes, à prendre
       const accept = (follow) => () => {
         give(advance(profile, id, follow));
         if (questStep(profile, id)?.kind === "accept") offer(id);
@@ -105,8 +106,8 @@
       if (game.espace !== game.espaceDe.marsh || hero.mouv || actions.busy()) return;
       const close = ({ x, y }, far) => Math.max(Math.abs(hero.x - x), Math.abs(hero.y - y)) <= far;
       for (const [id, one] of Object.entries(profile.quests)) {
-        const step = questStep(profile, id), clue = step?.clues?.[one.clue ?? 0];
-        if (clue && close(clue, 3)) {
+        const step = questStep(profile, id), clue = questClue(profile, id);
+        if (clue && close(clue, clue.around ?? 3)) {
           game.trajet = null;
           one.clue = (one.clue ?? 0) + 1;
           save();
@@ -161,6 +162,7 @@
     }
     function step() {
       follow();
+      beasts.step();
       guests = guests.filter((guest) => {
         if (!wildlife.all().includes(guest.actor)) return false;
         if (guest.actor.held || --guest.left > 0) return true;

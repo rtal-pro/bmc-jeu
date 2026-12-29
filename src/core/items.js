@@ -69,6 +69,7 @@
     medal: { name: "Médaille", tab: "finds", rare: true, price: 40, about: "Le ruban a pourri, pas le courage." },
     compass: { name: "Boussole", tab: "finds", rare: true, price: 60, about: "Elle montre encore le nord. À peu près." },
     old_photo: { name: "Vieille photographie", quest: true, keepsake: "Le message en bouteille", picture: "quest_photo", tab: "finds", rare: true, price: 0, about: "Le village, avant la catastrophe. Au dos : « Pour ceux qui viendront. »" },
+    bait_tin: { name: "Boîte à asticots cabossée", quest: true, keepsake: "Le filet déchiré", picture: "quest_boite", tab: "finds", rare: true, price: 0, about: "Première bricole du compas, 1 sur 8. Elle a vu passer plus d’asticots que de poissons." },
     bottle: { name: "Bouteille cachetée", tab: "finds", rare: true, price: 35, about: "Il y a un papier dedans." },
 
     rod: { name: "Canne à pêche", tab: "gear", tool: true, about: "Face à l’eau. Quand le bouchon plonge, ferre !" },

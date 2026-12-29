@@ -54,7 +54,7 @@ function sortir(ms){
  $('nouveau').hidden=true;clearTimeout(sortie);removeEventListener('pointerdown',suite);removeEventListener('keydown',suite);
  suite=e=>{if(lecon||e.target.closest?.('#prendre,#son,dialog')||document.activeElement===$('prendre')||e.key&&!['Enter',' ','Escape'].includes(e.key))return;partir()};
  addEventListener('pointerdown',suite);addEventListener('keydown',suite);
- sortie=setTimeout(partir,$('prendre')?9000:ms);
+ sortie=setTimeout(partir,$('prendre')?4000:ms);
 }
 async function relayer(i){
  const id=releve.ids[i];if(id===undefined||JEU.out(id))return;

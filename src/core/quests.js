@@ -25,6 +25,12 @@
   }
   var questEquipped = (profile, id) => !QUESTS[id].tool || !!profile.tools[QUESTS[id].tool];
 
+  var stepGathered = (profile, step) => (step?.needs ?? []).every(({ item, count }) => itemCount(profile, item) >= count);
+  // L'indice à suivre, une fois coupé ce que l'étape demande aussi (D72).
+  var questClue = (profile, id) => { const step = questStep(profile, id); return stepGathered(profile, step) ? step?.clues?.[profile.quests[id].clue ?? 0] ?? null : null; };
+  // La bestiole d'une quête, tant que rien n'est réglé avec elle (D72) ; settled : comment ça s'est réglé.
+  var questBeast = (profile, id) => questStep(profile, id)?.kind === "settle" && !profile.quests[id].settled ? questStep(profile, id) : null;
+
   // Une étape est-elle remplie ? Un genre d'étape de plus est une ligne de plus.
   var STEP_KINDS = {
     talk: () => true,
@@ -32,12 +38,13 @@
     accept: () => true,                                                                    // accepter un duel (D64)
     duel: () => true,
     haul: (profile, step, near, one) => !!one?.hauled,                                     // remonter un objet au bout de la ligne (D67)
-    trail: (profile, step, near, one) => (one?.clue ?? 0) >= step.clues.length,            // suivre des indices, l'un après l'autre
+    trail: (profile, step, near, one) => (one?.clue ?? 0) >= step.clues.length && stepGathered(profile, step),      // suivre des indices, l'un après l'autre
+    settle: (profile, step, near, one) => !!one?.settled && stepGathered(profile, step),   // régler son affaire à une bestiole, puis rapporter (src/app/quest_beast.js)
     dig: () => false,                                                                      // elle se finit sur place (src/app/quest_talk.js)
     fish: (profile, step, near, one) => step.fish.every(({ code }) => one?.fished?.includes(code)),      // pêcher ces bestioles, gardées ou non
     reach: (profile, step, near) => !!near?.(step.near),                                  // arriver près d'un de ces décors
-    gather: (profile, step) => step.needs.every(({ item, count }) => itemCount(profile, item) >= count),
-    bring: (profile, step) => STEP_KINDS.gather(profile, step)
+    gather: stepGathered,
+    bring: (profile, step) => stepGathered(profile, step)
   };
   var STEPS_ALONE = ["reach", "gather", "fish", "haul", "trail"];
   var stepReady = (profile, step, near, one) => STEP_KINDS[step.kind](profile, step, near, one);
@@ -57,7 +64,7 @@
     return profile.tracked;
   }
   // L'objectif en cours ; sur une piste, l'indice à suivre.
-  var questObjective = (profile, id) => questStep(profile, id)?.clues?.[profile.quests[id].clue ?? 0]?.text ?? QUESTS[id].objectives[profile.quests[id].step];
+  var questObjective = (profile, id) => questClue(profile, id)?.text ?? QUESTS[id].objectives[profile.quests[id].step];
   // L'objet qu'une quête fait remonter là où l'on pêche : { id, item } (D67).
   function questHaul(profile, x, y) {
     const id = Object.keys(profile.quests).find((one) => {
@@ -83,10 +90,11 @@
     const step = questStep(profile, id), one = profile.quests[id];
     if (!step) return [];
     if (step.fish) return step.fish.map(({ code, name }) => ({ beast: code, name, had: one.fished?.includes(code) ? 1 : 0, count: 1 }));
-    if (step.kind === "gather") return step.needs.map(({ item, decor, count }) => ({ decor, name: count > 1 ? ITEMS[item].many ?? ITEMS[item].name : ITEMS[item].name, had: Math.min(count, itemCount(profile, item)), count }));
+    if (step.kind === "gather" || step.kind === "trail" && !stepGathered(profile, step)) return step.needs.map(({ item, decor, count }) => ({ decor, name: count > 1 ? ITEMS[item].many ?? ITEMS[item].name : ITEMS[item].name, had: Math.min(count, itemCount(profile, item)), count }));
     if (step.kind === "reach") return step.near.map((decor) => ({ decor, name: Object.values(ITEMS).find((item) => item.picture === decor)?.many ?? "" }));
     if (step.kind === "haul") return [{ item: step.item, name: ITEMS[step.item].name }];
-    if (step.kind === "trail") return [{ item: "bottle", name: "Indices", had: one.clue ?? 0, count: step.clues.length }];
+    if (step.kind === "trail") return [{ ...step.sign ?? { item: "bottle" }, name: "Indices", had: one.clue ?? 0, count: step.clues.length }];
+    if (questBeast(profile, id)) return [{ beast: step.beast.code, name: step.beast.name }];
     if (step.kind === "dig") return [{ decor: "marsh_mossy_chest", name: "Le coffre" }];
     return [{ who: step.who ?? QUESTS[id].giver, name: "" }];                              // quelqu'un à voir ; l'écran connaît son nom
   }
@@ -121,15 +129,16 @@
     const quest = QUESTS[id], step = questStep(profile, id);
     let next = (profile.quests[id]?.step ?? -1) + 1;
     while (quest.steps?.[next]?.kind === "note") next++;
-    if (step?.kind === "bring") for (const { item, count } of step.needs) removeItem(profile, item, count);
+    if (["bring", "settle"].includes(step?.kind)) for (const { item, count } of step.needs) removeItem(profile, item, count);
     if (next < (quest.steps?.length ?? 0)) {
       profile.quests[id] = { step: next };
       if (step) return {};
       if (!trackedQuest(profile) || follow) profile.tracked = id;             // elle ne prend pas la place de celle qu'on suit (D69)
       return { ...grant(profile, quest.gift), started: quest.title };
     }
+    const reputation = step?.reputation?.[profile.quests[id].settled] ?? quest.reward.reputation;      // selon ce qu'il a choisi (D72)
     profile.quests[id] = { done: profile.clock || 1 };
-    return { ...grant(profile, quest.reward), finished: quest.title };
+    return { ...grant(profile, { ...quest.reward, reputation }), finished: quest.title };
   }
   function grant(profile, gift = {}) {
     if (gift.tool) profile.tools[gift.tool] = true;
@@ -141,8 +150,9 @@
   function questOf(profile, who) {
     if (!profile.story.given) return null;            // le village attend la fin du prologue (D62)
     const running = Object.keys(profile.quests).filter((id) => questStep(profile, id) && (questStep(profile, id).who ?? QUESTS[id].giver) === who);
-    const fresh = Object.keys(QUESTS).filter((id) => QUESTS[id].giver === who && questOpen(profile, id));
-    const ready = running.find((id) => !STEPS_ALONE.includes(questStep(profile, id).kind) && stepReady(profile, questStep(profile, id))), offered = fresh.find((id) => questEquipped(profile, id));
+    // La moins récemment proposée d'abord : en refuser une n'empêche pas les autres (D72).
+    const fresh = Object.keys(QUESTS).filter((id) => QUESTS[id].giver === who && questOpen(profile, id)).sort((one, other) => profile.offered.indexOf(one) - profile.offered.indexOf(other));
+    const ready = running.find((id) => !STEPS_ALONE.includes(questStep(profile, id).kind) && stepReady(profile, questStep(profile, id), null, profile.quests[id])), offered = fresh.find((id) => questEquipped(profile, id));
     if (ready) return { id: ready, state: "ready" };
     if (offered) return { id: offered, state: "offer" };
     if (running.length) return { id: running[0], state: "waiting" };
@@ -162,9 +172,9 @@
     }
     const quest = QUESTS[found.id], step = questStep(profile, found.id), finish = () => advance(profile, found.id);
     if (found.state === "ready" && ["accept", "duel"].includes(step.kind)) return { lines: step.lines, finish: () => ({ duel: found.id }) };
-    if (found.state === "ready") return { lines: questLines(profile, step.lines, step.needs), finish };
+    if (found.state === "ready") return { lines: questLines(profile, step.lines ?? step.done[profile.quests[found.id].settled], step.needs), finish };
     if (found.state === "offer") return { lines: questLines(profile, quest.ask, quest.steps?.find((one) => one.needs)?.needs), finish: quest.steps ? () => ({ proposed: found.id }) : finish };
-    if (found.state === "waiting") return { lines: questLines(profile, quest.waiting, questNeeds(profile, found.id)), finish: shop };
+    if (found.state === "waiting") return { lines: step.waiting && stepGathered(profile, step) ? step.waiting : questLines(profile, quest.waiting, questNeeds(profile, found.id)), finish: shop };
     return { hint: quest.unequipped, finish: shop };
   }
 
