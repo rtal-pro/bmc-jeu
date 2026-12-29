@@ -1,5 +1,5 @@
 {
-  "about": "Ce que le zip de Rodolphe ne dit pas de ses quêtes (D59) : l'habitant, les étapes, les répliques. source : sa fiche dans quetes.json ; sans source, une mission à nous, absente du journal. things : ses ressources, l'objet du sac et le décor qui le donne. needs « ressources » : celles de sa fiche, avec ses quantités. Une étape par objectif de sa fiche, dans l’ordre ; sans source, objectives les écrit.",
+  "about": "Ce que le zip de Rodolphe ne dit pas de ses quêtes (D59) : l'habitant, les étapes, les répliques. source : sa fiche dans quetes.json ; sans source, une mission à nous, avec son portrait. things : ses ressources, l'objet du sac et le décor qui le donne. needs « ressources » : celles de sa fiche, avec ses quantités. Une étape par objectif de sa fiche, dans l’ordre ; sans source, objectives les écrit.",
   "things": {
     "carottes": { "item": "carrot", "decor": "marsh_carrots" },
     "poireaux": { "item": "leek", "decor": "marsh_leeks" },
@@ -9,6 +9,7 @@
   "quests": {
     "don-papa": {
       "giver": "papa",
+      "portrait": "pere",
       "title": "L’épuisette de Papa",
       "ask": [
         "« Ah, Quinquin ! T’as t’canne ? Bien. Aujourd’hui, j’te donne autre chose. »",
@@ -28,6 +29,7 @@
     },
     "don-solange": {
       "giver": "solange",
+      "portrait": "solange",
       "title": "Les plantes de Solange",
       "ask": [
         "« Quinquin ! Tu tombes bien. J’ai des oiseaux qui font d’la fièvre. »",

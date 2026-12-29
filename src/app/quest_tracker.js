@@ -1,15 +1,19 @@
   // src/app/quest_tracker.js
-  // La quête suivie, à l'écran (D60) : son titre, l'étape en cours, ce qui reste à récolter, et le chemin — une flèche autour de
+  // Les quêtes à l'écran (D60, D61) : la principale, puis la secondaire suivie, chacune avec son étape et sa consigne ; toucher l'une
+  // l'ouvre au journal. Pour la suivie, ce qui reste à récolter et le chemin — une flèche autour de
   // Quinquin et une étoile sur la mini-carte. Le but est le décor attendu le plus proche, ou l'habitant à qui parler ; s'il
   // est dans une maison, sa porte. Les règles sont dans src/core/quests.js.
   function createQuestTracker(game, profile, onOpen) {
     const panel = el("tracker"), ARROW_FROM = 5;             // à moins de cinq cases, le but se voit : plus de flèche
     let goal = null, looked = -Infinity, shown = "";
+    const part = (page) => panel.querySelector(`[data-page="${page}"]`);
     panel.addEventListener("pointerdown", (event) => event.stopPropagation());
     panel.addEventListener("click", (event) => {
       event.stopPropagation();
-      panel.blur();
-      onOpen();
+      const page = event.target.closest("button")?.dataset.page;
+      if (!page) return;
+      document.activeElement?.blur();
+      onOpen(page);
     });
 
     function nearestDecor(decors) {
@@ -36,14 +40,23 @@
       return missing.length ? nearestDecor(missing) : resident(step.who ?? QUESTS[id].giver);
     }
 
+    function fill(page, now, list) {
+      const box = part(page);
+      box.hidden = !now;
+      if (!now) return;
+      const [kind, title, text] = ["small", "b", "p"].map((name) => document.createElement(name));
+      kind.textContent = `${page === "story" ? "Quête principale" : "Quête secondaire"} · ${now.step}`;
+      title.textContent = now.title;
+      text.textContent = now.text;
+      box.replaceChildren(kind, title, text, ...list ? [list] : []);
+    }
     function write(id) {
-      const needs = questStep(profile, id).kind === "gather" ? questNeeds(profile, id) : [];
-      const token = JSON.stringify([id, profile.quests[id].step, needs.map((need) => itemCount(profile, need.item))]);
+      const step = id && questStep(profile, id), needs = step?.kind === "gather" ? questNeeds(profile, id) : [];
+      const token = JSON.stringify([profile.story, id, profile.quests[id]?.step, needs.map((need) => itemCount(profile, need.item))]);
       if (token === shown) return;
       shown = token;
-      const title = document.createElement("b"), text = document.createElement("p"), list = document.createElement("ul");
-      title.textContent = QUESTS[id].title;
-      text.textContent = questObjective(profile, id);
+      const list = document.createElement("ul");
+      fill("story", storyNow(profile));
       list.append(...needs.map(({ item, count }) => {
         const line = document.createElement("li"), name = document.createElement("span"), number = document.createElement("span"), had = Math.min(count, itemCount(profile, item));
         name.textContent = count > 1 ? ITEMS[item].many ?? ITEMS[item].name : ITEMS[item].name;
@@ -52,15 +65,16 @@
         line.append(name, number);
         return line;
       }));
-      panel.replaceChildren(title, text, ...needs.length ? [list] : []);
+      fill("side", id && { title: QUESTS[id].title, step: `Étape ${profile.quests[id].step + 1} / ${QUESTS[id].steps.length}`, text: questObjective(profile, id) }, needs.length ? list : null);
     }
 
     function draw(context, view, hero, time, away) {
       const id = trackedQuest(profile);
-      panel.hidden = !id || away;
+      panel.hidden = away;
       if (!id) goal = null;
-      if (!id || away) return;
+      if (away) return;
       write(id);
+      if (!id) return;
       if (profile.clock - looked >= 30 || profile.clock < looked) [looked, goal] = [profile.clock, find(id)];
       if (!goal || espaceCourant(game).interieur) return;
       const angle = Math.atan2(goal.y - hero.y, goal.x - hero.x), far = Math.hypot(goal.x - hero.x, goal.y - hero.y);

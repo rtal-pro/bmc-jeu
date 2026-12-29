@@ -1516,3 +1516,15 @@ potagers (il le faut) ».
   au décor attendu le plus proche ou à l'habitant, à sa porte s'il est chez lui. Toucher l'encart ouvre le journal.
 - **Journal** : étapes faites cochées, étape en cours en avant. Les missions de Papa et de Solange y entrent, hors du compte des 20 (remplace D59).
 - **Légumes** : les six cultures se coupent dès que Quinquin a la serpe, sans la prendre en main (remplace D47 pour elles). De même, canne en main, il coupe.
+
+## D61 — Le journal V03 et les deux encarts (29/12/2026)
+
+Demandé par Rodolphe : brancher sa V03, puis « encart quête principale et secondaire ».
+
+- **Source** : `zone 1/BMC_Quetes_Z01_V03.zip` remplace la V01 (D59) : quête principale, 39 portraits, objets de quête. L'habitant qui donne une quête est celui de son portrait.
+- **Quête principale** (`src/core/story.js`) : `profile.story` a la forme de son journal (départ, approche, duel, remise). C'est la partie qui la fait avancer : ses
+  boutons de suivi à la main sont retirés. Tant que le prologue ne se joue pas, une partie commence après lui, avec Chiconou.
+- **À l'écran** : la principale, puis la secondaire suivie, chacune avec son étape ; en toucher une ouvre sa page du journal.
+- **Caché pour l'instant** : ses 23 petites quêtes du village, et les quêtes pas encore proposées dans la fiche d'un habitant.
+
+Ne vaut plus si : le prologue se joue (la partie commencera avant lui) ; les 23 quêtes du village entrent dans le jeu.

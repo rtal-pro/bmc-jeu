@@ -6,13 +6,16 @@
     let frame = null;
     const stateOf = (id) => questDone(profile, id) ? 2 : profile.quests[id] ? 1 : 0;
 
-    function open() {
+    // page : « story » la quête principale, « side » les secondaires ; par défaut, celle de la quête suivie
+    function open(page = trackedQuest(profile) ? "side" : "story") {
       if (frame) return;
       const ids = [...QUEST_BOOK.order, ...QUEST_BOOK.missions.map((one) => one.id)];
       frame = document.createElement("iframe");
       frame.title = "Le journal des quêtes";
       frame.game = {
         close: onClose,
+        page,
+        story: () => ({ ...profile.story }),
         reputation: profile.reputation,
         missions: QUEST_BOOK.missions,
         picture: (id) => picture(id, 96).toDataURL(),
@@ -30,6 +33,7 @@
       frame.srcdoc = QUEST_BOOK.journal;
       frame.addEventListener("load", () => {
         frame?.contentDocument?.addEventListener("keydown", (event) => {
+          if (frame.contentDocument.querySelector("dialog[open]")) return;            // Échap ferme d'abord sa fenêtre
           if (event.code === "Escape" || event.code === "KeyI") onClose();
         });
         frame?.contentWindow.focus();

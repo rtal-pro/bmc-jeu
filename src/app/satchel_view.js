@@ -82,11 +82,11 @@
       drawn = JSON.stringify([profile.slots, profile.bricks, profile.tools, profile.equipped, profile.bait]);
       drawQuick();
     }
-    function toggle(open = !isOpen(), first) {
+    function toggle(open = !isOpen(), first, page) {
       choicesOpen = false;
       if (first === "journal" || !open) screen.close();
       if (!open) journal.close();
-      else if (first === "journal") journal.open();
+      else if (first === "journal") journal.open(page);
       else screen.open(first);
       refresh();
     }

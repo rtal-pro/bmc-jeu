@@ -11,6 +11,7 @@
   "core/fishing.js",
   "core/satchel.js",
   "core/quests.js",
+  "core/story.js",
   "core/residents.js",
   "core/resident_posts.js",
   "core/verif.js",

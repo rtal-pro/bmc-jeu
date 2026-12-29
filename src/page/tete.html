@@ -37,9 +37,12 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .marque { background: var(--verre); border: 1px solid var(--filet); border-radius: 10px; padding: 8px 12px 9px; backdrop-filter: blur(6px); min-width: 0; }
 .marque h1 { margin: 0; font: 700 17px/1.15 var(--titre); letter-spacing: 0.01em; }
 .marque p { margin: 3px 0 0; font-size: 11.5px; color: var(--ecume); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-/* La quête suivie (D60), sous le nom du lieu ; la toucher ouvre le journal. */
-#tracker { position: absolute; top: 76px; left: var(--g); width: 268px; box-sizing: border-box; text-align: left; background: var(--verre); border: 1px solid var(--filet); border-left: 3px solid var(--sable); border-radius: 10px; padding: 9px 12px 10px; }
-#tracker[hidden] { display: none; }
+/* La quête principale et la secondaire suivie (D60, D61), sous le nom du lieu ; en toucher une ouvre le journal. */
+#tracker { position: absolute; top: 76px; left: var(--g); width: 268px; display: grid; gap: 6px; }
+#tracker button { box-sizing: border-box; width: 100%; text-align: left; background: var(--verre); border: 1px solid var(--filet); border-left: 3px solid var(--sable); border-radius: 10px; padding: 9px 12px 10px; }
+#tracker[hidden], #tracker [hidden] { display: none; }
+#tracker [data-page="side"] { border-left-color: var(--ecume); }
+#tracker small { display: block; margin-bottom: 2px; font-size: 12px; color: var(--ecume); }
 #tracker b { display: block; font: 700 15px/1.2 var(--titre); color: var(--sable); }
 #tracker p { margin: 4px 0 0; font-size: 13.5px; line-height: 1.35; }
 #tracker ul { margin: 6px 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: auto auto; gap: 2px 12px; font-size: 13px; white-space: nowrap; }
@@ -216,7 +219,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
     <button id="ouvrir" type="button" aria-expanded="false" aria-controls="atelier">Atelier</button>
   </div>
 
-  <button id="tracker" type="button" hidden aria-label="Quête suivie : ouvrir le journal"></button>
+  <div id="tracker" hidden><button type="button" data-page="story"></button><button type="button" data-page="side"></button></div>
 
   <aside id="atelier" hidden aria-label="Atelier">
     <section>

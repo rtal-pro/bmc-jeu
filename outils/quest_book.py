@@ -1,4 +1,4 @@
-"""Les quêtes secondaires de Rodolphe (D59) : ses fiches et son journal, lus dans son zip, seule source ; src/core/quest_steps.json y ajoute
+"""Les quêtes de Rodolphe (D59, D61) : ses fiches et son journal, lus dans son zip, seule source ; src/core/quest_steps.json y ajoute
 l'habitant, les étapes et les répliques. Le journal s'affiche dans un cadre (src/app/journal.js) ; ses seules retouches sont les PATCHES,
 chacune vérifiée : un texte introuvable arrête l'assemblage."""
 import base64, io, json, pathlib, re, zipfile
@@ -6,7 +6,7 @@ import base64, io, json, pathlib, re, zipfile
 from PIL import Image
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-BOOK = ROOT / "zone 1/BMC_Quetes_Z01_V01.zip"
+BOOK = ROOT / "zone 1/BMC_Quetes_Z01_V03.zip"
 PATCHES = [
     # la partie coche, pas le joueur ; une quête jamais proposée ne se montre pas
     ("try{state=JSON.parse(localStorage.getItem(key))||{}}catch{$('#storage').hidden=false}", "const JEU=frameElement.game;state=JSON.parse(JEU.state());quests.push(...JEU.missions);cur=Math.max(0,quests.findIndex(q=>q.id===JEU.tracked()));"),
@@ -30,9 +30,20 @@ PATCHES = [
     # une mission à nous n'a pas de case dans sa planche d'icônes : le dessin de l'objet qu'elle donne
     ("const icon=i=>'", "const icon=i=>i>19?'<span aria-hidden=\"true\" class=\"icon\" style=\"mix-blend-mode:normal;background:url('+JEU.picture(quests[i].image)+') center/72% no-repeat\"></span>':'"),
     ("@media(min-width:881px) and (max-width:1100px)", "li.fait{color:#8fb6ad}li.fait:before{content:'✓';color:#0a1c26;background:var(--lagon)}li.encours{color:#fff3d6;font-weight:bold}li.encours:before{background:var(--or);color:#19202a;border-color:#ffe6a4}li.apres{opacity:.55}\n@media(min-width:881px) and (max-width:1100px)"),
-    ("if(s===1)html+='<div class=\"actions\"><select id=\"choice\"", "if(false)html+='<div class=\"actions\"><select id=\"choice\""),
+    ("if(s===1&&story.given)html+='<div class=\"actions\"><select id=\"choice\"", "if(false)html+='<div class=\"actions\"><select id=\"choice\""),
     ('<span>Suivi manuel · Sauvegarde locale</span><button id="clear">Réinitialiser</button>', '<span id="renom"></span><button id="clear" class="primary" style="flex:none;padding:10px 22px;font-size:16px">Fermer</button>'),
     ("$('#clear').onclick=()=>{$('#reset').returnValue='';$('#reset').showModal()};", "$('#clear').onclick=()=>JEU.close();$('#renom').textContent='Réputation au village : '+JEU.reputation+' / 100';"),
+    # la quête principale (D61) : la partie la joue, son journal la raconte ; il s'ouvre à la page demandée
+    ("const old=JSON.parse(localStorage.getItem(mainKey));", "const old=JEU.story();"),
+    ("try{localStorage.setItem(mainKey,JSON.stringify(story))}catch{$('#storage').hidden=false}", ""),
+    ("preview=0,mode='story';", "preview=0,mode=JEU.page;"),
+    ("const act=(a,t,cl='primary')=>'<button", "const act=(a,t,cl='primary')=>a!=='side'?'':'<button"),
+    ("'<button data-act=\"'+a+'\" class=\"questbtn\"><strong>'+t+'</strong>'+s+'</button>'", "'<div class=\"path\"><strong>'+t+'</strong><br>'+s+'</div>'"),
+    ("<p class=\"tip\">Suivi manuel du journal. Les événements se jouent sur la carte de BMC.</p>", ""),
+    ("'</div><footer><span>Suivi manuel · Sauvegarde locale</span>'", "'</div><footer><span></span><button class=\"primary\" style=\"padding:10px 22px;font-size:16px\" onclick=\"JEU.close()\">Fermer</button>'"),
+    # la fiche d'un habitant ne montre que ses quêtes déjà proposées ; ses 23 petites quêtes du village ne se jouent pas encore
+    (".filter(([q])=>q.portrait===id||q.intervenants?.includes(id))", ".filter(([q,i])=>statusOf(i)>0&&(q.portrait===id||q.intervenants?.includes(id)))"),
+    ("v=villagers.find(v=>v.portrait===id);", "v=null;"),
 ]
 
 
@@ -81,7 +92,7 @@ def mission(name, one, people):
     needs = next((step["needs"] for step in one.get("steps", []) if "needs" in step), [])
     items = (ROOT / "src/core/items.js").read_text(encoding="utf-8")
     label = lambda item: re.search(r'^\s+%s: \{ name: "([^"]+)"' % item, items, re.M).group(1)
-    return {"id": name, "titre": one["title"], "pnj": people[one["giver"]], "categorie": "Mission", "difficulte": 1, "resume": one["summary"], "objectifs": one["objectives"],
+    return {"id": name, "titre": one["title"], "pnj": people[one["giver"]].split(", ")[-1].capitalize().replace("Papa", "Père"), "portrait": one["portrait"], "categorie": "Mission", "difficulte": 1, "resume": one["summary"], "objectifs": one["objectives"],
             "ressources": [{"nom": label(need["item"]), "quantite": need["count"]} for need in needs], "choix": [], "recompense": one["rewardText"], "equipe": [],
             "image": (one.get("gift") or one["reward"])["tool"]}
 
@@ -95,14 +106,8 @@ def block():
     page = archive.read("index.html").decode("utf-8")
     for old, new in PATCHES:
         page = once(page, old, new)
-    # dans le jeu, celui qui donne la quête a un nom
-    for name, one in ours["quests"].items():
-        if one.get("source"):
-            page, found = re.subn(r'("id": "%s",\s+"titre": "[^"]*",\s+"pnj": )"[^"]*"' % one["source"], lambda match: match.group(1) + json.dumps(people[one["giver"]], ensure_ascii=False), page)
-            if found != 1:
-                raise SystemExit(f"journal des quêtes : fiche {one['source']} introuvable dans sa page")
-    for name in ("atlas.png", "marais.png", "compas.png"):
+    for name in ("atlas.png", "marais.png", "compas.png", "principale.png", "objets/objets_64.png", "pnj/PNJ_128.png"):
         page = once(page, f"'{name}'", f"'{picture(archive.read(name))}'")
     page = once(page, "'Marais.woff'", f"'data:font/woff;base64,{base64.b64encode(archive.read('Marais.woff')).decode('ascii')}'")
-    data = {"quests": quests, "order": [card["id"] for card in cards], "missions": [mission(name, one, people) for name, one in ours["quests"].items() if not one.get("source")], "journal": page}
+    data = {"quests": quests, "order": [card["id"] for card in cards], "missions": [mission(name, one, people) for name, one in ours["quests"].items() if not one.get("source")], "main": json.loads(archive.read("principale.json")), "journal": page}
     return '<script type="application/json" id="quest-data">' + json.dumps(data, ensure_ascii=False).replace("<", "\\u003c") + "</script>\n"

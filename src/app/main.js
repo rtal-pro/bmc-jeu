@@ -256,7 +256,7 @@
     const talks = createQuestTalk({ game: partie, profile, wildlife, loot, actions, satchelView, say: annoncer, save: () => saveSatchel() });
     const bait = createBait({ game: partie, wildlife, actions, sow: semer, say: annoncer });
     dressBaitButton(baitButton, bait, hab);
-    const tracker = createQuestTracker(partie, profile, () => satchelView.toggle(true, "journal"));
+    const tracker = createQuestTracker(partie, profile, (page) => satchelView.toggle(true, "journal", page));
     entrees.raccourci = (name) => {
       if (meeting.isOpen() || angling.isOpen()) return;
       if (name === "appat") {
