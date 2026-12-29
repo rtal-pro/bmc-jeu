@@ -23,7 +23,7 @@
       return urls[name] ?? "";
     };
   })();
-  function createBagScreen(profile, picture, onClose, hour, atRefuge) {
+  function createBagScreen(profile, picture, onClose, hour, atRefuge, openJournal) {
     const panel = el("satchel"), { codes } = BAG_SCREEN, url = bagImage;
     const idOf = Object.fromEntries(Object.entries(codes).map(([id, code]) => [code, id]));
     const quest = (id) => ITEMS[id].kind === "quete";
@@ -45,7 +45,6 @@
         const one = old.get(code) ?? { u: ++uid, id: code, n: 0 };
         return count > one.n ? { ...one, n: count, t: ++seq, neu: true } : { ...one, n: count };
       });
-      const wants = errandStep(profile, "solange")?.needs ?? [];
       // Ses bestioles : Chiconou et les recrues, avec la Forme gardée du dernier combat (D47).
       const mon = {}, own = (number, { level = 1, xp = 0 }, cf) => { mon[number] ??= { plus: grownOf(profile, codeOf(number)), sorts: spellsOf(profile, codeOf(number)), neufs: recordOf(profile, codeOf(number))?.fresh ?? [], maux: ailmentsOf(profile, codeOf(number)), lv: level, xp, pv: points(number, level), etat: null, cf }; };
       shown = mon;
@@ -54,7 +53,7 @@
       return JSON.stringify({ ...kept, tout: false, vus: profile.wild.seen.map(numberOf), mon, seq, uid, bag, equipe: teamOf(profile).map(numberOf),
         or: profile.bricks, ligne: codes[profile.bait] ?? null, villes: profile.towns,
         quetes: Object.keys(codes).filter((id) => quest(id) && itemCount(profile, id)).map((id) => codes[id]),
-        cueillette: wants.filter(([id]) => itemCount(profile, id)).map(([id, count]) => [`item_${id}`, ITEMS[id].name, `Tu en as ${itemCount(profile, id)}. Il en faut ${count}.`, "Mission de Solange"]) });
+        cueillette: questWants(profile).filter((want) => want.had).map((want) => [`item_${want.item}`, ITEMS[want.item].name, `Tu en as ${want.had}. Il en faut ${want.count}.`, QUESTS[want.quest].title]) });
     }
     // Ce que son écran a changé : donné, jeté, mis sur la ligne, rangé.
     function write(key, text) {
@@ -95,7 +94,7 @@
       const page = BAG_SCREEN.page.replace(/img\/[\w-]+\.(?:png|webp|woff)/g, (name) => url(name));
       frame = document.createElement("iframe");
       frame.title = "Le sac de Quinquin";
-      frame.game = { file, forme, added: BAG_SCREEN.added, icons: BAG_SCREEN.icons, book: BAG_SCREEN.book, get starter() { return starter(); }, screen: first, evolve: change, evolveAt, training: BAG_SCREEN.training, most: BAG_SCREEN.most, get refuge() { return atRefuge(); }, grow, close: onClose, moment: () => dayMoment(hour()), getItem: read, setItem: write };
+      frame.game = { journal: openJournal, file, forme, added: BAG_SCREEN.added, icons: BAG_SCREEN.icons, book: BAG_SCREEN.book, get starter() { return starter(); }, screen: first, evolve: change, evolveAt, training: BAG_SCREEN.training, most: BAG_SCREEN.most, get refuge() { return atRefuge(); }, grow, close: onClose, moment: () => dayMoment(hour()), getItem: read, setItem: write };
       const start = "<script>const JEU=frameElement.game,localStorage=JEU;</" + "script><style>.lab,#essais,.nav a[hidden]{display:none!important}@media(orientation:landscape) and (max-height:560px){.nav:not(:has([hidden])) a[href=\"#bestiaire\"]{display:none}}</style></head>";
       frame.srcdoc = page.replace("</head>", () => start);
       frame.addEventListener("load", () => {

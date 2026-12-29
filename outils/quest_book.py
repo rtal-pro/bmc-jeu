@@ -1,0 +1,83 @@
+"""Les quêtes secondaires de Rodolphe (D59) : ses fiches et son journal, lus dans son zip, seule source ; src/core/quest_steps.json y ajoute
+l'habitant, les étapes et les répliques. Le journal s'affiche dans un cadre (src/app/journal.js) ; ses seules retouches sont les PATCHES,
+chacune vérifiée : un texte introuvable arrête l'assemblage."""
+import base64, io, json, pathlib, re, zipfile
+
+from PIL import Image
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+BOOK = ROOT / "zone 1/BMC_Quetes_Z01_V01.zip"
+PATCHES = [
+    # la partie coche, pas le joueur ; une quête jamais proposée ne se montre pas
+    ("try{state=JSON.parse(localStorage.getItem(key))||{}}catch{$('#storage').hidden=false}", "const JEU=frameElement.game;state=JSON.parse(JEU.state());"),
+    ("function save(){try{localStorage.setItem(key,JSON.stringify(state))}catch{$('#storage').hidden=false}}", "function save(){}"),
+    ("visible=quests.map((q,i)=>i).filter(i=>(", "visible=quests.map((q,i)=>i).filter(i=>statusOf(i)>0&&("),
+    ("for(let n of new Set(quests.map(q=>q.pnj)))", "for(let n of new Set(quests.filter((q,i)=>statusOf(i)>0).map(q=>q.pnj)))"),
+    ('<button data-f="0">À faire</button>', ""),
+    ("Aucune quête pour ce filtre.<br><br><button id=\"all\">Voir les 20 quêtes</button>", "Aucune quête ici pour le moment.<br>Parle aux habitants : une bulle montre ceux qui ont besoin de toi."),
+    ("fiche.innerHTML='<p>Choisis un autre filtre pour consulter les fiches.</p>';return", "fiche.innerHTML='<p>Tes quêtes s’écriront ici.</p>';return"),
+    ("'<span><b>'+v.quantite+' ×</b> '+v.nom+'</span>'", "'<span><b>'+(JEU.had(q.id,k)??v.quantite+' ×')+'</b> '+v.nom+'</span>'"),
+    ("q.ressources.map(v=>", "q.ressources.map((v,k)=>"),
+    ("'<div class=\"actions\">'+(s?'<button class=\"minor\" data-s=\"'+(s-1)+'\">'+(s===2?'Rouvrir':'Abandonner')+'</button>':'')+(s!==2?'<button class=\"primary\" data-s=\"'+(s+1)+'\">'+(s?'Marquer comme terminée':'Accepter la quête')+'</button>':'<strong style=\"color:var(--lagon)\">✓ Terminée</strong>')+'</div>",
+     "'<div class=\"actions\"><strong style=\"color:var('+(s===2?'--lagon)\">✓ Terminée':'--or)\">● En cours')+'</strong></div>"),
+    ("if(s===1)html+='<div class=\"actions\"><select id=\"choice\"", "if(false)html+='<div class=\"actions\"><select id=\"choice\""),
+    ('<span>Suivi manuel · Sauvegarde locale</span><button id="clear">Réinitialiser</button>', '<span id="renom"></span><button id="clear" class="primary" style="flex:none;padding:10px 22px;font-size:16px">Fermer</button>'),
+    ("$('#clear').onclick=()=>{$('#reset').returnValue='';$('#reset').showModal()};", "$('#clear').onclick=()=>JEU.close();$('#renom').textContent='Réputation au village : '+JEU.reputation+' / 100';"),
+]
+
+
+def picture(data):
+    """Son image au format WebP sans perte : les mêmes points, en plus léger."""
+    out = io.BytesIO()
+    Image.open(io.BytesIO(data)).save(out, "WEBP", lossless=True, quality=80, method=4)
+    return "data:image/webp;base64," + base64.b64encode(out.getvalue()).decode("ascii")
+
+
+def once(text, old, new):
+    if text.count(old) != 1:
+        raise SystemExit(f"journal des quêtes : retouche introuvable dans sa page : {old[:80]}")
+    return text.replace(old, new)
+
+
+def residents():
+    text = (ROOT / "src/biomes/marsh_people.js").read_text(encoding="utf-8")
+    return dict(re.findall(r'^\s+id: "([\w-]+)", nom: "([^"]+)"', text, re.M))
+
+
+def quest(name, one, cards, things, people):
+    """Une fiche du moteur : la sienne, plus nos étapes. Une prime qui ne se lit pas dans sa phrase arrête l'assemblage."""
+    made = {key: value for key, value in one.items() if key != "source"}
+    if one["giver"] not in people:
+        raise SystemExit(f"quête {name} : habitant inconnu : {one['giver']}")
+    card = cards.get(one.get("source"))
+    if card:
+        made["title"] = card["titre"]
+        bricks = sum(count for item, count in one["reward"].get("items", []) if item == "brick")
+        if bricks and f"{bricks} briques" not in card["recompense"]:
+            raise SystemExit(f"quête {name} : {bricks} briques, mais sa fiche dit « {card['recompense']} »")
+    for step in made.get("steps", []):
+        if step.get("needs") == "ressources":
+            step["needs"] = [{**things[found["id"]], "count": found["quantite"]} for found in card["ressources"]]
+    return made
+
+
+def block():
+    archive = zipfile.ZipFile(BOOK)
+    ours = json.loads((ROOT / "src/core/quest_steps.json").read_text(encoding="utf-8"))
+    cards = json.loads(archive.read("quetes.json"))
+    people, by_id = residents(), {card["id"]: card for card in cards}
+    quests = {name: quest(name, one, by_id, ours["things"], people) for name, one in ours["quests"].items()}
+    page = archive.read("index.html").decode("utf-8")
+    for old, new in PATCHES:
+        page = once(page, old, new)
+    # dans le jeu, celui qui donne la quête a un nom
+    for name, one in ours["quests"].items():
+        if one.get("source"):
+            page, found = re.subn(r'("id": "%s",\s+"titre": "[^"]*",\s+"pnj": )"[^"]*"' % one["source"], lambda match: match.group(1) + json.dumps(people[one["giver"]], ensure_ascii=False), page)
+            if found != 1:
+                raise SystemExit(f"journal des quêtes : fiche {one['source']} introuvable dans sa page")
+    for name in ("atlas.png", "marais.png", "compas.png"):
+        page = once(page, f"'{name}'", f"'{picture(archive.read(name))}'")
+    page = once(page, "'Marais.woff'", f"'data:font/woff;base64,{base64.b64encode(archive.read('Marais.woff')).decode('ascii')}'")
+    data = {"quests": quests, "order": [card["id"] for card in cards], "journal": page}
+    return '<script type="application/json" id="quest-data">' + json.dumps(data, ensure_ascii=False).replace("<", "\\u003c") + "</script>\n"

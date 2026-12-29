@@ -90,7 +90,7 @@
             loot.shards(rule.shard, x, y, 6);
             if (!decors.hit(space(), x, y, strong ? 2 : 1)) continue;
             bounty++;
-            loot.drop(rollLoot(rule, random), x, y);
+            loot.drop(context.reap(rule, x, y) ?? rollLoot(rule, random), x, y);
           }
           if (bounty) jolt = 2;
         }

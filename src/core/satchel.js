@@ -7,7 +7,7 @@
   var NUMBERS = 2;      // la numérotation des bestioles : jusqu'à 1, Silurne portait le 169, devenu celui de Bacôtin (D56)
 
   function newProfile() {
-    return { numbers: NUMBERS, clock: 0, tools: { rod: true, net: false, sickle: false }, equipped: null, bait: "bouillette", bricks: 0, slots: [{ id: "bouillette", count: 1 }], bag: {}, towns: [1], caught: {}, errands: {}, harvested: {}, stashes: {}, companion: { level: 5, xp: 0 }, wild: { gone: {}, adopted: [], team: [], seen: [], respect: 50 }, records: {}, seen: {} };
+    return { numbers: NUMBERS, clock: 0, tools: { rod: true, net: false, sickle: false }, equipped: null, bait: "bouillette", bricks: 0, slots: [{ id: "bouillette", count: 1 }], bag: {}, towns: [1], caught: {}, quests: {}, reputation: REPUTATION_START, harvested: {}, stashes: {}, companion: { level: 5, xp: 0 }, wild: { gone: {}, adopted: [], team: [], seen: [], respect: 50 }, records: {}, seen: {} };
   }
 
   // Une sauvegarde relue : ce qui ne ressemble pas à un sac est laissé de côté, le reste est gardé.
@@ -33,7 +33,9 @@
       for (const [id, number] of worth([[slot.id, count(slot.count)]])) addItem(profile, id, number);
     }
     for (const [cell, until] of Object.entries(table(saved.harvested))) if (Number.isFinite(until)) profile.harvested[cell] = until;
-    for (const name of ["errands", "records", "seen", "stashes", "caught"]) profile[name] = { ...table(saved[name]) };
+    for (const name of ["records", "seen", "stashes", "caught"]) profile[name] = { ...table(saved[name]) };
+    profile.quests = readQuests(table(saved.quests), table(saved.errands));
+    if (Number.isFinite(saved.reputation)) profile.reputation = Math.max(0, Math.min(100, saved.reputation));
     const wild = saved.numbers === NUMBERS ? table(saved.wild) : JSON.parse(JSON.stringify(table(saved.wild)).replaceAll('"BMC-169"', '"BMC-190"'));
     profile.wild = { gone: { ...table(wild.gone) }, adopted: (Array.isArray(wild.adopted) ? wild.adopted : []).filter((one) => typeof one?.code === "string"),
       respect: Number.isFinite(wild.respect) ? Math.max(0, Math.min(100, wild.respect)) : 50 };
@@ -118,10 +120,10 @@
     if (id === "brick") return Infinity;
     return (["appat", "capture", "bricole"].includes(ITEMS[id].kind) ? 1 : SLOT_MOST) - itemCount(profile, id);
   }
-  // Son sac ne connaît que ses 42 objets : le reste d'un butin (planches, clous…) vaut des briques. Les plantes que Solange
-  // demande restent des plantes.
+  // Son sac ne connaît que ses 42 objets : le reste d'un butin (planches, clous…) vaut des briques. Ce qu'une quête demande
+  // (quest, src/core/items.js) reste un objet.
   function worth(found) {
-    const kept = found.filter(([id]) => id === "brick" || ITEMS[id].kind || SOLANGE_WANTS.some(([wanted]) => wanted === id));
+    const kept = found.filter(([id]) => id === "brick" || ITEMS[id].kind || ITEMS[id].quest);
     const value = found.filter((one) => !kept.includes(one)).reduce((total, [id, count]) => total + count * (ITEMS[id].price ?? 0), 0);
     return value ? [...kept, ["brick", Math.ceil(value / 3)]] : kept;
   }

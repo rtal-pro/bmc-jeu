@@ -231,6 +231,7 @@
       satchelView.note(id, count, trames);
       if (ITEMS[id].rare && !profile.seen[id]) actions.show(id, ITEMS[id].name);
       profile.seen[id] = true;
+      talks.gathered(id);
     };
     const loot = createLoot(partie, profile, semer, took);
     const viewBox = () => {
@@ -251,8 +252,9 @@
     const preySources = [critters, wildPrey];
     const meet = createApproach(partie, wildlife, () => meeting);
     const actions = createActions({ game: partie, meet, wildlife, meetCaught: (actor) => meeting.open(actor), baitNear: (x, y) => bait.near(x, y), profile, decors, loot, stashes, sow: semer, preySources, took, showFrame: (name) => rendu.showFrame(name), say: annoncer, hour: () => heure,
-      fauna: { alarm: vie.fauna.alarm, shoalNear: (x, y) => vie.fauna.shoalNear(espaceCourant(partie), trames, rendu.vue, x, y) }, handle: (event) => traiter(event) });
+      reap: (rule, x, y) => talks.reap(rule, x, y), fauna: { alarm: vie.fauna.alarm, shoalNear: (x, y) => vie.fauna.shoalNear(espaceCourant(partie), trames, rendu.vue, x, y) }, handle: (event) => traiter(event) });
     const { angling } = actions, fight = createFightScreen(profile, wildlife, () => heure), meeting = createMeeting({ game: partie, profile, wildlife, actions, fight, sow: semer });
+    const talks = createQuestTalk({ game: partie, profile, wildlife, loot, actions, satchelView, say: annoncer, save: () => saveSatchel() });
     const bait = createBait({ game: partie, wildlife, actions, sow: semer, say: annoncer });
     dressBaitButton(baitButton, bait, hab);
     entrees.raccourci = (name) => {
@@ -266,21 +268,6 @@
       else if (name === "outil") satchelView.cycle();
       else satchelView.equipAt(name);
     };
-    // Les dons d'outils (src/core/errands.js) : l'habitant dit ses mots à lui, et donne quand il a fini.
-    let gift = null;
-    function listen() {
-      const [x, y] = [h.x + DX[h.dir], h.y + DY[h.dir]], talk = errandTalk(profile, pnjEn(partie, x, y)?.id);
-      gift = talk?.finish ?? null;
-      if (talk?.lines) partie.dialogue.lignes = talk.lines;
-    }
-    function receive() {
-      const given = gift();
-      gift = null;
-      if (given.shop) satchelView.toggle(true, "boutique");
-      if (given.tool) actions.show(given.tool, `Tu reçois : ${ITEMS[given.tool].name}`);
-      if (given.items) loot.drop(given.items, h.x + DX[h.dir] * 0.4, h.y + DY[h.dir] * 0.4);
-      saveSatchel();
-    }
     const onde = (x, y, retard = 0, taille = 1) => semer({ nom: "onde", x, y, duree: 55, ech0: 0.25 * taille, ech1: 1.1 * taille, a: 0.8, couche: "sol", retard });
     function traiter(v) {
       if (v.t === "pas" && v.type === "sable") semer({ nom: "trace", x: v.x + 0.5, y: v.y + 0.62, duree: 480, a: 0.75, couche: "sol" });
@@ -327,6 +314,7 @@
       meet.step(actions.busy());
       wildlife.step(viewBox());
       bait.step();
+      talks.step();
       if (meeting.isOpen()) meeting.refresh();
       if (actions.busy()) actions.step(e);
       else if (meeting.isOpen()) partie.trame++;
@@ -334,8 +322,8 @@
         const busy = !!(partie.dialogue || partie.transition), arriving = !!partie.trajet?.agir && !partie.trajet.dirs.length;
         const input = actions.before(e);
         for (const event of avancer(partie, input)) traiter(event);
-        if (!d && partie.dialogue) listen();
-        else if (d && !partie.dialogue && gift) receive();
+        if (!d && partie.dialogue) talks.listen();
+        else if (d && !partie.dialogue) talks.receive();
         actions.after(arriving && !partie.trajet);
         if (e.action && !busy && !partie.dialogue && !actions.busy() && companion.faced()) companion.greet();
       }
@@ -436,7 +424,7 @@
         if (n.espace !== partie.espace || !n.tenue) continue;
         const spot = position(n), nx = spot.x + 0.5, ny = spot.y + 0.86;          // un habitant entre deux cases (D35)
         sprites.push({ nom: figureFrame(n.tenue, n, temps), x: nx, y: ny, ombre: true, reflet: true });
-        if (!partie.dialogue && errandCalls(profile, n.id)) sprites.push({ nom: "bulle", x: nx, y: ny - 1.9 + Math.sin(temps * 3) * 0.05, tri: 1e6 });
+        if (!partie.dialogue && questCalls(profile, n.id)) sprites.push({ nom: "bulle", x: nx, y: ny - 1.9 + Math.sin(temps * 3) * 0.05, tri: 1e6 });
         // La nuit, une lumière suit les gardes des portes, comme la lampe du héros (src/app/ambiance.js), s'ils sont près
         // de l'écran : les lampes du jeu sont comptées (src/rendu/monde.js).
         if (n.routine?.light && amb.nuit > 0.3 && Math.abs(nx - cam.x) < champ.l / 2 + 4 && Math.abs(ny - cam.y) < champ.h / 2 + 4)

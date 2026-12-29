@@ -1,0 +1,41 @@
+  // src/app/journal.js
+  // Le journal des quêtes de Rodolphe (D59) : sa page, telle quelle, dans un cadre comme le sac (outils/quest_book.py). Il ne
+  // montre que les quêtes déjà proposées ; c'est la partie qui les coche.
+  function createJournal(profile, onClose) {
+    const panel = el("satchel");
+    let frame = null;
+    const stateOf = (id) => questDone(profile, id) ? 2 : profile.quests[id] ? 1 : 0;
+
+    function open() {
+      if (frame) return;
+      const ids = QUEST_BOOK.order;
+      frame = document.createElement("iframe");
+      frame.title = "Le journal des quêtes";
+      frame.game = {
+        close: onClose,
+        reputation: profile.reputation,
+        state: () => JSON.stringify(Object.fromEntries(ids.map((id, index) => [index, { s: stateOf(id), c: -1 }]))),
+        // « 3 / 5 » pour ce qu'il reste à récolter, tant que la quête court
+        had: (id, index) => {
+          const need = questStep(profile, id)?.needs?.[index];
+          return need ? `${Math.min(need.count, itemCount(profile, need.item))} / ${need.count}` : null;
+        }
+      };
+      frame.srcdoc = QUEST_BOOK.journal;
+      frame.addEventListener("load", () => {
+        frame?.contentDocument?.addEventListener("keydown", (event) => {
+          if (event.code === "Escape" || event.code === "KeyI") onClose();
+        });
+        frame?.contentWindow.focus();
+      });
+      panel.replaceChildren(frame);
+      panel.hidden = false;
+    }
+    function close() {
+      if (!frame) return;
+      frame = null;
+      panel.replaceChildren();
+      panel.hidden = true;
+    }
+    return { open, close, isOpen: () => !!frame };
+  }

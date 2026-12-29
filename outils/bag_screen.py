@@ -46,11 +46,11 @@ PATCHES = {
         ("for(const n of[...Object.keys(OBJ),...MIS.flat().map(q=>q[0]),'cs','dialr'])new Image().src='img/'+n+'.png';\n", ""),
     ],
     "index.html": [
-        # son menu, plus le retour au jeu ; l'épicerie n'y est que chez l'épicière
-        ('alt="">Épicerie</a></nav>', 'alt="">Épicerie</a><a href="#jeu" id="retour">Fermer</a></nav>'),
+        # son menu, plus le journal des quêtes (D59) et le retour au jeu ; l'épicerie n'y est que chez l'épicière
+        ('alt="">Épicerie</a></nav>', 'alt="">Épicerie</a><a href="#journal" id="journal">Quêtes</a><a href="#jeu" id="retour">Fermer</a></nav>'),
         ("const e=TITRES[location.hash.slice(1)]?location.hash.slice(1):'sac',t=TITRES[e];", "const e=JEU.screen,t=TITRES[e];"),
         ("addEventListener('hashchange',montre);montre();",
-         "document.querySelector('.nav a[href=\"#boutique\"]').hidden=JEU.screen!=='boutique';document.querySelector('.nav').onclick=e=>{e.preventDefault();const a=e.target.closest('a');if(!a)return;if(a.id==='retour')JEU.close();else{JEU.screen=a.hash.slice(1);montre()}};montre();"),
+         "document.querySelector('.nav a[href=\"#boutique\"]').hidden=JEU.screen!=='boutique';document.querySelector('.nav').onclick=e=>{e.preventDefault();const a=e.target.closest('a');if(!a)return;if(a.id==='retour')JEU.close();else if(a.id==='journal')JEU.journal();else{JEU.screen=a.hash.slice(1);montre()}};montre();"),
     ],
     "bestiaire.js": [
         ("let choix=1,", "let choix=JEU.starter,"),

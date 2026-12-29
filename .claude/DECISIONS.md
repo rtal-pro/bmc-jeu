@@ -1488,3 +1488,19 @@ d'herbe devant l'arbre n'est pas très naturel », « une orée des différentes
 - **Les fleurs hautes** ne poussent plus en rang : un petit décalage dans leur case (`epars`), sur toute la carte.
 - **La planche** se range sans trous (`src/da/habillages.js`) : 2 304 × 7 273 mesurés avant versement, pour 7 281 qu'un iPad d'avant iOS 18 accepte.
   Rodolphe : « on s'en fout de la limite ».
+
+## D59 — Les quêtes : une fiche par quête, un seul moteur (29/12/2026)
+
+Demandé par Rodolphe : ses 20 quêtes secondaires, pour développer ensuite facilement la quête principale. Il a choisi le moteur à fiches et deux compteurs
+séparés, réputation au village et respect des bestioles. Conception : `docs/conception/2026-12-29-quetes.md`.
+
+- **Sources** : textes, quantités, icônes et journal sont lus dans `zone 1/BMC_Quetes_Z01_V01.zip` (`outils/quest_book.py`). `src/core/quest_steps.json` n'ajoute
+  que l'habitant, les étapes, les répliques et la prime en chiffres ; l'assemblage s'arrête si la prime en briques n'est pas celle de sa phrase.
+- **Moteur** : `src/core/quests.js` (règles, `STEP_KINDS`), `src/app/quest_talk.js` (dans la partie). Il remplace `errands.js` (D39) : les missions de Papa et de Solange
+  sont deux fiches, absentes du journal ; les anciennes sauvegardes sont reprises où elles en étaient.
+- **Récolte** : un décor coupé donne l'objet de la quête tant qu'il en manque, sinon son butin d'avant. Ces objets (`quest`, `src/core/items.js`) vont dans la poche Quête.
+- **Journal** : sa page, dans un cadre, par « Quêtes » dans le menu du sac. Il ne montre que les quêtes déjà proposées, et c'est la partie qui coche.
+- **Choisi sans Rodolphe** : parler à l'habitant suffit pour accepter ; QS02 demande la serpe, que Solange confie ; une bestiole surgit une fois sur cinq à la récolte ;
+  la réputation part de 50 sur 100.
+
+Ne vaut plus si : une quête doit pouvoir s'abandonner ou échouer ; deux quêtes en cours se disputent le même objet.

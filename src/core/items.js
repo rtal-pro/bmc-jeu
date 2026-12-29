@@ -15,10 +15,16 @@
     fiber: { name: "Fibre de massette", tab: "harvest", price: 2, about: "Solide une fois tressée : corde, toile, semelle." },
     down: { name: "Duvet de massette", tab: "harvest", price: 2, about: "Léger et chaud. Bon pour garnir un gilet." },
     string: { name: "Ficelle", tab: "harvest", price: 2, about: "Un bout de ligne, sauvé d’une nasse." },
-    meadowsweet: { name: "Reine-des-prés", tab: "harvest", price: 3, about: "Elle calme la fièvre. Solange en cherche." },
-    loosestrife: { name: "Salicaire", tab: "harvest", price: 3, about: "Une tige pourpre du bord de l’eau. Solange en cherche." },
+    meadowsweet: { name: "Reine-des-prés", quest: true, tab: "harvest", price: 3, about: "Elle calme la fièvre. Solange en cherche." },
+    loosestrife: { name: "Salicaire", quest: true, tab: "harvest", price: 3, about: "Une tige pourpre du bord de l’eau. Solange en cherche." },
     agrimony: { name: "Eupatoire", tab: "harvest", price: 3, about: "Les papillons l’adorent." },
     iris: { name: "Iris jaune", tab: "harvest", price: 4, about: "La fleur des watergangs." },
+
+    // Ce qu'une quête fait récolter (D59, src/core/quest_steps.json) ; leur image est celle du décor. quest : reste un objet, jamais des briques.
+    carrot: { name: "Carotte", many: "Carottes", quest: true, picture: "marsh_carrots", tab: "harvest", price: 1, about: "Elle sort de terre avec ses fanes." },
+    leek: { name: "Poireau", many: "Poireaux", quest: true, picture: "marsh_leeks", tab: "harvest", price: 1, about: "Le blanc dans la terre, le vert au vent." },
+    lettuce: { name: "Salade", many: "Salades", quest: true, picture: "marsh_lettuces", tab: "harvest", price: 1, about: "Fraîche du matin." },
+    cauliflower: { name: "Chou-fleur", many: "Choux-fleurs", quest: true, picture: "marsh_cauliflowers", tab: "harvest", price: 2, about: "Celui de Saint-Omer, le meilleur." },
 
     worm: { name: "Ver de vase", tab: "bait", bait: true, price: 1, about: "Le meilleur ami du pêcheur : tout y mord." },
     grasshopper: { name: "Sauterelle", tab: "bait", bait: true, price: 2, about: "Les poissons de surface en raffolent." },

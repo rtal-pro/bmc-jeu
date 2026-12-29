@@ -26,7 +26,9 @@
       });
       return made;
     }
-    const screen = createBagScreen(profile, picture, () => toggle(false), hour, atRefuge);
+    const screen = createBagScreen(profile, picture, () => toggle(false), hour, atRefuge, () => toggle(true, "journal"));
+    const journal = createJournal(profile, () => toggle(false));
+    const isOpen = () => screen.isOpen() || journal.isOpen();
     // Son dessin du sac, sur le bouton.
     const bagIcon = new Image();
     bagIcon.src = screen.icon();
@@ -80,10 +82,12 @@
       drawn = JSON.stringify([profile.slots, profile.bricks, profile.tools, profile.equipped, profile.bait]);
       drawQuick();
     }
-    function toggle(open = !screen.isOpen(), first) {
+    function toggle(open = !isOpen(), first) {
       choicesOpen = false;
-      if (open) screen.open(first);
-      else screen.close();
+      if (first === "journal" || !open) screen.close();
+      if (!open) journal.close();
+      else if (first === "journal") journal.open();
+      else screen.open(first);
       refresh();
     }
 
@@ -112,7 +116,7 @@
       if (frame % 10 === 0 && drawn !== JSON.stringify([profile.slots, profile.bricks, profile.tools, profile.equipped, profile.bait])) refresh();
     }
     refresh();
-    return { toggle, cycle, equipAt, note, step, refresh, isOpen: screen.isOpen, closeChoices: () => {
+    return { toggle, cycle, equipAt, note, step, refresh, isOpen, closeChoices: () => {
       if (!choicesOpen) return;
       choicesOpen = false;
       refresh();
