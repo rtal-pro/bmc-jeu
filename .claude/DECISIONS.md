@@ -1669,3 +1669,15 @@ Demandé : que chaque modification de `main` arrive toute seule sur biloutebagar
 - **Même code, même page** : les icônes du combat sont rangées (`outils/fight_screen.py`), sinon chaque fabrication changeait la version.
 
 Ne vaut plus si : la fabrication dépasse la durée permise par Cloudflare ; le jeu se découpe en vrais fichiers.
+
+## D73 — Le Minot sur la carte est celui de sa planche (29/12/2026)
+
+Demandé avec sa planche `zone 1/BMC_Minot_Sprites.zip` : bob à bande bleue, blouson bleu et blanc, sac à dos, canne et bouchon.
+
+- **Ses images** (`art/pieces/minot_pack.py`) : 4 directions, un repos et deux pas. La planche est agrandie environ 5,4 fois ; chaque point du jeu reprend
+  la couleur d'un de ses carrés, rien n'est repeint. Il remplace l'habitant peint de D62.
+- **Marche** : un pas, le repos, l'autre pas, le repos, comme Quinquin (D41).
+- **Repos** : il respire en deux temps, le buste un point plus bas ; ce mouvement est le nôtre, sa planche n'en a pas.
+- **En combat**, rien ne change (D62).
+
+Ne vaut plus si : il livre un clignement, une course ou des gestes pour la carte.

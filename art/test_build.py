@@ -997,7 +997,7 @@ def test_figures_move_in_every_pose():
     les images d'une même animation diffèrent toutes (un personnage qui marche ne reste jamais figé)."""
     problems = []
     for entry in piece_index.raw(INDEX):
-        if "figure" not in entry or entry["figure"] in ("heros", "heros_act"):     # test_hero_is_the_pack (D41)
+        if "figure" not in entry or entry["figure"] in ("heros", "heros_act", "marsh_minot"):     # test_hero_is_the_pack (D41), test_minot_is_the_pack (D73)
             continue
         for view in piece_index.FIGURE_VIEWS:
             for animation, count in entry["poses"].items():
@@ -1029,6 +1029,29 @@ def test_hero_is_the_pack():
                     if not np.array_equal(image, source):
                         wrong.append(f"{figure}_{view}_{name}{index}")
     assert seen > 300 and not wrong, (seen, wrong[:8])
+
+
+def test_minot_is_the_pack():
+    """D73 : le Minot est celui de sa planche. Chaque point a une couleur de la planche, le pied touche le bas de l'image, rien ne
+    déborde sur les côtés, et ses deux pas diffèrent entre eux et du repos."""
+    from pieces.minot_pack import COUNTS, sheet
+    entry = next(entry for entry in piece_index.raw(INDEX) if entry.get("figure") == "marsh_minot")
+    assert entry["poses"] == COUNTS, entry["poses"]
+    source = sheet()
+    known = {tuple(colour) for colour in source[source[..., 3] > 0][:, :3].tolist()}
+    problems = []
+    for view in piece_index.FIGURE_VIEWS:
+        images = {name: np.asarray(Image.open(build.OUT / f"marsh_minot_{view}_{name}.png").convert("RGBA"))
+                  for name in ("idle0", "idle1", "walk0", "walk1", "walk2", "walk3")}
+        for name, image in images.items():
+            solid = image[..., 3] > 0
+            if not {tuple(colour) for colour in image[solid][:, :3].tolist()} <= known:
+                problems.append(f"{view} {name} : couleur absente de la planche")
+            if not solid[-1].any() or solid[:, 0].any() or solid[:, -1].any() or solid[0].any() or not 50 <= solid.any(1).sum() <= 58:
+                problems.append(f"{view} {name} : mal posé")
+        problems += [f"{view} : {one} = {other}" for one, other in (("idle0", "idle1"), ("walk0", "walk2"), ("walk0", "walk1"), ("walk2", "walk3"))
+                     if np.array_equal(images[one], images[other])]
+    assert not problems, problems
 
 
 def painted_house_images():
