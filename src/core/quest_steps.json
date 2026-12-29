@@ -160,6 +160,59 @@
         "« Alors, chés trois poichons ? L’perche, ch’est par ichi. L’épinoche, au nord, passé l’moulin. L’brochet, au sud. »"
       ],
       "reward": { "items": [["brick", 40], ["gaufre_lilloise", 2]] }
+    },
+    "QS12": {
+      "source": "QS12",
+      "giver": "pecheur-1",
+      "after": ["QS09"],
+      "ask": [
+        "« Te sais pêcher, ch’est intindu. Mais te batte ? Ichi, l’champion du ponton, ch’est mi ! »",
+        "« J’ai trois bestioles, et al ont point peur d’l’iau. Un duel, intre amis ? »"
+      ],
+      "steps": [
+        { "kind": "accept", "lines": ["« Alors, min tiot ? T’as fini d’réfléchir ? L’ponton, y attind. »"] },
+        {
+          "kind": "duel",
+          "foe": "Le pêcheur",
+          "place": "ponton",
+          "team": "equipe",
+          "lines": ["« Te veux r’tinter t’chance ? Mes bestioles, al sont prêtes. »"],
+          "won": ["« Les trois ! Bé… t’es l’nouveau champion, y a rin à dire. »", "« Laiche-mi rintrer mes bestioles, et r’viens m’parler. »"],
+          "lost": ["« Ha ! L’ponton, y est incore à mi. R’viens quand te veux, y a point d’rancune. »"]
+        },
+        { "kind": "talk", "lines": ["« Tiens, champion. Un pari, cha s’paie. »", "« Et si te veux r’mettre cha, te sais dù m’trouver. »"] }
+      ],
+      "waiting": ["« L’ponton, y attind. »"],
+      "again": ["« Eune revanche, champion ? Mes bestioles, al demandent qu’cha. »"],
+      "reward": { "items": [["brick", 60]] }
+    },
+    "QS13": {
+      "source": "QS13",
+      "giver": "maurice",
+      "after": ["QS02", "QS03"],
+      "ask": [
+        "« Te sais, Quinquin, j’ai point toudis planté des poireaux. Dins l’temps, j’me battos. Et bin ! »",
+        "« Mes bestioles, al sont restées dins ch’potager. Verdure, toutes les trois. In s’fait un duel amical ? »"
+      ],
+      "steps": [
+        { "kind": "note" },
+        { "kind": "accept", "lines": ["« Alors, ch’duel ? Mes légumes, y s’impatientent. »"] },
+        {
+          "kind": "duel",
+          "foe": "Maurice",
+          "place": "village",
+          "team": "equipe",
+          "lines": ["« In r’met cha ? J’ai incore d’la réserve, mi. »"],
+          "won": ["« Oh, bé ! Cha fait vingt ans qu’in m’avot point battu comme cha. »", "« Tiens, t’l’as gagné. Et merci, min fiu : cha m’a rajeuni. »"],
+          "lost": ["« Les vieux légumes, cha tient au corps, hein ? R’viens quand te veux. »"]
+        }
+      ],
+      "waiting": ["« Mes légumes, y s’impatientent. »"],
+      "later": [
+        "« Mes bestioles, al parlent incore d’ti. Enfin… à leur manière. »",
+        "« J’ai r’sorti m’vieille casquette ed’ combattant. Huguette, al dit qu’al me va bin. »"
+      ],
+      "reward": { "items": [["brick", 70], ["gaufre_lilloise", 2]] }
     }
   }
 }

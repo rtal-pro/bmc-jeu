@@ -2,7 +2,7 @@
   // Les quêtes dans la partie (D59) : l'habitant dit ce que sa quête lui fait dire et donne quand il a fini ; une plante
   // attendue entre au sac au lieu de son butin ; une bestiole surgit parfois de la récolte. Les règles sont dans src/core/quests.js.
   function createQuestTalk(context) {
-    const { game, profile, wildlife, loot, actions, satchelView, prologue, say, save } = context, hero = game.heros;
+    const { game, profile, wildlife, loot, actions, fight, satchelView, prologue, say, save } = context, hero = game.heros;
     const STAY = 900;                              // une bestiole surgie de la récolte reste un quart de minute
     let finish = null, guests = [];
 
@@ -16,14 +16,48 @@
     }
     function receive() {
       if (!finish) return;
-      const given = finish();
+      const given = finish(), started = given.started && questStep(profile, profile.tracked)?.kind === "accept" ? profile.tracked : null;
       finish = null;
+      give(given);
+      if (given.duel ?? started) offer(given.duel ?? started);
+    }
+    function give(given) {
       if (given.shop) satchelView.toggle(true, "boutique");
       if (given.tool) actions.show(given.tool, `Tu reçois : ${ITEMS[given.tool].name}`);
       if (given.items) loot.drop(given.items, hero.x + DX[hero.dir] * 0.4, hero.y + DY[hero.dir] * 0.4);
       if (given.started && !given.tool) say(`Nouvelle quête : ${given.started}`);
       if (given.finished && !given.tool) say(`Quête terminée : ${given.finished}`);
       save();
+    }
+
+    // Un duel (D64) : accepté, les bestioles de l'habitant se suivent ; l'équipe de Quinquin garde ses coups de l'une à l'autre.
+    function offer(id) {
+      const { foe, team } = questDuel(id), rivals = listed(team.map(({ name, level }) => `${name} niv. ${level}`));
+      prologue.choose(`Duel amical · ${foe}`, `Ses bestioles : ${rivals}. Ton équipe est soignée avant de commencer.`, [
+        ["Accepter", "Le duel commence tout de suite.", () => {
+          if (questStep(profile, id)?.kind === "accept") advance(profile, id);
+          for (const code of teamOf(profile)) {
+            setHealth(profile, code, 100);
+            setAilments(profile, code, []);
+          }
+          save();
+          duel(id, 0);
+        }],
+        ["Pas encore", "Il t’attend ici.", () => {}]
+      ]);
+    }
+    function duel(id, round) {
+      const { foe, place, team, won, lost } = questDuel(id), { code, name, level } = team[round], more = round + 1 < team.length;
+      const speaker = game.pnjs.find((one) => one.id === QUESTS[id].giver);
+      fight.open({ kind: { code, name }, x: hero.x, y: hero.y, forme: 100, duel: { name: foe, level, place, round, more } }, (result) => {
+        save();
+        if (result === "won" && more) return duel(id, round + 1);
+        prologue.talk(speaker.nom, result === "won" ? won : lost, () => {
+          if (result !== "won") return;
+          give(questBeaten(profile, id));
+          if (questStep(profile, id)) say(questObjective(profile, id));
+        });
+      });
     }
 
     // Les étapes qui passent toutes seules (arriver, tout récolter) : le jeu annonce la suivante.

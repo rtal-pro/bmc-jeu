@@ -3,6 +3,7 @@ l'habitant, les étapes et les répliques. Le journal s'affiche dans un cadre (s
 chacune vérifiée : un texte introuvable arrête l'assemblage."""
 import base64, io, json, pathlib, re, zipfile
 
+import fight_screen
 from PIL import Image
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -85,6 +86,9 @@ def quest(name, one, cards, things, people):
         for fish in step.get("fish", []):
             if not any(fish["name"] in line for line in made["objectives"]):
                 raise SystemExit(f"quête {name} : {fish['name']} n'est pas dans ses objectifs")
+        if step.get("team") == "equipe":
+            codes = fight_screen.codes()
+            step["team"] = [{"code": codes[foe["nom"]], "name": foe["nom"], "level": foe["niveau"]} for foe in card["equipe"]]
         if step.get("near") == "ressources":
             step["near"] = [things[found["id"]]["decor"] for found in card["ressources"]]
     return made

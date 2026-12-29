@@ -45,6 +45,7 @@ PATCHES = {
  }
  async function chargerDuel(ids){"""),
         ("miniature,", "miniature,vivante,"),
+        ("if(Terrains.sauvage||!atlas.naturalWidth)return;", "if(Terrains.sauvage||JEU.foe.name||!atlas.naturalWidth)return;"),
         # au relais, seule la nouvelle bestiole entre en scène (D54)
         ("if(m.action==='entree'&&!stable){", "if(m.action==='entree'&&!stable&&!(m.p?.relais&&k)){"),
     ],
@@ -96,10 +97,21 @@ PATCHES = {
         ("}catch(e){console.error(e);$('jouer').textContent='Réessayer';", "}catch(e){JEU.ready(1);console.error(e);$('jouer').textContent='Réessayer';"),
         # changer de combat devient quitter le combat
         ("sauvage?'Changer le combat':'Changer le duel'", "sauvage?'Quitter le combat':'Quitter le duel'"),
+        # les duels des habitants (D64) : leur nom, leur bestiole et son niveau ; seul le Minot est dessiné derrière elle
+        ("!Terrains.sauvage&&contreAuto&&cible>=0", "!Terrains.sauvage&&!JEU.foe.name&&contreAuto&&cible>=0"),
+        ("const adversaires={duel:", "const adversaires={duel:JEU.foe.name?JEU.rival:"),
+        ("$('voirDuos').hidden=n!=='prepa'||Terrains.sauvage;", "$('voirDuos').hidden=true;"),
+        ("ids[1]===A.contre(ids[0])?'Minot · Contre'", "!JEU.foe.name&&ids[1]===A.contre(ids[0])?'Minot · Contre'"),
+        ("labels[1]=sauvage?'Sauvage':'Le Minot';", "labels[1]=sauvage?'Sauvage':JEU.foe.name??'Le Minot';"),
+        ("'Duel contre le Minot')", "'Duel contre '+(JEU.foe.name??'le Minot').replace(/^Le /,'le '))"),
+        ("$('bleu').textContent=sauvage?'Sauvage':'Le Minot';", "$('bleu').textContent=sauvage?'Sauvage':JEU.foe.name??'Le Minot';"),
+        ("$('bleu').textContent=Terrains.sauvage?Registre[ids[1]].n:'Le Minot';", "$('bleu').textContent=Terrains.sauvage?Registre[ids[1]].n:JEU.foe.name??'Le Minot';"),
+        ("' apparaît !':'Le Minot te défie !'", "' apparaît !':(JEU.foe.name??'Le Minot')+(JEU.foe.round?' envoie '+Registre[ids[1]].n+' !':' te défie !')"),
+        ("niveauAdverse=null;", "niveauAdverse=JEU.foe.level??null;"),
         ("$('nouveau').hidden=n==='prepa'||(n==='message'&&!etat.termine);", "$('nouveau').hidden=(n==='message'||!Terrains.sauvage)&&!etat?.termine;"),
         ("$('nouveau').onclick=()=>etat.termine?preparer():", "$('nouveau').onclick=()=>etat.termine||mode==='prepa'?JEU.leave(etat):"),
         ("$('quitter').onclick=()=>{$('confirmation').close();preparer()};", "$('quitter').onclick=()=>{$('confirmation').close();JEU.leave(etat)};"),
-        ("$('rejouer').focus({preventScroll:true});", "$('nouveau').focus({preventScroll:true});instruire(gain);"),
+        ("$('rejouer').focus({preventScroll:true});", "if(JEU.foe.more&&g===0)$('nouveau').lastChild.textContent='Adversaire suivant';$('nouveau').focus({preventScroll:true});instruire(gain);"),
         # une attaque apprise se prend avec les mêmes boutons (D52, src/page/fight_lesson.js)
         ("async function lancer(index){\n if(mode!=='menu')return;", "async function lancer(index){\n if(mode!=='menu')return;\n if(lecon){remplacer(index);return}\n if(releve){relayer(index);return}"),
         # changer de bestiole (D54, src/page/fight_relay.js) : à la place d'un tour, ou quand la sienne est K.-O.
@@ -124,6 +136,12 @@ PATCHES = {
         ("$('tenter').disabled=true;$('tenter').textContent='Offrir'", "$('tenter').disabled=true;$('tenter').textContent=ad?'Offrir':'Utiliser'"),
     ],
 }
+
+
+def codes():
+    """Le code de chaque bestiole de son labo, par nom : ses fiches de quête nomment les équipes (outils/quest_book.py)."""
+    page, mark = LAB.read_text(encoding="utf-8"), "const Registre = "
+    return {one["n"]: one["code"] for one in json.JSONDecoder().raw_decode(page, page.index(mark) + len(mark))[0]}
 
 
 def once(text, old, new, where):

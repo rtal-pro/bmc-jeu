@@ -29,12 +29,14 @@
   var STEP_KINDS = {
     talk: () => true,
     note: () => true,                                                                      // une précision du journal : rien à faire (D63)
+    accept: () => true,                                                                    // accepter un duel (D64)
+    duel: () => true,
     fish: (profile, step, near, one) => step.fish.every(({ code }) => one?.fished?.includes(code)),      // pêcher ces bestioles, gardées ou non
     reach: (profile, step, near) => !!near?.(step.near),                                  // arriver près d'un de ces décors
     gather: (profile, step) => step.needs.every(({ item, count }) => itemCount(profile, item) >= count),
     bring: (profile, step) => STEP_KINDS.gather(profile, step)
   };
-  var STEPS_ALONE = ["reach", "gather", "fish", "note"];
+  var STEPS_ALONE = ["reach", "gather", "fish"];
   var stepReady = (profile, step, near, one) => STEP_KINDS[step.kind](profile, step, near, one);
   // Les étapes qui passent toutes seules : rend les quêtes qui viennent d'avancer.
   function advanceAlone(profile, near) {
@@ -42,7 +44,6 @@
       const step = questStep(profile, id);
       if (!STEPS_ALONE.includes(step?.kind) || !stepReady(profile, step, near, profile.quests[id])) return false;
       advance(profile, id);
-      while (questStep(profile, id)?.kind === "note") advance(profile, id);
       return true;
     });
   }
@@ -93,9 +94,16 @@
     return lines.map((line) => line.replace("{liste}", all).replace("{manque}", missing));
   }
 
+  // Le duel d'une quête (D64) : { foe, place, team: [{ code, name, level }], won, lost }.
+  var questDuel = (id) => QUESTS[id].steps?.find((step) => step.kind === "duel") ?? null;
+  // Il l'a gagné : rend ce que la quête donne ; une revanche ne donne que l'expérience du combat.
+  var questBeaten = (profile, id) => questStep(profile, id)?.kind === "duel" ? advance(profile, id) : {};
+
   // Finir une étape : elle prend ce qu'elle demandait ; la dernière donne la récompense, une seule fois.
   function advance(profile, id) {
-    const quest = QUESTS[id], step = questStep(profile, id), next = (profile.quests[id]?.step ?? -1) + 1;
+    const quest = QUESTS[id], step = questStep(profile, id);
+    let next = (profile.quests[id]?.step ?? -1) + 1;
+    while (quest.steps?.[next]?.kind === "note") next++;
     if (step?.kind === "bring") for (const { item, count } of step.needs) removeItem(profile, item, count);
     if (next < (quest.steps?.length ?? 0)) {
       profile.quests[id] = { step: next };
@@ -129,8 +137,13 @@
   // Ce que dit l'habitant, et ce qui change quand il a fini de parler ; hint : une phrase de plus après ses répliques d'habitude.
   function questTalk(profile, who) {
     const found = questOf(profile, who), shop = who === "ginette" && profile.story.given ? () => ({ shop: true }) : null;      // l'épicière ouvre son étal (D46)
-    if (!found) return shop && { finish: shop };
+    if (!found) {
+      const beaten = Object.keys(QUESTS).find((id) => QUESTS[id].giver === who && questDone(profile, id) && questDuel(id));
+      if (beaten && QUESTS[beaten].again) return { lines: QUESTS[beaten].again, finish: () => ({ duel: beaten }) };
+      return beaten && QUESTS[beaten].later ? { hint: QUESTS[beaten].later } : shop && { finish: shop };
+    }
     const quest = QUESTS[found.id], step = questStep(profile, found.id), finish = () => advance(profile, found.id);
+    if (found.state === "ready" && ["accept", "duel"].includes(step.kind)) return { lines: step.lines, finish: () => ({ duel: found.id }) };
     if (found.state === "ready") return { lines: questLines(profile, step.lines, step.needs), finish };
     if (found.state === "offer") return { lines: questLines(profile, quest.ask, quest.steps?.find((one) => one.needs)?.needs), finish };
     if (found.state === "waiting") return { lines: questLines(profile, quest.waiting, questNeeds(profile, found.id)), finish: shop };

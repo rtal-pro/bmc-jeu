@@ -257,7 +257,7 @@
       reap: (rule, x, y) => talks.reap(rule, x, y), fauna: { alarm: vie.fauna.alarm, shoalNear: (x, y) => vie.fauna.shoalNear(espaceCourant(partie), trames, rendu.vue, x, y) }, handle: (event) => traiter(event) });
     const { angling } = actions, fight = createFightScreen(profile, wildlife, () => heure), meeting = createMeeting({ game: partie, profile, wildlife, actions, fight, sow: semer });
     const prologue = createPrologue({ game: partie, profile, companion, wildlife, actions, fight, sow: semer, say: annoncer, save: () => saveSatchel(), handle: (event) => traiter(event) });
-    const talks = createQuestTalk({ prologue, game: partie, profile, wildlife, loot, actions, satchelView, say: annoncer, save: () => saveSatchel() });
+    const talks = createQuestTalk({ prologue, fight, game: partie, profile, wildlife, loot, actions, satchelView, say: annoncer, save: () => saveSatchel() });
     const bait = createBait({ game: partie, wildlife, actions, sow: semer, say: annoncer });
     dressBaitButton(baitButton, bait, hab);
     const tracker = createQuestTracker(partie, profile, (page) => satchelView.toggle(true, "journal", page), prologue.goal);

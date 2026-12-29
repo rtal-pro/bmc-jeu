@@ -1559,3 +1559,18 @@ Suite des quêtes secondaires (D59) : « Le collectionneur de poissons », la pr
 - **Récompense** : ses « 2 objets de soin » sont deux gaufres lilloises, comme pour Solange.
 
 Ne vaut plus si : Rodolphe choisit d'autres objets de soin ; une quête demande un poisson pris à l'épuisette.
+
+## D64 — Les duels des habitants : QS12 et QS13 (29/12/2026)
+
+« Le champion du ponton » (le pêcheur du ponton est, après QS09) et « La revanche du maraîcher » (Maurice, après QS02 ou QS03).
+
+- **Équipes** : celles de ses fiches, noms et niveaux, lues à l'assemblage (`"team": "equipe"`, `outils/quest_book.py`) ; jamais recopiées.
+- **Déroulé** (`src/app/quest_talk.js`) : un panneau montre l'équipe adverse et demande d'accepter ; les bestioles se suivent, un combat chacune.
+  L'équipe de Quinquin est soignée avant le premier, puis garde ses coups. Perdre renvoie au début du duel, sans rien coûter d'autre.
+- **Écran** : celui du Minot (D62), avec le nom de l'habitant. Aucun dresseur n'est dessiné derrière sa bestiole pour l'instant :
+  Rodolphe dessine le pêcheur et Maurice, sur le modèle de sa planche du Minot.
+- **Revanche** : le pêcheur la propose une fois battu ; elle ne rapporte que l'expérience des combats. Maurice a de nouvelles répliques.
+- **Étapes** : `accept` et `duel` (`src/core/quests.js`). Une étape `note` se passe dès qu'on y arrive (remplace le passage automatique de D63).
+- **Récompense** : ses « 2 objets de soin » sont deux gaufres lilloises, comme D63.
+
+Ne vaut plus si : Rodolphe dessine d'autres dresseurs de combat ; un habitant doit changer d'équipe à la revanche (QS14).

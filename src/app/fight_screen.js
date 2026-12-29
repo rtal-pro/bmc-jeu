@@ -32,7 +32,8 @@
       }
     }
 
-    // actor.duel : le duel du Minot (D62), { first } qui joue en premier (0 Quinquin, 1 le Minot). onEnd reçoit « won », « lost », « recruited » ou « left ».
+    // actor.duel : un duel (D62), { first } qui joue en premier (0 Quinquin, 1 l’autre), et pour un habitant (D64) { name, level, place, round, more } ;
+    // sans name, c’est le Minot. onEnd reçoit « won », « lost », « recruited » ou « left ».
     function open(actor, onEnd) {
       if (frame) return;
       data ??= fightData();
@@ -43,7 +44,7 @@
       view.allow = "autoplay";
       view.style.visibility = "hidden";
       view.game = {
-        sheets: data.sheets, scenes: data.scenes, quinquin: data.quinquin, minot: data.minot, mode: actor.duel ? "duel" : "sauvage", first: actor.duel?.first ?? -1, music: data.music,
+        sheets: data.sheets, scenes: data.scenes, quinquin: data.quinquin, minot: data.minot, mode: actor.duel ? "duel" : "sauvage", first: actor.duel?.first ?? -1, foe: actor.duel ?? {}, music: data.music,
         icons: data.icons, starter: data.numbers[starterOf(profile)], lead: data.numbers[teamOf(profile).find((code) => healthOf(profile, code)) ?? starterOf(profile)],
         book: data.book, out: (id) => !healthOf(profile, codeOf(id)),
         grown: (friend) => grow(friend, grownOf(profile, codeOf(friend.id))),
@@ -62,7 +63,7 @@
         fresh: (id, news) => { const one = recordOf(profile, codeOf(id)); one.fresh = [...new Set([...one.fresh ?? [], ...news])]; },
         learn: (id, spells) => { const one = recordOf(profile, codeOf(id)); one.spells = spells; one.fresh = (one.fresh ?? []).filter((spell) => !spells.includes(spell)); },
         rival: data.numbers[actor.kind.code],
-        place: actor.fished ? "ponton" : FIGHT_GROUNDS[ground] ?? "marais", hour: time >= WILD.dusk || time < WILD.dawn ? "nuit" : "jour",
+        place: actor.duel?.place ? actor.duel.place : actor.fished ? "ponton" : FIGHT_GROUNDS[ground] ?? "marais", hour: time >= WILD.dusk || time < WILD.dawn ? "nuit" : "jour",
         tools: [profile.tools.net, itemCount(profile, "filet_peche") > 0, itemCount(profile, "cage_metallique") > 0],
         eat: (index) => removeItem(profile, FIGHT_FOODS[index], 1),
         tired: (rival) => { rival.forme = Math.max(1, Math.floor(rival.formeMax * actor.forme / 100)); },

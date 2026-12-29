@@ -269,7 +269,7 @@
     }
 
     return {
-      step, sprites, listen, still,
+      step, sprites, listen, still, talk, choose,
       halted: () => choosing || !!scene && !game.dialogue,
       start: () => talk(null, lines.wake),
       // La première prise au ponton : la Marmotte d'eau s'en empare. Faux : ce n'est pas l'heure.
