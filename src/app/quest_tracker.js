@@ -54,6 +54,12 @@
       return missing.length ? nearestDecor(missing) : resident(step.who ?? QUESTS[id].giver);
     }
 
+    // La principale mène à un endroit, ou à quelqu'un (D77).
+    function mainGoal() {
+      const spot = storyGoal();
+      return spot?.who ? resident(spot.who) : spot;
+    }
+
     for (const [style, file] of [["--cadre", "cadre"], ["--case", "c0"], ["--parchemin", "par"]]) panel.style.setProperty(style, `url(${bagImage(`img/${file}.png`)})`);
     // now : { title, steps, at, text, targets } ; at, le rang de l'étape en cours (au bout : tout est fait).
     function fill(page, now) {
@@ -80,7 +86,7 @@
       panel.hidden = away;
       if (away) return;
       write(id);
-      if (profile.clock - looked >= 30 || profile.clock < looked) [looked, goal] = [profile.clock, id ? find(id) : storyGoal()];
+      if (profile.clock - looked >= 30 || profile.clock < looked) [looked, goal] = [profile.clock, id ? find(id) : mainGoal()];
       if (!goal || espaceCourant(game).interieur) return;
       const angle = Math.atan2(goal.y - hero.y, goal.x - hero.x), far = Math.hypot(goal.x - hero.x, goal.y - hero.y);
       if (far < ARROW_FROM) return;

@@ -1715,3 +1715,16 @@ Demandé : « une fonction rejouer » ; le choix : recommencer la partie (et non
 - Refusé pendant une parole, une rencontre, un combat, la pêche ou un geste.
 
 Ne vaut plus si : le jeu garde plusieurs parties ; il reçoit un écran titre.
+
+## D77 — Il y a toujours une quête principale en cours : « Les sept ingrédients » (29/12/2026)
+
+Demandé : la page des quêtes n'en montrait plus aucune en cours, une fois « Le premier remède » fini.
+
+- **La suite** (`sevenIngredients`, `src/core/story.js`) s'ouvre dès la remise à Maman, d'après la fin de `principale.json` : sept ingrédients à trouver,
+  demander à la mère, puis se renseigner au village sur la Côte d'Opale. « Le premier remède » se range dans les quêtes finies.
+- **Choisi sans Rodolphe** : le titre, les répliques, et Ginette comme informatrice (sa fiche QS05 parle d'une commande de la Côte d'Opale).
+- **La dernière étape reste ouverte** : la Côte d'Opale n'est pas encore dans l'histoire, et le jeu le dit.
+- `profile.story.recipe` compte ceux qu'il a écoutés ; une ancienne sauvegarde repart de Maman, sans rien perdre.
+- La flèche mène à Maman, puis à Ginette, quand aucune quête secondaire n'est suivie.
+
+Ne vaut plus si : Rodolphe livre la quête principale suivante (elle remplace celle-ci) ; la Côte d'Opale ouvre.

@@ -44,12 +44,16 @@
 
     // La maison : ce que dit chacun. Vrai si le prologue a pris la parole.
     function listen(who) {
-      if (stage() === 4 || !who) return false;
+      if (!who) return false;
       const speak = (said, then = null) => {
         game.dialogue.lignes = said;
         after = then;
         return true;
       };
+      if (stage() === 4) return who === recipeGuide(profile) && speak(lines.recipe[who], () => {      // la suite (D77)
+        story.recipe++;
+        save();
+      });
       if (who === "petite-soeur") return speak(lines.sick);
       const index = lines.routes.findIndex((one) => one.who === who);
       if (stage() === 0) {
@@ -256,10 +260,11 @@
         say(profile.tools.rod ? lines.noFish : "Il te faut une canne.");
         return false;
       },
-      calls: (who) => stage() === 0 && story.bag && lines.routes.some((one) => one.who === who) || stage() === 3 && who === "maman",
+      calls: (who) => stage() === 0 && story.bag && lines.routes.some((one) => one.who === who) || stage() === 3 && who === "maman" || !!who && who === recipeGuide(profile),
       goal: () => {
         if (stage() === 1) return { x: place().x + 0.5, y: place().y + 0.5 };
-        return stage() < 4 && profile.tools.rod ? PROLOGUE_HOME : null;
+        if (stage() === 4) return recipeGuide(profile) && { who: recipeGuide(profile) };
+        return profile.tools.rod ? PROLOGUE_HOME : null;
       }
     };
   }

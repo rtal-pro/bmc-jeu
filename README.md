@@ -48,6 +48,7 @@ node outils/run_page.cjs outils/check_catalogue.js 2   # l'Atelier et le catalog
 node outils/run_page.cjs outils/check_hud.js 2         # mini-carte, images par seconde, voyages entre biomes
 node outils/run_page.cjs outils/walk_marsh.js 2        # le marais : de la maison de Quinquin à chaque lieu
 node outils/run_page.cjs outils/check_restart.js       # « Rejouer » : la question, la partie gardée ou effacée (D76)
+node outils/run_page.cjs outils/check_story.js         # une quête principale est toujours en cours, et la suite se joue (D77)
 ```
 
 Après un changement **voulu** :
