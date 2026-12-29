@@ -5,7 +5,7 @@ function instruire(gain){
  if(!gain?.niveaux)return;
  const f=etat.acteurs[0],l=Duel.sorts(f.id),franchi=n=>n>gain.ancienNiveau&&n<=gain.niveau;
  const neufs=l.map((s,i)=>i).filter(i=>franchi(l[i].level)),prenables=neufs.filter(i=>!l[i].ultimate),ligne=texte=>{const s=document.createElement('small');s.className='appris';s.textContent=texte;$('recit').append(s)};
- if(neufs.length){JEU.fresh(f.id,neufs);ligne(f.nom+' a appris '+neufs.map(i=>l[i].name).join(' et ')+' !')}
+ if(neufs.length){JEU.fresh(f.un,neufs);ligne(f.nom+' a appris '+neufs.map(i=>l[i].name).join(' et ')+' !')}
  if(franchi(JEU.evolveAt(f.id)))ligne(f.nom+' peut évoluer : va voir l’encart Équipe !');
  if(!prenables.length)return;
  const b=document.createElement('button');b.id='prendre';b.className='jaune';b.textContent=prenables.length>1?'Les prendre':'La prendre';
@@ -25,7 +25,7 @@ function enseigner(){
 }
 function remplacer(i){
  if(i<0||i>=Duel.regles.slots)return;
- const f=etat.acteurs[0];f.sorts[i]=lecon.shift();JEU.learn(f.id,f.sorts.slice(0,Duel.regles.slots));
+ const f=etat.acteurs[0];f.sorts[i]=lecon.shift();JEU.learn(f.un,f.sorts.slice(0,Duel.regles.slots));
  if(lecon.length)enseigner();else finirLecon();
 }
 function finirLecon(){

@@ -8,8 +8,10 @@ const STATS=[
 ['frite','Frite','eclair','Sa vitesse. Celle qui a le plus de Frite joue la première à chaque tour.'],
 ['pif','Pif','cible','Son flair. Chaque point l’aide à toucher, et à esquiver les coups adverses.'],
 ['jus','Jus','goutte','Son énergie. Ses meilleures attaques en coûtent ; elle en regagne un peu à chaque tour.']];
-const attaque=(n,k)=>JEU.icons.attacks['BMC-'+String(n).padStart(3,'0')][k];
-const BETE={combat:n=>JEU.grow(Duel.acteur(n,{niveau:S.mon[n].lv,xp:S.mon[n].xp}),S.mon[n].plus??{}),
+/* n désigne une bestiole ; espece(n), son numéro du bestiaire : l'équipe peut en compter plusieurs pareilles (D77) */
+const espece=n=>n%1000;
+const attaque=(n,k)=>JEU.icons.attacks['BMC-'+String(espece(n)).padStart(3,'0')][k];
+const BETE={combat:n=>JEU.grow(Duel.acteur(espece(n),{niveau:S.mon[n].lv,xp:S.mon[n].xp}),S.mon[n].plus??{}),
 ko:n=>S.mon[n].pv<1,
 part:n=>S.mon[n].pv/max(n),
 jauge:(k,t,v,c='')=>`<span class="jauge ${c}"><em>${t}</em><i><u style="width:${Math.max(0,Math.min(100,k*100))}%"></u></i><b>${v}</b></span>`,
@@ -27,14 +29,13 @@ m.plus={...m.plus,[stat]:(m.plus?.[stat]??0)+gain};if(stat==='forme')m.pv=Math.m
 return`${D(n).nom} : ${NOMS[stat]} +${gain} !`}
 const sommet=(cle,lv)=>Math.max(...Object.keys(Registre).map(n=>Duel.acteur(n,{niveau:lv})[cle]));
 /* la famille (D48) : ses formes à la suite, et l'évolution avec les règles et les mots du labo de combat */
-const suite=n=>{const s=DEX.find(d=>d.evo===n)?.n;return Registre[s]?s:0};
+const suite=n=>{const s=DEX.find(d=>d.evo===espece(n))?.n;return Registre[s]?s:0};
 const mure=n=>S.mon[n].lv>=JEU.evolveAt(n);
-const possible=n=>suite(n)&&mure(n)&&S.equipe.includes(n)&&!S.mon[suite(n)];
+const possible=n=>suite(n)&&mure(n)&&S.equipe.includes(n);
 const FLECHE='<svg class="fleche" viewBox="0 0 10 12" shape-rendering="crispEdges" aria-hidden="true"><path d="M1 0h3v2h2v2h2v4H6v2H4v2H1V9h2V7h1V5H3V3H1z" fill="#ffcf52" stroke="#171324" stroke-width=".8"/></svg>';
-function famille(b){const n=b.n,s=suite(n),pas=FICHE.pre.map((k,i)=>{const x=D(k),mien=!!S.mon[k],passee=!mien&&FICHE.pre.slice(i).some(q=>S.mon[q]),vue=mien||passee||k===s||S.vus.includes(k);
-return`<button class="forme r${Math.min(x.rare,3)} ${mien?'':passee?'passee':'ombre'}" ${mien?`data-n="${k}"`:`data-voir="${k}"`} aria-pressed="${k===n}" aria-label="${vue?x.nom:'Forme inconnue'}"><span class="scene">${bete(k,'f')}</span><em>${vue?x.nom:'???'}</em></button>`});
+function famille(b,n){const s=suite(n),pas=FICHE.pre.map((k,i)=>{const x=D(k),mien=!!S.mon[k],passee=!mien&&FICHE.pre.slice(i).some(q=>S.mon[q]),vue=mien||passee||k===s||S.vus.includes(k);
+return`<button class="forme r${Math.min(x.rare,3)} ${mien?'':passee?'passee':'ombre'}" ${k===b.n?`data-n="${n}"`:mien?`data-n="${k}"`:`data-voir="${k}"`} aria-pressed="${k===b.n}" aria-label="${vue?x.nom:'Forme inconnue'}"><span class="scene">${bete(k,'f')}</span><em>${vue?x.nom:'???'}</em></button>`});
 const nom=s&&D(s).nom,dit=!s?(FICHE.pre.length>1?`<b>${b.nom}</b> est la dernière forme de sa famille.`:`<b>${b.nom}</b> n’a pas d’évolution.`)
-:S.mon[s]?`<b>${nom}</b> fait déjà partie de ta collection.`
 :possible(n)?(FICHE.sur?`Tu es sûr ? <b>${b.nom}</b> ne pourra pas redevenir comme avant.`:`Évolution définitive en <b>${nom}</b>. Niveau et XP conservés.`)
 :!mure(n)?`<b>${b.nom}</b> évoluera en <b>${nom}</b> au niveau ${JEU.evolveAt(n)}. Elle est au niveau ${S.mon[n].lv}.`
 :`Il faut l’avoir dans ton équipe pour la faire évoluer en <b>${nom}</b>.`;
@@ -50,22 +51,22 @@ const attend=ms=>new Promise(r=>setTimeout(r,ms));scene.classList.add('blanc');a
 for(let i=0,d=260;i<11;i++,d=Math.max(55,d*.8)){const la=i%2===0;avant.style.opacity=la?0:1;apres.style.opacity=la?1:0;await attend(d)}
 avant.style.opacity=0;apres.style.opacity=1;
 scene.insertAdjacentHTML('beforeend','<i class="flash"></i>'+Array.from({length:12},(_,i)=>`<i class="etoile" style="--a:${i*30}deg;--d:${i%2?78:112}px"></i>`).join(''));await attend(180);scene.classList.remove('blanc');await attend(900)}
-$('b-fiche').classList.remove('mue');FICHE.occupe=false;BESTIAIRE.va(s);equipe()}
-function detail(b){const f=BETE.combat(b.n),r=Registre[b.n];
-if(FICHE.volet==='coups')return SORTS.detail(b);
-if(FICHE.volet==='evo')return famille(b);
+$('b-fiche').classList.remove('mue');FICHE.occupe=false;BESTIAIRE.va(etat.choisie);equipe()}
+function detail(b,n){const f=BETE.combat(n);
+if(FICHE.volet==='coups')return SORTS.detail(n);
+if(FICHE.volet==='evo')return famille(b,n);
 const s=STATS.find(x=>x[0]===FICHE.stat);
-return[STATS.map(([cle,nom,ic])=>{const v=cle==='forme'?f.formeMax:f[cle];return`<button class="case" data-stat="${cle}" aria-pressed="${cle===FICHE.stat}">${dessin(ic)}<span>${nom}</span>${S.mon[b.n].plus?.[cle]?`<small class="gain">+${S.mon[b.n].plus[cle]}</small>`:''}<b>${v}</b><i style="--k:${v/sommet(cle==='forme'?'formeMax':cle,f.niveau)}"></i></button>`}).join(''),`<b>${s[1]}</b> ${s[3]}`+(source(s[0])?` <u>${im(source(s[0]))}+${JEU.training[source(s[0])].gain}</u>`:'')]}
-FICHE.dessine=(b,{vue,pre,remplace})=>{FICHE.pre=pre;const n=b.n,eq=S.equipe.includes(n),st=n===JEU.starter,[cases,dit]=detail(b),num='N° '+String(n).padStart(3,'0');
+return[STATS.map(([cle,nom,ic])=>{const v=cle==='forme'?f.formeMax:f[cle];return`<button class="case" data-stat="${cle}" aria-pressed="${cle===FICHE.stat}">${dessin(ic)}<span>${nom}</span>${S.mon[n].plus?.[cle]?`<small class="gain">+${S.mon[n].plus[cle]}</small>`:''}<b>${v}</b><i style="--k:${v/sommet(cle==='forme'?'formeMax':cle,f.niveau)}"></i></button>`}).join(''),`<b>${s[1]}</b> ${s[3]}`+(source(s[0])?` <u>${im(source(s[0]))}+${JEU.training[source(s[0])].gain}</u>`:'')]}
+FICHE.dessine=(b,{n,vue,pre,remplace})=>{FICHE.pre=pre;const eq=S.equipe.includes(n),seule=S.equipe.length<2,[cases,dit]=detail(b,n),num='N° '+String(b.n).padStart(3,'0');
 const gestes=b.spr?`<button class="geste" data-a="tourne" aria-label="Tourner">${dessin('changer')}</button><button class="geste" data-a="reac" aria-label="Réaction">${dessin('danse')}</button>`:'';
 return`<div class="big z ${BETE.ko(n)?'ko':''}" style="background-image:url(${JEU.file('z'+(b.zone||2))})">${bete(n,vue)}<small class="num">${num}</small><strong class="lv">Niv. ${S.mon[n].lv}</strong><div class="gestes">${gestes}</div><div class="maux">${(S.mon[n].maux??[]).map(m=>`<span class="mal" title="${JEU.book.rules.status[m].description}">${m}</span>`).join('')}</div></div>
 <div class="nom"><h2>${b.nom}</h2><div class="tag">${types(n)}<span class="t${b.rare}">${RARB[b.rare]}</span></div></div>
 <div class="jauges">${BETE.sante(n)}${BETE.xp(n)}</div>
-${remplace?`<p class="dit">Elle prend la place de qui ?</p><div class="cases trois">${S.equipe.map((q,i)=>q===JEU.starter?'':`<button class="case evol" data-place="${i}" aria-label="Remplacer ${D(q).nom}">${vig(q)}<span>${D(q).nom}</span></button>`).join('')}</div><div class="act seul"><button data-a="non">Garder l'équipe</button></div>`
+${remplace?`<p class="dit">Elle prend la place de qui ?</p><div class="cases trois">${S.equipe.map((q,i)=>`<button class="case evol" data-place="${i}" aria-label="Remplacer ${D(q).nom}, niveau ${S.mon[q].lv}">${vig(q)}<span>${D(q).nom}<small>Niv. ${S.mon[q].lv}</small></span></button>`).join('')}</div><div class="act seul"><button data-a="non">Garder l'équipe</button></div>`
 :`<div class="volets">${[['stats','Stats'],['coups','Attaques'],['evo','Famille']].map(([k,t])=>`<button data-volet="${k}" aria-pressed="${k===FICHE.volet}">${t}${k==='coups'&&SORTS.neufs(n)||k==='evo'&&possible(n)?'<i class="neuf">!</i>':''}</button>`).join('')}</div><div class="cases ${FICHE.volet==='coups'&&SORTS.livre===n?'livre':''} ${FICHE.volet==='evo'?'chaine n'+FICHE.pre.length:''}">${cases}</div><p class="dit" aria-live="polite">${dit}</p>
-${FICHE.volet==='coups'&&SORTS.gestes(n)?SORTS.gestes(n):FICHE.volet==='evo'&&possible(n)?(FICHE.sur?'<div class="act"><button class="go" data-mue="1">Confirmer</button><button data-sur="non">Annuler</button></div>':`<div class="act seul"><button class="go" data-sur="oui">Évoluer en ${D(suite(n)).nom}</button></div>`):`<div class="act ${eq&&!st&&JEU.refuge?'':'seul'}">${!eq?JEU.refuge?'<button class="go" data-a="equipe">Mettre en équipe</button>':'<button class="go" disabled>Elle est au refuge</button>':S.equipe[0]===n?`<button class="go" disabled>En tête d’équipe</button>`:`<button class="go" data-tete="1">Passer en tête</button>`}${eq&&!st&&JEU.refuge?'<button data-retire="1">Retirer</button>':''}</div>`}`}`};
-/* l'onglet Équipe : les cinq places, puis le refuge */
-let onglet='dex';const NB=5,bacB=$('b-grille').closest('.bac'),vueE=document.createElement('div');vueE.className='equipe';
+${FICHE.volet==='coups'&&SORTS.gestes(n)?SORTS.gestes(n):FICHE.volet==='evo'&&possible(n)?(FICHE.sur?'<div class="act"><button class="go" data-mue="1">Confirmer</button><button data-sur="non">Annuler</button></div>':`<div class="act seul"><button class="go" data-sur="oui">Évoluer en ${D(suite(n)).nom}</button></div>`):`<div class="act ${eq&&!seule&&JEU.refuge?'':'seul'}">${!eq?JEU.refuge?'<button class="go" data-a="equipe">Mettre en équipe</button>':'<button class="go" disabled>Elle est au refuge</button>':S.equipe[0]===n?`<button class="go" disabled>En tête d’équipe</button>`:`<button class="go" data-tete="1">Passer en tête</button>`}${eq&&!seule&&JEU.refuge?'<button data-retire="1">Retirer</button>':''}</div>`}`}`};
+/* l'onglet Équipe : ses places, puis le refuge */
+let onglet='dex';const NB=JEU.places,bacB=$('b-grille').closest('.bac'),vueE=document.createElement('div');vueE.className='equipe';
 vueE.innerHTML='<div class="places" id="e-places"></div><div class="refuge"><button data-bas="objets">Objets</button><button data-bas="refuge">Refuge <span id="e-nb"></span></button><small id="e-dit" aria-live="polite"></small></div><div class="grid" id="e-objets"></div><div class="grid" id="e-refuge" data-depot="refuge"></div>';bacB.append(vueE);
 const mode=document.createElement('div');mode.className='sw';mode.id='b-mode';mode.dataset.e='bestiaire';
 mode.innerHTML='<button data-o="dex">Bestioles</button><button data-o="equipe">Équipe</button>';document.querySelector('.top').append(mode);
@@ -93,7 +94,7 @@ function donner(u){don=u;bas='objets';onglet='equipe';document.querySelector('.n
 const reste=n=>S.equipe.filter(q=>q!==n);
 glisser(vueE,'[data-n],[data-u]',{prend:el=>el.dataset.u?{u:+el.dataset.u}:JEU.refuge||S.equipe.includes(+el.dataset.n)?+el.dataset.n:null,image:n=>n.u?im(S.bag.find(b=>b.u===n.u).id):bete(n,'f'),
 debut:()=>vueE.classList.add('bouge'),fin:()=>vueE.classList.remove('bouge'),
-accepte:(n,c)=>{if(n.u)return c!=='refuge'&&!!S.equipe[c];const dedans=S.equipe.includes(n);return c==='refuge'?JEU.refuge&&dedans&&n!==JEU.starter:dedans||S.equipe.length<NB||S.equipe[c]!==JEU.starter},
+accepte:(n,c)=>{if(n.u)return c!=='refuge'&&!!S.equipe[c];const dedans=S.equipe.includes(n);return c!=='refuge'||JEU.refuge&&dedans&&S.equipe.length>1},
 lache:(n,c)=>{if(c===null)return;if(n.u){offre(n.u,S.equipe[c]);return}const dedans=S.equipe.includes(n);
 if(c==='refuge')S.equipe=reste(n);
 else if(dedans||S.equipe.length<NB){const l=reste(n);l.splice(+c,0,n);S.equipe=l}

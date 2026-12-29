@@ -8,7 +8,7 @@
   var newStory = () => ({ path: 2, way: "adoption", outcome: "victoire", given: true, bag: true });
   function startStory(profile) {
     profile.story = { path: -1, way: "", outcome: "", given: false, bag: false };
-    Object.assign(profile, { bait: null, slots: [] });
+    Object.assign(profile, { bait: null, slots: [], creatures: [], team: [], starter: null });      // avant sa première rencontre, il est seul
     profile.tools.rod = false;
   }
 
@@ -18,7 +18,6 @@
     return sound && (path >= 0 || !way) && (way || !outcome) && (outcome || !given) ? { path, way, outcome, given: !!given, bag: !!bag } : newStory();
   }
   var storyStage = ({ story }) => story.given ? 4 : story.outcome ? 3 : story.way ? 2 : story.path >= 0 ? 1 : 0;
-  var hasCompanion = ({ story }) => !!story.way;                              // avant sa première rencontre, il est seul
 
   // Ce que l'écran en rappelle : le titre, l'étape sur quatre et la consigne, dans ses mots. steps : les quatre étapes, sans dire
   // d'avance ce qui attend Quinquin ; targets : ce qu'il cherche (D68).

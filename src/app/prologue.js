@@ -103,9 +103,9 @@
       const adopted = way === "adoption";
       talk(null, [route()[way]], () => {
         story.way = way;
-        profile.companion = { level: profile.companion.level, xp: 0, code: STARTER_CODES[story.path], trust: adopted ? 60 : 40 };
+        welcomeStarter(profile, STARTER_CODES[story.path], adopted ? 60 : 40);
         profile.wild.respect = adopted ? 60 : 35;             // un palier de mieux, ou de moins (tierBonus, src/wild/settings.js)
-        if (!profile.wild.seen.includes(profile.companion.code)) profile.wild.seen.push(profile.companion.code);
+        if (!profile.wild.seen.includes(STARTER_CODES[story.path])) profile.wild.seen.push(STARTER_CODES[story.path]);
         burst(scene.x + 0.5, scene.y + 0.3);
         scene = null;
         companion.place();
@@ -136,10 +136,10 @@
       scene = { kind: "rival", from, age: 0 };
     }
     function duel() {
-      const foe = fight.foeOf(starterOf(profile)), said = lines.rival;
+      const foe = fight.foeOf(starterOf(profile).code), said = lines.rival;
       talk(rival.nom, [...said.stop, said[story.way].replace("{foe}", foe.name)], () => {
-        setHealth(profile, starterOf(profile), 100);
-        setAilments(profile, starterOf(profile), []);
+        setHealth(profile, profile.starter, 100);
+        setAilments(profile, profile.starter, []);
         fight.open({ kind: foe, x: rival.x, y: rival.y, forme: 100, duel: { first: story.way === "adoption" ? 0 : 1 } }, (result) => {
           story.outcome = result === "won" ? "victoire" : "defaite";
           save();
@@ -164,8 +164,8 @@
     function deliver() {
       talk(named(PROLOGUE_CAST.mother), lines.mother, () => talk(null, [STORY.conclusion, lines.healed.replace("{name}", route().bestiole)], () => {
         story.given = true;
-        setHealth(profile, starterOf(profile), 100);
-        setAilments(profile, starterOf(profile), []);
+        setHealth(profile, profile.starter, 100);
+        setAilments(profile, profile.starter, []);
         burst(hero.x + 0.5, hero.y);
         say(lines.open);
         save();

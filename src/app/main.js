@@ -55,7 +55,7 @@
     addResidents(partie, SOURCES, heure);
     // Chiconou, qui suit le héros (D38) ; il salue au début de la partie.
     const companion = createCompanion(partie);
-    const alone = () => q.get("compagnon") === "0" || !hasCompanion(profile);              // ?compagnon=0 : sans lui (images de référence)
+    const alone = () => q.get("compagnon") === "0" || !profile.team.includes(profile.starter);      // au refuge (D77), ou ?compagnon=0 : sans lui (images de référence)
     companion.place();
     companion.greet();
     // Le sac, les outils et les décors cassés de la partie (D39). ?sac=neuf : repartir de rien ; ?outils=tous : tout avoir.
@@ -416,7 +416,7 @@
       wildlife.draw(viewBox(), sprites);
       bait.draw(sprites);
       sprites.push(...prologue.sprites(temps), ...talks.sprites());
-      const follower = alone() ? null : companion.sprite(temps, rendu, starterOf(profile));
+      const follower = alone() ? null : companion.sprite(temps, rendu, starterOf(profile).code);
       if (follower) sprites.push(follower);
       const champ = rendu.champVisible();
       for (const n of partie.pnjs) {

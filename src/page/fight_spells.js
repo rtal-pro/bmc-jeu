@@ -194,7 +194,7 @@ function resoudre(s,index,rand,seul,ouverture){
  if(!ouverture){if(m.forme&&c.forme)finDeTour(etat,phases);for(const f of etat.acteurs)f.jus=Math.min(f.jusMax,f.jus+1)}
  etat.termine=!m.forme||!c.forme;
  /* tombées ensemble : gagné s'il en reste une debout dans l'équipe (D76) */
- const releve=()=>JEU.team().some(id=>id!==m.id&&!JEU.out(id));
+ const releve=()=>JEU.team().some(un=>un!==m.un&&!JEU.out(un));
  if(etat.termine){etat.gagnant=c.forme?1:m.forme||releve()?0:-1;if(etat.gagnant===0)etat.recompense=v18.attribuerXP(m,v18.xpVictoire(c.niveau))}
  else if(!ouverture)etat.tour++;
  return{etat,phases};

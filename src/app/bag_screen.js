@@ -28,13 +28,26 @@
     const codes = { ...BAG_SCREEN.codes, ...Object.fromEntries(plants.map((id) => [id, `item_${id}`])) };      // ses 42 objets, et les plantes (D70)
     const idOf = Object.fromEntries(Object.entries(codes).map(([id, code]) => [code, id]));
     const quest = (id) => ITEMS[id].kind === "quete";
-    const numberOf = (code) => Number(code.slice(4)), codeOf = (number) => `BMC-${String(number).padStart(3, "0")}`, starter = () => numberOf(starterOf(profile));      // ses numéros sont ceux du bestiaire
-    let frame = null, shown = {};
-    const points = (number, level) => Math.ceil(forme(number, level) * healthOf(profile, codeOf(number)) / 100);
+    const numberOf = (code) => Number(code.slice(4)), codeOf = (number) => `BMC-${String(number).padStart(3, "0")}`;      // ses numéros sont ceux du bestiaire
+    let frame = null, shown = {}, owners = {};
+    // Son écran range par numéro d'espèce : la première garde ce numéro, la suivante de la même espèce a mille de plus, etc. (D77).
+    // owners : pour chacun de ces numéros, la bestiole qu'il désigne.
+    function numberAll() {
+      owners = {};
+      for (const one of profile.creatures) {
+        let number = numberOf(one.code);
+        if (!BAG_SCREEN.formes[number]) continue;
+        while (owners[number]) number += 1000;
+        owners[number] = one.id;
+      }
+    }
+    const keyOf = (id) => Number(Object.keys(owners).find((number) => owners[number] === id));
+    const points = (number, level) => Math.ceil(forme(number, level) * healthOf(profile, owners[number]) / 100);
 
     // Ses images portent son code ; une plante cueillie pour Solange porte le nom de sa pièce.
-    const forme = (number, level) => Math.round(BAG_SCREEN.formes[number] + (level - 1) * Math.max(1, BAG_SCREEN.formes[number] * 0.04)) + (grownOf(profile, codeOf(number)).forme ?? 0);   // la formule du combat (D45)
-    const file = (name) => name === "p_plante" ? picture("iris", 64).toDataURL() : name.startsWith("item_") ? picture(name.slice(5), 64).toDataURL() : url(`img/${name}.png`) || url(`img/${name}.svg`);
+    const forme = (number, level) => Math.round(BAG_SCREEN.formes[number % 1000] + (level - 1) * Math.max(1, BAG_SCREEN.formes[number % 1000] * 0.04)) + (grownOf(profile, owners[number]).forme ?? 0);   // la formule du combat (D45)
+    const picturesOf = (name) => name.replace(/^([abv]\/)(\d+)$/, (_, folder, number) => folder + number % 1000);
+    const file = (code, name = picturesOf(code)) => name === "p_plante" ? picture("iris", 64).toDataURL() : name.startsWith("item_") ? picture(name.slice(5), 64).toDataURL() : url(`img/${name}.png`) || url(`img/${name}.svg`);
 
     // Ce que Quinquin possède, dans la forme que son écran enregistre.
     function read() {
@@ -46,12 +59,14 @@
         const one = old.get(code) ?? { u: ++uid, id: code, n: 0 };
         return count > one.n ? { ...one, n: count, t: ++seq, neu: true } : { ...one, n: count };
       });
-      // Ses bestioles : Chiconou et les recrues, avec la Forme gardée du dernier combat (D47).
-      const mon = {}, own = (number, { level = 1, xp = 0 }, cf) => { mon[number] ??= { plus: grownOf(profile, codeOf(number)), sorts: spellsOf(profile, codeOf(number)), neufs: recordOf(profile, codeOf(number))?.fresh ?? [], maux: ailmentsOf(profile, codeOf(number)), lv: level, xp, pv: points(number, level), etat: null, cf }; };
-      shown = mon;
-      if (hasCompanion(profile)) own(starter(), profile.companion, kept.mon?.[starter()]?.cf ?? profile.companion.trust);
-      for (const one of profile.wild.adopted) if (BAG_SCREEN.formes[numberOf(one.code)]) own(numberOf(one.code), one, one.trust);
-      return JSON.stringify({ ...kept, tout: false, vus: profile.wild.seen.map(numberOf), mon, seq, uid, bag, equipe: teamOf(profile).map(numberOf),
+      // Ses bestioles, avec la Forme gardée du dernier combat (D47).
+      const mon = shown = {};
+      numberAll();
+      for (const [number, id] of Object.entries(owners)) {
+        const { level, xp, trust, fresh = [] } = recordOf(profile, id);
+        mon[number] = { plus: grownOf(profile, id), sorts: spellsOf(profile, id), neufs: fresh, maux: ailmentsOf(profile, id), lv: level, xp, pv: points(number, level), etat: null, cf: trust };
+      }
+      return JSON.stringify({ ...kept, tout: false, vus: profile.wild.seen.map(numberOf), mon, seq, uid, bag, equipe: teamOf(profile).map(keyOf).filter(Boolean),
         or: profile.bricks, ligne: codes[profile.bait] ?? null, villes: profile.towns,
         quetes: Object.keys(codes).filter((id) => quest(id) && itemCount(profile, id)).map((id) => codes[id]),
         cueillette: Object.keys(ITEMS).filter((id) => ITEMS[id].keepsake && itemCount(profile, id)).map((id) => [`item_${id}`, ITEMS[id].name, ITEMS[id].about, ITEMS[id].keepsake]) });   // un souvenir se garde après sa quête (D67)
@@ -63,21 +78,19 @@
     }));
     // Ce que son écran a changé : donné, jeté, mis sur la ligne, rangé.
     function write(key, text) {
-      const state = JSON.parse(text);
+      const { mon, equipe, ...state } = JSON.parse(text);             // les bestioles vivent dans la partie, pas dans le sac
       profile.bag = state;
       profile.bait = idOf[state.ligne] ?? null;
       profile.bricks = state.or;
-      profile.wild.team = state.equipe.filter((number) => number !== starter()).map(codeOf);
-      profile.wild.order = state.equipe.map(codeOf);
-      for (const number in state.mon) {                          // nourrie dans le sac : elle reprend de la Forme
-        const was = shown[number]?.pv, { pv, lv, plus, sorts, neufs } = state.mon[number], one = recordOf(profile, codeOf(number));
-        if (one && plus) one.plus = plus;
-        if (one && sorts?.length) one.spells = sorts;
-        if (one?.fresh && neufs) one.fresh = neufs;
-        if (was !== void 0 && pv !== was) setHealth(profile, codeOf(number), 100 * pv / forme(number, lv));
-        if (was !== void 0) shown[number].pv = pv;
+      profile.team = equipe.map((number) => owners[number]);
+      for (const number in owners) {                          // nourrie dans le sac : elle reprend de la Forme
+        const was = shown[number]?.pv, { pv, lv, plus, sorts, neufs, cf } = mon[number], one = recordOf(profile, owners[number]);
+        Object.assign(one, { plus, trust: cf });
+        if (sorts.length) one.spells = sorts;
+        if (one.fresh) one.fresh = neufs;
+        if (pv !== was) setHealth(profile, one.id, 100 * pv / forme(number, lv));
+        shown[number].pv = pv;
       }
-      for (const one of profile.wild.adopted) one.trust = state.mon[numberOf(one.code)]?.cf ?? one.trust;
       for (const id of Object.keys(codes)) {
         if (quest(id) || id === "epuisette") continue;
         const count = state.bag.find((one) => one.id === codes[id])?.n ?? 0, had = itemCount(profile, id);
@@ -87,12 +100,13 @@
     }
 
     // L'évolution demandée dans la fiche (D48) : rend son nouvel état à l'écran, ou rien si elle est refusée.
-    const evolveAt = (number) => BAG_SCREEN.evolve[codeOf(number)] ?? 1;            // chaque bestiole a son niveau (D52)
+    const evolveAt = (number) => BAG_SCREEN.evolve[codeOf(number % 1000)] ?? 1;            // chaque bestiole a son niveau (D52)
     function change(from, to) {
-      if (!BAG_SCREEN.formes[to] || (recordOf(profile, codeOf(from))?.level ?? 1) < evolveAt(from) || !evolve(profile, codeOf(from), codeOf(to))) return null;
-      const known = profile.bag.mon;
-      if (known?.[from]) known[to] = known[from];
-      return JSON.parse(read());
+      const id = owners[from];
+      if (!BAG_SCREEN.formes[to] || recordOf(profile, id).level < evolveAt(from)) return null;
+      evolve(profile, id, codeOf(to));
+      const state = JSON.parse(read());
+      return { ...state, choisie: keyOf(id) };
     }
 
     function open(first = "sac", quest = null) {
@@ -100,7 +114,7 @@
       const page = BAG_SCREEN.page.replace(/img\/[\w-]+\.(?:png|webp|woff)/g, (name) => url(name));
       frame = document.createElement("iframe");
       frame.title = "Le sac de Quinquin";
-      frame.game = { plants: plantRows(), keeper: LEVEL.residents.find((one) => one.role === "keeper")?.nom.split(",")[0] ?? "la soigneuse", quests: () => questList(profile, questIcons), questNodes: questIcons, follow: (id) => { profile.tracked = id; }, quest, noBag: !profile.story.bag, reputation: profile.reputation, file, forme, added: BAG_SCREEN.added, icons: BAG_SCREEN.icons, book: BAG_SCREEN.book, get starter() { return starter(); }, screen: first, evolve: change, evolveAt, training: BAG_SCREEN.training, most: BAG_SCREEN.most, get refuge() { return atRefuge(); }, grow, close: onClose, moment: () => dayMoment(hour()), getItem: read, setItem: write };
+      frame.game = { plants: plantRows(), keeper: LEVEL.residents.find((one) => one.role === "keeper")?.nom.split(",")[0] ?? "la soigneuse", quests: () => questList(profile, questIcons), questNodes: questIcons, follow: (id) => { profile.tracked = id; }, quest, noBag: !profile.story.bag, reputation: profile.reputation, file, forme, added: BAG_SCREEN.added, icons: BAG_SCREEN.icons, book: BAG_SCREEN.book, places: TEAM_MOST, screen: first, evolve: change, evolveAt, training: BAG_SCREEN.training, most: BAG_SCREEN.most, get refuge() { return atRefuge(); }, grow, close: onClose, moment: () => dayMoment(hour()), getItem: read, setItem: write };
       const start = "<script>const JEU=frameElement.game,localStorage=JEU;</" + "script><style>.lab,#essais,.nav a[hidden]{display:none!important}@media(orientation:landscape) and (max-height:560px){.nav:not(:has([hidden])) a[href=\"#bestiaire\"]{display:none}}</style></head>";
       frame.srcdoc = page.replace("</head>", () => start);
       frame.addEventListener("load", () => {

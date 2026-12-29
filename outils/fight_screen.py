@@ -21,19 +21,23 @@ LEVEL = levels.level()                          # la zone jouée : ses bestioles
 PLACES = LEVEL["fight"]["places"]
 PATCHES = {
     "capture": [
+        # équipe complète : c'est Quinquin qui dira où elle va (D77)
+        ("'Bienvenue au refuge !'", "'Elle est à toi !'"),
         # l'épuisette s'abat sur la bestiole au lieu de passer dessous (D71, src/page/fight_net.js)
         ("const durees=[3080,3340,3610];", "const durees=[3700,3340,3610];"),
         ("   rencontre(ctx,p,a,f,copier,ombre,rides,stable,u,v);\n  }else{", "   rencontre(ctx,p,a,f,copier,ombre,rides,stable,u,v);\n  }else if(outil===0){\n   epuisette(ctx,{p,a,f,u,stable,copier,ombre,rides,sol,centre,temps:u*durees[0]});\n  }else{"),
     ],
     "rencontres": [
-        # l'équipe : Chiconou, et celles que Quinquin a recrutées
-        ("if(camp!=='joueur'||r.acces==='Minot')return false;",
-         "if(camp!=='joueur'||r.acces==='Minot'||JEU.out(id)||id!==JEU.starter&&!p?.equipe.includes(id))return false;"),
+        # la première debout de l'équipe ouvre le combat ; plusieurs de la même espèce peuvent être à lui (D77)
+        ("if(camp!=='joueur'||r.acces==='Minot')return false;", "return camp==='joueur'&&id===JEU.lead;"),
+        ("  return r.acces!=='équipe'||!!p?.prises[id]&&p.equipe.includes(id);\n", ""),
+        ("if(p.prises[id]&&legendaire(id))return [];", "if(JEU.owned(id)&&legendaire(id))return [];"),
+        ("  if(!ancien){\n   p.respect=", "  {\n   if(!JEU.owned(id))p.respect="),
         # les aliments et les outils sont ceux du sac
         ("return outils.map((nom,i)=>({nom,taux:bareme[R[id].rarete][i]}));",
          "return outils.map((nom,i)=>({nom,taux:bareme[R[id].rarete][i],stock:JEU.tools[i]?undefined:0}));"),
         ("else{c.stock[i]--;", "else{c.stock[i]--;JEU.eat(i);"),
-        ("p.equipe.length<5", "p.equipe.length<4"),
+        ("p.equipe.length<5", "JEU.room()"),
     ],
     "acteurs": [
         # la même vignette, mais qui respire : ses images de repos, à leur rythme
@@ -69,7 +73,7 @@ PATCHES = {
         ("p=refuge.prises[id],f=Duel.acteur(id,p),actif", "p=refuge.prises[id],f=JEU.grown(Duel.acteur(id,p)),actif"),
         ("$('ouvrirRefuge').hidden=n!=='prepa'||!Terrains.sauvage;", "$('ouvrirRefuge').hidden=true;"),
         # la bestiole garde la Forme et l'humeur de la rencontre
-        ("etat.rencontre=Terrains.choix;", "etat.rencontre=Terrains.choix;JEU.tired(etat.acteurs[1]);JEU.rested(etat.acteurs[0]);JEU.armed(etat.acteurs[0],Duel.equiper);"),
+        ("etat.rencontre=Terrains.choix;", "etat.rencontre=Terrains.choix;etat.acteurs[0].un=JEU.leader;JEU.tired(etat.acteurs[1]);JEU.rested(etat.acteurs[0]);JEU.armed(etat.acteurs[0],Duel.equiper);"),
         ("A.debut(etat,refuge);", "A.debut(etat,refuge);JEU.mood(etat.contact);"),
         # seules les images du marais sont embarquées
         ("$('collection').append(btn);Scene.miniature(btn.firstChild,i);", "$('collection').append(btn);if(autorise(i,0))Scene.miniature(btn.firstChild,i);"),
@@ -140,12 +144,11 @@ PATCHES = {
         ("$('fermerPrise').onclick=$('continuerPrise').onclick=()=>$('fichePrise').close();",
          "$('fermerPrise').onclick=$('continuerPrise').onclick=()=>{$('fichePrise').close();if(mode!=='prepa')JEU.leave(etat)};"),
         ("prepa.forEach((b,k)=>b.onclick=()=>galerie(k));", "prepa[0].onclick=()=>galerie(0);"),
-        # l'équipe : cinq bestioles, Chiconou compris
-        ("$('tailleEquipe').textContent='Équipe · '+refuge.equipe.length+' / 5';", "$('tailleEquipe').textContent='Équipe · '+Registre[JEU.starter].n+' et '+refuge.equipe.length+' / 4';"),
-        ("refuge.equipe.length>=5;", "refuge.equipe.length>=4;"),
-        ("refuge.equipe.length>=5?", "refuge.equipe.length>=4?"),
-        ("else if(refuge.equipe.length<5)", "else if(refuge.equipe.length<4)"),
-        ("Les cinq premières rejoindront", "Les quatre premières rejoindront"),
+        # l'expérience va à celle qui se bat ; équipe pleine, la rencontre demande ensuite où va la nouvelle (D77, src/wild/meeting.js)
+        ("if(gain)sauvegarder(etat.acteurs[0].id,gain);", "if(gain)JEU.gain(etat.acteurs[0].un,Duel.progression(gain));"),
+        ("possede=refuge.prises[id],", "possede=JEU.owned(id),"),
+        ("?'Équipe':'Refuge'}", "?'Équipe':'Équipe complète'}"),
+        ("' rejoint '+(refuge.equipe.includes(f.id)?'ton équipe.':'le refuge.')", "(refuge.equipe.includes(f.id)?' rejoint ton équipe.':' est à toi !')"),
         # un outil qui n'est pas dans le sac
         (":'Réutilisable')", ":v.stock===0?'Pas dans ton sac':'Réutilisable')"),
         ("'Plus de portion adaptée pour cette rencontre.'", "(ad?'Rien dans ton sac ne lui plaît.':'Il te faut un outil de capture.')"),

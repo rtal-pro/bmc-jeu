@@ -62,9 +62,9 @@
       speech.choose(speaker(id), `${friendly === false ? "Duel" : "Duel amical"} · ${foe}`, `Ses bestioles : ${rivals}. Ton équipe est soignée avant de commencer.`, [
         ["Se battre", "Le duel commence tout de suite.", () => {
           if (questStep(profile, id)?.kind === "accept") advance(profile, id);
-          for (const code of teamOf(profile)) {
-            setHealth(profile, code, 100);
-            setAilments(profile, code, []);
+          for (const one of teamOf(profile)) {
+            setHealth(profile, one, 100);
+            setAilments(profile, one, []);
           }
           save();
           duel(id, 0);

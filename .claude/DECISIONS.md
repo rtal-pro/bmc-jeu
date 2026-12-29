@@ -1737,3 +1737,26 @@ proposé par Claude.
 Écarté : garder deux sauvegardes tournantes ; rien n'a montré qu'une seule se perde.
 
 Ne vaut plus si : la partie se garde ailleurs que dans le navigateur, ou plusieurs parties se gardent côte à côte.
+
+## D77 — Chaque bestiole est la sienne : doubles, équipe de six, équipe pleine (29/12/2026)
+
+Rodolphe : attraper plusieurs fois la même espèce est normal, à des niveaux différents. Jusqu'ici le jeu les gardait mais n'en montrait qu'une par
+espèce. Remplace l'équipe de cinq et le starter toujours présent (D45, D46, D48), et le refus d'évoluer vers une forme déjà possédée (D48).
+
+- **Une seule liste** : `profile.creatures` (`src/core/satchel.js`), une fiche par bestiole avec son numéro à elle. `profile.team` : les numéros de
+  l'équipe, dans l'ordre ; les autres sont au refuge. `profile.starter` ne dit que laquelle suit Quinquin sur la carte.
+- **Le starter est une bestiole comme les autres** (Rodolphe) : il peut aller au refuge ; il ne suit alors plus Quinquin. Il reste au moins une
+  bestiole dans l'équipe.
+- **Six places**, comme Pokémon (Rodolphe a donné ce chiffre), sans limite par espèce (Rodolphe).
+- **Équipe pleine** (Rodolphe) : le jeu demande, « La prendre dans l'équipe » et qui part au refuge, ou « L'envoyer au refuge ». Une seule question,
+  dans la rencontre (`src/wild/meeting.js`), que la prise vienne de l'épuisette, d'un aliment ou d'un combat. Sans réponse, elle est au refuge.
+- **Ses écrans rangent par espèce** ; ils ne sont pas redessinés. Au sac, un double porte mille de plus que son numéro (`src/app/bag_screen.js`) ;
+  au combat, l'acteur garde en plus son numéro à lui, `un` (`src/app/fight_screen.js`).
+- **Choisi par Claude** : la première debout de l'équipe ouvre le combat sans passer par l'écran de préparation, qui choisissait par espèce ; on
+  change ensuite avec « Équipe » (D54). Une bestiole prise sans combat a le niveau de celle qui mène l'équipe. Le bestiaire montre la première de
+  l'espèce ; l'onglet Équipe les montre toutes.
+- **Anciennes parties** : relues et converties (`oldCreatures`) ; les doubles déjà attrapés réapparaissent, au refuge.
+
+Écarté : un compteur « ×3 » par espèce, qui perdrait le niveau et les attaques de chacune.
+
+Ne vaut plus si : le refuge a un nombre de places limité, ou une règle interdit les doubles dans l'équipe.
