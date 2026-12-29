@@ -22,17 +22,17 @@ async (page, site) => {
   check(now.bricks === 777 && now.map === "marsh", `la partie avancée n'est pas reprise : ${JSON.stringify([now.bricks, now.map])}`);
 
   await page.evaluate(() => { window.__demo.partie.dialogue = { nom: "Papa", lignes: ["…"], i: 0 }; });
-  await page.click("#replay");
+  await page.click("#restart");
   check(!(await state()).asking, "la question s'ouvre pendant une parole");
   await page.evaluate(() => { window.__demo.partie.dialogue = null; });
 
-  await page.click("#replay");
+  await page.click("#restart");
   check((await state()).asking, "la question ne s'ouvre pas");
   await answer("Continuer");
   now = await state();
   check(!now.asking && now.bricks === 777 && now.saved?.bricks === 777, "« Continuer » a touché à la partie");
 
-  await page.click("#replay");
+  await page.click("#restart");
   await page.evaluate(() => { window.__pret = false; });
   await answer("Tout recommencer");
   await ready();
@@ -44,9 +44,9 @@ async (page, site) => {
   const boxes = {};
   for (const [name, width, height] of [["portrait", 390, 844], ["paysage", 844, 390]]) {
     await page.setViewportSize({ width, height });
-    const [title, replay, open] = await page.evaluate(() => [".marque", "#replay", "#ouvrir"].map((one) => { const { left, right } = document.querySelector(one).getBoundingClientRect(); return [left, right]; }));
-    boxes[name] = [title, replay, open];
-    check(title[1] <= replay[0] && replay[1] <= open[0] && open[1] <= width, `${name} : l'en-tête se chevauche ou déborde`);
+    const [title, restart, open] = await page.evaluate(() => [".marque", "#restart", "#ouvrir"].map((one) => { const { left, right } = document.querySelector(one).getBoundingClientRect(); return [left, right]; }));
+    boxes[name] = [title, restart, open];
+    check(title[1] <= restart[0] && restart[1] <= open[0] && open[1] <= width, `${name} : l'en-tête se chevauche ou déborde`);
   }
   return { ok: !problems.length && !errors.length, problems, errors, boxes };
 }

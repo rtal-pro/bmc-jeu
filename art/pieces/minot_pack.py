@@ -51,13 +51,13 @@ def reduce(source, grid):
     return image
 
 
-WAIST = 24                                             # la rangée du blouson, depuis le bas, qui s'efface quand il expire
+WAIST_ROW = 24                                         # la rangée du blouson, depuis le bas, qui s'efface quand il expire
 
 
 def exhale(image):
     """Le même dessin, le buste un point plus bas."""
     lowered = image.copy()
-    lowered[1:SIDE - WAIST] = image[:SIDE - WAIST - 1]
+    lowered[1:SIDE - WAIST_ROW] = image[:SIDE - WAIST_ROW - 1]
     return lowered
 
 

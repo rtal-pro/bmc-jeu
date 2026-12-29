@@ -65,8 +65,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 /* À l'étroit : la seule étape en cours, son rang dans le bandeau. */
 @media (max-width: 560px), (max-height: 480px) { #tracker { top: 76px; width: 206px; gap: 5px; } #tracker button { border-width: 9px; border-image-width: 9px; font-size: 13px; padding: 0 2px 2px; } #tracker .bandeau { font-size: 14px; margin-bottom: 5px; } #tracker .rouleau { width: 18px; height: 18px; } #tracker .titre { font-size: 16px; margin-bottom: 4px; } #tracker li:not(.encours) { display: none; } #tracker .fentes { gap: 3px 4px; } #tracker .cherche { width: 56px; font-size: 11px; } #tracker .fente { width: 48px; height: 48px; border-width: 7px; border-image-width: 7px; } #tracker .cible { width: 38px; height: 38px; } }
 @media (max-height: 480px) { #tracker { grid-template-columns: 206px 206px; width: auto; align-items: start; } #tracker .cherche .libelle { display: none; } }
-#replay { margin-left: auto; }
-#ouvrir, #replay { pointer-events: auto; flex: none; background: var(--sable); color: #1c2a2f; border: 0; border-radius: 10px; padding: 9px 14px; font: 700 14px/1 var(--titre); box-shadow: 0 2px 0 rgba(0, 0, 0, 0.35); }
+#restart { margin-left: auto; }
+#ouvrir, #restart { pointer-events: auto; flex: none; background: var(--sable); color: #1c2a2f; border: 0; border-radius: 10px; padding: 9px 14px; font: 700 14px/1 var(--titre); box-shadow: 0 2px 0 rgba(0, 0, 0, 0.35); }
 #ouvrir[aria-expanded="true"] { background: var(--verre-fort); color: var(--sable); box-shadow: inset 0 0 0 1px var(--sable); }
 
 #atelier { position: absolute; top: 62px; right: var(--d); bottom: 12px; width: min(350px, calc(100% - var(--g) - var(--d))); background: var(--verre-fort); border: 1px solid var(--filet); border-radius: 14px; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; user-select: text; -webkit-user-select: text; display: flex; flex-direction: column; gap: 0; }
@@ -245,7 +245,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
       <h1 id="nomCarte">Côte d'Opale</h1>
       <p id="lecture" class="mono">case (10, 5) · étage 3 · sol</p>
     </div>
-    <button id="replay" type="button">Rejouer</button>
+    <button id="restart" type="button">Rejouer</button>
     <button id="ouvrir" type="button" aria-expanded="false" aria-controls="atelier">Atelier</button>
   </div>
 

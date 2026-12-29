@@ -15,7 +15,7 @@
         }]
       ]);
     };
-    el("replay").addEventListener("click", (event) => {
+    el("restart").addEventListener("click", (event) => {
       event.currentTarget.blur();                                      // sinon Espace, dans le jeu, le presserait de nouveau
       ask();
     });

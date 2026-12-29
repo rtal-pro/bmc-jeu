@@ -266,10 +266,10 @@
       erase: () => {
         try {
           localStorage.removeItem(SATCHEL_KEY);
-          return erased = true;
+          erased = true;
         } catch {
-          return false;
         }
+        return erased;
       }
     });
     entrees.raccourci = (name) => {
