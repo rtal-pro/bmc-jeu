@@ -1760,3 +1760,19 @@ espèce. Remplace l'équipe de cinq et le starter toujours présent (D45, D46, D
 Écarté : un compteur « ×3 » par espèce, qui perdrait le niveau et les attaques de chacune.
 
 Ne vaut plus si : le refuge a un nombre de places limité, ou une règle interdit les doubles dans l'équipe.
+
+## D78 — Le fichier principal et le dessin, découpés (29/12/2026)
+
+Rodolphe a donné son accord au découpage avant le refuge ; les coupes sont de Claude. Rien ne change pour le joueur.
+
+- `src/app/main.js` garde les branchements, le pas de jeu et la boucle. En sortent : l'Atelier (`workshop.js`), l'image du moment et ce qui se pose
+  par-dessus (`picture.js`), l'accès des contrôles, `window.__demo` (`demo.js`).
+- Ils partagent un seul objet, `state` : l'heure, si elle avance, les images et le temps écoulés, les lettres dites, la case touchée. Personne n'en
+  garde de copie.
+- `Rendu.dessiner` (`src/rendu/monde.js`) enchaîne des étapes, une fonction chacune, dans `src/rendu/frame.js`. Les réglages de la lumière en relief
+  (D11), de la fenêtre des décors et de la percée (D26) y sont désormais : les décisions plus anciennes citent encore `monde.js`.
+- `frame.js` est du code déplacé, avec les noms d'avant D7 : il n'entre pas dans `D7_CLEAN_JS`. Les trois autres y entrent.
+
+Écarté : renommer le vieux moteur en même temps, ce qui aurait rendu la comparaison ligne à ligne impossible.
+
+Ne vaut plus si : l'image doit changer les règles du jeu, ou si une étape du dessin doit être sautée ou répétée selon la zone.

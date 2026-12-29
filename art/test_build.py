@@ -1190,7 +1190,8 @@ D7_CLEAN_JS = ("src/app/ambiance.js", "src/app/faune.js", "outils/check_works.js
                "src/app/lights.js", "src/app/boats.js", "src/app/companion.js", "src/core/level.js", "src/biomes/level.js", "src/core/items.js",
                "src/core/harvest.js", "src/core/fishing.js", "src/core/satchel.js", "src/core/quests.js", "src/app/quest_beast.js", "src/app/quest_talk.js", "src/app/quest_icons.js", "src/app/quest_list.js", "src/app/quest_tracker.js", "src/app/prologue.js", "src/app/speech.js", "src/core/story.js", "src/app/loot.js",
                "src/app/action_fx.js", "src/app/angling.js", "src/app/actions.js", "src/app/satchel_view.js", "src/app/bag_screen.js", "src/app/fight_screen.js",
-               "src/wild/settings.js", "src/wild/creatures.js", "src/wild/bait.js", "src/wild/meeting.js", "src/wild/approach.js")
+               "src/wild/settings.js", "src/wild/creatures.js", "src/wild/bait.js", "src/wild/meeting.js", "src/wild/approach.js",
+               "src/app/workshop.js", "src/app/picture.js", "src/app/demo.js")
 
 
 def single_letter_js_names(text):

@@ -1,6 +1,6 @@
 // Contrôle de la porte témoin du marais (lot 5, D25) : le front sud est posé (courtine, tours, porte, pont de pierre) ;
 // le héros passe la porte du Marais à pied, du pont à la rue de la ville, par le passage ; une tour dont le pied sort
-// de la vue reste dessinée, son image et son reflet (la fenêtre des décors, src/rendu/monde.js). Puis le reste de
+// de la vue reste dessinée, son image et son reflet (la fenêtre des décors, src/rendu/frame.js). Puis le reste de
 // l'enceinte (tâche 34) : les dessus de mur relevés, les colonnes vues de la ville, une tour par coin (D29). Enfin
 // les trois autres portes (tâche 35) : leurs tours, la porte du nord, la traversée à pied, la fenêtre.
 // Usage : node outils/run_page.cjs outils/check_ramparts.js 2 1180 820

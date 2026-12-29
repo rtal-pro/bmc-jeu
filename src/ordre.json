@@ -35,6 +35,7 @@
   "rendu/carres.js",
   "rendu/shaders.js",
   "rendu/pose.js",
+  "rendu/frame.js",
   "rendu/monde.js",
   "app/ui.js",
   "app/safety.js",
@@ -70,6 +71,9 @@
   "app/catalogue.js",
   "app/mesure.js",
   "app/minimap.js",
+  "app/workshop.js",
+  "app/picture.js",
+  "app/demo.js",
   "app/main.js",
   "page/pied.html"
 ]
