@@ -221,8 +221,12 @@ button { font: inherit; color: inherit; cursor: pointer; }
 #app.atelier-ouvert #quick, #app.atelier-ouvert #quickChoices { display: none; }
 @media (pointer: coarse) { #quick, #quickChoices { right: calc(var(--d) + 148px); } #quick { bottom: 30px; } #quickChoices { bottom: 96px; } }
 @media (pointer: coarse) and (max-width: 560px) { #quick { right: calc(var(--d) + 4px); bottom: 326px; flex-direction: column; } #quickChoices { right: calc(var(--d) + 70px); bottom: 326px; } }
-#panne { position: absolute; inset: 0; display: grid; place-items: center; padding: 24px var(--d) 24px var(--g); text-align: center; background: var(--abysse); }
-#panne p { max-width: 46ch; margin: 0; font-size: 15px; }
+#panne { position: absolute; inset: 0; z-index: 11; display: grid; place-items: center; padding: 24px var(--d) 24px var(--g); text-align: center; background: var(--abysse); }
+#panne p { max-width: 46ch; margin: 0 0 16px; font-size: 17px; }
+#alerte { position: absolute; left: 50%; transform: translateX(-50%); top: 12px; z-index: 9; box-sizing: border-box; width: min(560px, 100% - 24px); display: flex; align-items: center; gap: 14px;
+  padding: 12px 16px; background: var(--abysse); border: 1px solid var(--alerte); border-radius: 12px; }
+#alerte p { flex: 1; margin: 0; font-size: 16px; line-height: 1.35; }
+#panne .puce, #alerte .puce { min-height: 44px; }
 
 @media (pointer: fine) { #manette { display: none; } }
 #app.atelier-ouvert #manette, #app.atelier-ouvert #aide { display: none; }
@@ -331,6 +335,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   <section id="fight" hidden aria-label="Le combat"></section>
   <section id="satchel" hidden aria-label="Le sac de Quinquin"></section>
 
-  <div id="panne" hidden><p>Ce jeu a besoin de WebGL2, que ce navigateur ne fournit pas. Il fonctionne dans les versions récentes de Chrome, Firefox, Edge et Safari.</p></div>
+  <div id="alerte" role="alert" hidden><p id="alerteTexte"></p><button class="puce" type="button" onclick="this.parentElement.hidden=true">Compris</button></div>
+  <div id="panne" role="alert" hidden><div><p id="panneTexte"></p><button class="puce" type="button" onclick="location.reload()">Relancer le jeu</button></div></div>
 </div>
 <script>

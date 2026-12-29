@@ -8,9 +8,10 @@ import sys
 import numpy as np
 
 ART = pathlib.Path(__file__).resolve().parent
-sys.path.insert(0, str(ART))
+sys.path[:0] = [str(ART), str(ART.parent / "outils")]
 from PIL import Image                                 # noqa: E402
 import build                                          # noqa: E402
+import levels                                         # noqa: E402  la zone jouée (D75)
 import piece_index                                    # noqa: E402
 from kit.charter import CELL                          # noqa: E402
 
@@ -225,7 +226,7 @@ def test_weedy_yard_fades_in_two_rows():
         kept.append((load(yard_name) == load("marsh_weedy_yard_light" + suffix)).all(-1).mean())
     yard, first, second = (float(np.mean(shares[ground])) for ground in shares)
     assert first > second > yard and 0.35 <= second / first <= 0.65 and min(kept) >= 0.5, (yard, first, second, min(kept))
-    tileset = (INDEX.parent.parent / "tilesets" / "marsh.js").read_text(encoding="utf-8")
+    tileset = levels.source("level/tileset.js").read_text(encoding="utf-8")
     sown = {ground: float(re.search(rf'paintedTerrain\("{ground}", \{{[^\n]*?semis: \{{ p: ([0-9.]+)', tileset).group(1))
             for ground in ("marsh_weedy_yard", "marsh_weedy_yard_light")}
     assert sown["marsh_weedy_yard_light"] == sown["marsh_weedy_yard"] / 2, sown
@@ -235,7 +236,7 @@ def test_weedy_yard_sows_grass_tufts():
     """Les touffes du pavé herbu (tâche 36) : un semis (src/rendu/pose.js), une touffe posée au hasard dans la case,
     hors de la grille ; peintes dans les joints de chaque carreau, elles revenaient au même endroit et dessinaient la
     grille (test_marsh_grounds_hide_the_grid). Une touffe est petite et verte, son pied au bas de l'image."""
-    tileset = (INDEX.parent.parent / "tilesets" / "marsh.js").read_text(encoding="utf-8")
+    tileset = levels.source("level/tileset.js").read_text(encoding="utf-8")
     declaration = re.search(r'paintedTerrain\("marsh_weedy_yard", (\{.*\})\);', tileset)
     sown = re.findall(r'"(marsh_joint_grass_\w+)"', declaration.group(1) if declaration else "")
     assert len(sown) >= 2 and "semis" in declaration.group(1), declaration and declaration.group(1)

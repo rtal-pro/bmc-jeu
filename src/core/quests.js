@@ -143,7 +143,8 @@
   function grant(profile, gift = {}) {
     if (gift.tool) profile.tools[gift.tool] = true;
     if (gift.reputation) profile.reputation = Math.max(0, Math.min(100, profile.reputation + gift.reputation));
-    return gift;
+    // Au sac tout de suite, et enregistré avec la quête (D76) ; [id, combien, combien y sont entrés], pour ce que l'écran en montre.
+    return gift.items ? { ...gift, items: gift.items.map(([id, count]) => [id, count, addItem(profile, id, count)]) } : gift;
   }
 
   // Ce que cet habitant a de plus pressé à dire : une quête à rendre, puis une nouvelle, puis une en cours.

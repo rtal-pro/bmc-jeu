@@ -1,5 +1,11 @@
   // src/app/ui.js
   var el = (id) => document.getElementById(id);
+  // Un gros bloc de données de la page, lu une fois, puis retiré : son texte resterait en mémoire à côté de ce qu'il a donné (D76).
+  function takeData(id) {
+    const block = el(id), data = JSON.parse(block.textContent);
+    block.remove();
+    return data;
+  }
   var TOUCHES = {
     ArrowDown: 0,
     KeyS: 0,

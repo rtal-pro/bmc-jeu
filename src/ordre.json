@@ -37,6 +37,7 @@
   "rendu/pose.js",
   "rendu/monde.js",
   "app/ui.js",
+  "app/safety.js",
   "app/faune.js",
   "app/lights.js",
   "app/boats.js",

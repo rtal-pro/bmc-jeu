@@ -1715,3 +1715,25 @@ Reste lié au marais : son générateur de carte (`art/maps/`, plan, remparts, f
 Rodolphe (29/12/2026) : l'outil de carte devra savoir choisir la carte à fabriquer ; on le fera à la deuxième carte, pas avant.
 
 Ne vaut plus si : deux zones doivent vivre dans la même page (on passe de l'une à l'autre sans recharger) ; `LEVEL` n'en porte qu'une.
+
+## D76 — Une panne se voit, la partie ne se perd pas (29/12/2026)
+
+Après un contrôle complet du moteur. Rodolphe a choisi de corriger les bugs avant de ranger le code, et la règle du double K.-O. ; le reste est
+proposé par Claude.
+
+- **Double K.-O.** (Rodolphe) : les deux bestioles tombent ensemble et il en reste une debout dans l'équipe, c'est gagné, avec l'expérience ; si
+  l'adversaire en a d'autres, le duel continue. Plus personne debout : égalité, comptée comme une défaite, comme avant.
+- **Changer de bestiole en duel** : l'adversaire joue seul ce tour-là, comme D54 le disait ; le duel restait bloqué.
+- **Une erreur** n'arrête plus la partie ; une demi-seconde d'erreurs de suite l'arrête en le disant, avec un bouton pour relancer
+  (`src/app/safety.js`).
+- **Affichage 3D repris par l'iPad** : tout est refait à son retour (`src/rendu/monde.js`). Il ne revient pas en cinq secondes : le jeu le dit.
+- **Sauvegarde** : illisible, elle passe sous `bmc-jeu-sac-2-secours` et une partie neuve commence ; refusée par le navigateur, un avis le dit. La
+  partie s'enregistre aussi dès que la page est cachée, sac ou combat ouverts.
+- **Récompense de quête** : au sac et enregistrée avec la quête ; ce qui saute au sol n'est que l'image, sauf ce qui n'entre pas dans le sac plein. Un
+  duel gagné compte avant que l'adversaire parle.
+- **Mémoire** : la mini-carte rend la copie de la planche, et les données du sac et du combat quittent la page une fois lues. Le vérificateur de cartes
+  ne tourne plus qu'à l'ouverture de l'Atelier.
+
+Écarté : garder deux sauvegardes tournantes ; rien n'a montré qu'une seule se perde.
+
+Ne vaut plus si : la partie se garde ailleurs que dans le navigateur, ou plusieurs parties se gardent côte à côte.

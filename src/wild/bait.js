@@ -90,6 +90,10 @@
         laid = null;
         return;
       }
+      if (laid.state === "coming" && !wildlife.all().includes(laid.guest)) {       // adoptée ou battue en chemin : personne ne viendra
+        laid = null;
+        return;
+      }
       if (laid.state === "flying" && laid.age >= laid.flight) {
         const [least, most] = WILD.bait.wait;
         laid.state = "waiting";

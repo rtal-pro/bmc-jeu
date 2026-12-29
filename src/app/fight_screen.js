@@ -8,7 +8,7 @@
   // sont ceux du sac, et le bestiaire prend ici les planches du carnet (D56).
   var fightData = (() => {
     let data = null;
-    return () => data ??= { ...JSON.parse(el("fight-screen").textContent), icons: BAG_SCREEN.icons, book: BAG_SCREEN.book, evolve: BAG_SCREEN.evolve };
+    return () => data ??= { ...takeData("fight-screen"), icons: BAG_SCREEN.icons, book: BAG_SCREEN.book, evolve: BAG_SCREEN.evolve };
   })();
   function createFightScreen(profile, wildlife, hour) {
     const panel = el("fight");

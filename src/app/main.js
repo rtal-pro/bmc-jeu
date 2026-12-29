@@ -8,8 +8,8 @@
     try {
       rendu = new Rendu(canvas);
       rendu.definirRelief(q.get("relief") !== "0");      // ?relief=0 : lumière plate (comparaison, D11)
-    } catch {
-      el("panne").hidden = false;
+    } catch (error) {
+      breakdown(canvas.getContext("webgl2") ? "L'affichage du jeu n'a pas pu démarrer." : "Ce jeu a besoin de WebGL2, que ce navigateur ne fournit pas. Il fonctionne dans les versions récentes de Chrome, Firefox, Edge et Safari.", error);
       window.__pret = true;
       return;
     }
@@ -46,6 +46,7 @@
       h.etage = h.etagePrec = Number(q.get("z") ?? 3);
     }
     const calme = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    setAsideBrokenSave();
     const fresh = opensPrologue(q);                       // une partie neuve : le réveil, au matin (D62, src/app/prologue.js)
     let heure = Number(q.get("h") ?? (fresh ? LEVEL.story.hour : etat.heure ?? 15.5)), cours = q.get("fige") ? false : etat.cours ?? !calme;
     let trames = Number(q.get("t") ?? 0) * 60, temps = trames / 60, dernieresImages = [];
@@ -71,16 +72,7 @@
       // De quoi nourrir pendant les essais, comme dans le labo.
       for (const [id, count] of [["moules_marinieres", 3], ["tarte_sucre", 3], ["pain_epices", 3], ["betises_cambrai", 3], ["merveilleux", 1]]) if (!itemCount(profile, id)) addItem(profile, id, count);
     }
-    const saveSatchel = () => {
-      const text = JSON.stringify(profile);
-      if (text === savedSatchel) return;
-      savedSatchel = text;
-      try {
-        localStorage.setItem(SATCHEL_KEY, text);
-      } catch {
-      }
-    };
-    addEventListener("pagehide", saveSatchel);
+    const saveSatchel = createSaver(profile);
     const calques = { blocage: false, etages: false, types: false, zones: false, objets: false };
     for (const n of (q.get("calques") ?? "").split(",")) if (n in calques) calques[n] = true;
     let cible2 = null;
@@ -90,6 +82,7 @@
     const entrees = new Entrees(el("manette"));
     const atelier = el("atelier"), ouvrir = el("ouvrir");
     const basculer = (ouvert) => {
+      if (ouvert) showReport();
       atelier.hidden = !ouvert;
       el("app").classList.toggle("atelier-ouvert", ouvert);
       ouvrir.setAttribute("aria-expanded", String(ouvert));
@@ -172,12 +165,16 @@
       majRegle();
     });
     majRegle();
-    // Le vérificateur : chaque carte du jeu relue ; le détail ne s'affiche que pour une carte refusée.
-    const reports = SOURCES.map((source) => verifier(SOURCES, source.id)), refused = reports.filter((report) => report.fautes.length);
-    el("rapport").textContent = refused.length
-      ? [`${refused.length} carte(s) refusée(s) sur ${reports.length}`, ...refused.map((report) => formater(report))].join("\n")
-      : `${reports.length} cartes relues : toutes acceptées.`;
-    el("rapport").className = refused.length ? "refus" : "accord";
+    // Le vérificateur : chaque carte du jeu relue, à la première ouverture de l'Atelier (une seconde de calcul) ; le détail ne s'affiche
+    // que pour une carte refusée.
+    function showReport() {
+      if (el("rapport").textContent) return;
+      const reports = SOURCES.map((source) => verifier(SOURCES, source.id)), refused = reports.filter((report) => report.fautes.length);
+      el("rapport").textContent = refused.length
+        ? [`${refused.length} carte(s) refusée(s) sur ${reports.length}`, ...refused.map((report) => formater(report))].join("\n")
+        : `${reports.length} cartes relues : toutes acceptées.`;
+      el("rapport").className = refused.length ? "refus" : "accord";
+    }
     const annonce = el("annonce");
     function annoncer(t) {
       annonce.textContent = t;
@@ -269,7 +266,6 @@
       else if (name === "outil") satchelView.cycle();
       else satchelView.equipAt(name);
     };
-    const onde = (x, y, retard = 0, taille = 1) => semer({ nom: "onde", x, y, duree: 55, ech0: 0.25 * taille, ech1: 1.1 * taille, a: 0.8, couche: "sol", retard });
     function traiter(v) {
       if (v.t === "pas" && v.type === "sable") semer({ nom: "trace", x: v.x + 0.5, y: v.y + 0.62, duree: 480, a: 0.75, couche: "sol" });
       else if (v.t === "pas") vie.footprint(espaceCourant(partie), v);
@@ -322,9 +318,9 @@
       else if (meeting.isOpen() || prologue.halted()) partie.trame++;
       else {
         const busy = !!(partie.dialogue || partie.transition), arriving = !!partie.trajet?.agir && !partie.trajet.dirs.length;
-        const input = actions.before(e);
+        const input = actions.before(e), said = partie.dialogue;                       // déjà ouverte : un indice, pas un habitant
         for (const event of avancer(partie, input)) traiter(event);
-        if (!d && partie.dialogue) talks.listen();
+        if (!said && partie.dialogue) talks.listen();
         else if (d && !partie.dialogue) talks.receive();
         actions.after(arriving && !partie.trajet);
         if (e.action && !busy && !partie.dialogue && !actions.busy() && companion.faced()) companion.greet();
@@ -373,7 +369,6 @@
         annonceFin = 0;
       }
     }
-    const lettre = (d) => "snoe"[d];
     // Dedans, la lumière de la maison ; dehors, celle de l'heure (voir rendu/heure.js).
     const ambianceDe = (esp) => esp.interieur ? { ...AMBIANCE_INTERIEUR, heure } : ambiance(heure);   // dedans aussi, l'heure (les rais des fenêtres, lot 10)
     let dernierLecture = "", lastPosition = "";
@@ -495,7 +490,6 @@
     function boucle(t) {
       if (catalogue.isOpen || satchelView.isOpen() || fight.isOpen()) {
         dernier = t;
-        requestAnimationFrame(boucle);
         return;
       }
       reste += Math.min(0.1, (t - dernier) / 1e3);
@@ -509,12 +503,11 @@
       if (n === 4) reste = 0;
       image();
       if (meter.tick(t)) showMeter();
-      requestAnimationFrame(boucle);
     }
     if (!profile.story.bag) prologue.start();
     pas();
     image();
-    requestAnimationFrame(boucle);
+    runLoop(boucle, () => rendu.lost);
     window.__demo = {
       partie,
       companion,
@@ -582,7 +575,7 @@
     window.__pret = true;
   }
   var chaud = window.claude?.hot;
-  loadPieceImages().catch(() => {}).finally(() => {
+  loadPieceImages().then(() => {
     if (chaud?.ready) chaud.ready((d) => demarrer(d ?? {}));
     else demarrer(chaud?.data ?? {});
-  });
+  }).catch((error) => breakdown("Le jeu n'a pas pu démarrer.", error));

@@ -1,7 +1,6 @@
   // src/rendu/monde.js
   var BORD = 14;
   var BLANC = [1, 1, 1];
-  var estEau = (c) => c.sol === "eau" || c.sol === "eau_profonde";
   var relief = (c) => c.etage >= 4 && c.etage !== ETAGE_PONT ? c.etage - 3 : 0;
   // La lumière en relief (D11, lot 2). La lumière peinte dans les pièces, PAINTED_LIGHT, vient de
   // src/da/painted_light.js (fabriqué par art/build.py) ; les gains se règlent à l'œil sur la place (tâche 2.5).
@@ -90,6 +89,24 @@
       if (!gl) throw new Error("WebGL2 indisponible");
       this.gl = gl;
       this.reliefOn = true;
+      this.startGpu();
+      // L'iPad peut reprendre la carte graphique à une page en arrière-plan (D76) : tout ce qu'elle gardait est refait à son retour.
+      this.lost = false;
+      canvas.addEventListener("webglcontextlost", (event) => {
+        event.preventDefault();                          // sans quoi elle n'est jamais rendue
+        this.lost = true;
+      });
+      canvas.addEventListener("webglcontextrestored", () => {
+        for (const key of ["tPlanche", "tRelief", "cScene", "cReflet", "cOmbre", "cLit", "cDemi", "cQuartA", "cQuartB", ...FIXED_GEOMETRY_TEXTURES]) this[key] = null;
+        this.keptSpaces.clear();
+        this.startGpu();
+        if (this.hab) this.definirHabillage(this.hab);
+        this.lost = false;
+      });
+    }
+    // Les programmes, les lots et les textures qui ne dépendent ni de l'habillage ni de l'espace.
+    startGpu() {
+      const gl = this.gl;
       this.pLot = programme(gl, VS_LOT, FS_LOT, ATTRIBUTS);
       const plein = (fs) => programme(gl, VS_ECRAN, fs, ["aPos"]);
       this.pEau = plein(FS_EAU);
@@ -259,6 +276,7 @@
     }
     // ---------------------------------------------------------------- une image
     dessiner(sc) {
+      if (this.lost) return;
       const gl = this.gl, hab = this.hab, R = hab.reglages, P = hab.places, e = this.esp, amb = sc.amb;
       const { vw, vh, px, ech } = this.mesurer();
       const vl = vw / px, vhc = vh / px, W = this.canvas.width, H = this.canvas.height;

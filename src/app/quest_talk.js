@@ -45,7 +45,11 @@
     function give(given) {
       if (given.shop) satchelView.toggle(true, "boutique");
       if (given.tool) receiveOne(given.tool);
-      if (given.items) loot.drop(given.items, hero.x + DX[hero.dir] * 0.4, hero.y + DY[hero.dir] * 0.4);
+      const x = hero.x + DX[hero.dir] * 0.4, y = hero.y + DY[hero.dir] * 0.4;
+      for (const [id, count, kept] of given.items ?? []) {
+        loot.drop([[id, kept]], x, y, true);
+        loot.drop([[id, count - kept]], x, y);
+      }
       if (given.started) say(`Nouvelle quête : ${given.started}`);
       if (given.finished) say(`Quête terminée : ${given.finished}`);
       save();
@@ -71,11 +75,12 @@
     function duel(id, round) {
       const { foe, place, team, won, lost } = questDuel(id, profile), { code, name, level } = team[round], more = round + 1 < team.length;
       fight.open({ kind: { code, name }, x: hero.x, y: hero.y, forme: 100, duel: { name: foe, level, place, round, more, total: team.length } }, (result) => {
+        const given = result === "won" && !more ? questBeaten(profile, id) : null;      // gagné, même si la page se ferme pendant qu'il parle
         save();
         if (result === "won" && more) return duel(id, round + 1);
         prologue.talk(speaker(id), result === "won" ? won : lost, () => {
-          if (result !== "won") return;
-          give(questBeaten(profile, id));
+          if (!given) return;
+          give(given);
           if (questStep(profile, id)) say(questObjective(profile, id));
         });
       });

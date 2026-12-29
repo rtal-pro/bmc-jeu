@@ -1,7 +1,7 @@
   // src/app/bag_screen.js
   // Le sac, le bestiaire et l'épicerie de Rodolphe (D44, D46) : sa page, telle quelle, dans un cadre (outils/bag_screen.py). Il lit et enregistre son
   // état comme dans sa maquette ; ici, cet état vient du sac de la partie et y retourne. Rien de son dessin n'est ici.
-  var BAG_SCREEN = JSON.parse(el("bag-screen").textContent);
+  var BAG_SCREEN = takeData("bag-screen");
   // Le moment de la journée (D47) ; la nuit est celle des bestioles (WILD.dusk, WILD.dawn).
   function dayMoment(hour) {
     const clock = `${Math.floor(hour)} h ${String(Math.floor(hour % 1 * 6) * 10).padStart(2, "0")}`;
