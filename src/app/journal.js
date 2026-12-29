@@ -1,23 +1,29 @@
   // src/app/journal.js
   // Le journal des quêtes de Rodolphe (D59) : sa page, telle quelle, dans un cadre comme le sac (outils/quest_book.py). Il ne
   // montre que les quêtes déjà proposées ; c'est la partie qui les coche.
-  function createJournal(profile, onClose) {
+  function createJournal(profile, picture, onClose) {
     const panel = el("satchel");
     let frame = null;
     const stateOf = (id) => questDone(profile, id) ? 2 : profile.quests[id] ? 1 : 0;
 
     function open() {
       if (frame) return;
-      const ids = QUEST_BOOK.order;
+      const ids = [...QUEST_BOOK.order, ...QUEST_BOOK.missions.map((one) => one.id)];
       frame = document.createElement("iframe");
       frame.title = "Le journal des quêtes";
       frame.game = {
         close: onClose,
         reputation: profile.reputation,
+        missions: QUEST_BOOK.missions,
+        picture: (id) => picture(id, 96).toDataURL(),
+        // l'étape en cours, la quête que l'écran rappelle, et celle que le joueur choisit de suivre
+        step: (id) => questDone(profile, id) ? Infinity : profile.quests[id]?.step ?? 0,
+        tracked: () => trackedQuest(profile),
+        follow: (id) => { profile.tracked = id; },
         state: () => JSON.stringify(Object.fromEntries(ids.map((id, index) => [index, { s: stateOf(id), c: -1 }]))),
         // « 3 / 5 » pour ce qu'il reste à récolter, tant que la quête court
         had: (id, index) => {
-          const need = questStep(profile, id)?.needs?.[index];
+          const need = questStep(profile, id) && questNeeds(profile, id)[index];
           return need ? `${Math.min(need.count, itemCount(profile, need.item))} / ${need.count}` : null;
         }
       };

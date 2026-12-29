@@ -231,7 +231,6 @@
       satchelView.note(id, count, trames);
       if (ITEMS[id].rare && !profile.seen[id]) actions.show(id, ITEMS[id].name);
       profile.seen[id] = true;
-      talks.gathered(id);
     };
     const loot = createLoot(partie, profile, semer, took);
     const viewBox = () => {
@@ -257,6 +256,7 @@
     const talks = createQuestTalk({ game: partie, profile, wildlife, loot, actions, satchelView, say: annoncer, save: () => saveSatchel() });
     const bait = createBait({ game: partie, wildlife, actions, sow: semer, say: annoncer });
     dressBaitButton(baitButton, bait, hab);
+    const tracker = createQuestTracker(partie, profile, () => satchelView.toggle(true, "journal"));
     entrees.raccourci = (name) => {
       if (meeting.isOpen() || angling.isOpen()) return;
       if (name === "appat") {
@@ -442,7 +442,7 @@
       const sc = { camX: cam.x, camY: cam.y + actions.jolt(), temps, amb, vent: calme ? 0.3 : 1, fondu, maquette: esp.interieur ? 0 : 1, sprites, decalques, lueurs, traits, lampes, heros };
       rendu.dessiner(sc);
       dernieresImages = sprites;
-      minimap.draw(p.x, p.y, rendu.vue, temps);
+      minimap.draw(p.x, p.y, rendu.vue, temps, tracker.target());
       const dpr = Math.min(devicePixelRatio || 1, 2), lw = canvas.clientWidth, lh = canvas.clientHeight;
       if (calque.width !== Math.round(lw * dpr) || calque.height !== Math.round(lh * dpr)) {
         calque.width = Math.round(lw * dpr);
@@ -452,6 +452,7 @@
       dessinerCalque(c2, lw, lh, rendu.vue, esp, calques, cible2, temps);
       drawActionOverlay(c2, rendu.vue, { x: hx, y: hy }, actions.gauges());
       showSign(rendu.vue, actionLabel(), h.dir === SUD);
+      tracker.draw(c2, rendu.vue, { x: hx, y: hy }, temps, !!partie.dialogue || meeting.isOpen() || angling.isOpen());
       angling.overlay(c2, rendu.vue, lw, lh, { x: hx, y: hy });
       const d = partie.dialogue;
       boite.hidden = !d;

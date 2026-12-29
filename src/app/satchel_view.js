@@ -27,7 +27,7 @@
       return made;
     }
     const screen = createBagScreen(profile, picture, () => toggle(false), hour, atRefuge, () => toggle(true, "journal"));
-    const journal = createJournal(profile, () => toggle(false));
+    const journal = createJournal(profile, picture, () => toggle(false));
     const isOpen = () => screen.isOpen() || journal.isOpen();
     // Son dessin du sac, sur le bouton.
     const bagIcon = new Image();

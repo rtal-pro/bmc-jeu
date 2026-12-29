@@ -59,6 +59,7 @@
   "wild/approach.js",
   "app/great_tree.js",
   "app/quest_talk.js",
+  "app/quest_tracker.js",
   "app/ambiance.js",
   "app/catalogue.js",
   "app/mesure.js",

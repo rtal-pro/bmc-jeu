@@ -206,7 +206,7 @@
       const [x, y] = front(), rule = decors.ruleAt(space(), x, y), held = profile.equipped, stash = stashes.at(space(), x, y);
       if (stash && stash.state < 2) return { gesture: stash.state ? "gather" : "smash", tool: held === "rod" || held === "net" ? held : "foot", stash, x, y };
       if (rule?.gesture === "search") return { gesture: "search", x, y };
-      if (rule?.gesture === "cut" && (held === "sickle" || !held && profile.tools.sickle)) return { gesture: "cut", x, y };
+      if (rule?.gesture === "cut" && held !== "net" && profile.tools.sickle) return { gesture: "cut", x, y };
       if (rule?.gesture === "strike" && held !== "sickle") return { gesture: "strike", tool: held ?? (profile.tools.net ? "net" : "rod"), x, y };
       if (rule && held !== "net") return { gesture: "refuse", x, y, text: rule.gesture === "cut" ? "Il faudrait une serpe." : "La serpe n’y fait rien." };
       if (held === "net") return { gesture: "net", x, y };

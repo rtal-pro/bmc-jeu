@@ -1504,3 +1504,15 @@ séparés, réputation au village et respect des bestioles. Conception : `docs/c
   la réputation part de 50 sur 100.
 
 Ne vaut plus si : une quête doit pouvoir s'abandonner ou échouer ; deux quêtes en cours se disputent le même objet.
+
+## D60 — Le gestionnaire de quêtes, et les légumes se coupent (29/12/2026)
+
+Demandé par Rodolphe : « gestionnaire des quêtes (sélectionner une quête), étape de la quête, etc. (RPG classique) » et « on peut couper les légumes des
+potagers (il le faut) ».
+
+- **Étapes** : une par objectif de sa fiche, dans l'ordre ; l'assemblage s'arrête si les deux nombres diffèrent. Arriver et récolter passent tout seuls (`STEPS_ALONE`).
+- **Quête suivie** (`profile.tracked`) : la dernière acceptée, ou celle choisie par « Suivre cette quête » dans son journal.
+- **À l'écran** (`src/app/quest_tracker.js`) : titre, étape et compte sous le nom du lieu ; une flèche autour de Quinquin et une étoile sur la mini-carte mènent
+  au décor attendu le plus proche ou à l'habitant, à sa porte s'il est chez lui. Toucher l'encart ouvre le journal.
+- **Journal** : étapes faites cochées, étape en cours en avant. Les missions de Papa et de Solange y entrent, hors du compte des 20 (remplace D59).
+- **Légumes** : les six cultures se coupent dès que Quinquin a la serpe, sans la prendre en main (remplace D47 pour elles). De même, canne en main, il coupe.

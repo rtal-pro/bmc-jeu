@@ -15,8 +15,8 @@
     fiber: { name: "Fibre de massette", tab: "harvest", price: 2, about: "Solide une fois tressée : corde, toile, semelle." },
     down: { name: "Duvet de massette", tab: "harvest", price: 2, about: "Léger et chaud. Bon pour garnir un gilet." },
     string: { name: "Ficelle", tab: "harvest", price: 2, about: "Un bout de ligne, sauvé d’une nasse." },
-    meadowsweet: { name: "Reine-des-prés", quest: true, tab: "harvest", price: 3, about: "Elle calme la fièvre. Solange en cherche." },
-    loosestrife: { name: "Salicaire", quest: true, tab: "harvest", price: 3, about: "Une tige pourpre du bord de l’eau. Solange en cherche." },
+    meadowsweet: { name: "Reine-des-prés", many: "Reines-des-prés", quest: true, tab: "harvest", price: 3, about: "Elle calme la fièvre. Solange en cherche." },
+    loosestrife: { name: "Salicaire", many: "Salicaires", quest: true, tab: "harvest", price: 3, about: "Une tige pourpre du bord de l’eau. Solange en cherche." },
     agrimony: { name: "Eupatoire", tab: "harvest", price: 3, about: "Les papillons l’adorent." },
     iris: { name: "Iris jaune", tab: "harvest", price: 4, about: "La fleur des watergangs." },
 

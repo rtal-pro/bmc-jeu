@@ -1,5 +1,5 @@
 {
-  "about": "Ce que le zip de Rodolphe ne dit pas de ses quêtes (D59) : l'habitant, les étapes, les répliques. source : sa fiche dans quetes.json ; sans source, une mission à nous, absente du journal. things : ses ressources, l'objet du sac et le décor qui le donne. needs « ressources » : celles de sa fiche, avec ses quantités.",
+  "about": "Ce que le zip de Rodolphe ne dit pas de ses quêtes (D59) : l'habitant, les étapes, les répliques. source : sa fiche dans quetes.json ; sans source, une mission à nous, absente du journal. things : ses ressources, l'objet du sac et le décor qui le donne. needs « ressources » : celles de sa fiche, avec ses quantités. Une étape par objectif de sa fiche, dans l’ordre ; sans source, objectives les écrit.",
   "things": {
     "carottes": { "item": "carrot", "decor": "marsh_carrots" },
     "poireaux": { "item": "leek", "decor": "marsh_leeks" },
@@ -17,7 +17,14 @@
         "« Ch’manche, y casse chés vieux cageots, aussi. Un pêcheur, y jette rien : y récupère. »",
         "« Et passe donc vir Solange, au refuge d’chés oiseaux. Al cherche quéqu’un pour chés plantes. »"
       ],
-      "reward": { "tool": "net" }
+      "summary": "Papa te confie sa vieille épuisette.",
+      "objectives": [
+        "Écouter Papa, devant la maison."
+      ],
+      "rewardText": "L’épuisette.",
+      "reward": {
+        "tool": "net"
+      }
     },
     "don-solange": {
       "giver": "solange",
@@ -27,25 +34,58 @@
         "« Y m’faut trois reines-des-prés, chés blanches, et trois salicaires, chés pourpres. Al poussent au bord d’l’iau. »",
         "« Prinds m’serpe. Reste appuyé pour couper large, mais touche point à chés roseaux où y a un nid ! »"
       ],
-      "gift": { "tool": "sickle" },
+      "gift": {
+        "tool": "sickle"
+      },
       "steps": [
         {
+          "kind": "gather",
+          "needs": [
+            { "item": "meadowsweet", "count": 3, "decor": "marsh_meadowsweet" },
+            { "item": "loosestrife", "count": 3, "decor": "marsh_loosestrife" }
+          ]
+        },
+        {
           "kind": "bring",
-          "needs": [{ "item": "meadowsweet", "count": 3 }, { "item": "loosestrife", "count": 3 }],
-          "waiting": ["« Trois reines-des-prés, trois salicaires. Chés blanches et chés pourpres, au bord d’l’iau. »"],
+          "needs": [
+            { "item": "meadowsweet", "count": 3, "decor": "marsh_meadowsweet" },
+            { "item": "loosestrife", "count": 3, "decor": "marsh_loosestrife" }
+          ],
           "lines": [
             "« Oh, qu’al sont belles ! Mes oiseaux y vont dormir tranquilles, à ch’soir. »",
             "« Garde l’serpe, al est à ti. Et tiens, pour t’peine. »"
           ]
         }
       ],
-      "reward": { "items": [["brick", 40], ["gaufre_lilloise", 2]] }
+      "summary": "Les oiseaux du refuge ont de la fièvre. Solange connaît les plantes qui les soignent, et te confie sa serpe.",
+      "objectives": [
+        "Couper trois reines-des-prés et trois salicaires au bord de l’eau.",
+        "Rapporter les plantes à Solange, au refuge."
+      ],
+      "waiting": [
+        "« Trois reines-des-prés, trois salicaires. Chés blanches et chés pourpres, au bord d’l’iau. »"
+      ],
+      "rewardText": "40 briques et 2 gaufres lilloises. La serpe reste à toi.",
+      "reward": {
+        "items": [
+          [
+            "brick",
+            40
+          ],
+          [
+            "gaufre_lilloise",
+            2
+          ]
+        ]
+      }
     },
     "QS02": {
       "source": "QS02",
       "giver": "maurice",
       "tool": "sickle",
-      "unequipped": ["« Si t’avais eune serpe, j’te donnerais d’l’ouvrage. Va vir Solange, au refuge : al in a eune. »"],
+      "unequipped": [
+        "« Si t’avais eune serpe, j’te donnerais d’l’ouvrage. Va vir Solange, au refuge : al in a eune. »"
+      ],
       "ask": [
         "« Quinquin ! Tu tombes à pic. J’sus in r’tard pour m’tournée, et y m’reste quatre rangées à récolter. »",
         "« Y m’faut {liste}. Tout cha pousse dins chés potagers. »",
@@ -53,17 +93,40 @@
       ],
       "steps": [
         {
+          "kind": "reach",
+          "near": "ressources"
+        },
+        {
+          "kind": "gather",
+          "needs": "ressources",
+          "surprise": {
+            "of": [
+              "BMC-013",
+              "BMC-015"
+            ],
+            "chance": 0.2
+          }
+        },
+        {
           "kind": "bring",
           "needs": "ressources",
-          "surprise": { "of": ["BMC-013", "BMC-015"], "chance": 0.2 },
-          "waiting": ["« Y m’manque incore {manque}. Cherche dins chés potagers, min fiu. »"],
           "lines": [
             "« Ch’est tout bon ! Grâce à ti, j’vas être à l’heure pour m’tournée. »",
             "« Tiens, vlo pour t’peine. Et si t’as faim, Huguette al a toudis d’la soupe. »"
           ]
         }
       ],
-      "reward": { "items": [["brick", 40]] }
+      "waiting": [
+        "« Y m’manque incore {manque}. Cherche dins chés potagers, min fiu. »"
+      ],
+      "reward": {
+        "items": [
+          [
+            "brick",
+            40
+          ]
+        ]
+      }
     }
   }
 }

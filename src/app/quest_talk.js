@@ -24,12 +24,17 @@
       save();
     }
 
-    // Un objet de quête vient d'entrer au sac : s'il était le dernier, on le dit.
-    function gathered(item) {
-      const want = questWants(profile).find((one) => one.item === item);
-      if (want?.had === want?.count && want && stepReady(profile, questStep(profile, want.quest))) say(`${QUESTS[want.quest].title} : tu as tout. Retourne voir ${residentName(QUESTS[want.quest].giver)}.`);
+    // Les étapes qui passent toutes seules (arriver, tout récolter) : le jeu annonce la suivante.
+    const NEAR = 4;
+    function near(decors) {
+      const space = espaceCourant(game);
+      for (let y = hero.y - NEAR; y <= hero.y + NEAR; y++) for (let x = hero.x - NEAR; x <= hero.x + NEAR; x++) if (decors.includes(caseEn(space, x, y)?.decor)) return true;
+      return false;
     }
-    const residentName = (id) => game.pnjs.find((one) => one.id === id)?.nom.split(",")[0] ?? "";
+    function follow() {
+      if (game.dialogue || profile.clock % 20) return;
+      for (const id of advanceAlone(profile, near)) if (questStep(profile, id).kind !== "gather") say(questObjective(profile, id));
+    }
 
     // Ce que donne un décor coupé pour une quête ; null : son butin d'habitude.
     function reap(rule, x, y) {
@@ -47,6 +52,7 @@
       say(`${actor.kind.name} surgit des légumes !`);
     }
     function step() {
+      follow();
       guests = guests.filter((guest) => {
         if (!wildlife.all().includes(guest.actor)) return false;
         if (guest.actor.held || --guest.left > 0) return true;
@@ -54,5 +60,5 @@
         return false;
       });
     }
-    return { listen, receive, gathered, reap, step };
+    return { listen, receive, reap, step };
   }

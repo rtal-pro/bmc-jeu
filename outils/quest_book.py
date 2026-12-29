@@ -9,7 +9,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 BOOK = ROOT / "zone 1/BMC_Quetes_Z01_V01.zip"
 PATCHES = [
     # la partie coche, pas le joueur ; une quête jamais proposée ne se montre pas
-    ("try{state=JSON.parse(localStorage.getItem(key))||{}}catch{$('#storage').hidden=false}", "const JEU=frameElement.game;state=JSON.parse(JEU.state());"),
+    ("try{state=JSON.parse(localStorage.getItem(key))||{}}catch{$('#storage').hidden=false}", "const JEU=frameElement.game;state=JSON.parse(JEU.state());quests.push(...JEU.missions);cur=Math.max(0,quests.findIndex(q=>q.id===JEU.tracked()));"),
     ("function save(){try{localStorage.setItem(key,JSON.stringify(state))}catch{$('#storage').hidden=false}}", "function save(){}"),
     ("visible=quests.map((q,i)=>i).filter(i=>(", "visible=quests.map((q,i)=>i).filter(i=>statusOf(i)>0&&("),
     ("for(let n of new Set(quests.map(q=>q.pnj)))", "for(let n of new Set(quests.filter((q,i)=>statusOf(i)>0).map(q=>q.pnj)))"),
@@ -17,9 +17,19 @@ PATCHES = [
     ("Aucune quête pour ce filtre.<br><br><button id=\"all\">Voir les 20 quêtes</button>", "Aucune quête ici pour le moment.<br>Parle aux habitants : une bulle montre ceux qui ont besoin de toi."),
     ("fiche.innerHTML='<p>Choisis un autre filtre pour consulter les fiches.</p>';return", "fiche.innerHTML='<p>Tes quêtes s’écriront ici.</p>';return"),
     ("'<span><b>'+v.quantite+' ×</b> '+v.nom+'</span>'", "'<span><b>'+(JEU.had(q.id,k)??v.quantite+' ×')+'</b> '+v.nom+'</span>'"),
+    ("<small>'+q.id+'</small>", "<small>'+(i>19?'Mission':q.id)+'</small>"),
+    ("<div class=\"line over\">'+q.id+' · '+q.categorie", "<div class=\"line over\">'+(cur>19?'':q.id+' · ')+q.categorie"),
     ("q.ressources.map(v=>", "q.ressources.map((v,k)=>"),
     ("'<div class=\"actions\">'+(s?'<button class=\"minor\" data-s=\"'+(s-1)+'\">'+(s===2?'Rouvrir':'Abandonner')+'</button>':'')+(s!==2?'<button class=\"primary\" data-s=\"'+(s+1)+'\">'+(s?'Marquer comme terminée':'Accepter la quête')+'</button>':'<strong style=\"color:var(--lagon)\">✓ Terminée</strong>')+'</div>",
-     "'<div class=\"actions\"><strong style=\"color:var('+(s===2?'--lagon)\">✓ Terminée':'--or)\">● En cours')+'</strong></div>"),
+     "(s===2?'<div class=\"actions\"><strong style=\"color:var(--lagon)\">✓ Terminée</strong></div>':JEU.tracked()===q.id?'<div class=\"actions\"><strong style=\"color:var(--or)\">★ Quête suivie</strong></div>':'<div class=\"actions\"><button class=\"primary\" id=\"suivre\">★ Suivre cette quête</button></div>')+'"),
+    # l'étape en cours est mise en avant, celles d'avant sont cochées (D60)
+    ("q.objectifs.map(o=>'<li>'+o+'</li>')", "q.objectifs.map((o,k)=>'<li class=\"'+(k<JEU.step(q.id)?'fait':k===JEU.step(q.id)?'encours':'apres')+'\">'+o+'</li>')"),
+    ("if(b.id==='comp')return $('#plan').showModal();", "if(b.id==='suivre'){JEU.follow(quests[cur].id);draw();return}\n if(b.id==='comp')return $('#plan').showModal();"),
+    ("(locked(i)?'◆':['','●','✓'][s])", "(quests[i].id===JEU.tracked()?'<b style=\"color:#ffcf67\">★</b>':['','●','✓'][s])"),
+    ("quests.map((q,i)=>'<b class=", "quests.slice(0,20).map((q,i)=>'<b class="),
+    # une mission à nous n'a pas de case dans sa planche d'icônes : le dessin de l'objet qu'elle donne
+    ("const icon=i=>'", "const icon=i=>i>19?'<span aria-hidden=\"true\" class=\"icon\" style=\"mix-blend-mode:normal;background:url('+JEU.picture(quests[i].image)+') center/72% no-repeat\"></span>':'"),
+    ("@media(min-width:881px) and (max-width:1100px)", "li.fait{color:#8fb6ad}li.fait:before{content:'✓';color:#0a1c26;background:var(--lagon)}li.encours{color:#fff3d6;font-weight:bold}li.encours:before{background:var(--or);color:#19202a;border-color:#ffe6a4}li.apres{opacity:.55}\n@media(min-width:881px) and (max-width:1100px)"),
     ("if(s===1)html+='<div class=\"actions\"><select id=\"choice\"", "if(false)html+='<div class=\"actions\"><select id=\"choice\""),
     ('<span>Suivi manuel · Sauvegarde locale</span><button id="clear">Réinitialiser</button>', '<span id="renom"></span><button id="clear" class="primary" style="flex:none;padding:10px 22px;font-size:16px">Fermer</button>'),
     ("$('#clear').onclick=()=>{$('#reset').returnValue='';$('#reset').showModal()};", "$('#clear').onclick=()=>JEU.close();$('#renom').textContent='Réputation au village : '+JEU.reputation+' / 100';"),
@@ -50,6 +60,9 @@ def quest(name, one, cards, things, people):
     if one["giver"] not in people:
         raise SystemExit(f"quête {name} : habitant inconnu : {one['giver']}")
     card = cards.get(one.get("source"))
+    made["objectives"] = card["objectifs"] if card else one["objectives"]
+    if made.get("steps") and len(made["steps"]) != len(made["objectives"]):
+        raise SystemExit(f"quête {name} : {len(made['steps'])} étapes pour {len(made['objectives'])} objectifs")
     if card:
         made["title"] = card["titre"]
         bricks = sum(count for item, count in one["reward"].get("items", []) if item == "brick")
@@ -58,7 +71,19 @@ def quest(name, one, cards, things, people):
     for step in made.get("steps", []):
         if step.get("needs") == "ressources":
             step["needs"] = [{**things[found["id"]], "count": found["quantite"]} for found in card["ressources"]]
+        if step.get("near") == "ressources":
+            step["near"] = [things[found["id"]]["decor"] for found in card["ressources"]]
     return made
+
+
+def mission(name, one, people):
+    """Une mission à nous, dans la forme de ses fiches, pour son journal."""
+    needs = next((step["needs"] for step in one.get("steps", []) if "needs" in step), [])
+    items = (ROOT / "src/core/items.js").read_text(encoding="utf-8")
+    label = lambda item: re.search(r'^\s+%s: \{ name: "([^"]+)"' % item, items, re.M).group(1)
+    return {"id": name, "titre": one["title"], "pnj": people[one["giver"]], "categorie": "Mission", "difficulte": 1, "resume": one["summary"], "objectifs": one["objectives"],
+            "ressources": [{"nom": label(need["item"]), "quantite": need["count"]} for need in needs], "choix": [], "recompense": one["rewardText"], "equipe": [],
+            "image": (one.get("gift") or one["reward"])["tool"]}
 
 
 def block():
@@ -79,5 +104,5 @@ def block():
     for name in ("atlas.png", "marais.png", "compas.png"):
         page = once(page, f"'{name}'", f"'{picture(archive.read(name))}'")
     page = once(page, "'Marais.woff'", f"'data:font/woff;base64,{base64.b64encode(archive.read('Marais.woff')).decode('ascii')}'")
-    data = {"quests": quests, "order": [card["id"] for card in cards], "journal": page}
+    data = {"quests": quests, "order": [card["id"] for card in cards], "missions": [mission(name, one, people) for name, one in ours["quests"].items() if not one.get("source")], "journal": page}
     return '<script type="application/json" id="quest-data">' + json.dumps(data, ensure_ascii=False).replace("<", "\\u003c") + "</script>\n"

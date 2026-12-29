@@ -90,7 +90,7 @@
       this.base.getContext("2d").putImageData(image, 0, 0);
     }
     // Une image de la mini-carte : la carte, le cadre de l'écran, les lieux, le héros qui clignote.
-    draw(heroX, heroY, view, time) {
+    draw(heroX, heroY, view, time, goal = null) {
       if (!this.space || this.space.interieur || this.element.hidden) return;
       const dpr = Math.min(devicePixelRatio || 1, 2), box = this.element.getBoundingClientRect();
       const width = Math.max(1, Math.round(box.width * dpr)), height = Math.max(1, Math.round(box.height * dpr));
@@ -139,6 +139,17 @@
           context.lineWidth = Math.max(1, dpr);
           this.labels.push({ name: place.nom, left: labelX - labelWidth / 2, right: labelX + labelWidth / 2, canvasWidth: width });
         }
+      }
+      if (goal) {                                                    // le but de la quête suivie (D60)
+        const [goalX, goalY] = at(goal.x, goal.y), radius = (this.large ? 9 : 5) * dpr * (1 + 0.15 * Math.sin(time * 4));
+        context.fillStyle = "#ffd35a";
+        context.strokeStyle = "#171324";
+        context.lineWidth = 1.5 * dpr;
+        context.beginPath();
+        for (let i = 0; i < 10; i++) context.lineTo(goalX + Math.sin(i * Math.PI / 5) * radius * (i % 2 ? 0.45 : 1), goalY - Math.cos(i * Math.PI / 5) * radius * (i % 2 ? 0.45 : 1));
+        context.closePath();
+        context.fill();
+        context.stroke();
       }
       if (Math.floor(time * 2.5) % 2 === 0) {
         const [dotX, dotY] = at(heroX + 0.5, heroY + 0.5), radius = (this.large ? 6 : 3.2) * dpr;

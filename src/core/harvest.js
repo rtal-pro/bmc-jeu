@@ -5,6 +5,7 @@
   // temps ; shard : ses éclats ; back : au bout de combien d'images du jeu il revient (null : jamais) ; loot :
   // [objet, au moins, au plus, chance]. Depuis D47, tout ce qui a l'air de se casser se casse, et la serpe coupe tout ce qui
   // pousse, sauf les arbres ; soft : une herbe où l'on passe, coupée seulement la serpe en main.
+  // Les légumes des potagers se coupent dès qu'il a la serpe (D60).
   var GAME_DAY = 72000;                         // une journée du jeu, en images (20 minutes, D35)
   var GESTURE_LABELS = { strike: "Casser", cut: "Couper", search: "Fouiller" };
   var HARVEST = {
@@ -49,12 +50,12 @@
     marsh_water_mint: { gesture: "cut", soft: true, hits: 1, remains: "flowers", shard: "leaf", back: GAME_DAY / 2, loot: [["brick", 1, 2, 0.6]] },
     marsh_soft_rush: { gesture: "cut", soft: true, hits: 1, remains: "flowers", shard: "leaf", back: GAME_DAY / 2, loot: [["hay", 1, 1, 0.3]] },
     marsh_tall_grass: { gesture: "cut", soft: true, hits: 1, remains: "flowers", shard: "leaf", back: GAME_DAY / 2, loot: [["hay", 1, 1, 0.3]] },
-    marsh_carrots: { gesture: "cut", soft: true, hits: 1, remains: "flowers", shard: "leaf", back: GAME_DAY / 2, loot: [["brick", 1, 2, 0.6]] },
-    marsh_cauliflowers: { gesture: "cut", soft: true, hits: 1, remains: "flowers", shard: "leaf", back: GAME_DAY / 2, loot: [["brick", 1, 2, 0.6]] },
-    marsh_leeks: { gesture: "cut", soft: true, hits: 1, remains: "flowers", shard: "leaf", back: GAME_DAY / 2, loot: [["brick", 1, 2, 0.6], ["soupe_poireaux", 1, 1, 0.08]] },
-    marsh_lettuces: { gesture: "cut", soft: true, hits: 1, remains: "flowers", shard: "leaf", back: GAME_DAY / 2, loot: [["brick", 1, 2, 0.6]] },
-    marsh_pumpkins: { gesture: "cut", soft: true, hits: 1, remains: "flowers", shard: "leaf", back: GAME_DAY / 2, loot: [["brick", 1, 2, 0.6]] },
-    marsh_beans: { gesture: "cut", soft: true, hits: 1, remains: "flowers", shard: "leaf", back: GAME_DAY / 2, loot: [["brick", 1, 2, 0.6]] },
+    marsh_carrots: { gesture: "cut", hits: 1, remains: "flowers", shard: "leaf", back: GAME_DAY / 2, loot: [["brick", 1, 2, 0.6]] },
+    marsh_cauliflowers: { gesture: "cut", hits: 1, remains: "flowers", shard: "leaf", back: GAME_DAY / 2, loot: [["brick", 1, 2, 0.6]] },
+    marsh_leeks: { gesture: "cut", hits: 1, remains: "flowers", shard: "leaf", back: GAME_DAY / 2, loot: [["brick", 1, 2, 0.6], ["soupe_poireaux", 1, 1, 0.08]] },
+    marsh_lettuces: { gesture: "cut", hits: 1, remains: "flowers", shard: "leaf", back: GAME_DAY / 2, loot: [["brick", 1, 2, 0.6]] },
+    marsh_pumpkins: { gesture: "cut", hits: 1, remains: "flowers", shard: "leaf", back: GAME_DAY / 2, loot: [["brick", 1, 2, 0.6]] },
+    marsh_beans: { gesture: "cut", hits: 1, remains: "flowers", shard: "leaf", back: GAME_DAY / 2, loot: [["brick", 1, 2, 0.6]] },
     marsh_mossy_chest: { gesture: "search", shard: "leaf", back: null, loot: [["medal", 1, 1, 1], ["bottle", 1, 1, 1], ["brick", 40, 40, 1]] }
   };
 
