@@ -1,34 +1,47 @@
   // src/core/story.js
   // La quête principale (D61) : « Le premier remède », lue dans le zip de Rodolphe (principale.json, outils/quest_book.py).
   // profile.story a la forme de son journal : { path } le départ choisi (0 à 3, -1 aucun), { way } adoption ou capture,
-  // { outcome } l'issue du duel, { given } l'ingrédient remis à la mère ; et { bag }, le sac pris dans la chambre (D62).
+  // { outcome } l'issue du duel, { given } l'ingrédient remis à la mère ; et { bag }, le sac pris dans la chambre (D62). Ensuite,
+  // « Les sept ingrédients » (D83) : { recipe }, combien de ses guides il a écoutés (levels/<zone>/story.json).
   var STORY = QUEST_BOOK.main ?? null;
   var STARTER_CODES = ["BMC-001", "BMC-002", "BMC-003", "BMC-004"];          // la bestiole de chaque départ, dans l'ordre de parcours
   // Une partie des contrôles commence après le prologue, avec Chiconou ; une vraie partie, au réveil (startStory).
-  var newStory = () => ({ path: 2, way: "adoption", outcome: "victoire", given: true, bag: true });
+  var newStory = () => ({ path: 2, way: "adoption", outcome: "victoire", given: true, bag: true, recipe: 0 });
   function startStory(profile) {
-    profile.story = { path: -1, way: "", outcome: "", given: false, bag: false };
+    profile.story = { path: -1, way: "", outcome: "", given: false, bag: false, recipe: 0 };
     Object.assign(profile, { bait: null, slots: [], creatures: [], team: [], starter: null });      // avant sa première rencontre, il est seul
     profile.tools.rod = false;
   }
 
   function readStory(saved) {
-    const { path, way, outcome, given, bag = true } = saved ?? {};
+    const { path, way, outcome, given, bag = true, recipe } = saved ?? {};
     const sound = Number.isInteger(path) && path >= -1 && path < 4 && ["", "adoption", "capture"].includes(way) && ["", "victoire", "defaite"].includes(outcome);
-    return sound && (path >= 0 || !way) && (way || !outcome) && (outcome || !given) ? { path, way, outcome, given: !!given, bag: !!bag } : newStory();
+    return sound && (path >= 0 || !way) && (way || !outcome) && (outcome || !given) ? { path, way, outcome, given: !!given, bag: !!bag, recipe: given && [1, 2].includes(recipe) ? recipe : 0 } : newStory();
   }
   var storyStage = ({ story }) => story.given ? 4 : story.outcome ? 3 : story.way ? 2 : story.path >= 0 ? 1 : 0;
 
   // Ce que l'écran en rappelle : le titre, l'étape sur quatre et la consigne, dans ses mots. steps : les quatre étapes, sans dire
   // d'avance ce qui attend Quinquin ; targets : ce qu'il cherche (D68).
-  function storyNow(profile) {
-    if (!STORY) return null;
+  function firstRemedy(profile) {
     const place = LEVEL.story.places[profile.story.path];                    // là où se joue son départ (D75)
     const stage = storyStage(profile), route = STORY.parcours[profile.story.path], lost = profile.story.outcome === "defaite";
     const { cast, now, steps } = LEVEL.story, start = !profile.story.bag ? now.bag : profile.tools.rod ? now.leave : now.rod;
-    const text = [start, route?.consigne, now.rival, now.deliver.replace("{item}", lost ? route?.secours : route?.ingredient), STORY.suite][stage];
+    const text = [start, route?.consigne, now.rival, now.deliver.replace("{item}", lost ? route?.secours : route?.ingredient), STORY.conclusion][stage];
     const targets = [[profile.story.bag ? { who: cast.mother, name: "" } : { decor: "quest_sac", name: "Ton sac" }],
       [{ decor: place?.prop ?? place?.icon, name: route?.ingredient ?? "" }, { beast: STARTER_CODES[profile.story.path], name: route?.bestiole ?? "" }],
       [{ who: cast.rival, name: "" }], [{ who: cast.mother, name: "" }], []][stage];
-    return { title: STORY.titre, steps, at: stage, text, targets };
+    return { id: "story", title: STORY.titre, summary: STORY.objectif, steps, at: stage, text, targets };
   }
+  // La suite que son zip annonce (STORY.conclusion, STORY.suite), dans la fiche de la zone (story.json, « next ») : à qui parler, dans
+  // l'ordre. Sa dernière étape reste ouverte : il y a toujours une quête principale en cours (D83).
+  var recipeGuide = (profile) => storyStage(profile) === 4 ? LEVEL.story?.next?.guides[profile.story.recipe] ?? null : null;
+  function nextStory(profile) {
+    const { title, summary, steps, texts } = LEVEL.story.next, { recipe } = profile.story, who = recipeGuide(profile);
+    return { id: "recipe", title, summary, steps, at: recipe, text: texts[recipe], targets: who ? [{ who, name: "" }] : [] };
+  }
+  // Les quêtes principales déjà ouvertes, dans l'ordre ; la dernière est toujours en cours.
+  function storyQuests(profile) {
+    if (!STORY) return [];
+    return [firstRemedy(profile), ...storyStage(profile) === 4 && LEVEL.story.next ? [nextStory(profile)] : []];
+  }
+  var storyNow = (profile) => storyQuests(profile).at(-1) ?? null;

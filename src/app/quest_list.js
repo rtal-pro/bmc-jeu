@@ -3,7 +3,7 @@
   // qu'il a refusées et peut encore prendre, celles qu'il a finies.
   // Une ligne : { id, main, state: "cours" | "prendre" | "fini", followed, title, who, person, summary, steps, at, text, targets, reward }.
   function questList(profile, icons) {
-    const story = storyNow(profile), followed = trackedQuest(profile);
+    const followed = trackedQuest(profile);
     const row = (id) => {
       const { title, giver, objectives, summary, rewardText, reward, gift } = QUESTS[id], done = questDone(profile, id), running = !!questStep(profile, id);
       const goods = [...reward?.items ?? [], ...[reward?.tool, gift?.tool].filter(Boolean).map((tool) => [tool, 1])];
@@ -15,6 +15,6 @@
     };
     const ids = Object.keys(QUESTS).filter((id) => profile.quests[id] || profile.offered.includes(id));
     const rank = (one) => (one.main ? -20 : 0) + (one.followed ? 0 : 2) + ["cours", "prendre", "fini"].indexOf(one.state) * 4;
-    const first = story && { ...story, id: "story", main: true, state: story.at < story.steps.length ? "cours" : "fini", followed: false, who: LEVEL.story.cast.mother, person: icons.person(LEVEL.story.cast.mother), summary: STORY.objectif, reward: [], rewardText: "" };
-    return [...first ? [first] : [], ...ids.map(row)].sort((one, other) => rank(one) - rank(other));
+    const main = storyQuests(profile).map((story) => ({ ...story, main: true, state: story.at < story.steps.length ? "cours" : "fini", followed: false, who: LEVEL.story.cast.mother, person: icons.person(LEVEL.story.cast.mother), reward: [], rewardText: "" }));
+    return [...main, ...ids.map(row)].sort((one, other) => rank(one) - rank(other));
   }

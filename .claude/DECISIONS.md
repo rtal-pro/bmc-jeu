@@ -1777,6 +1777,55 @@ Rodolphe a donné son accord au découpage avant le refuge ; les coupes sont de 
 
 Ne vaut plus si : l'image doit changer les règles du jeu, ou si une étape du dessin doit être sautée ou répétée selon la zone.
 
+## D80 — La mise en ligne automatique sur Cloudflare (29/12/2026)
+
+Demandé : que chaque modification de `main` arrive toute seule sur biloutebagarreclub.fr.
+
+- **Qui publie** : le Worker `bmc-jeu`, déjà relié au dépôt dans Cloudflare. Il fabrique le jeu lui-même (`wrangler.jsonc`, `site/build.sh`) ; `dist/` reste hors de git.
+- **La page en morceaux** (`site/split.py`) : elle pèse 67 Mo et Cloudflare refuse un fichier de plus de 25 Mio. `site/worker.js` les recolle : le joueur
+  reçoit la même page, à l'octet près.
+- **Mise à jour** : le navigateur demande à chaque visite si la version a changé, et ne retélécharge la page que dans ce cas.
+- **L'adresse** : biloutebagarreclub.fr/bestiole/ (`routes`). L'accueil du domaine reste le portail « Biloute Arcade », un autre Worker, hors de ce dépôt.
+- **Même code, même page** : les icônes du combat sont rangées (`outils/fight_screen.py`), sinon chaque fabrication changeait la version.
+
+Ne vaut plus si : la fabrication dépasse la durée permise par Cloudflare ; le jeu se découpe en vrais fichiers.
+
+## D81 — Le Minot sur la carte est celui de sa planche (29/12/2026)
+
+Demandé avec sa planche `zone 1/BMC_Minot_Sprites.zip` : bob à bande bleue, blouson bleu et blanc, sac à dos, canne et bouchon.
+
+- **Ses images** (`art/pieces/minot_pack.py`) : 4 directions, un repos et deux pas. La planche est agrandie environ 5,4 fois ; chaque point du jeu reprend
+  la couleur d'un de ses carrés, rien n'est repeint. Il remplace l'habitant peint de D62.
+- **Marche** : un pas, le repos, l'autre pas, le repos, comme Quinquin (D41).
+- **Repos** : il respire en deux temps, le buste un point plus bas ; ce mouvement est le nôtre, sa planche n'en a pas.
+- **En combat**, rien ne change (D62).
+
+Ne vaut plus si : il livre un clignement, une course ou des gestes pour la carte.
+
+## D82 — Rejouer depuis le début (29/12/2026)
+
+Demandé : « une fonction rejouer » ; le choix : recommencer la partie (et non rejouer le duel du Minot ni prendre sa revanche).
+
+- **« Rejouer »**, en haut à côté de l'Atelier (`src/app/restart.js`), demande confirmation dans l'encart de parole ; « Continuer » est le choix d'avance.
+- **Tout recommencer** efface la sauvegarde (`SATCHEL_KEY`) et recharge la page, sans les réglages de l'adresse : Quinquin se réveille dans sa chambre.
+  Il n'y a qu'une sauvegarde, et rien ne la récupère.
+- Refusé pendant une parole, une rencontre, un combat, la pêche ou un geste.
+
+Ne vaut plus si : le jeu garde plusieurs parties ; il reçoit un écran titre.
+
+## D83 — Il y a toujours une quête principale en cours : « Les sept ingrédients » (29/12/2026)
+
+Demandé : la page des quêtes n'en montrait plus aucune en cours, une fois « Le premier remède » fini.
+
+- **La suite** (`next`, `levels/marsh/story.json` ; `nextStory`, `src/core/story.js`) s'ouvre dès la remise à Maman, d'après la fin de `principale.json` : sept ingrédients à trouver,
+  demander à la mère, puis se renseigner au village sur la Côte d'Opale. « Le premier remède » se range dans les quêtes finies.
+- **Choisi sans Rodolphe** : le titre, les répliques, et Ginette comme informatrice (sa fiche QS05 parle d'une commande de la Côte d'Opale).
+- **La dernière étape reste ouverte** : la Côte d'Opale n'est pas encore dans l'histoire, et le jeu le dit.
+- `profile.story.recipe` compte ceux qu'il a écoutés ; une ancienne sauvegarde repart de Maman, sans rien perdre.
+- La flèche mène à Maman, puis à Ginette, quand aucune quête secondaire n'est suivie.
+
+Ne vaut plus si : Rodolphe livre la quête principale suivante (elle remplace celle-ci) ; la Côte d'Opale ouvre.
+
 ## D84 — Le retour à la carte : l'iris et le chapeau (29/12/2026, animation de Rodolphe, intégration proposée par Claude)
 
 L'animation livrée (`zone 1/BMC_Retour_Marais_V01.zip`, seule source, lue par `outils/map_return.py`) se joue à la fin de chaque combat, duels

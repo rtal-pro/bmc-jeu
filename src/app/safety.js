@@ -54,8 +54,9 @@
   }
   // Rend de quoi enregistrer la partie, si elle a changé. L'iPad ferme une page cachée sans prévenir : cachée, elle s'enregistre.
   function createSaver(profile) {
-    let kept = null, told = false;
+    let kept = null, told = false, erased = false;      // erased : effacée par « Rejouer » (D82), ne pas la réécrire en partant
     const save = () => {
+      if (erased) return;
       const text = JSON.stringify(profile);
       if (text === kept) return;
       try {
@@ -71,5 +72,15 @@
     };
     addEventListener("pagehide", save);
     document.addEventListener("visibilitychange", () => document.hidden && save());
+    // Oublie la partie ; faux : le navigateur l'a refusé.
+    save.erase = () => {
+      try {
+        localStorage.removeItem(SATCHEL_KEY);
+        erased = true;
+      } catch (error) {
+        console.error(error);
+      }
+      return erased;
+    };
     return save;
   }

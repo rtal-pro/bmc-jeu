@@ -25,5 +25,17 @@
   },
   "mother": ["« Te v’là, min tiot ! J’étos morte d’inquiétude. »", "« Fais vir… Ch’est tout juste cha qu’y m’fallot ! »"],
   "healed": "{name} a retrouvé toute sa Forme.",
+  "recipe": {
+    "maman": [
+      "« T’tiote sœur, al va mieux. Mais pour l’guérir pour d’bon, y faut toute l’recette. »",
+      "« Y reste sept ingrédients. L’prochain, y pousse point ichi : y vient d’la Côte d’Opale. »",
+      "« Mi, j’y sus jamais allée. Va vir Ginette, à l’épicerie : al a des commandes d’là-bas. »"
+    ],
+    "ginette": [
+      "« L’Côte d’Opale ? Bin seûr que j’connos ! J’ai eune commande qui vient d’là-bas. »",
+      "« La route, al part d’la porte que Firmin y garde, à l’ouest. Mais pour l’moumint, al est point ouverte. »",
+      "« Prépare tes bestioles in attindant, min tiot. Et in cop d’main au village, cha s’refuse point ! »"
+    ]
+  },
   "open": "Les quêtes du village, la pêche et l’épicerie sont ouvertes."
 }

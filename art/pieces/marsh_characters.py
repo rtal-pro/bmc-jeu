@@ -71,9 +71,7 @@ OUTFITS = {
                                            hair_style="long", hem=-2.5, shoes="felt", buttons=False)),
     "marsh_little_sister": (GIRL_SMALL, Outfit(top="thrift", bottom="thrift", skirt=True, hat="none", hat_ramp="thrift", hair="hair_red",
                                                hair_style="bun", hem=-2.0, shoes="felt", buttons=False)),
-    # Le Minot, le rival : bob blanc à bord bleu, veste bleue.
-    "marsh_minot": (CHILD, Outfit(top="boat_blue", bottom="navy_wool", hat="bucket", hat_ramp="whitewash", band="boat_blue", collar="linen",
-                                  hair="hair_brown", hem=-3.0, shoes="rubber")),
+    # Le Minot a ses propres images : art/pieces/minot_pack.py (D81).
     # Les trois pêcheurs des pontons, d'après les portraits de Rodolphe (D63).
     "marsh_fisher_1": (ADULT_MAN, Outfit(top="olive_cloth", bottom="work_brown", collar="linen", hat="bucket", hat_ramp="straw", band="pack_red",
                                          hair="hair_brown", beard="hair_brown", hem=-3.0, tall_boots=True)),

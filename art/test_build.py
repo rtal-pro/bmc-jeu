@@ -998,7 +998,7 @@ def test_figures_move_in_every_pose():
     les images d'une même animation diffèrent toutes (un personnage qui marche ne reste jamais figé)."""
     problems = []
     for entry in piece_index.raw(INDEX):
-        if "figure" not in entry or entry["figure"] in ("heros", "heros_act"):     # test_hero_is_the_pack (D41)
+        if "figure" not in entry or entry["figure"] in ("heros", "heros_act", "marsh_minot"):     # test_hero_is_the_pack (D41), test_minot_is_the_pack (D81)
             continue
         for view in piece_index.FIGURE_VIEWS:
             for animation, count in entry["poses"].items():
@@ -1030,6 +1030,29 @@ def test_hero_is_the_pack():
                     if not np.array_equal(image, source):
                         wrong.append(f"{figure}_{view}_{name}{index}")
     assert seen > 300 and not wrong, (seen, wrong[:8])
+
+
+def test_minot_is_the_pack():
+    """D81 : le Minot est celui de sa planche. Chaque point a une couleur de la planche, le pied touche le bas de l'image, rien ne
+    déborde sur les côtés, et ses deux pas diffèrent entre eux et du repos."""
+    from pieces.minot_pack import COUNTS, sheet
+    entry = next(entry for entry in piece_index.raw(INDEX) if entry.get("figure") == "marsh_minot")
+    assert entry["poses"] == COUNTS, entry["poses"]
+    source = sheet()
+    known = {tuple(colour) for colour in source[source[..., 3] > 0][:, :3].tolist()}
+    problems = []
+    for view in piece_index.FIGURE_VIEWS:
+        images = {name: np.asarray(Image.open(build.OUT / f"marsh_minot_{view}_{name}.png").convert("RGBA"))
+                  for name in ("idle0", "idle1", "walk0", "walk1", "walk2", "walk3")}
+        for name, image in images.items():
+            solid = image[..., 3] > 0
+            if not {tuple(colour) for colour in image[solid][:, :3].tolist()} <= known:
+                problems.append(f"{view} {name} : couleur absente de la planche")
+            if not solid[-1].any() or solid[:, 0].any() or solid[:, -1].any() or solid[0].any() or not 50 <= solid.any(1).sum() <= 58:
+                problems.append(f"{view} {name} : mal posé")
+        problems += [f"{view} : {one} = {other}" for one, other in (("idle0", "idle1"), ("walk0", "walk2"), ("walk0", "walk1"), ("walk2", "walk3"))
+                     if np.array_equal(images[one], images[other])]
+    assert not problems, problems
 
 
 def painted_house_images():
@@ -1191,7 +1214,8 @@ D7_CLEAN_JS = ("src/app/ambiance.js", "src/app/faune.js", "outils/check_works.js
                "src/core/harvest.js", "src/core/fishing.js", "src/core/satchel.js", "src/core/quests.js", "src/app/quest_beast.js", "src/app/quest_talk.js", "src/app/quest_icons.js", "src/app/quest_list.js", "src/app/quest_tracker.js", "src/app/prologue.js", "src/app/speech.js", "src/core/story.js", "src/app/loot.js",
                "src/app/action_fx.js", "src/app/angling.js", "src/app/actions.js", "src/app/satchel_view.js", "src/app/bag_screen.js", "src/app/fight_screen.js",
                "src/wild/settings.js", "src/wild/creatures.js", "src/wild/bait.js", "src/wild/meeting.js", "src/wild/approach.js",
-               "src/app/workshop.js", "src/app/picture.js", "src/app/demo.js")
+               "src/app/workshop.js", "src/app/picture.js", "src/app/demo.js",
+               "src/app/restart.js", "outils/check_restart.js", "outils/check_story.js", "site/worker.js")
 
 
 def single_letter_js_names(text):

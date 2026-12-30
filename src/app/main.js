@@ -161,6 +161,11 @@
     const bait = createBait({ game: partie, wildlife, actions, sow: semer, say: annoncer });
     dressBaitButton(baitButton, bait, hab);
     const tracker = createQuestTracker(partie, profile, questIcons, (page) => satchelView.toggle(true, "quetes", page), prologue.goal);
+    createRestart({
+      speech, say: annoncer,
+      busy: () => mapReturn.isOpen() || meeting.isOpen() || prologue.halted() || angling.isOpen() || fight.isOpen() || satchelView.isOpen() || actions.busy() || !!partie.dialogue || !!partie.transition,
+      erase: saveSatchel.erase
+    });
     entrees.raccourci = (name) => {
       if (meeting.isOpen() || prologue.halted() || angling.isOpen()) return;
       if (name === "appat") {

@@ -28,6 +28,11 @@ python3 -I outils/assembler.py   # la page du jeu, avec le catalogue de chaque b
 
 `art/out/` et `dist/` sont fabriqués, et identiques d'une fabrication à l'autre : ils ne sont pas suivis par git.
 
+## Mettre en ligne
+
+Chaque envoi sur `main` est fabriqué et publié par Cloudflare sur biloutebagarreclub.fr/bestiole/ (Worker `bmc-jeu`, `wrangler.jsonc`, D80). Pour vérifier la
+fabrication sans rien publier : `npx wrangler deploy --dry-run`.
+
 ## Contrôler
 
 ```sh
@@ -42,6 +47,8 @@ node outils/run_page.cjs outils/walk_village.js        # la promenade : escalier
 node outils/run_page.cjs outils/check_catalogue.js 2   # l'Atelier et le catalogue, aux deux tailles de l'iPad
 node outils/run_page.cjs outils/check_hud.js 2         # mini-carte, images par seconde, voyages entre biomes
 node outils/run_page.cjs outils/walk_marsh.js 2        # le marais : de la maison de Quinquin à chaque lieu
+node outils/run_page.cjs outils/check_restart.js       # « Rejouer » : la question, la partie gardée ou effacée (D82)
+node outils/run_page.cjs outils/check_story.js         # une quête principale est toujours en cours, et la suite se joue (D83)
 ```
 
 Après un changement **voulu** :
@@ -94,6 +101,7 @@ La **mini-carte**, en bas à droite, montre toute la carte et le héros ; la tou
 | `art/` | le générateur des pièces : `kit/` dessine, `pieces/` dit quoi dessiner ; `charte.md` est la charte graphique |
 | `art/maps/` | le générateur des cartes : le plan de masse du marais, le terrain, la pose, le plan en image |
 | `outils/` | assemblage, catalogue, rejeu et contrôles |
+| `site/` | la mise en ligne : fabrication pour Cloudflare, page en morceaux, Worker qui la sert |
 | `docs/conception/` | la conception du village et du marais (cahier des charges, plan des lots) |
 | `.claude/DECISIONS.md` | les décisions (D1 à D19) ; le code les cite (« voir D11 ») |
 

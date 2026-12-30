@@ -48,9 +48,9 @@ def marsh_tabs(modules):
     plain = lambda module: [[piece.name] for piece in modules[module]]
     family = lambda *prefixes: [plain(name) for name in modules if modules[name]   # un module d'aides n'a pas de pièce
                                 and any(name == prefix or name.startswith(prefix + "_") for prefix in prefixes)]
-    people = list(dict.fromkeys(piece.figure[0] for piece in modules["marsh_characters"]))
+    people = list(dict.fromkeys(piece.figure[0] for piece in modules["marsh_characters"] + modules["minot_pack"]))
     boatmen = list(dict.fromkeys(piece.figure[0] for piece in modules["marsh_boatmen"]))
-    walk_frames = {piece.figure[0]: piece.figure[1]["walk"] for piece in modules["marsh_characters"]}   # art/kit/gait.py
+    walk_frames = {piece.figure[0]: piece.figure[1]["walk"] for piece in modules["marsh_characters"] + modules["minot_pack"]}   # art/kit/gait.py
     return [
         ("terres", "Terres", "Les sols nus du marais : gadoue (et son humeur craquelée), berge, sol de roselière, chemin "
          "de terre (et son humeur herbue), terre de potager, chemin de ronde. Chaque sol a ses 14 carreaux de bord et "

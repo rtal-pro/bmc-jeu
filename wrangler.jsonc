@@ -1,0 +1,11 @@
+// La mise en ligne du jeu (Cloudflare, Worker « bmc-jeu ») : chaque envoi sur main le fabrique et le publie (D80).
+// Le reste de biloutebagarreclub.fr (l'accueil, BBC Fight) appartient au Worker « biloute-arcade », hors de ce dépôt.
+{
+  "name": "bmc-jeu",
+  "main": "site/worker.js",
+  "compatibility_date": "2026-12-01",
+  "routes": [{ "pattern": "biloutebagarreclub.fr/bestiole*", "zone_name": "biloutebagarreclub.fr" }],
+  "workers_dev": true,
+  "build": { "command": "bash site/build.sh" },
+  "assets": { "directory": "dist/site", "binding": "ASSETS" }
+}
