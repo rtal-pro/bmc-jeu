@@ -49,6 +49,7 @@ GARDEN_MARGIN = 3                                     # le fossé du potager (2 
 SPECIES_SQUARE = 8                                    # la fenêtre (où qu'elle tombe) où se compte le mélange des espèces (D23)
 SPECIES_LIMIT = {"terre": 3, "eau": 2}                # au plus, dans une fenêtre : sur la terre (roselière comprise), sur l'eau
 LILY_SHARE = 0.045                                    # la part de l'eau calme et libre (open_water) sous les nénuphars
+LILIES = ("marsh_white_lily", "marsh_yellow_lily")
 LILY_BED = (2, 6)                                     # les cases d'un herbier
 REEDBED_SPAN = 7                                      # le côté du carré de roseaux qu'un trou d'eau perce toujours
 
@@ -161,11 +162,12 @@ def count_pieces(mask):
     return pieces
 
 
-def place_flora(zone, soils, walk, keep_clear, can_block, walls_clear):
+def place_flora(zone, soils, walk, keep_clear, can_block, walls_clear, openings):
     """Le décor de flore de chaque case ("" : celui de la légende). `walk` (les cases praticables, objets posés compris)
     est mis à jour à chaque plante qui bloque ; `keep_clear` : les cases qu'aucune plante ne prend (les chemins des
     lieux, le départ) ; `can_block(walk, x, y)` : la règle du générateur qui garde chaque passage ; `walls_clear` :
-    l'emprise de l'enceinte et une case autour, où rien ne flotte non plus (art/maps/ramparts.py, Front.footing)."""
+    l'emprise de l'enceinte et une case autour, où rien ne flotte non plus (art/maps/ramparts.py, Front.footing) ;
+    `openings` : les passages ouverts (D85), où l'arrosoir d'un potager ne se pose pas."""
     names = np.full((SIZE, SIZE), "", dtype=object)
     rng = np.random.default_rng(404)
     chance = rng.random((SIZE, SIZE))
@@ -203,14 +205,14 @@ def place_flora(zone, soils, walk, keep_clear, can_block, walls_clear):
     offshore = water & near(open_edge, 1) & ~crossing & ~walls_clear & soil_is(EDGE_WATERS)
     plant(names, layers, "eau", "marsh_water_violet", edge & soil_is(("marsh_canal", "marsh_duckweed")) & (terrain.smooth_noise(3, 66) > 0.6))
     plant(names, layers, "eau", "marsh_narrow_bulrush", edge & (terrain.smooth_noise(3, 64) > 0.66))
-    plant(names, layers, "eau", "marsh_club_rush", offshore & (terrain.smooth_noise(3, 65) > 0.7))
+    plant(names, layers, "eau", "marsh_club_rush", offshore & (terrain.smooth_noise(3, 65) > 0.66))
 
     # Les saules têtards d'abord, qui font des rangs (plus bas) ; puis, dans la roselière (des roseaux, par défaut) : des
     # massifs de massettes, les iris sur sa lisière, rubaniers et touradons du côté de l'eau libre.
     reed_species = [("marsh_bulrush", (zone == REEDS) & (terrain.smooth_noise(3, 61) > 0.84)),
                     ("marsh_iris", reed_shore & (terrain.smooth_noise(3, 62) > 0.66)),
-                    ("marsh_bur_reed", reed_open & (terrain.smooth_noise(3, 63) > 0.8)),
-                    ("marsh_tussock", reed_open & (chance < 0.05))]      # 5 % : 4 % n'en laissait que 18 après le lot 7
+                    ("marsh_bur_reed", reed_open & (terrain.smooth_noise(3, 63) > 0.74)),
+                    ("marsh_tussock", reed_open & (chance < 0.35))]      # 35 % : les étangs nettoyés (D86) ont moins de lisière
 
     # Au bois, des aulnes parmi les saules cendrés (le décor du bois, par défaut).
     names[(zone == WOOD) & (terrain.smooth_noise(5, 81) > 0.55)] = "marsh_alder"
@@ -259,7 +261,7 @@ def place_flora(zone, soils, walk, keep_clear, can_block, walls_clear):
         for y, x in sorted(cell for cell in bed if rows[cell]):
             if not walk[y, x] or names[y, x]:
                 continue
-            if not has_can:
+            if not has_can and not openings[y, x]:
                 walk[y, x] = False
                 has_can = count_pieces(walk[box]) == pieces
                 walk[y, x] = not has_can

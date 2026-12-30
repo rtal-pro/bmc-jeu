@@ -86,6 +86,35 @@ def lay_pond_banks(zone, spare, blocked, start):
     return bank
 
 
+SPIT_LONGEST = 3                                      # une pointe d'une case de large se retire sur cette longueur
+
+
+def clear_ponds(zone, kept):
+    """L'eau des étangs est nette (D86 ; Rodolphe : « clean l'intérieur des étangs, pas de terre ») : chaque touffe ou
+    bout de terre que l'eau entoure devient eau, comme les pointes d'une case de large qui y avancent. `kept` : les cases
+    qu'on ne touche pas ; un îlot que touche un ouvrage n'est pas isolé, il reste."""
+    natural = np.isin(zone, terrain.NATURAL) & ~kept
+    drowned = np.zeros(zone.shape, dtype=bool)
+    for cells in terrain.islands(~np.isin(zone, terrain.WET)):
+        if all(natural[cell] for cell in cells):
+            drowned[tuple(np.array(cells).T)] = True
+    flood(zone, drowned)
+    for _ in range(SPIT_LONGEST):
+        flood(zone, natural & ~np.isin(zone, terrain.WET) & (wet_sides(zone, terrain.WET) >= 3))
+
+
+def wet_sides(zone, kinds):
+    """Combien des 4 voisines de chaque case sont d'un de ces genres."""
+    wet = np.pad(np.isin(zone, kinds), 1).astype(int)
+    return wet[:-2, 1:-1] + wet[2:, 1:-1] + wet[1:-1, :-2] + wet[1:-1, 2:]
+
+
+def flood(zone, cells):
+    """Ces cases deviennent eau, profonde au milieu de l'eau profonde."""
+    deep = wet_sides(zone, (terrain.DEEP,)) >= 2
+    zone[cells] = np.where(deep, terrain.DEEP, terrain.WATER)[cells]
+
+
 def grow(mask):
     """Le masque et ses 4 voisins."""
     grown = mask.copy()

@@ -1842,3 +1842,77 @@ compris, et de chaque rencontre avec une bestiole sauvage (`src/app/map_return.j
 Écarté : la jouer quand on repousse à plus tard la bestiole d'une quête (D72) ; aucune rencontre ne s'est ouverte.
 
 Ne vaut plus si : Rodolphe livre une nouvelle version, ou ne la veut plus en quittant simplement une bestiole.
+
+## D85 — On n'avance plus en zigzag (30/12/2026, demandé par Rodolphe, méthode proposée par Claude)
+
+Rodolphe : « des zones où il faut trop changer de direction », avec quatre cases à l'appui : (12, 56), (16, 114), (21, 134), et le trou d'eau (36, 67).
+La berge fauchée (D23), deux cases entre la mare et les roseaux, en suivait chaque ondulation.
+
+- **La mesure** (`art/maps/clearways.py`) : le nombre de virages du trajet le plus droit vers les cases à une quinzaine de pas. Le marais en demande moins
+  de 2 en général ; à partir de 4, l'endroit est tortueux. `test_nobody_zigzags` refuse toute zone tortueuse de 6 cases ou plus.
+- **L'ouverture** : les creux des marches deviennent prairie, dans les roseaux et le bois d'abord, dans l'eau dormante sinon. Rien n'y barre la route :
+  seules y poussent des plantes qu'on traverse. Canaux, douves, ouvrages, ville et potagers gardent leur forme.
+- **Les trous d'eau** de 4 cases au plus, dans l'herbe où l'on marche, sont rebouchés ; ceux de la roselière restent (D23).
+- **Deux temps** : la mesure est longue, elle se fait une fois et écrit `art/maps/marsh_openings.json`, que la fabrication applique. Si le plan change :
+  `python3 -I art/maps/clearways.py`, puis `npm run fabriquer`.
+
+- **La prairie** peut couvrir 27 % du marais au lieu de 25 (Rodolphe, « monte la limite ») : 24,9 % avant, 26,3 % après D85 et D86.
+
+Écarté : fermer les bandes où il n'y a rien (la carte rétrécirait) ; élargir tout le tour des zones (2,9 points de prairie en plus au lieu de 2).
+
+Ne vaut plus si : le héros marche en diagonale ; Rodolphe préfère fermer ces bords.
+
+## D86 — L'eau des étangs est nette (30/12/2026, demandé par Rodolphe)
+
+Rodolphe : « clean l'intérieur des étangs (pas de terre) ». Remplace, pour l'eau libre, les touffes « qui sortent de l'eau » du cahier du 18/12.
+
+- **Les touffes** : tout morceau de roseaux ou de terre que l'eau entoure devient eau (168 morceaux, 413 cases), comme les pointes d'une case de large
+  qui avancent dans l'étang, sur 3 cases (`clear_ponds`, `art/maps/shores.py`). `test_ponds_are_clear` le vérifie.
+- **Restent** : les îlots reliés par une passerelle, les plantes d'eau (nénuphars, sagittaires, butomes) et les roseaux de la rive.
+- Les roseaux passent de 12,4 à 10,5 % de la carte (10 % au moins, D23). Touradons et rubaniers, qui perdaient leur lisière, y poussent plus serrés.
+
+Ne vaut plus si : Rodolphe veut des îlots dans un étang (les poser dans le plan, avec un accès).
+
+## D87 — Le grand lac s'élargit : le chemin de l'ouest suit la rive (30/12/2026, demandé par Rodolphe)
+
+Rodolphe : « le chemin 24 143 devrait être décalé à gauche pour avoir un lac plus large », puis « la mare à gauche n'a plus lieu d'être ».
+
+- **Le tour de l'étang** passe contre la rive ouest (`ROUTES`, `art/maps/marsh_plan.py`), une dizaine de cases plus à gauche ; la mare qu'il séparait du
+  lac en fait partie. La rive (colonne 3 de `COARSE`, rangs 42 et 45) le suit.
+- **Les trous d'eau** de 7 cases au plus dans l'herbe où l'on marche sont rebouchés, au lieu de 4 (`PUDDLE_MAX`, D85).
+- Deux pontons de pêche suivent la nouvelle rive : ils sont maintenant en (25, 148) et (30, 142).
+
+Ne vaut plus si : Rodolphe veut de nouveau passer au milieu de l'eau à cet endroit.
+
+## D88 — La traverse des douves : un chemin à la place du bras d'eau (30/12/2026, demandé par Rodolphe)
+
+Rodolphe : « la mare 63 129, il faut la supprimer pour faire un chemin (on dirait qu'il y a deux points qui veulent se rejoindre) ».
+
+- **Le bras d'eau** au sud-ouest des douves est comblé (`COARSE`, colonnes 14 et 15, rangs 32 et 33).
+- **« La traverse des douves »** (`ROUTES`), chemin de terre de 2 cases, y passe. Proposé par Claude : elle va jusqu'à la route de la côte, au nord, pour
+  ne pas finir dans l'herbe.
+
+Écarté : combler sans chemin (l'herbe seule ne montre pas qu'on peut passer).
+Ne vaut plus si : le tour des remparts doit redevenir obligatoire de ce côté.
+
+## D89 — La trouée d'eau entre les deux prés est comblée (30/12/2026, demandé par Rodolphe)
+
+Rodolphe : « 41 126, la trouée d'eau ne sert à rien ». La pointe que l'étang poussait vers le sud devient prairie (`COARSE`, colonne 10, rang 31) :
+on passe d'un pré à l'autre. L'étang lui-même reste.
+
+Ne vaut plus si : Rodolphe veut supprimer l'étang entier.
+
+## D90 — Six endroits bizarres du marais, et les petites mares (30/12/2026, relevés par Claude, choisis par Rodolphe)
+
+Rodolphe : « quelle autre partie de la map trouves-tu bizarre », puis a tout retenu dans la liste.
+
+- **Chemins coupés** : « Le marais du nord » et « Les prés du nord-est » vont jusqu'à la passerelle du grand arbre.
+- **Doublons** : un seul chemin en (155, 54), un seul pont en (155, 71) ; « La bordure est » ne mord plus sur le grand canal.
+- **Îlots secrets** : un passage de 3 cases au plus se fait sur la terre, pas sur des planches isolées (`FORD`, `art/maps/generate.py`).
+- **« La traverse du nord-est »** : un pont sur le grand canal en (180, 71), et un chemin jusqu'à la héronnière.
+- **Petites mares** : 30 cases au plus dans l'herbe où l'on marche, comblées (`PUDDLE_MAX`, D85) ; dans la gadoue, 7 au plus. Fossés des potagers, chenaux des
+  platelages et mares de la roselière restent.
+- La rive nettoyée des étangs se longe : aucune plante haute sur ses 2 cases. Joncs et touradons, moins de rive, poussent plus serrés.
+- **La traverse des douves** (D88) est gardée entière, au choix de Rodolphe.
+
+Ne vaut plus si : le coin nord-est doit redevenir un endroit caché.

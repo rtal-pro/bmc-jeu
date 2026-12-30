@@ -13,6 +13,7 @@ import numpy as np
 MAPS = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(MAPS))
 import generate                                       # noqa: E402
+import clearways                                      # noqa: E402
 import flora                                          # noqa: E402
 import marsh_plan                                     # noqa: E402
 import objects                                        # noqa: E402
@@ -175,6 +176,22 @@ def test_paths_are_not_stairs():
     assert steep / total <= 0.05, f"{steep / total:.1%} de la longueur des chemins entre 30 et 60°"
 
 
+def test_nobody_zigzags():
+    """D85 (Rodolphe : « des zones où il faut trop changer de direction ») : aucune zone où une quinzaine de pas demande
+    TOO_MANY_TURNS virages, même par le trajet le plus droit. En échec : relancer art/maps/clearways.py."""
+    turns = clearways.turn_map(clearways.walkable(RESULT))
+    patches = [cells for cells in terrain.islands(turns >= clearways.TOO_MANY_TURNS) if len(cells) >= clearways.CROOKED_PATCH]
+    assert not patches, [(len(cells), cells[0]) for cells in patches]
+
+
+def test_ponds_are_clear():
+    """D86 (Rodolphe : « clean l'intérieur des étangs, pas de terre ») : aucune touffe, aucun bout de terre que l'eau
+    entoure de tous côtés, hors de l'enceinte et des ouvrages."""
+    alone = [cells for cells in terrain.islands(~np.isin(RESULT["zone"], terrain.WET))
+             if np.isin([RESULT["zone"][cell] for cell in cells], terrain.NATURAL).all()]
+    assert not alone, [(len(cells), cells[0]) for cells in alone]
+
+
 def test_no_absurd_detour():
     fountain_x, fountain_y, fountain_r = marsh_plan.FOUNTAIN
     square_x, square_y, _ = nearest_reached(fountain_x, fountain_y + fountain_r + 1)
@@ -212,13 +229,14 @@ def test_water_is_below_land():
 def test_shares():
     """Le cahier (marais-audomarois.md) : environ 35 % d'eau, 20 % d'herbes de marais, 20 % de prairie. Les roselières
     descendent à 10 % au moins depuis la berge fauchée des grandes mares (D23, Rodolphe : « toutes les grandes mares »,
-    l'option disait « il y aura moins de roseaux sur les rives ») ; la prairie qui la remplace reste sous 25 %.
+    l'option disait « il y aura moins de roseaux sur les rives »). La prairie reste sous 27 % : 24,9 % avant l'ouverture des
+    passages tortueux, 26,3 % après, étangs nettoyés (D85, D86 ; limite relevée par Rodolphe le 30/12).
     Les jardins de la ville (D31), dans l'enceinte, ne sont pas de la prairie du marais : ils n'y comptent pas."""
     zone = RESULT["zone"]
     water = np.isin(zone, terrain.WET).mean() * 100
     reeds = (zone == terrain.REEDS).mean() * 100
     meadow = (np.isin(zone, (terrain.MEADOW, terrain.TALL_GRASS)) & ~plan_enclosure()).mean() * 100
-    assert 30 <= water <= 40 and 10 <= reeds <= 25 and 12 <= meadow <= 25, (round(water, 1), round(reeds, 1), round(meadow, 1))
+    assert 30 <= water <= 40 and 10 <= reeds <= 25 and 12 <= meadow <= 27, (round(water, 1), round(reeds, 1), round(meadow, 1))
 
 
 def test_moods_are_patches():
