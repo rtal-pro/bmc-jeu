@@ -1776,3 +1776,20 @@ Rodolphe a donné son accord au découpage avant le refuge ; les coupes sont de 
 Écarté : renommer le vieux moteur en même temps, ce qui aurait rendu la comparaison ligne à ligne impossible.
 
 Ne vaut plus si : l'image doit changer les règles du jeu, ou si une étape du dessin doit être sautée ou répétée selon la zone.
+
+## D84 — Le retour à la carte : l'iris et le chapeau (29/12/2026, animation de Rodolphe, intégration proposée par Claude)
+
+L'animation livrée (`zone 1/BMC_Retour_Marais_V01.zip`, seule source, lue par `outils/map_return.py`) se joue à la fin de chaque combat, duels
+compris, et de chaque rencontre avec une bestiole sauvage (`src/app/map_return.js`).
+
+- **Une seule fois par retour** : un combat qui règle la rencontre ne la rejoue pas. Quitté en route, il ramène face à la bestiole. Entre deux
+  bestioles d'un même duel, rien : on ne revient pas à la carte.
+- **Elle passe par-dessus les vrais écrans**, et non sur deux images d'eux : le combat est dans un cadre qu'on ne peut pas photographier avec ses
+  textes. L'ancien écran s'en va quand l'iris est fermé. Le jeu et ses commandes attendent la fin.
+- **Toucher l'écran, Entrée, Espace ou Échap** la passent, comme la fin de combat (D71). Mouvement réduit : son fondu court.
+- **Deux retouches vérifiées** : la première pose l'iris sur les vrais écrans ; l'autre corrige `borne`, qui ne plafonnait pas à 1, et sans
+  laquelle l'animation ne finissait pas.
+
+Écarté : la jouer quand on repousse à plus tard la bestiole d'une quête (D72) ; aucune rencontre ne s'est ouverte.
+
+Ne vaut plus si : Rodolphe livre une nouvelle version, ou ne la veut plus en quittant simplement une bestiole.

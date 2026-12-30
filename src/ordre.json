@@ -50,6 +50,7 @@
   "app/angling.js",
   "app/actions.js",
   "app/bag_screen.js",
+  "app/map_return.js",
   "app/fight_screen.js",
   "app/action_sign.js",
   "app/satchel_view.js",

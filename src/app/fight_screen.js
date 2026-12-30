@@ -4,13 +4,15 @@
   var FIGHT_FOODS = ["moules_marinieres", "tarte_sucre", "pain_epices", "betises_cambrai", "merveilleux"];
   // Où l'on se bat, selon le sol : levels/<zone>/fight.json (D75).
   var FIGHT_PLACES = LEVEL.fight;
+  // Le chapeau de Quinquin dans le décor de son combat, en parts de sa largeur et de sa hauteur : le retour à la carte en part (D84).
+  var FIGHT_HAT = [0.165, 0.3];
   // Ses données, lues à la première ouverture. Rien n'est embarqué deux fois : ses icônes, son grimoire et ses niveaux d'évolution
   // sont ceux du sac, et le bestiaire prend ici les planches du carnet (D56).
   var fightData = (() => {
     let data = null;
     return () => data ??= { ...takeData("fight-screen"), icons: BAG_SCREEN.icons, book: BAG_SCREEN.book, evolve: BAG_SCREEN.evolve };
   })();
-  function createFightScreen(profile, wildlife, hour) {
+  function createFightScreen(profile, wildlife, hour, mapReturn) {
     const panel = el("fight");
     let data = null, frame = null;
     const codeOf = (id) => Object.keys(data.numbers).find((code) => data.numbers[code] === id);
@@ -69,12 +71,19 @@
           return start;
         },
         leave: (state) => {
+          if (mapReturn.isOpen()) return;
           const [friend, rival] = state.acteurs;
           view.game.bench(friend, state.tour > 1);
           if (state.contact) Object.assign(actor, { temper: state.contact.agressivite, wary: state.contact.verrou });
           actor.forme = Math.ceil(100 * rival.forme / rival.formeMax);
-          close();
-          onEnd(!state.termine ? "left" : state.issue ? "recruited" : state.gagnant === 0 ? "won" : "lost");
+          const result = !state.termine ? "left" : state.issue ? "recruited" : state.gagnant === 0 ? "won" : "lost";
+          const show = () => {
+            close();
+            onEnd(result);
+          };
+          if (result === "won" && actor.duel?.more) return show();                // la bestiole suivante du même duel : on ne revient pas à la carte
+          const ground = view.contentDocument.getElementById("terrain").getBoundingClientRect();
+          mapReturn.play([ground.x + ground.width * FIGHT_HAT[0], ground.y + ground.height * FIGHT_HAT[1]], show);
         },
         getItem: (key) => JSON.stringify(key.includes("REFUGE") ? { respect: profile.wild.respect, prises: {}, equipe: [] } : { [data.numbers[leader.code]]: view.game.progress(leader.id) }),
         setItem: (key, text) => keep(JSON.parse(text))

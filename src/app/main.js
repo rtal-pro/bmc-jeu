@@ -154,7 +154,8 @@
     const meet = createApproach(partie, wildlife, () => meeting);
     const actions = createActions({ game: partie, meet, wildlife, meetCaught: (actor) => prologue.caught(actor) || (talks.fished(actor), meeting.open(actor)), mayFish: () => prologue.mayFish(), prize: (x, y) => questHaul(profile, x, y), hauled: (id) => talks.hauled(id), baitNear: (x, y) => bait.near(x, y), profile, decors, loot, stashes, sow: semer, preySources, took, showFrame: (name) => rendu.showFrame(name), say: annoncer, hour: () => state.hour,
       reap: (rule, x, y) => talks.reap(rule, x, y), fauna: { alarm: vie.fauna.alarm, shoalNear: (x, y) => vie.fauna.shoalNear(espaceCourant(partie), state.frames, rendu.vue, x, y) }, handle: (event) => traiter(event) });
-    const { angling } = actions, fight = createFightScreen(profile, wildlife, () => state.hour), meeting = createMeeting({ game: partie, profile, wildlife, actions, fight, sow: semer });
+    const { angling } = actions, mapReturn = createMapReturn(hatOnScreen), fight = createFightScreen(profile, wildlife, () => state.hour, mapReturn);
+    const meeting = createMeeting({ game: partie, profile, wildlife, actions, fight, mapReturn, sow: semer });
     const prologue = createPrologue({ took, speech, game: partie, profile, companion, wildlife, actions, fight, sow: semer, say: annoncer, save: () => saveSatchel(), handle: (event) => traiter(event) });
     const talks = createQuestTalk({ prologue, fight, meeting, speech, game: partie, profile, wildlife, loot, actions, satchelView, say: annoncer, save: () => saveSatchel() });
     const bait = createBait({ game: partie, wildlife, actions, sow: semer, say: annoncer });
@@ -279,6 +280,12 @@
     const picture = createPicture({ renderer: rendu, canvas, overlay: calque, game: partie, profile, state, camera: cam, particles: particules, calm: calme, ambience: vie,
       lightOf: ambianceDe, viewBox, workshop, keys: entrees, companion, alone, loot, stashes, decors, wildlife, bait, actions, meeting, prologue, talks, speech,
       satchelView, minimap, tracker });
+    // Son chapeau à l'écran, la carte redessinée d'abord : elle ne l'était plus pendant le combat (D84).
+    function hatOnScreen() {
+      picture.draw();
+      const { x, y, haut } = position(h), { camX, camY, px } = rendu.vue;
+      return [(x + 0.5 - camX) * px, (y - 0.4 - haut - camY) * px];
+    }
     rendu.definirHabillage(hab);
     rendu.definirEspace(espaceCourant(partie));
     decors.attach(espaceCourant(partie));
@@ -298,7 +305,7 @@
       reste += Math.min(0.1, (t - dernier) / 1e3);
       dernier = t;
       let n = 0;
-      while (reste >= 1 / 60 && n < 4 && !fige) {
+      while (reste >= 1 / 60 && n < 4 && !fige && !mapReturn.isOpen()) {
         pas();
         reste -= 1 / 60;
         n++;
@@ -312,7 +319,7 @@
     picture.draw();
     runLoop(boucle, () => rendu.lost);
     window.__demo = createDemo({ state, dressing: hab, particles: particules, step: pas, picture, workshop, parts: {
-      partie, companion, profile, actions, preySources, fauna: vie.fauna, loot, decors, stashes, wildlife, bait, meeting, fight, prologue,
+      partie, companion, profile, actions, preySources, fauna: vie.fauna, loot, decors, stashes, wildlife, bait, meeting, fight, mapReturn, prologue,
       satchel: satchelView, rendu, meter: workshop.meter, minimap, entrees } });
     window.claude?.hot?.snapshot?.(() => ({ heure: state.hour, cours: state.running, x: h.x, y: h.y, dir: h.dir, etage: h.etagePrec }));
     window.__pret = true;

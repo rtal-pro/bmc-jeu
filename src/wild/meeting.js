@@ -2,9 +2,9 @@
   // La rencontre (D42) : le joueur a engagé une bestiole, elle s'arrête, et il choisit. Les choix, leurs mots et leur habillage
   // sont ceux de son pack de pêche (sources/peche/hud.js) ; adopter et capturer suivent les règles de la V18 : l'épuisette
   // ne tient qu'à 50 % de Forme ou moins, et l'essayer ferme l'adoption. Combattre ouvre son écran (D45). Équipe pleine, la nouvelle
-  // attend une réponse (D77) : au refuge, ou à la place d'une autre. context : { game, profile, wildlife, actions, fight, sow }.
+  // attend une réponse (D77) : au refuge, ou à la place d'une autre. context : { game, profile, wildlife, actions, fight, mapReturn, sow }.
   function createMeeting(context) {
-    const { game, profile, wildlife, actions, fight, sow } = context, hero = game.heros;
+    const { game, profile, wildlife, actions, fight, mapReturn, sow } = context, hero = game.heros;
     const panel = el("meeting"), card = createMeetingCard(panel, profile), text = panel.querySelector(".texte"), buttons = panel.querySelector(".choix-rencontre");
     const FOODS = LEVEL_DATA.common.things.filter((thing) => thing.categorie === "nourriture" && thing.types);
     let met = null, feeding = false, drawn = "", arrival = null, picking = false;      // arrival : celle qui vient d'arriver, équipe pleine
@@ -38,6 +38,8 @@
       panel.hidden = true;
       drawn = "";
     }
+    // Le joueur la quitte : le retour à la carte (D84). Après un combat, il vient d'être joué : close() seul.
+    const leave = () => mapReturn.play(null, close);
     function say(line) {
       text.textContent = line;
       refresh();
@@ -73,7 +75,7 @@
         feeding = false;
         say("Que fais-tu ?");
       },
-      quit: close,
+      quit: leave,
       refuge: () => settleIn(`${met.kind.name} part au refuge.`),
       take: () => {
         picking = true;
@@ -192,7 +194,7 @@
       refresh();
     });
     addEventListener("keydown", (event) => {
-      if (event.code === "Escape" && met && !fight.isOpen() && !actions.busy()) close();
+      if (event.code === "Escape" && met && !fight.isOpen() && !actions.busy()) leave();
     });
     return { open, close, refresh, isOpen: () => !!met, state: () => met && { name: met.kind.name, temper: met.temper, text: text.textContent, feeding } };
   }
