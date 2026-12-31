@@ -34,7 +34,7 @@
   };
   var MARGE = 2;
   var HAUTEUR_MAX = 8192;            // la taille d'image que toute carte graphique WebGL2 accepte (MAX_TEXTURE_SIZE)
-  function fabriquer(def) {
+  async function fabriquer(def) {
     const t0 = performance.now(), st = def.style, pal = new Palette(st), T = st.tuile;
     const ordre = [...EMPLACEMENTS].sort((a, b) => b.h - a.h || b.l - a.l || (a.nom < b.nom ? -1 : 1));
     // Seize cases de large, ou la pièce la plus large si elle dépasse ; seize de plus tant que la planche dépasserait
@@ -81,12 +81,16 @@
       context.drawImage(img, 0, p.h - 1, p.w, 1, p.x, p.y + p.h, p.w, MARGE);
     };
     const [planche, c] = newAtlas();
-    for (const e of ordre) drawIntoAtlas(c, e.dessin(st, pal), places[e.nom], e.jointif);
+    for (const e of ordre) {
+      drawIntoAtlas(c, e.dessin(st, pal), places[e.nom], e.jointif);
+      await LOADING.breathe();                          // l'écran de chargement continue pendant ce temps (D91)
+    }
     // La planche de relief (D11) : le relief de chaque pièce peinte, à la même place que son image.
     const [plancheRelief, reliefContext] = newAtlas();
     for (const e of ordre) {
       const reliefImage = e.relief?.(st);
       if (reliefImage) drawIntoAtlas(reliefContext, reliefImage, places[e.nom], e.jointif);
+      await LOADING.breathe();
     }
     return { id: def.id, nom: def.nom, style: st, planche, plancheRelief, places, reglages: def.reglages, ms: performance.now() - t0 };
   }

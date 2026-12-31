@@ -2,7 +2,8 @@
   // La partie : la page, les modules branchés entre eux, le pas de jeu et la boucle. L'image du moment est dans picture.js, l'Atelier
   // dans workshop.js, l'accès des contrôles dans demo.js (D78). `state` est ce qu'ils partagent : l'heure du jeu, si elle avance, les
   // images et le temps écoulés, les lettres déjà dites d'une réplique, la case touchée.
-  function demarrer(repris) {
+  // hab : la planche du jeu (D12), fabriquée une fois.
+  function demarrer(repris, hab) {
     const q = new URLSearchParams(location.search);
     const canvas = el("jeu"), calque = el("calque");
     let rendu;
@@ -74,7 +75,6 @@
       for (const [id, count] of [["moules_marinieres", 3], ["tarte_sucre", 3], ["pain_epices", 3], ["betises_cambrai", 3], ["merveilleux", 1]]) if (!itemCount(profile, id)) addItem(profile, id, count);
     }
     const saveSatchel = createSaver(profile);
-    const hab = fabriquer(HABILLAGE);                      // la planche du jeu (D12), fabriquée une fois
     const particules = [];
     let annonceFin = 0;
     const entrees = new Entrees(el("manette"));
@@ -303,7 +303,7 @@
     workshop.meter.ready(performance.now());
     workshop.showMeter();
     function boucle(t) {
-      if (workshop.catalogueOpen() || satchelView.isOpen() || fight.isOpen()) {
+      if (LOADING.isOpen() || workshop.catalogueOpen() || satchelView.isOpen() || fight.isOpen()) {
         dernier = t;
         return;
       }
@@ -328,9 +328,10 @@
       satchel: satchelView, rendu, meter: workshop.meter, minimap, entrees } });
     window.claude?.hot?.snapshot?.(() => ({ heure: state.hour, cours: state.running, x: h.x, y: h.y, dir: h.dir, etage: h.etagePrec }));
     window.__pret = true;
+    LOADING.start();                                   // le mur se finit, puis la partie commence (D91)
   }
   var chaud = window.claude?.hot;
-  loadPieceImages().then(() => {
-    if (chaud?.ready) chaud.ready((d) => demarrer(d ?? {}));
-    else demarrer(chaud?.data ?? {});
+  loadPieceImages().then(() => fabriquer(HABILLAGE)).then((hab) => {
+    if (chaud?.ready) chaud.ready((d) => demarrer(d ?? {}, hab));
+    else demarrer(chaud?.data ?? {}, hab);
   }).catch((error) => breakdown("Le jeu n'a pas pu démarrer.", error));

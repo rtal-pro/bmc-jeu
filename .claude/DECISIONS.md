@@ -1916,3 +1916,20 @@ Rodolphe : « quelle autre partie de la map trouves-tu bizarre », puis a tout r
 - **La traverse des douves** (D88) est gardée entière, au choix de Rodolphe.
 
 Ne vaut plus si : le coin nord-est doit redevenir un endroit caché.
+
+## D91 — L'écran de chargement : les bestioles montent le mur du logo (31/12/2026, écran de Rodolphe)
+
+Demandé : ne plus attendre devant un écran noir. L'écran est livré dans `zone 1/BMC, les écrans du jeu (2).zip` (`chantier.js`, `chargement.js`),
+seule source, lue par `outils/loading_screen.py` avec des retouches vérifiées.
+
+- **En tête de page**, avec ses images, avant les données : il se dessine pendant que le reste arrive. La police de Google ne retient plus l'affichage.
+- **La barre dit vrai** (`src/page/loading.js`) : la page reçue (80 %), les images décodées (15 %), le démarrage. Le jeu prêt, les maçons se pressent
+  (quatre fois plus vite, le réglage de sa maquette quand on touche l'écran) : quelques secondes au plus après la fin du chargement.
+- **La partie attend dessous** : ni temps ni touche tant que l'écran est là. Une panne le retire aussitôt.
+- **Sans se figer** : le décodage des images et la planche (`fabriquer`) rendent la main toutes les 12 ms ; la planche est la même.
+- **Les conseils** : trois des sept de la maquette, ceux que le jeu suit déjà.
+- Les contrôles s'en passent (`__withoutLoading`, `outils/run_page.cjs`), sauf `outils/check_loading.js`.
+
+Écarté : son écran titre (trois parties, réglages), que le jeu n'a pas encore ; attendre toujours les 8,4 s de la maquette.
+
+Ne vaut plus si : le jeu reçoit l'écran titre (le mur y mène, comme dans la maquette) ; la page se découpe en vrais fichiers.

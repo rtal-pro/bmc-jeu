@@ -49,6 +49,7 @@ node outils/run_page.cjs outils/check_hud.js 2         # mini-carte, images par 
 node outils/run_page.cjs outils/walk_marsh.js 2        # le marais : de la maison de Quinquin à chaque lieu
 node outils/run_page.cjs outils/check_restart.js       # « Rejouer » : la question, la partie gardée ou effacée (D82)
 node outils/run_page.cjs outils/check_story.js         # une quête principale est toujours en cours, et la suite se joue (D83)
+node outils/run_page.cjs outils/check_loading.js 1 1180 620   # l'écran de chargement : tôt, sans se figer, et le jeu attend dessous (D91)
 ```
 
 Après un changement **voulu** :

@@ -103,11 +103,12 @@
   // Décode les images de la page avant le démarrage. Hors navigateur (outils/replay.mjs), il n'y a rien à faire.
   async function loadPieceImages() {
     if (typeof document === "undefined") return;
-    const load = async (blockId, target, failure) => {
+    const load = async (blockId, target, failure, from) => {
       const dataBlock = document.getElementById(blockId);
       if (!dataBlock) return;
-      const sources = JSON.parse(dataBlock.textContent);
-      await Promise.all(Object.entries(sources).map(async ([name, source]) => {
+      const sources = Object.entries(JSON.parse(dataBlock.textContent));
+      let decoded = 0;
+      const decode = async ([name, source]) => {
         const image = new Image();
         image.src = source;
         try {
@@ -116,9 +117,16 @@
         } catch {
           console.warn(`pièce ${name} : ${failure}`);
         }
-      }));
+        LOADING.imagesDone(from + ++decoded / sources.length / 2);
+      };
+      const decoding = [];
+      for (const source of sources) {
+        decoding.push(decode(source));
+        await LOADING.breathe();
+      }
+      await Promise.all(decoding);
     };
-    await load("piece-images", PIECE_IMAGES, "image illisible, dessinée en gris");
-    await load("piece-reliefs", PIECE_RELIEFS, "relief illisible, lumière plate");
+    await load("piece-images", PIECE_IMAGES, "image illisible, dessinée en gris", 0);
+    await load("piece-reliefs", PIECE_RELIEFS, "relief illisible, lumière plate", 0.5);
   }
 
