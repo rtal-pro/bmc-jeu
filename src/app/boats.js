@@ -6,7 +6,7 @@
   // départ de son bief, sans batelier. Noms selon D7 (en anglais) ; l'interface avec ambiance.js : createBoats, step,
   // image ; les clés des particules (semer) sont celles du moteur.
   function createBoats(rendu, semer) {
-    const BOATMEN = ["marsh_boatman_desire", "marsh_boatwoman_zoe", "marsh_eel_fisher_baptiste", "marsh_basket_maker_rosalie"];
+    const { hull, crew: BOATMEN } = LEVEL.ambience.boats;                    // (D75)
     const MIN_RUN = 18, MAX_BOATS = BOATMEN.length, APART = 10, SPEED = 0.6 / 60, TURN = 240, STROKE = 150;
     const POLE = [0.38, 0.27, 0.16, 1];
     let spaceSeen = null, routes = [];
@@ -79,7 +79,7 @@
         const place = out ? placeOf(route, frames) : { x: route.x0 + 2, east: true, moving: false };
         const laneY = route.y + 0.62 + Math.sin(frames / 50 + route.seed) * 0.015;
         if (!inView(view, place.x, laneY)) continue;
-        sprites.push({ nom: "marsh_bacove", x: place.x - 1.5, y: laneY, miroir: !place.east, reflet: true, tri: laneY });
+        sprites.push({ nom: hull, x: place.x - 1.5, y: laneY, miroir: !place.east, reflet: true, tri: laneY });
         if (!out) continue;
         // Ses pieds sur le plancher, à 0,4 case au-dessus de la ligne d'eau (pieces/marsh_piers.py, bacove).
         const ahead = place.east ? 1 : -1, standX = place.x - ahead * 0.85, deck = 0.4;

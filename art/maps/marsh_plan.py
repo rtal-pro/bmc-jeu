@@ -11,6 +11,9 @@ retouche ICI, jamais dans la carte générée."""
 # des lettres : ce sont les tracés et les objets plus bas, à la case près. Retouche du 18/12 : une clairière au sud
 # du chemin de l'épave (rang 47), pour la cabane abandonnée. Retouche du 21/12 (lot 7, D32) : une clairière au bout
 # du platelage du coin E (colonnes 4 et 5, rangs 4 et 5), pour l'observatoire de la roselière.
+# Retouche du 30/12 (D87) : la rive ouest du grand lac (colonne 3, rangs 42 et 45) suit le chemin déplacé, sans mare à côté.
+# Le bras d'eau au sud-ouest des douves (colonnes 14 et 15, rangs 32 et 33) est comblé : un chemin y passe (D88) ;
+# la trouée d'eau entre les deux prés, au nord-ouest de là (colonne 10, rang 31), aussi (D89).
 COARSE = [
     "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
     "brrrrbbbbbrrrrbbbbrrrrrrrrbbbbrbbbbbbbrbbbbbbrbbbb",
@@ -43,9 +46,9 @@ COARSE = [
     "bbrr~~~~~~~rmmm~~vvvvvvvvvvvvvvvv~~~~~~~mmmmmmmrbb",
     "bbrr~~~~~~~rmmm~~vvvvvvvvvvvvvvvv~~~~~~~mmmmmmmrbb",
     "bbr~~~~~~~~~mmmm~~vvvvvvvvvvvvvv~~~~~~~~mmmmmmmrbb",
-    "bbr~~~~mmr~rmmmr~~~~~~~~~~~~~~~~~~~r~~~~r~~mmr~rbb",
-    "bbr~rrmmmmm~~r~~m~~~~~~~~~~~~~~~~~~mm~rmr~~~~~~rrb",
-    "bbr~rr~~~~~~~~~~m~~~~~~~~~~~~~~m~~rmggggg~~~~~~rrb",
+    "bbr~~~~mmrmrmmmr~~~~~~~~~~~~~~~~~~~r~~~~r~~mmr~rbb",
+    "bbr~rrmmmmm~~rmmm~~~~~~~~~~~~~~~~~~mm~rmr~~~~~~rrb",
+    "bbr~rr~~~~~~~~mmm~~~~~~~~~~~~~~m~~rmggggg~~~~~~rrb",
     "bbrrr~~~~~~~~~~~~~m~~~r~~~~~~~~mr~~g~~~~gg~~mmmrrb",
     "bbr~~~~~~~~~~~~~~~~~~~r~~r~~~~rmmrgg~~~~~g~rrmmrbb",
     "bbr~~~~~~~~~~~~~~~~~~mr~rm~~~~mmmmgg~~~~ggrrmmmrbb",
@@ -54,10 +57,10 @@ COARSE = [
     "bbr~~~~##########~~~~~~~~~~~r~~~m~mmmr~~~rmmmmmrbb",
     "brr~~~###########~~~~m~~~~~~~~mr~~~~~m~~mmmmrrmrbb",
     "brr~~~~##########~~~mm~~~~rmrr~~~~~~~~~rmmmmmmmrbb",
-    "brrm~~~##########~~~mm~r~~rrmm~~~fff~~~~mmmmmr~rbb",
+    "brr~~~~##########~~~mm~r~~rrmm~~~fff~~~~mmmmmr~rbb",
     "brr~~~~~########~~~rrmmmmm~~mm~~~fff~~~~~rr~~~~rbb",
     "bbr~~~~~~~##~~~~~~~r~~mmmr~r~r~~~~f~~~~~r~~~~~rrbb",
-    "bbr~r~~~m~~~~m~~~~r~~~mmr~~~~~~~~~~~~~~~m~~~~rrrbb",
+    "bbrrr~~~m~~~~m~~~~r~~~mmr~~~~~~~~~~~~~~~m~~~~rrrbb",
     "bbrrr~~~mmmmrrrr~~~~~~~rm~~~~~~~rr~~~~~~m~~~mmrrbb",
     "bbrrrrrrmmmmrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrb",
     "bbbbbbrrbbbbbbbrrrrrrbbbrrrrrrrbbbbbrrrbbbbbbbbbbb",
@@ -109,16 +112,20 @@ ROUTES = [
     ("Le chemin du nord", 2, TERRE, [(34, 30), (50, 34), (66, 28), (82, 32), (98, 28)]),
     ("Le chemin de la héronnière", 2, TERRE, [(102, 28), (118, 32), (134, 26), (150, 32), (164, 28), (178, 24)]),
     ("Le chemin de l'est", 3, TERRE, [(150, 32), (158, 46), (150, 60), (156, 74), (150, 88), (140, 100), (128, 100)]),
-    ("La bordure est", 2, TERRE, [(156, 74), (168, 80), (182, 88), (186, 104), (180, 120), (186, 138), (182, 156),
+    ("La bordure est", 2, TERRE, [(156, 76), (162, 77), (168, 80), (182, 88), (186, 104), (180, 120), (186, 138), (182, 156),
                                   (186, 172), (184, 184)]),
+    ("La traverse du nord-est", 2, TERRE, [(182, 88), (182, 80), (180, 71), (180, 62), (182, 50), (178, 42), (177, 34),
+                                           (177, 25)]),            # D90
     ("De la Gadoue vers l'est", 2, TERRE, [(152, 128), (164, 138), (174, 146), (182, 156)]),
     ("Le sud-est", 2, TERRE, [(138, 170), (150, 178), (166, 176), (184, 184)]),
     ("Le chemin du sud", 2, TERRE, [(128, 158), (112, 166), (100, 176), (84, 182), (66, 184), (48, 186), (30, 182),
                                     (16, 186)]),
-    ("Le tour de l'étang", 2, TERRE, [(30, 98), (24, 114), (30, 130), (22, 148), (26, 166), (16, 186)]),
+    ("Le tour de l'étang", 2, TERRE, [(30, 98), (24, 114), (28, 124), (22, 134), (13, 142), (12, 158), (13, 174),
+                                     (16, 186)]),                    # contre la rive ouest : un seul grand lac (D87)
+    ("La traverse des douves", 2, TERRE, [(52, 98), (50, 108), (56, 118), (59, 128), (60, 137)]),      # D88
     ("Le retour du sud", 2, TERRE, [(100, 176), (102, 160), (96, 146), (100, 137)]),
-    ("Le marais du nord", 2, TERRE, [(38, 56), (54, 60), (70, 54), (86, 60), (96, 62)]),
-    ("Les prés du nord-est", 2, TERRE, [(110, 48), (126, 56), (140, 50), (150, 60)]),
+    ("Le marais du nord", 2, TERRE, [(38, 56), (54, 60), (70, 54), (86, 60), (96, 62), (102, 62)]),
+    ("Les prés du nord-est", 2, TERRE, [(103, 48), (111, 49), (126, 56), (140, 50), (150, 50), (157, 50)]),
     # Les chemins des potagers s'arrêtent sur le bord des planches : l'îlot garde sa place pour l'abri.
     ("Au potager de l'ouest", 2, TERRE, [(44, 94), (40, 108), (31, 112)]),
     ("Au potager de l'est", 2, TERRE, [(150, 93), (150, 88)]),

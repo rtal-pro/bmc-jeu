@@ -1,4 +1,4 @@
-"""Ce qui reste d'un décor cassé, coupé ou fouillé (D39, src/core/harvest.js), et les éclats qui volent. On marche sur les
+"""Ce qui reste d'un décor cassé, coupé ou fouillé (D39, levels/<zone>/harvest.json), et les éclats qui volent. On marche sur les
 restes : ils sont bas et sans relief marqué. Nommés remains_<reste> ; les éclats, shard_<matière>.
 Dessinés comme les bestioles de combat (D57) : de gros morceaux ronds, cernés, en aplats francs.
 """

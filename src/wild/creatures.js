@@ -1,17 +1,17 @@
   // src/wild/creatures.js
-  // Les bestioles sauvages du marais (D42), là où Rodolphe les a zonées (MAP_DATA.marsh.wild, maquettes/zonage-marais/
+  // Les bestioles sauvages du marais (D42), là où Rodolphe les a zonées (MAP_DATA[<carte>].wild, maquettes/zonage-marais/
   // habitats.py). Seules vivent celles qui sont près de l'écran. À terre, elles se promènent ; les Verdure se cachent : le
   // fourré tremble, elles sortent toutes seules, puis y retournent ; dans l'eau, une tache sans visage et des ronds (D47). Les pas du joueur ne
   // déclenchent rien : l'horloge de chacune est la sienne. Engager vient toujours de lui (src/wild/meeting.js).
   // context : { game, profile, renderer, decors, sow, hour(), lives(eau) }.
   function createWildlife(context) {
-    const { game, profile, renderer, decors, sow } = context, hero = game.heros, MAP = "marsh", LAND = 0, HIDDEN = 1, WATER = 2, SLOTS = 8;
+    const { game, profile, renderer, decors, sow } = context, hero = game.heros, MAP = LEVEL.map, LAND = 0, HIDDEN = 1, WATER = 2, SLOTS = 8;
     const data = MAP_DATA[MAP]?.wild ?? { species: [], zones: [], places: [] };
     const space = game.espaces[game.espaceDe[MAP]], map = space?.cartes.find((placed) => placed.id === MAP);
     const actors = new Map();
     let clock = 0, guests = 0;
     const night = () => context.hour() >= WILD.dusk || context.hour() < WILD.dawn;
-    const awake = (kind) => !(kind.night || WILD.nocturnal.includes(kind.code)) || night();
+    const awake = (kind) => !(kind.night || LEVEL.creatures.nocturnal.includes(kind.code)) || night();
     const present = (index, kind) => {
       if (!context.lives(data.places[index][1] === WATER)) return false;      // pendant le prologue, le marais attend (D62)
       const until = profile.wild.gone[index];

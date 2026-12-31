@@ -1,7 +1,7 @@
 """La gadoue et la berge du marais audomarois (lot 2 ; cahier, « Les nouveaux jeux de tuiles »). Sols à parité (D20).
 
 - La gadoue mouillée : une boue brun violacé, bosselée de pas et de remous, qui luit du ciel sur ses bosses et
-  sombre dans ses creux. C'est le fond du biome (src/biomes/marsh.js) : elle est sous toute la terre ferme, et sa
+  sombre dans ses creux. C'est le fond du biome (levels/marsh/level.json) : elle est sous toute la terre ferme, et sa
   frange paraît entre l'herbe et l'eau. Ses pleins portent des flaques qui reflètent le ciel, des traces de pattes et
   de bottes, des chaumes de roseaux plantés.
 - La berge : le passage de l'eau à la terre, une vase verdâtre où sortent des racines et des pierres moussues.

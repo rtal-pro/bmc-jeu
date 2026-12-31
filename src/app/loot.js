@@ -128,13 +128,14 @@
     let pieces = [], seed = 0;
     const random = () => hacher(++seed, profile.clock, 171);
 
-    function drop(found, x, y) {
+    // owned : déjà au sac (la récompense d'une quête, D76) ; ce qui saute n'est que l'image.
+    function drop(found, x, y, owned = false) {
       for (const [id, count] of found) {
         // Un tas de briques ou de vers ne fait pas plus de quatre images au sol.
         const parts = Math.min(count, 4);
         for (let i = 0; i < parts; i++) {
           const angle = random() * 6.283, speed = 0.012 + random() * 0.022;
-          pieces.push({ id, count: Math.floor(count / parts) + (i < count % parts ? 1 : 0), x: x + 0.5, y: y + 0.62, height: 0.45,
+          pieces.push({ id, owned, count: Math.floor(count / parts) + (i < count % parts ? 1 : 0), x: x + 0.5, y: y + 0.62, height: 0.45,
             driftX: Math.cos(angle) * speed, driftY: Math.sin(angle) * speed * 0.7, rise: 0.07 + random() * 0.035, age: 0, pull: 0 });
         }
       }
@@ -166,7 +167,7 @@
         const away = Math.hypot(heroX - piece.x, heroY - piece.y);
         if (away > PULL_REACH) piece.told = false;
         if (piece.age < REST || away > PULL_REACH && !piece.pull) continue;
-        if (roomFor(profile, piece.id) <= 0) {                             // on le dit une fois par passage
+        if (!piece.owned && roomFor(profile, piece.id) <= 0) {                             // on le dit une fois par passage
           if (!piece.told) onTake(piece.id, 0);
           piece.told = true;
           piece.pull = 0;
@@ -183,7 +184,7 @@
       }
     }
     function take(piece) {
-      const taken = addItem(profile, piece.id, piece.count);
+      const taken = piece.owned ? piece.count : addItem(profile, piece.id, piece.count);
       piece.count -= taken;
       if (taken) onTake(piece.id, taken);
     }

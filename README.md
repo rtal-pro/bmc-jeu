@@ -30,7 +30,7 @@ python3 -I outils/assembler.py   # la page du jeu, avec le catalogue de chaque b
 
 ## Mettre en ligne
 
-Chaque envoi sur `main` est fabriqué et publié par Cloudflare sur biloutebagarreclub.fr/bestiole/ (Worker `bmc-jeu`, `wrangler.jsonc`, D74). Pour vérifier la
+Chaque envoi sur `main` est fabriqué et publié par Cloudflare sur biloutebagarreclub.fr/bestiole/ (Worker `bmc-jeu`, `wrangler.jsonc`, D80). Pour vérifier la
 fabrication sans rien publier : `npx wrangler deploy --dry-run`.
 
 ## Contrôler
@@ -47,8 +47,8 @@ node outils/run_page.cjs outils/walk_village.js        # la promenade : escalier
 node outils/run_page.cjs outils/check_catalogue.js 2   # l'Atelier et le catalogue, aux deux tailles de l'iPad
 node outils/run_page.cjs outils/check_hud.js 2         # mini-carte, images par seconde, voyages entre biomes
 node outils/run_page.cjs outils/walk_marsh.js 2        # le marais : de la maison de Quinquin à chaque lieu
-node outils/run_page.cjs outils/check_restart.js       # « Rejouer » : la question, la partie gardée ou effacée (D76)
-node outils/run_page.cjs outils/check_story.js         # une quête principale est toujours en cours, et la suite se joue (D77)
+node outils/run_page.cjs outils/check_restart.js       # « Rejouer » : la question, la partie gardée ou effacée (D82)
+node outils/run_page.cjs outils/check_story.js         # une quête principale est toujours en cours, et la suite se joue (D83)
 ```
 
 Après un changement **voulu** :
@@ -90,12 +90,14 @@ La **mini-carte**, en bas à droite, montre toute la carte et le héros ; la tou
 | `src/rendu/` | le rendu WebGL2 : pose des pièces, lumière, eau, heure du jour |
 | `src/da/` | la planche d'images et l'index des pièces |
 | `src/tilesets/` | les jeux de tuiles : la côte, les intérieurs |
-| `src/biomes/` | les biomes : le marais (réglages ; sa carte est fabriquée), le village et ses 5 intérieurs |
+| `src/biomes/` | les biomes : celui de la zone jouée (`level.js`, lu dans son dossier), le village et ses 5 intérieurs |
+| `levels/` | une zone par dossier (D75) : habitants, objets, récoltes, quêtes, réglages, sols et décors ; `start.json` dit laquelle se joue |
 | `src/app/` | la boucle de jeu, l'interface |
 | `src/page/` | l'enveloppe HTML ; `src/ordre.json` dit l'ordre d'assemblage ; `bag_*` et `fight_*`, nos ajouts dans les écrans de Rodolphe |
 | `zone 1/`, `Starter/` | ses livraisons (zip, grimoire), seules sources de ses écrans, icônes, sorts et bestioles : on y dépose, on ne recopie pas |
 | `maquettes/` | son labo de combat V18 (`labo-combat-v18/index.html`, lu par `outils/fight_screen.py`) ; l'outil de zonage et ce qu'il a enregistré (`zonage-marais/`) |
 | `outils/fight_screen.py`, `bag_screen.py`, `spell_book.py`, `added_creatures.py` | ses écrans de combat et de sac, son grimoire, les bestioles livrées après : lus, retouchés par des retouches vérifiées, mis dans la page (D44 à D51) |
+| `outils/map_return.py` | son animation de retour à la carte, après un combat ou une rencontre (D84) |
 | `art/` | le générateur des pièces : `kit/` dessine, `pieces/` dit quoi dessiner ; `charte.md` est la charte graphique |
 | `art/maps/` | le générateur des cartes : le plan de masse du marais, le terrain, la pose, le plan en image |
 | `outils/` | assemblage, catalogue, rejeu et contrôles |

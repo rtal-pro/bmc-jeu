@@ -1,4 +1,4 @@
-"""Le Minot sur la carte, tel que l'a dessiné sa planche (D75) : zone 1/BMC_Minot_Sprites.zip, seule source. Elle est agrandie
+"""Le Minot sur la carte, tel que l'a dessiné sa planche (D81) : zone 1/BMC_Minot_Sprites.zip, seule source. Elle est agrandie
 environ 5,4 fois, sur une grille un peu irrégulière : chaque point du jeu prend la couleur médiane de son carré, donc une couleur
 de la planche. Rien n'est repeint. En combat, il garde ses poses de BMC_Ajout_Minot_V18.zip (D62).
 """

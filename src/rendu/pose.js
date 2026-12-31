@@ -150,7 +150,7 @@
     }
     sol.seal();
     // Les décors et les arêtes se lisent par fenêtre (rendu/carres.js, windowByKey) : rangés par y. L'ordre de dessin
-    // se refait à chaque image, par tri (monde.js) ; tri vaut y pour tout décor fixe.
+    // se refait à chaque image, par tri (frame.js) ; tri vaut y pour tout décor fixe.
     for (const s of rd.fixes) if (s.tri === void 0) s.tri = s.y;
     // Les décors du bord d'une eau calme s'y reflètent (lot 3, une eau qui déclare un miroir, D21) : une touffe de
     // roseaux dans l'eau, un arbre ou une maison dont le pied touche l'eau ou la surplombe de moins de deux cases (le
@@ -163,7 +163,7 @@
     }
     rd.fixes.sort((a, b) => a.y - b.y);
     // Les grands décors (D26 ; une tour fait 12 cases de haut, une maison 8 de large) dépassent les marges de la
-    // fenêtre des décors (monde.js, DECOR_REACH_BELOW, DECOR_REACH_SIDE). Marqués « grand », ils restent dans fixes et
+    // fenêtre des décors (frame.js, DECOR_REACH_BELOW, DECOR_REACH_SIDE). Marqués « grand », ils restent dans fixes et
     // sont rangés aussi à part, triés par y : on les cherche dans une fenêtre élargie à la mesure du plus grand d'entre
     // eux, et la fenêtre étroite, moins chère, garde les autres.
     rd.grandsFixes = [];

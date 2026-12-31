@@ -1,6 +1,6 @@
 """Les habitants du marais (lot 9, D35) : vingt-cinq personnages peints comme ceux de la côte (art/pieces/characters.py,
 D16), qui marchent au pas (RESIDENT_POSES). Leurs noms sont les tenues que leur donne la distribution
-(src/biomes/marsh_people.js). Aucun objet tenu : chacun se reconnaît à son habit, ses cheveux et sa barbe.
+(levels/marsh/residents.json). Aucun objet tenu : chacun se reconnaît à son habit, ses cheveux et sa barbe.
 """
 from dataclasses import replace
 
@@ -71,7 +71,7 @@ OUTFITS = {
                                            hair_style="long", hem=-2.5, shoes="felt", buttons=False)),
     "marsh_little_sister": (GIRL_SMALL, Outfit(top="thrift", bottom="thrift", skirt=True, hat="none", hat_ramp="thrift", hair="hair_red",
                                                hair_style="bun", hem=-2.0, shoes="felt", buttons=False)),
-    # Le Minot a ses propres images : art/pieces/minot_pack.py (D75).
+    # Le Minot a ses propres images : art/pieces/minot_pack.py (D81).
     # Les trois pêcheurs des pontons, d'après les portraits de Rodolphe (D63).
     "marsh_fisher_1": (ADULT_MAN, Outfit(top="olive_cloth", bottom="work_brown", collar="linen", hat="bucket", hat_ramp="straw", band="pack_red",
                                          hair="hair_brown", beard="hair_brown", hem=-3.0, tall_boots=True)),

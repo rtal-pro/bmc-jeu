@@ -1,5 +1,5 @@
   // src/app/restart.js
-  // Rejouer (D76) : le bouton du haut recommence la partie au réveil, après une confirmation dans l'encart de parole.
+  // Rejouer (D82) : le bouton du haut recommence la partie au réveil, après une confirmation dans l'encart de parole.
   // context : { speech, busy, say, erase }. erase oublie la partie enregistrée ; faux : le navigateur l'a refusé.
   function createRestart({ speech, busy, say, erase }) {
     const ask = () => {

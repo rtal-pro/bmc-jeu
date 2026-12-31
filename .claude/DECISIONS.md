@@ -1680,7 +1680,104 @@ Ne vaut plus si : Rodolphe change les choix d'une fiche ; le compas reçoit son 
 
 Ne vaut plus si : Rodolphe veut lire plus longtemps le résultat.
 
-## D74 — La mise en ligne automatique sur Cloudflare (29/12/2026)
+## D74 — Une nouvelle zone suit la même marche, avec ses propres dessins et des étapes selon le lieu (29/12/2026)
+
+Dit par Rodolphe. Marche à suivre : `docs/conception/2026-12-29-nouveau-niveau.md` (les listes par type de lieu y sont une proposition, à valider).
+
+- **Le moteur est réutilisé, obligatoirement** ; ce qui est écrit en dur pour le marais passe en fichiers de configuration par zone.
+- **Rien du marais n'est recopié** dans une zone où il n'a pas lieu d'être : ni ses jeux de tuiles, ni son village au milieu.
+- **Chaque étape de génération est validée par une personne.**
+- **Les étapes dépendent du lieu** : une ville comme Arras a des routes, des bouches d'égout, des bornes incendie, des immeubles et des rues mitoyennes.
+- **Les quêtes sont des ajouts ponctuels, à la finalisation du niveau**, en même temps que les bestioles (étape 13, lu ainsi). Leur création revient à la
+  personne qui en a la charge ; Claude les branche et n'en invente pas.
+
+Ne vaut plus si : Rodolphe confie à Claude la création des bestioles ou des quêtes d'une zone.
+
+## D75 — Une zone est un dossier : `levels/<zone>/` (29/12/2026, demandé par Rodolphe, forme proposée par Claude)
+
+Tout ce qui est propre à une zone sort du code et va dans son dossier : `level.json` (nom, carte, réglages du biome, qui fabrique
+ses cartes), `residents`, `items`, `harvest`, `creatures`, `fishing`, `fight`, `ambience`, `story`, `quests`, `prologue`, et
+`tileset.js`, ses sols et ses décors. `levels/start.json` nomme la zone jouée ; `levels/common/` porte ce que toutes partagent.
+`outils/levels.py` lit le dossier pour la page, `outils/replay.mjs` pour le rejeu ; le moteur lit `LEVEL` (`src/core/level.js`).
+
+- Un fichier manquant arrête l'assemblage en le nommant. Seuls l'histoire, les quêtes et le prologue peuvent attendre (`pending`) :
+  ils se posent à la finition (D74).
+- Les 42 objets de Rodolphe (D41) étaient dans la carte du marais : ils sont communs à toutes les zones.
+- Le moteur parle de rôles (`grocer`, `keeper`, `cast` du prologue), jamais d'un habitant par son nom.
+- `BMC_LEVEL=<dossier>` assemble une autre zone que celle du jeu, pour l'essayer.
+- Restent communs au jeu, et nommés dans le code : le héros, les quatre bestioles de départ, le Minot en duel, la Bouillette et les
+  aliments donnés en combat.
+
+Écarté : tout mettre en JSON, `tileset.js` compris. Il ne contient que des déclarations, et ses commentaires disent pourquoi.
+
+Reste lié au marais : son générateur de carte (`art/maps/`, plan, remparts, flore), ses onglets du catalogue de l'Atelier
+(`outils/catalogue.py`) et ses contrôles (`outils/walk_marsh.js`, `check_*.js`).
+Rodolphe (29/12/2026) : l'outil de carte devra savoir choisir la carte à fabriquer ; on le fera à la deuxième carte, pas avant.
+
+Ne vaut plus si : deux zones doivent vivre dans la même page (on passe de l'une à l'autre sans recharger) ; `LEVEL` n'en porte qu'une.
+
+## D76 — Une panne se voit, la partie ne se perd pas (29/12/2026)
+
+Après un contrôle complet du moteur. Rodolphe a choisi de corriger les bugs avant de ranger le code, et la règle du double K.-O. ; le reste est
+proposé par Claude.
+
+- **Double K.-O.** (Rodolphe) : les deux bestioles tombent ensemble et il en reste une debout dans l'équipe, c'est gagné, avec l'expérience ; si
+  l'adversaire en a d'autres, le duel continue. Plus personne debout : égalité, comptée comme une défaite, comme avant.
+- **Changer de bestiole en duel** : l'adversaire joue seul ce tour-là, comme D54 le disait ; le duel restait bloqué.
+- **Une erreur** n'arrête plus la partie ; une demi-seconde d'erreurs de suite l'arrête en le disant, avec un bouton pour relancer
+  (`src/app/safety.js`).
+- **Affichage 3D repris par l'iPad** : tout est refait à son retour (`src/rendu/monde.js`). Il ne revient pas en cinq secondes : le jeu le dit.
+- **Sauvegarde** : illisible, elle passe sous `bmc-jeu-sac-2-secours` et une partie neuve commence ; refusée par le navigateur, un avis le dit. La
+  partie s'enregistre aussi dès que la page est cachée, sac ou combat ouverts.
+- **Récompense de quête** : au sac et enregistrée avec la quête ; ce qui saute au sol n'est que l'image, sauf ce qui n'entre pas dans le sac plein. Un
+  duel gagné compte avant que l'adversaire parle.
+- **Mémoire** : la mini-carte rend la copie de la planche, et les données du sac et du combat quittent la page une fois lues. Le vérificateur de cartes
+  ne tourne plus qu'à l'ouverture de l'Atelier.
+
+Écarté : garder deux sauvegardes tournantes ; rien n'a montré qu'une seule se perde.
+
+Ne vaut plus si : la partie se garde ailleurs que dans le navigateur, ou plusieurs parties se gardent côte à côte.
+
+## D77 — Chaque bestiole est la sienne : doubles, équipe de six, équipe pleine (29/12/2026)
+
+Rodolphe : attraper plusieurs fois la même espèce est normal, à des niveaux différents. Jusqu'ici le jeu les gardait mais n'en montrait qu'une par
+espèce. Remplace l'équipe de cinq et le starter toujours présent (D45, D46, D48), et le refus d'évoluer vers une forme déjà possédée (D48).
+
+- **Une seule liste** : `profile.creatures` (`src/core/satchel.js`), une fiche par bestiole avec son numéro à elle. `profile.team` : les numéros de
+  l'équipe, dans l'ordre ; les autres sont au refuge. `profile.starter` ne dit que laquelle suit Quinquin sur la carte.
+- **Le starter est une bestiole comme les autres** (Rodolphe) : il peut aller au refuge ; il ne suit alors plus Quinquin. Il reste au moins une
+  bestiole dans l'équipe.
+- **Six places**, comme Pokémon (Rodolphe a donné ce chiffre), sans limite par espèce (Rodolphe).
+- **Équipe pleine** (Rodolphe) : le jeu demande, « La prendre dans l'équipe » et qui part au refuge, ou « L'envoyer au refuge ». Une seule question,
+  dans la rencontre (`src/wild/meeting.js`), que la prise vienne de l'épuisette, d'un aliment ou d'un combat. Sans réponse, elle est au refuge.
+- **Ses écrans rangent par espèce** ; ils ne sont pas redessinés. Au sac, un double porte mille de plus que son numéro (`src/app/bag_screen.js`) ;
+  au combat, l'acteur garde en plus son numéro à lui, `un` (`src/app/fight_screen.js`).
+- **Choisi par Claude** : la première debout de l'équipe ouvre le combat sans passer par l'écran de préparation, qui choisissait par espèce ; on
+  change ensuite avec « Équipe » (D54). Une bestiole prise sans combat a le niveau de celle qui mène l'équipe. Le bestiaire montre la première de
+  l'espèce ; l'onglet Équipe les montre toutes.
+- **Anciennes parties** : relues et converties (`oldCreatures`) ; les doubles déjà attrapés réapparaissent, au refuge.
+
+Écarté : un compteur « ×3 » par espèce, qui perdrait le niveau et les attaques de chacune.
+
+Ne vaut plus si : le refuge a un nombre de places limité, ou une règle interdit les doubles dans l'équipe.
+
+## D78 — Le fichier principal et le dessin, découpés (29/12/2026)
+
+Rodolphe a donné son accord au découpage avant le refuge ; les coupes sont de Claude. Rien ne change pour le joueur.
+
+- `src/app/main.js` garde les branchements, le pas de jeu et la boucle. En sortent : l'Atelier (`workshop.js`), l'image du moment et ce qui se pose
+  par-dessus (`picture.js`), l'accès des contrôles, `window.__demo` (`demo.js`).
+- Ils partagent un seul objet, `state` : l'heure, si elle avance, les images et le temps écoulés, les lettres dites, la case touchée. Personne n'en
+  garde de copie.
+- `Rendu.dessiner` (`src/rendu/monde.js`) enchaîne des étapes, une fonction chacune, dans `src/rendu/frame.js`. Les réglages de la lumière en relief
+  (D11), de la fenêtre des décors et de la percée (D26) y sont désormais : les décisions plus anciennes citent encore `monde.js`.
+- `frame.js` est du code déplacé, avec les noms d'avant D7 : il n'entre pas dans `D7_CLEAN_JS`. Les trois autres y entrent.
+
+Écarté : renommer le vieux moteur en même temps, ce qui aurait rendu la comparaison ligne à ligne impossible.
+
+Ne vaut plus si : l'image doit changer les règles du jeu, ou si une étape du dessin doit être sautée ou répétée selon la zone.
+
+## D80 — La mise en ligne automatique sur Cloudflare (29/12/2026)
 
 Demandé : que chaque modification de `main` arrive toute seule sur biloutebagarreclub.fr.
 
@@ -1693,7 +1790,7 @@ Demandé : que chaque modification de `main` arrive toute seule sur biloutebagar
 
 Ne vaut plus si : la fabrication dépasse la durée permise par Cloudflare ; le jeu se découpe en vrais fichiers.
 
-## D75 — Le Minot sur la carte est celui de sa planche (29/12/2026)
+## D81 — Le Minot sur la carte est celui de sa planche (29/12/2026)
 
 Demandé avec sa planche `zone 1/BMC_Minot_Sprites.zip` : bob à bande bleue, blouson bleu et blanc, sac à dos, canne et bouchon.
 
@@ -1705,7 +1802,7 @@ Demandé avec sa planche `zone 1/BMC_Minot_Sprites.zip` : bob à bande bleue, bl
 
 Ne vaut plus si : il livre un clignement, une course ou des gestes pour la carte.
 
-## D76 — Rejouer depuis le début (29/12/2026)
+## D82 — Rejouer depuis le début (29/12/2026)
 
 Demandé : « une fonction rejouer » ; le choix : recommencer la partie (et non rejouer le duel du Minot ni prendre sa revanche).
 
@@ -1716,11 +1813,11 @@ Demandé : « une fonction rejouer » ; le choix : recommencer la partie (et non
 
 Ne vaut plus si : le jeu garde plusieurs parties ; il reçoit un écran titre.
 
-## D77 — Il y a toujours une quête principale en cours : « Les sept ingrédients » (29/12/2026)
+## D83 — Il y a toujours une quête principale en cours : « Les sept ingrédients » (29/12/2026)
 
 Demandé : la page des quêtes n'en montrait plus aucune en cours, une fois « Le premier remède » fini.
 
-- **La suite** (`sevenIngredients`, `src/core/story.js`) s'ouvre dès la remise à Maman, d'après la fin de `principale.json` : sept ingrédients à trouver,
+- **La suite** (`next`, `levels/marsh/story.json` ; `nextStory`, `src/core/story.js`) s'ouvre dès la remise à Maman, d'après la fin de `principale.json` : sept ingrédients à trouver,
   demander à la mère, puis se renseigner au village sur la Côte d'Opale. « Le premier remède » se range dans les quêtes finies.
 - **Choisi sans Rodolphe** : le titre, les répliques, et Ginette comme informatrice (sa fiche QS05 parle d'une commande de la Côte d'Opale).
 - **La dernière étape reste ouverte** : la Côte d'Opale n'est pas encore dans l'histoire, et le jeu le dit.
@@ -1728,3 +1825,94 @@ Demandé : la page des quêtes n'en montrait plus aucune en cours, une fois « L
 - La flèche mène à Maman, puis à Ginette, quand aucune quête secondaire n'est suivie.
 
 Ne vaut plus si : Rodolphe livre la quête principale suivante (elle remplace celle-ci) ; la Côte d'Opale ouvre.
+
+## D84 — Le retour à la carte : l'iris et le chapeau (29/12/2026, animation de Rodolphe, intégration proposée par Claude)
+
+L'animation livrée (`zone 1/BMC_Retour_Marais_V01.zip`, seule source, lue par `outils/map_return.py`) se joue à la fin de chaque combat, duels
+compris, et de chaque rencontre avec une bestiole sauvage (`src/app/map_return.js`).
+
+- **Une seule fois par retour** : un combat qui règle la rencontre ne la rejoue pas. Quitté en route, il ramène face à la bestiole. Entre deux
+  bestioles d'un même duel, rien : on ne revient pas à la carte.
+- **Elle passe par-dessus les vrais écrans**, et non sur deux images d'eux : le combat est dans un cadre qu'on ne peut pas photographier avec ses
+  textes. L'ancien écran s'en va quand l'iris est fermé. Le jeu et ses commandes attendent la fin.
+- **Toucher l'écran, Entrée, Espace ou Échap** la passent, comme la fin de combat (D71). Mouvement réduit : son fondu court.
+- **Deux retouches vérifiées** : la première pose l'iris sur les vrais écrans ; l'autre corrige `borne`, qui ne plafonnait pas à 1, et sans
+  laquelle l'animation ne finissait pas.
+
+Écarté : la jouer quand on repousse à plus tard la bestiole d'une quête (D72) ; aucune rencontre ne s'est ouverte.
+
+Ne vaut plus si : Rodolphe livre une nouvelle version, ou ne la veut plus en quittant simplement une bestiole.
+
+## D85 — On n'avance plus en zigzag (30/12/2026, demandé par Rodolphe, méthode proposée par Claude)
+
+Rodolphe : « des zones où il faut trop changer de direction », avec quatre cases à l'appui : (12, 56), (16, 114), (21, 134), et le trou d'eau (36, 67).
+La berge fauchée (D23), deux cases entre la mare et les roseaux, en suivait chaque ondulation.
+
+- **La mesure** (`art/maps/clearways.py`) : le nombre de virages du trajet le plus droit vers les cases à une quinzaine de pas. Le marais en demande moins
+  de 2 en général ; à partir de 4, l'endroit est tortueux. `test_nobody_zigzags` refuse toute zone tortueuse de 6 cases ou plus.
+- **L'ouverture** : les creux des marches deviennent prairie, dans les roseaux et le bois d'abord, dans l'eau dormante sinon. Rien n'y barre la route :
+  seules y poussent des plantes qu'on traverse. Canaux, douves, ouvrages, ville et potagers gardent leur forme.
+- **Les trous d'eau** de 4 cases au plus, dans l'herbe où l'on marche, sont rebouchés ; ceux de la roselière restent (D23).
+- **Deux temps** : la mesure est longue, elle se fait une fois et écrit `art/maps/marsh_openings.json`, que la fabrication applique. Si le plan change :
+  `python3 -I art/maps/clearways.py`, puis `npm run fabriquer`.
+
+- **La prairie** peut couvrir 27 % du marais au lieu de 25 (Rodolphe, « monte la limite ») : 24,9 % avant, 26,3 % après D85 et D86.
+
+Écarté : fermer les bandes où il n'y a rien (la carte rétrécirait) ; élargir tout le tour des zones (2,9 points de prairie en plus au lieu de 2).
+
+Ne vaut plus si : le héros marche en diagonale ; Rodolphe préfère fermer ces bords.
+
+## D86 — L'eau des étangs est nette (30/12/2026, demandé par Rodolphe)
+
+Rodolphe : « clean l'intérieur des étangs (pas de terre) ». Remplace, pour l'eau libre, les touffes « qui sortent de l'eau » du cahier du 18/12.
+
+- **Les touffes** : tout morceau de roseaux ou de terre que l'eau entoure devient eau (168 morceaux, 413 cases), comme les pointes d'une case de large
+  qui avancent dans l'étang, sur 3 cases (`clear_ponds`, `art/maps/shores.py`). `test_ponds_are_clear` le vérifie.
+- **Restent** : les îlots reliés par une passerelle, les plantes d'eau (nénuphars, sagittaires, butomes) et les roseaux de la rive.
+- Les roseaux passent de 12,4 à 10,5 % de la carte (10 % au moins, D23). Touradons et rubaniers, qui perdaient leur lisière, y poussent plus serrés.
+
+Ne vaut plus si : Rodolphe veut des îlots dans un étang (les poser dans le plan, avec un accès).
+
+## D87 — Le grand lac s'élargit : le chemin de l'ouest suit la rive (30/12/2026, demandé par Rodolphe)
+
+Rodolphe : « le chemin 24 143 devrait être décalé à gauche pour avoir un lac plus large », puis « la mare à gauche n'a plus lieu d'être ».
+
+- **Le tour de l'étang** passe contre la rive ouest (`ROUTES`, `art/maps/marsh_plan.py`), une dizaine de cases plus à gauche ; la mare qu'il séparait du
+  lac en fait partie. La rive (colonne 3 de `COARSE`, rangs 42 et 45) le suit.
+- **Les trous d'eau** de 7 cases au plus dans l'herbe où l'on marche sont rebouchés, au lieu de 4 (`PUDDLE_MAX`, D85).
+- Deux pontons de pêche suivent la nouvelle rive : ils sont maintenant en (25, 148) et (30, 142).
+
+Ne vaut plus si : Rodolphe veut de nouveau passer au milieu de l'eau à cet endroit.
+
+## D88 — La traverse des douves : un chemin à la place du bras d'eau (30/12/2026, demandé par Rodolphe)
+
+Rodolphe : « la mare 63 129, il faut la supprimer pour faire un chemin (on dirait qu'il y a deux points qui veulent se rejoindre) ».
+
+- **Le bras d'eau** au sud-ouest des douves est comblé (`COARSE`, colonnes 14 et 15, rangs 32 et 33).
+- **« La traverse des douves »** (`ROUTES`), chemin de terre de 2 cases, y passe. Proposé par Claude : elle va jusqu'à la route de la côte, au nord, pour
+  ne pas finir dans l'herbe.
+
+Écarté : combler sans chemin (l'herbe seule ne montre pas qu'on peut passer).
+Ne vaut plus si : le tour des remparts doit redevenir obligatoire de ce côté.
+
+## D89 — La trouée d'eau entre les deux prés est comblée (30/12/2026, demandé par Rodolphe)
+
+Rodolphe : « 41 126, la trouée d'eau ne sert à rien ». La pointe que l'étang poussait vers le sud devient prairie (`COARSE`, colonne 10, rang 31) :
+on passe d'un pré à l'autre. L'étang lui-même reste.
+
+Ne vaut plus si : Rodolphe veut supprimer l'étang entier.
+
+## D90 — Six endroits bizarres du marais, et les petites mares (30/12/2026, relevés par Claude, choisis par Rodolphe)
+
+Rodolphe : « quelle autre partie de la map trouves-tu bizarre », puis a tout retenu dans la liste.
+
+- **Chemins coupés** : « Le marais du nord » et « Les prés du nord-est » vont jusqu'à la passerelle du grand arbre.
+- **Doublons** : un seul chemin en (155, 54), un seul pont en (155, 71) ; « La bordure est » ne mord plus sur le grand canal.
+- **Îlots secrets** : un passage de 3 cases au plus se fait sur la terre, pas sur des planches isolées (`FORD`, `art/maps/generate.py`).
+- **« La traverse du nord-est »** : un pont sur le grand canal en (180, 71), et un chemin jusqu'à la héronnière.
+- **Petites mares** : 30 cases au plus dans l'herbe où l'on marche, comblées (`PUDDLE_MAX`, D85) ; dans la gadoue, 7 au plus. Fossés des potagers, chenaux des
+  platelages et mares de la roselière restent.
+- La rive nettoyée des étangs se longe : aucune plante haute sur ses 2 cases. Joncs et touradons, moins de rive, poussent plus serrés.
+- **La traverse des douves** (D88) est gardée entière, au choix de Rodolphe.
+
+Ne vaut plus si : le coin nord-est doit redevenir un endroit caché.

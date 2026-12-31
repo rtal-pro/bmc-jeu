@@ -1,8 +1,10 @@
 """Assemble les modules de src/ en une seule page HTML jouable hors ligne (dist/), l'ordre étant celui de src/ordre.json."""
-import base64, json, pathlib, sys
+import base64, importlib, json, pathlib, sys
 ici = pathlib.Path(__file__).resolve().parent.parent
 ordre = json.loads((ici / "src/ordre.json").read_text(encoding="utf-8"))
-morceaux = [(ici / "src" / rel).read_text(encoding="utf-8") for rel in ordre]
+sys.path.insert(0, str(ici / "outils"))
+import levels                                            # noqa: E402  la zone jouée (D75) : « level/ » dans l'ordre, c'est son dossier
+morceaux = [levels.source(rel).read_text(encoding="utf-8") for rel in ordre]
 page = "".join(morceaux)
 page = page[:-1] if page.endswith("\n\n") else page
 # Les images des pièces (D12, art/build.py) : un bloc de données lu au démarrage, avant le script.
@@ -25,7 +27,6 @@ reliefs = {name: "data:image/png;base64," + base64.b64encode((ici / "art/out" / 
            for name in names}
 data_block += '<script type="application/json" id="piece-reliefs">' + json.dumps(reliefs) + "</script>\n"
 # Le catalogue de chaque biome (D18) : ses onglets et la place de chaque pièce, sans image (ce sont celles du jeu).
-sys.path.insert(0, str(ici / "outils"))
 import catalogue                                         # noqa: E402
 layouts = catalogue.layout()
 shown = [place[0] for biome in layouts.values() for tab in biome["tabs"] for place in tab["views"]["landscape"]["places"]]
@@ -35,17 +36,21 @@ if missing:
 data_block += ('<script type="application/json" id="catalogue-layout">'
                + json.dumps(layouts, ensure_ascii=False).replace("</", "<\\/") + "</script>\n")
 # Les cartes fabriquées (D19) : l'assemblage relance leur générateur, pour que la page parte toujours avec la carte
-# que donne le plan aujourd'hui (cahier du marais, « Où ça vit »). Leur liste : art/maps/maps.json.
-sys.path.insert(0, str(ici / "art/maps"))
-import generate                                          # noqa: E402
-generate.main()
-map_files = {name: ici / rel for name, rel in json.loads((ici / "art/maps/maps.json").read_text(encoding="utf-8")).items()}
+# que donne le plan aujourd'hui (cahier du marais, « Où ça vit »). Leur liste et leur
+# générateur : maps et mapMaker, dans level.json (mapMaker null : des cartes faites à la main).
+zone = levels.level()
+if zone["mapMaker"]:
+    maker = ici / zone["mapMaker"]
+    sys.path.insert(0, str(maker.parent))
+    importlib.import_module(maker.stem).main()
+map_files = {name: ici / rel for name, rel in zone["maps"].items()}
 missing = [str(file.relative_to(ici)) for file in map_files.values() if not file.exists()]
 if missing:
-    sys.exit(f"cartes absentes (lancer python3 -I art/maps/generate.py) : {', '.join(missing)}")
+    sys.exit(f"cartes absentes (lancer {zone['mapMaker']}) : {', '.join(missing)}")
 maps = {name: json.loads(file.read_text(encoding="utf-8")) for name, file in map_files.items()}
 data_block += ('<script type="application/json" id="map-data">'
                + json.dumps(maps, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/") + "</script>\n")
+data_block += levels.block()
 import fight_screen                                      # noqa: E402  l'écran de combat (D45)
 fight = fight_screen.screen()
 data_block += fight_screen.block(fight)
@@ -53,6 +58,8 @@ import bag_screen                                        # noqa: E402  le sac, l
 data_block += bag_screen.block(fight)
 import quest_book                                        # noqa: E402  les quêtes et leur journal (D59)
 data_block += quest_book.block()
+import map_return                                        # noqa: E402  le retour à la carte (D84)
+data_block += map_return.block()
 page = page.replace("<script>", data_block + "<script>", 1)
 sortie = ici / (sys.argv[1] if len(sys.argv) > 1 else "dist/bmc-jeu.html")
 sortie.parent.mkdir(parents=True, exist_ok=True)

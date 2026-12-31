@@ -1,9 +1,20 @@
   // src/core/residents.js
-  // Les habitants (lot 9, D35). Chacun suit son emploi du temps (src/biomes/marsh_people.js) : à chaque heure du jeu,
+  // Les habitants (lot 9, D35). Chacun suit son emploi du temps (levels/<zone>/residents.json) : à chaque heure du jeu,
   // un poste, qu'il rejoint hors de la vue du joueur ; à son poste, quelques pas, puis il regarde autour de lui. Les
   // habitants sont des pnj de la partie (le blocage, la parole et le dessin de ceux de la Côte les servent tels quels)
   // qui portent une routine. Leur hasard est un hachage de leur nom et de l'image, jamais p.alea : les tirages des
   // règles ne changent pas, le rejeu de la Côte garde son empreinte (D17).
+  //
+  // Un emploi du temps est une liste triée de { from: heure, post, lines } lue en boucle sur la journée : avant la
+  // première heure, c'est la dernière entrée qui vaut. post null : l'habitant n'est pas dans le monde (chez lui, on ne
+  // le voit jamais). Un poste se nomme :
+  //   { map: "<intérieur>", x, y }       une case d'un intérieur ;
+  //   { door: "<maison>", dx, dy }        à côté de la porte de cette maison, dehors (dy 1 : sur la rue) ;
+  //   { landmark: "<repère>", dx, dy }    près d'un repère de la carte : porte-ouest, porte-potagers, porte-marais,
+  //                                       porte-eau, place, cabane-garde, potager-0 … potager-5, ponton-est, ponton-nord, ponton-sud (art/maps/landmarks.py).
+  // lines nomme la liste de répliques de l'entrée (deux à quatre, en ch'ti qui se lit sans dictionnaire) ; une quête
+  // pourra plus tard les remplacer, d'où l'identifiant stable de chacun. light : une lumière le suit la nuit.
+  // role : ce que le moteur attend de lui (« grocer » ouvre l'étal, « keeper » tient le refuge) ; face : son portrait, s'il ne porte pas son nom (D66, D75).
   var RESIDENT_STEP_FRAMES = 24;           // une case au pas : 0,4 s (le héros marche une case en 16 images)
   var RESIDENT_WAIT_FRAMES = [240, 600];   // l'attente entre deux promenades : de 4 à 10 s
   var RESIDENT_REACH_OUTSIDE = 3;          // à combien de cases de son poste il flâne, dehors

@@ -88,6 +88,7 @@
       this.base.width = width;
       this.base.height = height;
       this.base.getContext("2d").putImageData(image, 0, 0);
+      this.pixels = null;                                // toute la planche : 78 Mo, à ne pas garder (D76)
     }
     // Une image de la mini-carte : la carte, le cadre de l'écran, les lieux, le héros qui clignote.
     draw(heroX, heroY, view, time, goal = null) {

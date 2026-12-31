@@ -1,4 +1,4 @@
-// La quête principale (D77) : à chaque moment de l'histoire, une et une seule est en cours ; une partie enregistrée avant la suite la
+// La quête principale (D83) : à chaque moment de l'histoire, une et une seule est en cours ; une partie enregistrée avant la suite la
 // reprend depuis Maman ; parler à Maman, puis à Ginette, la fait avancer, et sa dernière étape reste ouverte.
 // Usage : node outils/run_page.cjs outils/check_story.js
 async (page, site) => {

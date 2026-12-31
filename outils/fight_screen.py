@@ -7,6 +7,7 @@ import base64, json, pathlib, re, zipfile
 from quest_book import picture
 
 import carnet_motion
+import levels
 from kit import capture_icons
 from added_creatures import BLOWS, added, cells, data_url, join_families, poses
 from spell_book import spell_book
@@ -16,22 +17,27 @@ ICONS = ROOT / "zone 1/BMC_Icones_V02.zip"      # ses icônes de sorts et de bou
 DUEL = ROOT / "zone 1/BMC_Ajout_Minot_V18.zip"      # le Minot en duel : ses gestes, son entrée en scène (D62)
 LAB = ROOT / "maquettes/labo-combat-v18/index.html"
 SCRIPTS = ("bestiaire", "sprites", "moteur", "decors", "gabarits", "capture", "acteurs", "effets", "rencontres", "jeu")
-PLACES = ("marais", "ville", "village", "bois", "ponton")
+LEVEL = levels.level()                          # la zone jouée : ses bestioles, ses décors de combat (D75)
+PLACES = LEVEL["fight"]["places"]
 PATCHES = {
     "capture": [
+        # équipe complète : c'est Quinquin qui dira où elle va (D77)
+        ("'Bienvenue au refuge !'", "'Elle est à toi !'"),
         # l'épuisette s'abat sur la bestiole au lieu de passer dessous (D71, src/page/fight_net.js)
         ("const durees=[3080,3340,3610];", "const durees=[3700,3340,3610];"),
         ("   rencontre(ctx,p,a,f,copier,ombre,rides,stable,u,v);\n  }else{", "   rencontre(ctx,p,a,f,copier,ombre,rides,stable,u,v);\n  }else if(outil===0){\n   epuisette(ctx,{p,a,f,u,stable,copier,ombre,rides,sol,centre,temps:u*durees[0]});\n  }else{"),
     ],
     "rencontres": [
-        # l'équipe : Chiconou, et celles que Quinquin a recrutées
-        ("if(camp!=='joueur'||r.acces==='Minot')return false;",
-         "if(camp!=='joueur'||r.acces==='Minot'||JEU.out(id)||id!==JEU.starter&&!p?.equipe.includes(id))return false;"),
+        # la première debout de l'équipe ouvre le combat ; plusieurs de la même espèce peuvent être à lui (D77)
+        ("if(camp!=='joueur'||r.acces==='Minot')return false;", "return camp==='joueur'&&id===JEU.lead;"),
+        ("  return r.acces!=='équipe'||!!p?.prises[id]&&p.equipe.includes(id);\n", ""),
+        ("if(p.prises[id]&&legendaire(id))return [];", "if(JEU.owned(id)&&legendaire(id))return [];"),
+        ("  if(!ancien){\n   p.respect=", "  {\n   if(!JEU.owned(id))p.respect="),
         # les aliments et les outils sont ceux du sac
         ("return outils.map((nom,i)=>({nom,taux:bareme[R[id].rarete][i]}));",
          "return outils.map((nom,i)=>({nom,taux:bareme[R[id].rarete][i],stock:JEU.tools[i]?undefined:0}));"),
         ("else{c.stock[i]--;", "else{c.stock[i]--;JEU.eat(i);"),
-        ("p.equipe.length<5", "p.equipe.length<4"),
+        ("p.equipe.length<5", "JEU.room()"),
     ],
     "acteurs": [
         # la même vignette, mais qui respire : ses images de repos, à leur rythme
@@ -67,7 +73,7 @@ PATCHES = {
         ("p=refuge.prises[id],f=Duel.acteur(id,p),actif", "p=refuge.prises[id],f=JEU.grown(Duel.acteur(id,p)),actif"),
         ("$('ouvrirRefuge').hidden=n!=='prepa'||!Terrains.sauvage;", "$('ouvrirRefuge').hidden=true;"),
         # la bestiole garde la Forme et l'humeur de la rencontre
-        ("etat.rencontre=Terrains.choix;", "etat.rencontre=Terrains.choix;JEU.tired(etat.acteurs[1]);JEU.rested(etat.acteurs[0]);JEU.armed(etat.acteurs[0],Duel.equiper);"),
+        ("etat.rencontre=Terrains.choix;", "etat.rencontre=Terrains.choix;etat.acteurs[0].un=JEU.leader;JEU.tired(etat.acteurs[1]);JEU.rested(etat.acteurs[0]);JEU.armed(etat.acteurs[0],Duel.equiper);"),
         ("A.debut(etat,refuge);", "A.debut(etat,refuge);JEU.mood(etat.contact);"),
         # seules les images du marais sont embarquées
         ("$('collection').append(btn);Scene.miniature(btn.firstChild,i);", "$('collection').append(btn);if(autorise(i,0))Scene.miniature(btn.firstChild,i);"),
@@ -123,7 +129,7 @@ PATCHES = {
         ("$('rejouer').focus({preventScroll:true});", "instruire(gain);sortir(gain?.niveaux?1900:1100);"),
         # l'expérience gagnée monte pendant la fin de combat (D73, src/page/fight_gain.js) ; un combat interrompu fait sortir aussi
         ("try{await FX.fin(g,reduit.matches)}", "try{await Promise.all([FX.fin(g,reduit.matches),montrerGain(gain)])}"),
-        ("raconter('Pause','Action interrompue.','Relance le duel.');$('nouveau').hidden=$('rejouer').hidden=false}", "raconter('Pause','Action interrompue.','Retour au marais.');sortir(1700)}"),
+        ("raconter('Pause','Action interrompue.','Relance le duel.');$('nouveau').hidden=$('rejouer').hidden=false}", f"raconter('Pause','Action interrompue.','{LEVEL['fight']['back']}');sortir(1700)}}"),
         ("['Quinquin glisse l’épuisette sous la bestiole…',", "['Quinquin abat l’épuisette sur la bestiole…',"),
         ("if(mode!=='menu')return;\n if(k==='escape'", "if(mode!=='menu')return;\n if(releve&&choisirReleve(e,k,validation))return;\n if(k==='escape'"),
         # une attaque apprise se prend avec les mêmes boutons (D52, src/page/fight_lesson.js)
@@ -138,12 +144,11 @@ PATCHES = {
         ("$('fermerPrise').onclick=$('continuerPrise').onclick=()=>$('fichePrise').close();",
          "$('fermerPrise').onclick=$('continuerPrise').onclick=()=>{$('fichePrise').close();if(mode!=='prepa')JEU.leave(etat)};"),
         ("prepa.forEach((b,k)=>b.onclick=()=>galerie(k));", "prepa[0].onclick=()=>galerie(0);"),
-        # l'équipe : cinq bestioles, Chiconou compris
-        ("$('tailleEquipe').textContent='Équipe · '+refuge.equipe.length+' / 5';", "$('tailleEquipe').textContent='Équipe · '+Registre[JEU.starter].n+' et '+refuge.equipe.length+' / 4';"),
-        ("refuge.equipe.length>=5;", "refuge.equipe.length>=4;"),
-        ("refuge.equipe.length>=5?", "refuge.equipe.length>=4?"),
-        ("else if(refuge.equipe.length<5)", "else if(refuge.equipe.length<4)"),
-        ("Les cinq premières rejoindront", "Les quatre premières rejoindront"),
+        # l'expérience va à celle qui se bat ; équipe pleine, la rencontre demande ensuite où va la nouvelle (D77, src/wild/meeting.js)
+        ("if(gain)sauvegarder(etat.acteurs[0].id,gain);", "if(gain)JEU.gain(etat.acteurs[0].un,Duel.progression(gain));"),
+        ("possede=refuge.prises[id],", "possede=JEU.owned(id),"),
+        ("?'Équipe':'Refuge'}", "?'Équipe':'Équipe complète'}"),
+        ("' rejoint '+(refuge.equipe.includes(f.id)?'ton équipe.':'le refuge.')", "(refuge.equipe.includes(f.id)?' rejoint ton équipe.':' est à toi !')"),
         # un outil qui n'est pas dans le sac
         (":'Réutilisable')", ":v.stock===0?'Pas dans ton sac':'Réutilisable')"),
         ("'Plus de portion adaptée pour cette rencontre.'", "(ad?'Rien dans ton sac ne lui plaît.':'Il te faut un outil de capture.')"),
@@ -187,7 +192,7 @@ def screen():
     records += [one["record"] for one in new]
     join_families(records)
     texts["bestiaire"] = re.sub(r"const Registre = \[.*\]", lambda _: "const Registre = " + json.dumps(records, ensure_ascii=False, separators=(",", ":")), texts["bestiaire"], count=1, flags=re.S)
-    kept = [i for i, one in enumerate(records) if one["zone"].startswith("Z1") and one["categorie"] == "Base" and not one.get("acces")]
+    kept = [i for i, one in enumerate(records) if one["zone"].startswith(LEVEL["zone"]) and one["categorie"] == "Base" and not one.get("acces")]
     # et les formes en lesquelles elles évoluent (D48)
     named = {one["n"]: i for i, one in enumerate(records)}
     for i in kept:

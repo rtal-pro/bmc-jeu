@@ -164,7 +164,7 @@ def gate_north(canvas):
 
 # Les dessus, en points depuis le coin haut gauche de la case. Un mur a 2 cases d'épaisseur : le bord opposé au fossé
 # donne sur la ville deux cases plus loin, et inversement. Les dessus de l'est et les angles du sud-est en sont les
-# miroirs (le motif les retourne, src/tilesets/marsh.js).
+# miroirs (le motif les retourne, levels/marsh/tileset.js).
 INF = float(FAR)
 TOPS = {
     "moat": ([(-INF, -INF, 0, INF)], [(2 * CELL, -INF, INF, INF)]),                       # mur de l'ouest, côté fossé
@@ -192,7 +192,7 @@ ELBOWS = {
 # Les bouts d'un front du fossé à un angle saillant sans tour (D29), en points depuis le coin haut gauche du dessus de
 # la colonne (ses deux cases) : le fossé au sud, sous la face, et du côté du bout ; la ville au nord, au-delà du mur
 # qui monte de l'angle. Le bout (end) a le fossé sur son côté ; le coude (turn) est sa voisine. Une colonne sous un
-# dessus retourné (le côté est d'un mur, src/tilesets/marsh.js) a son dessus peint retourné lui aussi : à chaque
+# dessus retourné (le côté est d'un mur, levels/marsh/tileset.js) a son dessus peint retourné lui aussi : à chaque
 # raccord, les deux côtés lisent la même colonne du bruit (kit.canvas.noise_2d, périodique sur la case).
 END_TOP = ([(-INF, -INF, 0, INF), (-INF, 2 * CELL, INF, INF)], [(2 * CELL, -INF, INF, 0)])    # le fossé à l'ouest
 TURN_TOP = ([(2 * CELL, -INF, INF, INF), (-INF, 2 * CELL, INF, INF)], [(-INF, -INF, 0, 0)])   # la ville au nord-ouest

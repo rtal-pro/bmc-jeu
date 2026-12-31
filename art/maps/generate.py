@@ -6,7 +6,6 @@ octet. Usage : python3 -I art/maps/generate.py"""
 import json
 import pathlib
 import sys
-import zipfile
 
 import numpy as np
 
@@ -14,6 +13,7 @@ MAPS = pathlib.Path(__file__).resolve().parent
 ROOT = MAPS.parent.parent
 sys.path.insert(0, str(MAPS))
 sys.path.insert(0, str(MAPS.parent))
+import clearways                                      # noqa: E402  (les passages sans zigzag, D85)
 import flora                                          # noqa: E402
 import marsh_plan                                     # noqa: E402
 import ramparts                                       # noqa: E402
@@ -36,7 +36,7 @@ from terrain import (BOARDWALK, CANAL, DEEP, FLOWERS, FOUNTAIN, GARDEN, MEADOW, 
 
 OUT = ROOT / "art" / "out" / "maps"
 # Les cartes fabriquées et le fichier de chacune : la liste unique, lue aussi par l'assembleur et le rejeu.
-MAP_FILES = json.loads((MAPS / "maps.json").read_text(encoding="utf-8"))
+MAP_FILES = json.loads((ROOT / "levels/marsh/level.json").read_text(encoding="utf-8"))["maps"]
 GENERATED = "Carte générée par art/maps/generate.py depuis art/maps/marsh_plan.py : ne pas la modifier ; retoucher le plan, puis relancer."
 PIECE_INDEX = ROOT / "src" / "da" / "pieces_index.js"
 SOUTH = 0                                             # le sens « sud » du jeu (src/core/types.js, SUD)
@@ -44,7 +44,7 @@ CLEARING = 3                                          # les abords dégagés d'u
 
 # La grille du jeu : chaque genre de case a sa lettre et son entrée de légende ; son sol vient de soils.py (lot 2),
 # et une lettre de plus est prise pour chaque genre qui a plusieurs sols (ALPHABET). Le décor de la légende est celui
-# du genre (src/tilesets/marsh.js) ; la flore et les ouvrages posés case par case sont dans la couche de décors (D22,
+# du genre (levels/marsh/tileset.js) ; la flore et les ouvrages posés case par case sont dans la couche de décors (D22,
 # flora.py). La roselière est de l'eau où pousse un décor qui bloque ; un ponton est un décor « pont » posé sur l'eau.
 # L'eau est à l'étage 1, la terre à l'étage 3 : les berges ont leur relief (cahier, règle 6).
 LEGEND = {
@@ -181,6 +181,9 @@ def mark(blocked, thing):
     blocked[thing["y"]:thing["y"] + thing["h"], thing["x"]:thing["x"] + thing["l"]] = True
 
 
+FORD = 3                                              # un passage de cette longueur au plus se fait à pied sec
+
+
 def link_secret_islets(zone, start, blocked):
     """Chaque grand îlot (30 cases et plus) qu'aucun chemin ne touche reçoit une passerelle en L vers la terre atteinte
     la plus proche, s'il en est à 18 cases au plus : il devient un îlot secret. Les petits restent des touffes."""
@@ -218,10 +221,10 @@ def link_secret_islets(zone, start, blocked):
                 first, last = min(wet), max(wet)
                 if first == last:
                     first, last = (first, last + 1) if last + 1 < len(leg[0]) else (first - 1, last)
-                stretches += [cell for lane in leg for cell in lane[first:last + 1]]
-        for y, x in stretches:
+                stretches += [(cell, last - first < FORD) for lane in leg for cell in lane[first:last + 1]]
+        for (y, x), short in stretches:
             if zone[y, x] not in (PATH, STREET, GARDEN):
-                zone[y, x] = BOARDWALK
+                zone[y, x] = MEADOW if short and zone[y, x] != CANAL else BOARDWALK      # pas trois planches seules (D90)
         walk, seen = terrain.reach(zone, start, blocked)
         reached = np.argwhere(seen & ~soil_rules.near_four(zone == BOARDWALK, 2))
         if any(zone[y, x] in (GARDEN, FLOWERS) for y, x in cells):
@@ -420,6 +423,19 @@ def build(plan):
     clearings, house_lawns = clear_around(zone, constructions, blocked)
     pond_banks = shores.lay_pond_banks(zone, moat_water, blocked, start)     # la berge fauchée des grandes mares (D23)
     flora.open_reedbeds(zone)                         # des trous d'eau, un chenal le long des platelages (avis 17)
+    # On n'avance plus en zigzag entre l'eau et les roseaux (D85) ; les canaux, les douves, les ouvrages et leurs bords restent.
+    kept = blocked | moat_water | enclosure | ~np.isin(zone, NATURAL + (WATER,)) | soil_rules.near_four(zone == BOARDWALK, 1)
+    openings = clearways.read_openings()
+    clearways.open_ways(zone, openings, kept)
+    shores.clear_ponds(zone, kept)                    # ni touffe ni bout de terre au milieu des étangs (D86)
+    walk, seen = terrain.reach(zone, start, blocked)
+    zone[walk & ~seen & ~kept] = REEDS                # un bout d'ouverture que rien ne relie redevient roselière
+    ponds = np.zeros((SIZE, SIZE), dtype=bool)
+    for cells in shores.big_ponds(zone, moat_water):
+        ponds[tuple(np.array(cells).T)] = True
+    pond_edge = soil_rules.near_four(ponds, shores.POND_BANK_WIDTH)      # la rive nettoyée se longe encore (D23, D86)
+    may_block = lambda walk, x, y: not openings[y, x] and can_block(walk, x, y)      # ni plante ni objet n'y barre la route
+    may_root = lambda walk, x, y: not pond_edge[y, x] and may_block(walk, x, y)           # au bord d'un étang, un objet, pas une plante
     lawns = towpath | pond_banks | house_lawns | town_lawns | garden_lawns & np.isin(zone, (MEADOW, GARDEN))
     zone[(zone == MEADOW) & (terrain.smooth_noise(3, 21) > 0.66) & ~beside_path & ~blocked & ~lawns & ~clearings] = TALL_GRASS
     _, seen = terrain.reach(zone, start, blocked)
@@ -466,7 +482,7 @@ def build(plan):
     # La flore et les ouvrages, case par case (D22) : jamais sur un passage, ni devant une porte, un lieu, le départ.
     walk = np.isin(zone, WALKABLE) & ~blocked
     clear = kept_clear(plan, zone, route_cells, start, buildings + constructions) | lawns | clearings | front.clear
-    decors = flora.place_flora(zone, soils, walk, clear, can_block, front.footing)
+    decors = flora.place_flora(zone, soils, walk, clear, may_root, front.footing, openings)
     east_west = flora.board_directions(zone, jetties, bridges)
     flora.lay_works(decors, zone, bridges, jetties, east_west)
     for sluice_x, sluice_y, sluice in waters.sluices(plan):          # les vannes à volant (lot 7, D32)
@@ -474,8 +490,10 @@ def build(plan):
     wreck = waters.wreck_cell(zone, plan)                             # l'épave sous les nénuphars (coin G, D32)
     if wreck:
         decors[wreck[1], wreck[0]] = plan.WRECK
+        for lone in (cells for cells in terrain.islands(np.isin(decors, flora.LILIES)) if len(cells) == 1):
+            decors[lone[0]] = ""                      # l'herbier que l'épave coupe ne laisse pas un nénuphar seul (D23)
     ramparts.lay(decors, front, zone)
-    town.plant_trees(decors, town_lawns, buildings, can_block, walk)
+    town.plant_trees(decors, town_lawns, buildings, may_block, walk)
     wall_dressing.lay(decors, front, zone, blocked)   # le lierre et les fissures des faces (D29, tâche 40)
     # Le foisonnement (lot 8, D33) : les objets posés par scènes, puis aucun écran vide. Ni sur un passage, ni devant
     # une porte, un lieu, le départ, un panneau ou une barque, ni au pied des remparts, ni au cœur d'un îlot secret ;
@@ -500,9 +518,9 @@ def build(plan):
     scenes = {"gardens": [thing for thing in constructions if thing["motif"].startswith("marsh_shelter")],
               "jetties": jetties, "constructions": constructions, "islets": islets, "buildings": buildings,
               "sluices": [(sluice_x, sluice_y) for sluice_x, sluice_y, _ in waters.sluices(plan)]}
-    laid, empty_screens = object_rules.place_objects(decors, zone, walk, barred, soft, bank, can_block, scenes, stand, shown, enclosure)
+    laid, empty_screens = object_rules.place_objects(decors, zone, walk, barred, soft, bank, may_block, scenes, stand, shown, enclosure)
     if great_tree:
-        glade.plant_edge(decors, soils, walk, great_tree, barred, can_block)
+        glade.plant_edge(decors, soils, walk, great_tree, barred, may_block)
     objects += landmarks.landmarks(zone, decors, walk, front, constructions, plan)
     game_map = {
         "grille": grid,
@@ -518,12 +536,9 @@ def build(plan):
               "buildings": buildings, "constructions": constructions, "secret_islets": islets, "jetties": jetties,
               "bridges": bridges, "boats": [boat for boat in boats if boat], "signs": signs, "blocked": blocked,
               "route_cells": route_cells, "soils": soils, "letter_kinds": letter_kinds, "decors": decors,
-              "objects": laid, "empty_screens": empty_screens,
+              "objects": laid, "empty_screens": empty_screens, "kept": kept,
               "decor_blocked": blocked | ~walk & np.isin(zone, WALKABLE)}
     result["map"]["stashes"] = cachettes.stashes(result, terrain)   # les objets cachés par Rodolphe (D41)
-    with zipfile.ZipFile(ROOT / "BMC_Objets_Carte_V01.zip") as archive:
-        things = json.loads(archive.read("BMC_Objets_Carte_V01/objets.json"))["objets"]
-    result["map"]["things"] = [{key: thing.get(key) for key in ("id", "nom", "categorie", "effet", "types")} for thing in things]
     result["map"]["wild"] = habitats.wildlife(result, terrain)      # les bestioles dans leurs zones (D42)
     return result
 

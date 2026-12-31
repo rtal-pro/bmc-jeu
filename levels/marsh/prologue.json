@@ -16,7 +16,7 @@
     { "who": "maman", "ask": ["« T’tiote sœur, al a d’l’fièvre. Y m’faut in premier ingrédient pour l’soigner. »", "« Y a eune fleur qui brille, dins l’marais. Mais coupe point chés plantes, hein ! »"], "hint": "« Eune fleur qui brille ? Au sud-est, dins l’végétation, bin après les remparts. »" },
     { "who": "grande-soeur", "ask": ["« Dins min livre, y a eune larme qui guérit tout. Al tombe du grand arbre. »", "« Tiens, prinds mes deux fioles vides. On sait jamais. »"], "hint": "« L’grand arbre ? Tout drot au nord. Te l’verras d’loin. »" }
   ],
-  "minot": {
+  "rival": {
     "stop": ["« Halte-là, Quinquin ! Quo qu’t’as trouvé ? »", "« Y m’in faut aussi, pour min r’mède à mi. Donne ! »"],
     "adoption": "« Te l’as adoptée, t’bestiole ? Mi, {foe}, j’l’ai capturée. Allez, duel ! Ch’est ti qui c’minche. »",
     "capture": "« Te l’as capturée, t’bestiole ? Mi, {foe}, j’l’ai adoptée. Allez, duel ! Ch’est mi qui c’minche. »",

@@ -1,5 +1,5 @@
 """Les repères de la carte du marais (lot 9, D35) : les cases que la distribution des habitants
-(src/biomes/marsh_people.js) nomme pour poser un poste et que la carte ne marquait pas — les quatre portes de la
+(levels/marsh/residents.json) nomme pour poser un poste et que la carte ne marquait pas — les quatre portes de la
 ville, la place, la cabane du garde, les potagers. Des objets `repere` : ni dessinés ni bloquants, le jeu ne lit que
 leur case (src/core/residents.js).
 

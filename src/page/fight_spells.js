@@ -89,7 +89,8 @@ function choisir(s,rand){
 }
 const jouer=(s,index,rand=Math.random)=>resoudre(s,index,rand,false,false);
 function riposte(s,ouverture=false,rand=Math.random){
- if(s.termine||s.rencontre?.mode!=='sauvage'||!s.contact||s.contact.ouverture!==ouverture)return null;
+ /* en duel, l'adversaire joue seul quand on change de bestiole (D54) */
+ if(s.termine||(s.rencontre?.mode==='sauvage'?!s.contact||s.contact.ouverture!==ouverture:ouverture))return null;
  return resoudre(s,null,rand,true,ouverture);
 }
 const decompte=(f,cles)=>{for(const k of cles)if(f.effets[k]&&!--f.effets[k])delete f.effets[k]};
@@ -192,7 +193,9 @@ function resoudre(s,index,rand,seul,ouverture){
  });
  if(!ouverture){if(m.forme&&c.forme)finDeTour(etat,phases);for(const f of etat.acteurs)f.jus=Math.min(f.jusMax,f.jus+1)}
  etat.termine=!m.forme||!c.forme;
- if(etat.termine){etat.gagnant=!m.forme&&!c.forme?-1:!m.forme?1:0;if(etat.gagnant===0)etat.recompense=v18.attribuerXP(m,v18.xpVictoire(c.niveau))}
+ /* tombées ensemble : gagné s'il en reste une debout dans l'équipe (D76) */
+ const releve=()=>JEU.team().some(un=>un!==m.un&&!JEU.out(un));
+ if(etat.termine){etat.gagnant=c.forme?1:m.forme||releve()?0:-1;if(etat.gagnant===0)etat.recompense=v18.attribuerXP(m,v18.xpVictoire(c.niveau))}
  else if(!ouverture)etat.tour++;
  return{etat,phases};
 }

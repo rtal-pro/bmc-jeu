@@ -1,4 +1,4 @@
-  // src/tilesets/marsh.js
+  // levels/marsh/tileset.js
   // Le jeu de tuiles du marais audomarois (D15, D19). Ses dessins sont des pièces de art/pieces/ : les prairies
   // (marsh_meadows.py), la gadoue et la berge (marsh_mud.py), les terres (marsh_earth.py), les sols humides
   // (marsh_wetland.py), les pavages de la ville (marsh_paving.py), les briques, dalles et planches (marsh_built.py).
@@ -9,7 +9,7 @@
   // (le long des murs, tâche 36, et son second rang, tâche 41), dalles, prairies fleurie et fauchée, pâture.
 
   // Les sols peints, du plus bas au plus haut : chacun recouvre le bord de ceux d'avant (ORDRE_TERRAINS).
-  // La gadoue est le fond du biome (src/biomes/marsh.js) : sous toute la terre ferme, sa frange paraît au bord de l'eau.
+  // La gadoue est le fond du biome (levels/marsh/level.json) : sous toute la terre ferme, sa frange paraît au bord de l'eau.
   // « traces » (lot 10, D37) : le sol garde les pas du héros, de cette teinte (src/app/ambiance.js, footprint) — la boue
   // mouillée, moitié plus sombre que le sol : à la teinte du sol, la trace se perdait dans la vase craquelée.
   paintedTerrain("marsh_mud", { nom: "gadoue", coins: true, traces: [0.2, 0.16, 0.12] });

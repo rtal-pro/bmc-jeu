@@ -2,10 +2,11 @@
    changement passe avant les attaques et prend le tour, l'Enracinement l'interdit, il annule un coup préparé. Une bestiole K.-O.
    se fait remplacer sans perdre de tour. Celle qui sort garde sa Forme, son Jus et ses maux. (var : lu avant cette ligne) */
 var releve=null,banc={};
-const equipiers=()=>JEU.team().filter(id=>id!==etat.acteurs[0].id),remplacantes=()=>equipiers().filter(id=>!JEU.out(id));
-function fiche(id){
- if(banc[id])return banc[id];
- const f=Duel.acteur(id,profil(id));JEU.rested(f);JEU.armed(f,Duel.equiper);return f;
+const equipiers=()=>JEU.team().filter(un=>un!==etat.acteurs[0].un),remplacantes=()=>equipiers().filter(un=>!JEU.out(un));
+/* un : le numéro de cette bestiole-là, pas celui de son espèce ; l'équipe peut en compter plusieurs pareilles (D77) */
+function fiche(un){
+ if(banc[un])return banc[un];
+ const f=Duel.acteur(JEU.kind(un),Duel.progression(JEU.progress(un)));f.un=un;JEU.rested(f);JEU.armed(f,Duel.equiper);return f;
 }
 function boutonEquipe(){
  const tenue=etat.acteurs[0].statuts.some(s=>Duel.regles.status[s.nom].held),b=$('equipeInactive');
@@ -21,13 +22,13 @@ function appeler(force){
  $('bilan').innerHTML='<span>'+(force?etat.acteurs[0].nom.toUpperCase()+' EST K.-O.':'À LA PLACE DE '+etat.acteurs[0].nom.toUpperCase())+'</span><strong>Qui y va ?</strong>';$('bilan').hidden=false;
  $('retour').hidden=force;$('passerTour').hidden=true;
  const boite=document.createElement('div');boite.id='equipiers';boite.setAttribute('role','group');boite.setAttribute('aria-label','Choisir une bestiole');
- releve.ids.forEach((id,i)=>{
-  const la=id===etat.acteurs[0].id,f=la?etat.acteurs[0]:fiche(id),ko=la?force:JEU.out(id),forme=ko?0:f.forme,part=forme/f.formeMax,b=document.createElement('button');
+ releve.ids.forEach((un,i)=>{
+  const la=un===etat.acteurs[0].un,f=la?etat.acteurs[0]:fiche(un),ko=la?force:JEU.out(un),forme=ko?0:f.forme,part=forme/f.formeMax,b=document.createElement('button');
   b.className='equipier'+(ko?' ko':'');b.disabled=la||ko;
   b.innerHTML='<canvas width="96" height="84" aria-hidden="true"></canvas><span class="qui"><span class="nomBete">'+f.nom+'</span><span data-pic>'+icone(types[f.type])+'</span><span class="plaque or">Niv. '+f.niveau+'</span></span>'+
    '<span class="jauges">'+jauge('Forme',forme,f.formeMax,part>.5?'#83ef20':part>.25?'#ffc339':'#ff5845')+jauge('Jus',f.jus,f.jusMax,'#10cffe')+'</span>'+(ko?'<span class="tampon">K.-O.</span>':la?'<span class="tampon la">Au combat</span>':'');
   b.setAttribute('aria-label',f.nom+', niveau '+f.niveau+', '+(ko?'K.-O.':'Forme '+forme+' sur '+f.formeMax+', Jus '+f.jus+' sur '+f.jusMax+(la?', déjà au combat':'')));
-  b.onclick=()=>relayer(i);boite.append(b);Scene.miniature(b.firstChild,id,0);
+  b.onclick=()=>relayer(i);boite.append(b);Scene.miniature(b.firstChild,f.id,0);
  });
  $('equipiers')?.remove();$('menu').append(boite);$('coups').hidden=true;$('commandes').classList.add('releve');
  if(force)Scene.etape('fin',reduit.matches?350:1450,null,1);
@@ -57,11 +58,11 @@ function sortir(ms){
  sortie=setTimeout(partir,$('prendre')?4000:ms);
 }
 async function relayer(i){
- const id=releve.ids[i];if(id===undefined||JEU.out(id))return;
- const {force}=releve,sort=etat.acteurs[0],f=fiche(id),gardes=Duel.gardes(sort);finReleve();
+ const un=releve.ids[i];if(un===undefined||JEU.out(un))return;
+ const {force}=releve,sort=etat.acteurs[0],f=fiche(un),gardes=Duel.gardes(sort);finReleve();
  JEU.bench(sort);
- banc[sort.id]={...sort,effets:{},prep:null,dernier:null,statuts:sort.statuts.filter(s=>gardes.includes(s.nom))};
- etat.acteurs[0]=f;f.alliee=JEU.team().some(n=>JEU.out(n));ids[0]=id;
+ banc[sort.un]={...sort,effets:{},prep:null,dernier:null,statuts:sort.statuts.filter(s=>gardes.includes(s.nom))};
+ etat.acteurs[0]=f;f.alliee=JEU.team().some(n=>JEU.out(n));ids[0]=f.id;
  vue('message');raconter('Quinquin','À toi, '+f.nom+' !',force?sort.nom+' se repose.':sort.nom+' revient près de toi.');
  await Scene.chargerDuel(ids);initialiser(f,0);maj(etat.acteurs);
  const ms=reduit.matches?300:1500;
@@ -72,7 +73,7 @@ $('equipeInactive').onclick=()=>{if(mode==='choix'&&!etat.termine)appeler(false)
 /* D68 : un bouchon par bestiole de chaque équipe, gris quand elle est K.-O. Seul contre une bestiole sauvage, rien à compter. */
 function compter(box,f,k){
  const {total=1,round=0}=JEU.foe,ko=f.forme<=0,equipe=JEU.team();
- const debout=k?Array.from({length:total},(_,i)=>i>round||i===round&&!ko):equipe.map(id=>id===f.id?!ko:!JEU.out(id));
+ const debout=k?Array.from({length:total},(_,i)=>i>round||i===round&&!ko):equipe.map(un=>un===f.un?!ko:!JEU.out(un));
  if(k?total<2:equipe.length<2&&total<2){box.hidden=true;return}
  const reste=debout.filter(Boolean).length;
  box.innerHTML=(k?debout:[...debout].sort((a,b)=>b-a)).map(v=>'<i class="'+(v?'':'ko')+'">'+icone('bouchon')+'</i>').join('');

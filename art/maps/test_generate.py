@@ -1,6 +1,7 @@
 """Les règles qui gardent le marais jouable (cahier, « Les règles qui gardent la carte jouable »), une par test, sur
 la carte que le générateur écrit pour le jeu. Usage : python3 -I art/maps/test_generate.py (pas de pytest ici).
 Le moteur la relit aussi, par son vérificateur, dans le rejeu (outils/replay.mjs)."""
+import json
 import math
 import pathlib
 import re
@@ -12,6 +13,7 @@ import numpy as np
 MAPS = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(MAPS))
 import generate                                       # noqa: E402
+import clearways                                      # noqa: E402
 import flora                                          # noqa: E402
 import marsh_plan                                     # noqa: E402
 import objects                                        # noqa: E402
@@ -48,7 +50,7 @@ def blocked_by_objects():
 
 # Le décor de chaque case (D22) : celui de la couche de décors, à défaut celui de la légende ; son type, celui que le jeu
 # de tuiles du marais lui donne (un décor « mur » bloque la case).
-TILESET = (MAPS.parent.parent / "src/tilesets/marsh.js").read_text(encoding="utf-8")
+TILESET = (MAPS.parent.parent / "levels/marsh/tileset.js").read_text(encoding="utf-8")
 MOTIF_TYPES = dict(re.findall(r'motif\("([a-z0-9_]+)", \{ type: "([a-z_]+)"', TILESET))
 
 
@@ -81,9 +83,9 @@ def test_same_plan_same_map():
 
 def test_map_on_disk_matches_the_plan():
     """Cahier, « Comment on fabrique la carte », point 3 : la carte fine que lit le jeu (le fichier nommé dans
-    art/maps/maps.json) est celle que donne le plan aujourd'hui, et porte en tête qu'elle est générée."""
+    levels/marsh/level.json, maps) est celle que donne le plan aujourd'hui, et porte en tête qu'elle est générée."""
     import json
-    map_files = json.loads((MAPS / "maps.json").read_text(encoding="utf-8"))
+    map_files = json.loads((MAPS.parents[1] / "levels/marsh/level.json").read_text(encoding="utf-8"))["maps"]
     on_disk = (MAPS.parent.parent / map_files["marsh"]).read_text(encoding="utf-8")
     assert on_disk == generate.to_json(RESULT), "carte périmée : lancer python3 -I art/maps/generate.py"
     assert next(iter(json.loads(on_disk))) == "generee", "la carte ne porte pas en tête « générée, ne pas modifier »"
@@ -174,6 +176,22 @@ def test_paths_are_not_stairs():
     assert steep / total <= 0.05, f"{steep / total:.1%} de la longueur des chemins entre 30 et 60°"
 
 
+def test_nobody_zigzags():
+    """D85 (Rodolphe : « des zones où il faut trop changer de direction ») : aucune zone où une quinzaine de pas demande
+    TOO_MANY_TURNS virages, même par le trajet le plus droit. En échec : relancer art/maps/clearways.py."""
+    turns = clearways.turn_map(clearways.walkable(RESULT))
+    patches = [cells for cells in terrain.islands(turns >= clearways.TOO_MANY_TURNS) if len(cells) >= clearways.CROOKED_PATCH]
+    assert not patches, [(len(cells), cells[0]) for cells in patches]
+
+
+def test_ponds_are_clear():
+    """D86 (Rodolphe : « clean l'intérieur des étangs, pas de terre ») : aucune touffe, aucun bout de terre que l'eau
+    entoure de tous côtés, hors de l'enceinte et des ouvrages."""
+    alone = [cells for cells in terrain.islands(~np.isin(RESULT["zone"], terrain.WET))
+             if np.isin([RESULT["zone"][cell] for cell in cells], terrain.NATURAL).all()]
+    assert not alone, [(len(cells), cells[0]) for cells in alone]
+
+
 def test_no_absurd_detour():
     fountain_x, fountain_y, fountain_r = marsh_plan.FOUNTAIN
     square_x, square_y, _ = nearest_reached(fountain_x, fountain_y + fountain_r + 1)
@@ -211,13 +229,14 @@ def test_water_is_below_land():
 def test_shares():
     """Le cahier (marais-audomarois.md) : environ 35 % d'eau, 20 % d'herbes de marais, 20 % de prairie. Les roselières
     descendent à 10 % au moins depuis la berge fauchée des grandes mares (D23, Rodolphe : « toutes les grandes mares »,
-    l'option disait « il y aura moins de roseaux sur les rives ») ; la prairie qui la remplace reste sous 25 %.
+    l'option disait « il y aura moins de roseaux sur les rives »). La prairie reste sous 27 % : 24,9 % avant l'ouverture des
+    passages tortueux, 26,3 % après, étangs nettoyés (D85, D86 ; limite relevée par Rodolphe le 30/12).
     Les jardins de la ville (D31), dans l'enceinte, ne sont pas de la prairie du marais : ils n'y comptent pas."""
     zone = RESULT["zone"]
     water = np.isin(zone, terrain.WET).mean() * 100
     reeds = (zone == terrain.REEDS).mean() * 100
     meadow = (np.isin(zone, (terrain.MEADOW, terrain.TALL_GRASS)) & ~plan_enclosure()).mean() * 100
-    assert 30 <= water <= 40 and 10 <= reeds <= 25 and 12 <= meadow <= 25, (round(water, 1), round(reeds, 1), round(meadow, 1))
+    assert 30 <= water <= 40 and 10 <= reeds <= 25 and 12 <= meadow <= 27, (round(water, 1), round(reeds, 1), round(meadow, 1))
 
 
 def test_moods_are_patches():
@@ -239,7 +258,7 @@ def test_every_marsh_soil_is_laid():
     """Chaque sol du jeu de tuiles du marais est posé sur la carte (plan du lot 2, T10), sauf ceux des lots suivants :
     les planches des pontons (lot 4), la terre du chemin de ronde et les briques des ruelles (lot 5), et ceux que D23
     retire de la carte (la ville n'a qu'un pavé : ni pavés en rangs, ni dalles ; ils restent au catalogue)."""
-    tileset = (MAPS.parents[1] / "src/tilesets/marsh.js").read_text(encoding="utf-8")
+    tileset = (MAPS.parents[1] / "levels/marsh/tileset.js").read_text(encoding="utf-8")
     declared = re.findall(r'paintedTerrain\("([a-z_]+)"', tileset)
     later = {"marsh_planks", "marsh_wall_walk", "marsh_herringbone"} | {"marsh_street", "marsh_slabs"}
     laid = set(RESULT["soils"].ravel().tolist())
@@ -379,7 +398,7 @@ def test_narrow_soils_get_full_tiles():
 # Les eaux (lot 3, D21) : les cases d'eau, leur sol et leur courant relus dans la carte écrite pour le jeu.
 WET_KINDS = (terrain.WATER, terrain.DEEP, terrain.CANAL, terrain.REEDS, terrain.BOARDWALK, terrain.FOUNTAIN)
 WET_CELLS = np.isin(KINDS, WET_KINDS)
-TILESET = (MAPS.parents[1] / "src/tilesets/marsh.js").read_text(encoding="utf-8")
+TILESET = (MAPS.parents[1] / "levels/marsh/tileset.js").read_text(encoding="utf-8")
 
 
 def flow_of_map():
@@ -462,7 +481,7 @@ def test_fountain_basin_is_round():
 
 def test_fountain_has_its_rim_and_vasque():
     """La margelle et la rosace : un tapis centré sur le bassin, posé sur la place ; la vasque : le décor de la case du
-    centre, qui reste de l'eau de source (le décor la déclare eau, src/tilesets/marsh.js)."""
+    centre, qui reste de l'eau de source (le décor la déclare eau, levels/marsh/tileset.js)."""
     fountain_x, fountain_y, _ = marsh_plan.FOUNTAIN
     rims = [thing for thing in GAME_MAP["objets"] if thing.get("motif") == "marsh_fountain_rim"]
     assert len(rims) == 1 and rims[0]["genre"] == "tapis", rims
@@ -556,10 +575,10 @@ def test_banks_teem():
 
 def test_no_coast_decor_left():
     """Tâches 19 et 21 : plus aucun dessin de la Côte d'Opale sur la carte du marais (décors, meubles), ni dans le
-    pourtour que le biome du marais pose au-delà de son bord (src/biomes/marsh.js, hors)."""
+    pourtour que le biome du marais pose au-delà de son bord (levels/marsh/level.json, biome.hors)."""
     used = {name for name in DECORS.ravel() if name} | {thing["motif"] for thing in GAME_MAP["objets"] if "motif" in thing}
-    biome = (MAPS.parent.parent / "src/biomes/marsh.js").read_text(encoding="utf-8")
-    used |= set(re.findall(r'decor: "([a-z_]+)"', biome))
+    level = json.loads((MAPS.parent.parent / "levels/marsh/level.json").read_text(encoding="utf-8"))
+    used.add(level["biome"]["hors"]["decor"])
     coast = sorted(name for name in used if name.startswith("opal_") or name == "boat")
     assert not coast, coast
 

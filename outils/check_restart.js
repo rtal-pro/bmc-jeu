@@ -1,4 +1,4 @@
-// Rejouer (D76) : le bouton demande confirmation ; « Continuer » garde la partie, « Tout recommencer » l'efface et ramène au
+// Rejouer (D82) : le bouton demande confirmation ; « Continuer » garde la partie, « Tout recommencer » l'efface et ramène au
 // réveil, même après le dernier enregistrement de la page qui se ferme. Rien ne s'ouvre pendant une parole.
 // Usage : node outils/run_page.cjs outils/check_restart.js
 async (page, site) => {

@@ -1,0 +1,20 @@
+{
+  "id": "marsh",
+  "name": "Marais audomarois",
+  "map": "marsh",
+  "mapName": "Le marais",
+  "interiors": "marsh_interiors",
+  "maps": { "marsh": "art/out/maps/marsh.json", "marsh_interiors": "art/out/maps/marsh_interiors.json" },
+  "mapMaker": "art/maps/generate.py",
+  "zone": "Z1",
+  "shelter": "refuge",
+  "questBook": "zone 1/BMC_Quetes_Z01_V03.zip",
+  "biome": {
+    "fond": "marsh_mud",
+    "hors": { "sol": "marsh_meadow", "decor": "marsh_alder", "etage": 3 },
+    "eau": { "peu": "#5a8f6a", "profond": "#1f4a44", "clarte": 0.5, "ecume": 0 },
+    "feuilles": 20,
+    "faune": true,
+    "barques": true
+  }
+}

@@ -45,7 +45,11 @@
     function give(given) {
       if (given.shop) satchelView.toggle(true, "boutique");
       if (given.tool) receiveOne(given.tool);
-      if (given.items) loot.drop(given.items, hero.x + DX[hero.dir] * 0.4, hero.y + DY[hero.dir] * 0.4);
+      const x = hero.x + DX[hero.dir] * 0.4, y = hero.y + DY[hero.dir] * 0.4;
+      for (const [id, count, kept] of given.items ?? []) {
+        loot.drop([[id, kept]], x, y, true);
+        loot.drop([[id, count - kept]], x, y);
+      }
       if (given.started) say(`Nouvelle quête : ${given.started}`);
       if (given.finished) say(`Quête terminée : ${given.finished}`);
       save();
@@ -58,9 +62,9 @@
       speech.choose(speaker(id), `${friendly === false ? "Duel" : "Duel amical"} · ${foe}`, `Ses bestioles : ${rivals}. Ton équipe est soignée avant de commencer.`, [
         ["Se battre", "Le duel commence tout de suite.", () => {
           if (questStep(profile, id)?.kind === "accept") advance(profile, id);
-          for (const code of teamOf(profile)) {
-            setHealth(profile, code, 100);
-            setAilments(profile, code, []);
+          for (const one of teamOf(profile)) {
+            setHealth(profile, one, 100);
+            setAilments(profile, one, []);
           }
           save();
           duel(id, 0);
@@ -71,11 +75,12 @@
     function duel(id, round) {
       const { foe, place, team, won, lost } = questDuel(id, profile), { code, name, level } = team[round], more = round + 1 < team.length;
       fight.open({ kind: { code, name }, x: hero.x, y: hero.y, forme: 100, duel: { name: foe, level, place, round, more, total: team.length } }, (result) => {
+        const given = result === "won" && !more ? questBeaten(profile, id) : null;      // gagné, même si la page se ferme pendant qu'il parle
         save();
         if (result === "won" && more) return duel(id, round + 1);
         prologue.talk(speaker(id), result === "won" ? won : lost, () => {
-          if (result !== "won") return;
-          give(questBeaten(profile, id));
+          if (!given) return;
+          give(given);
           if (questStep(profile, id)) say(questObjective(profile, id));
         });
       });
@@ -103,7 +108,7 @@
       return /eau/.test(cases[hero.y * width + hero.x].type);
     }
     function hunt() {
-      if (game.espace !== game.espaceDe.marsh || hero.mouv || actions.busy()) return;
+      if (game.espace !== game.espaceDe[LEVEL.map] || hero.mouv || actions.busy()) return;
       const close = ({ x, y }, far) => Math.max(Math.abs(hero.x - x), Math.abs(hero.y - y)) <= far;
       for (const [id, one] of Object.entries(profile.quests)) {
         const step = questStep(profile, id), clue = questClue(profile, id);
@@ -126,8 +131,8 @@
     }
     // Le coffre déterré reste là jusqu'à ce qu'on s'éloigne.
     function sprites() {
-      if (chest && (game.espace !== game.espaceDe.marsh || Math.hypot(hero.x - chest.x, hero.y - chest.y) > 12)) chest = null;
-      return chest ? [{ nom: "marsh_mossy_chest", x: chest.x + 0.5, y: chest.y + 0.8, ombre: true }] : [];
+      if (chest && (game.espace !== game.espaceDe[LEVEL.map] || Math.hypot(hero.x - chest.x, hero.y - chest.y) > 12)) chest = null;
+      return chest ? [{ nom: chest.step.decor, x: chest.x + 0.5, y: chest.y + 0.8, ombre: true }] : [];
     }
     function follow() {
       if (game.dialogue || profile.clock % 20) return;

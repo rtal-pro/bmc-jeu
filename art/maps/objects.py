@@ -25,7 +25,7 @@ from terrain import BOARDWALK, CANAL, DEEP, GARDEN, MUD, PATH, REEDS, SIZE, STRE
 # L'écran du héros, en cases (colonnes, rangs), aux deux sens de l'iPad : mesuré en jeu le 21/12 (src/rendu/monde.js,
 # vue : 18,4 × 12,8 cases en paysage, 12,8 × 18,4 en portrait ; D33), arrondi à la case pleine qui le contient.
 VIEWS = ((19, 13), (13, 19))
-# Ce qui se traverse (son type dans src/tilesets/marsh.js n'est pas « mur ») ; tout le reste bloque.
+# Ce qui se traverse (son type dans levels/marsh/tileset.js n'est pas « mur ») ; tout le reste bloque.
 PASSABLE = {"marsh_windrow", "marsh_big_nest", "marsh_decoy_ducks"}
 # Ce qui se pose sur l'eau libre et calme (un décor « eau_calme »).
 AFLOAT = {"marsh_decoy_ducks"}

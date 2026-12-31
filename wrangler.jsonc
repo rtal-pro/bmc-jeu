@@ -1,4 +1,4 @@
-// La mise en ligne du jeu (Cloudflare, Worker « bmc-jeu ») : chaque envoi sur main le fabrique et le publie (D74).
+// La mise en ligne du jeu (Cloudflare, Worker « bmc-jeu ») : chaque envoi sur main le fabrique et le publie (D80).
 // Le reste de biloutebagarreclub.fr (l'accueil, BBC Fight) appartient au Worker « biloute-arcade », hors de ce dépôt.
 {
   "name": "bmc-jeu",

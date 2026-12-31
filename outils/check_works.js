@@ -9,7 +9,7 @@
 async (page, site) => {
   const steps = [];
   const check = (label, ok, detail = "") => steps.push(`${ok ? "ok    " : "ÉCHEC "} ${label}${detail ? ` : ${detail}` : ""}`);
-  const maps = JSON.parse(site.fs.readFileSync(site.path.join(site.root, "art/maps/maps.json"), "utf8"));
+  const maps = JSON.parse(site.fs.readFileSync(site.path.join(site.root, "levels/marsh/level.json"), "utf8")).maps;
   const marsh = JSON.parse(site.fs.readFileSync(site.path.join(site.root, maps.marsh), "utf8"));
   // Une case d'ouvrage : son décor propre (D22) ou celui de sa légende (les pontons, BOARDWALK) est un ouvrage de bois,
   // dans un sens ou dans l'autre (« …_eo »).

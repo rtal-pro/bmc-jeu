@@ -1,0 +1,33 @@
+{
+  "fauna": {
+    "flowery": [
+      "marsh_loosestrife",
+      "marsh_meadowsweet",
+      "marsh_hemp_agrimony",
+      "marsh_iris",
+      "marsh_carrots",
+      "marsh_cauliflowers",
+      "marsh_leeks",
+      "marsh_lettuces",
+      "marsh_pumpkins",
+      "marsh_beans",
+      "marsh_flowering_rush",
+      "marsh_yellow_loosestrife",
+      "marsh_water_mint",
+      "marsh_water_violet"
+    ],
+    "flowerGround": "marsh_meadow_flowers",
+    "floating": ["marsh_white_lily", "marsh_yellow_lily", "marsh_frogbit"],
+    "lilies": ["marsh_white_lily", "marsh_yellow_lily"],
+    "butterflies": ["white", "yellow", "peacock"],
+    "shoal": ["bleak", "bleak", "bleak", "roach", "rudd"],
+    "jumper": "bleak",
+    "sprites": { "duck": "marsh_duck", "frog": "marsh_frog", "fish": "marsh_fish_jump", "dragonfly": "marsh_dragonfly", "butterfly": "marsh_butterfly" }
+  },
+  "boats": { "hull": "marsh_bacove", "crew": ["marsh_boatman_desire", "marsh_boatwoman_zoe", "marsh_eel_fisher_baptiste", "marsh_basket_maker_rosalie"] },
+  "lights": {
+    "trees": ["marsh_pollard_willow", "marsh_alder", "marsh_grey_willow"],
+    "late": { "marsh_house_estaminet": [18.8, 25.4], "marsh_great_tree": [18.6, 30.4] },
+    "dawn": { "marsh_house_boulangerie": [3.6, 7.2] }
+  }
+}

@@ -3,12 +3,12 @@ Le jeu l'affiche dans un cadre (src/app/bag_screen.js). Les seules retouches son
 un texte introuvable arrête l'assemblage."""
 import base64, json, pathlib, re, zipfile
 
+import levels
 from added_creatures import added, book_frame, registry, still
 from kit import capture_icons
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SCREENS = ROOT / "zone 1/BMC, les écrans du jeu (1).zip"
-THINGS = ROOT / "BMC_Objets_Carte_V01.zip"
 SCRIPTS = ("donnees.js", "commun.js", "glisser.js", "sac.js", "bestiaire.js", "boutique.js")
 GROCER = 99      # Fricadou, qui tient l'épicerie
 # Le menu de l'essai suit l'adresse de la page ; dans un cadre, il garde l'écran choisi en mémoire.
@@ -22,6 +22,9 @@ PATCHES = {
         # les plantes ont leur poche (D70) ; les plus communes ne se vendent pas
         ("const unique=id=>", "POC.push(['plante','Plantes']);Object.assign(OBJ,JEU.plants);\nconst unique=id=>"),
         ("vendable=id=>unique(id)?0:combien(id)", "vendable=id=>unique(id)||OBJ[id][1]==='plante'&&!OBJ[id][3]?0:combien(id)"),
+        # plusieurs bestioles de la même espèce : mille de plus par double, le reste est son numéro (D77, src/app/bag_screen.js)
+        ("const D=n=>DEX.find(b=>b.n===n)", "const D=n=>DEX.find(b=>b.n===n%1000)"),
+        ("GAUCHE.includes(n)", "GAUCHE.includes(b.n)"),
         # une image de son dossier devient une image de la page du jeu
         ('src="img/${n}.png"', 'src="${JEU.file(n)}"'),
         ("for(const t of TOUS)new Image().src='img/t_'+t+'.png';\n", ""),
@@ -64,18 +67,18 @@ PATCHES = {
          "document.querySelector('.nav a[href=\"#boutique\"]').hidden=JEU.screen!=='boutique';if(JEU.noBag)document.querySelectorAll('.nav a:is([href=\"#sac\"],[href=\"#bestiaire\"])').forEach(a=>a.hidden=true);document.querySelector('.nav').onclick=e=>{e.preventDefault();const a=e.target.closest('a');if(!a)return;if(a.id==='retour')JEU.close();else{JEU.screen=a.hash.slice(1);montre()}};montre();"),
     ],
     "bestiaire.js": [
-        ("let choix=1,", "let choix=JEU.starter,"),
+        ("let choix=1,", "let choix=S.equipe[0]??DEX[0].n,"),
+        ("aria-pressed=\"${b.n===choix}\" aria-label=\"${num(b.n)}", "aria-pressed=\"${b.n===choix%1000}\" aria-label=\"${num(b.n)}"),
         # la fiche dit le niveau, la Forme, les stats et les attaques (D47, src/page/bag_team.js) ; la zone n'y sert à rien
-        ("const m=S.mon[b.n],eq=S.equipe.includes(b.n);", "const m=S.mon[b.n],eq=S.equipe.includes(b.n);if(m){c.innerHTML=FICHE.dessine(b,{vue,pre,remplace});return}"),
+        ("const m=S.mon[b.n],eq=S.equipe.includes(b.n);", "const m=S.mon[choix],eq=S.equipe.includes(choix);if(m){c.innerHTML=FICHE.dessine(b,{n:choix,vue,pre,remplace});return}"),
         ("<p class=\"eff\">${b.zone?'Zone '+b.zone+', '+ZONES[b.zone]+'. ':''}${LIEU[b.lieu]}${b.nuit?', la nuit seulement':''}.${b.prov?' Nom provisoire.':''}</p>\n", ""),
         ("Capture-la pour lire toute sa fiche.", "Aperçue, pas encore à toi. Capture-la pour connaître ses stats et ses attaques."),
         ("${b.zone?'Elle vit dans la zone '+b.zone+', '+ZONES[b.zone]+'.':'Personne ne sait où la trouver.'}", "Tu ne l’as encore jamais croisée."),
         ("ECRANS.bestiaire=()=>{", "window.BESTIAIRE={va,fiche,choisi:()=>choix};ECRANS.bestiaire=()=>{"),
         ('style="background-image:url(img/z${b.zone||2}.png)"><b', 'style="background-image:url(${JEU.file(\'z\'+(b.zone||2))})"><b'),
         ('style="background-image:url(img/z${b.zone||2}.png)">${bete', 'style="background-image:url(${JEU.file(\'z\'+(b.zone||2))})">${bete'),
-        # une place libre se prend sans remplacer ; Chiconou, qui suit Quinquin, garde la sienne
-        ("if(a==='equipe'||a==='non'){remplace=a==='equipe';fiche()}", "if(a==='equipe'&&S.equipe.length<5){S.equipe.push(choix);fiche();save()}else if(a==='equipe'||a==='non'){remplace=a==='equipe';fiche()}"),
-        ("${S.equipe.map((n,i)=>`<button data-place", "${S.equipe.map((n,i)=>n===JEU.starter?'':`<button data-place"),
+        # une place libre se prend sans remplacer
+        ("if(a==='equipe'||a==='non'){remplace=a==='equipe';fiche()}", "if(a==='equipe'&&S.equipe.length<JEU.places){S.equipe.push(choix);fiche();save()}else if(a==='equipe'||a==='non'){remplace=a==='equipe';fiche()}"),
     ],
 }
 
@@ -144,7 +147,7 @@ def codes(texts):
     named = {name.replace("\\'", "'"): code for code, name in re.findall(r"\b(\w{3}):\['((?:[^'\\]|\\.)+)'", scripts)}
     named.update({name: code for code, name in re.findall(r"\b(\w{3}):\[\"([^\"]+)\"", scripts)})
     named.update({name.replace("\\'", "'"): code for code, name in re.findall(r"\['(\w{3})','((?:[^'\\]|\\.)+)'", scripts)})
-    things = json.loads(zipfile.ZipFile(THINGS).read("BMC_Objets_Carte_V01/objets.json"))["objets"]
+    things = levels.things()
     lost = [thing["nom"] for thing in things if thing["nom"] not in named]
     if lost or len(things) != 42:
         raise SystemExit(f"écran du sac : objets sans dessin dans l'écran : {lost}")
@@ -162,4 +165,4 @@ def block(fight):
     made = screen({*fight["fighters"], GROCER})
     data = json.dumps(fight["fighters"], ensure_ascii=False, separators=(",", ":"))
     made["page"] = made["page"].replace("<!--moteur-->", f"<script>const Registre={data};\n{fight.pop('engine')}</script>", 1)
-    return '<script type="application/json" id="bag-screen">' + json.dumps({**made, "formes": fight["formes"], "frame": book_frame(), "sheets": fight["carnet"], "icons": fight["icons"], "book": fight["book"], "evolve": fight["evolve"], **training(made["codes"])}, ensure_ascii=False).replace("<", "\\u003c") + "</script>\n"
+    return '<script type="application/json" id="bag-screen">' + json.dumps({**made, "formes": fight["formes"], "names": {f"BMC-{number:03}": one["n"] for number, one in fight["fighters"].items()}, "frame": book_frame(), "sheets": fight["carnet"], "icons": fight["icons"], "book": fight["book"], "evolve": fight["evolve"], **training(made["codes"])}, ensure_ascii=False).replace("<", "\\u003c") + "</script>\n"

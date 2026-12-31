@@ -30,7 +30,7 @@
       pen.drawImage(image, frame * size, 0, size, size, 0, 0, size, size);
     }
     return function show(actor) {
-      const { gone } = actor, mine = gone && profile.wild.adopted.findLast((one) => one.code === actor.kind.code);
+      const { gone } = actor, mine = gone && profile.creatures.findLast((one) => one.code === actor.kind.code);
       kind = actor.kind;
       const tier = FISHING.tiers.indexOf(fishingRank(kind));
       name.textContent = kind.name;

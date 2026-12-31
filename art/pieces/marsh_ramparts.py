@@ -564,7 +564,7 @@ PIECES = [Piece(f"marsh_curtain_{west}{east}_{draw}", 1, COLUMN_CELLS, 0.5, COLU
     tower_piece("marsh_tower_gate", GATE_TOWER_RADIUS, GATE_ROOF_CELLS, 947, banner=BANNER_CADENCES[0]),
     # Une tour de porte au pied sur le pavé (la porte du nord, relecture du lot 5) : le même dessin, sans la vase.
     tower_piece("marsh_tower_gate_dry", GATE_TOWER_RADIUS, GATE_ROOF_CELLS, 947, wet=False, banner=BANNER_CADENCES[0]),
-    # D30 : un second dessin par sorte de tour ; la tour de l'est ou du sud d'une porte le prend (src/tilesets/marsh.js).
+    # D30 : un second dessin par sorte de tour ; la tour de l'est ou du sud d'une porte le prend (levels/marsh/tileset.js).
     tower_piece("marsh_tower_corner_2", CORNER_TOWER_RADIUS, 0, 953),
     tower_piece("marsh_tower_gate_2", GATE_TOWER_RADIUS, GATE_ROOF_CELLS, 959, banner=BANNER_CADENCES[1]),
     tower_piece("marsh_tower_gate_dry_2", GATE_TOWER_RADIUS, GATE_ROOF_CELLS, 959, wet=False, banner=BANNER_CADENCES[1]),

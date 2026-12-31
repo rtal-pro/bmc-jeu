@@ -1,6 +1,6 @@
 """Le grand arbre de Bourrasque (D58) : le plus grand arbre du marais, un saule de seize cases de haut dont on entre
 dans le tronc. Il se peint en couches posées au même pied, que le moteur balance chacune à son rythme
-(src/tilesets/marsh.js, `couches`) :
+(levels/marsh/tileset.js, `couches`) :
 - `marsh_great_tree_back` : le fond de la couronne, sombre ;
 - `marsh_great_tree` : les racines, le fût torsadé, les maîtresses branches, la porte ronde, les lanternes ; il ne bouge pas ;
 - `marsh_great_tree_crown_w`, `_crown_e`, `_crown` : les nuages de feuilles de devant, à l'ouest, à l'est, au milieu ;

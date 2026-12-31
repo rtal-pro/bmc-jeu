@@ -1,5 +1,5 @@
 """Les pavages de la ville du marais (lot 2 ; cahier, « Les nouveaux jeux de tuiles » : « le pavage de la ville »).
-Sols à parité (D20), posés l'un sur l'autre dans cet ordre (src/tilesets/marsh.js) :
+Sols à parité (D20), posés l'un sur l'autre dans cet ordre (levels/marsh/tileset.js) :
 
 - les cours : de gros pavés irréguliers, des joints larges où pousse la mousse ; leur bord s'effrite en terre où
   l'herbe mord (c'est le pavage le plus bas : il borde la terre) ;
@@ -262,7 +262,7 @@ def draw_weedy_yard(canvas, mask, material, threshold=WEEDY_MOSS):
     """L'herbe dans les joints près des murs (tâche 36) : une humeur de la cour (D20, D23 : un seul pavé), ses pierres
     aux mêmes places et de mêmes tons (mêmes graines), sans son bord de terre (la cour est posée dessous) ; une mousse
     grise dans ses joints, d'un tracé propre à chaque matière. Un vert vif ou des brins épais, au même endroit de chaque
-    case, y dessinaient la grille (mesuré : 14 à 19 pour un plafond de 12) ; les touffes sont semées (src/tilesets/marsh.js)."""
+    case, y dessinaient la grille (mesuré : 14 à 19 pour un plafond de 12) ; les touffes sont semées (levels/marsh/tileset.js)."""
     layout = voronoi_layout(canvas)
     stones, _ = laid(canvas, layout, mask, seed=YARD_WEIGHTS)
     paint_stones(canvas, layout, stones, YARD_STONE, 610, RAMPS["fen_earth"][2:], moss=0.8, bulge=1.1, tone_seed=611 + 11 * material,

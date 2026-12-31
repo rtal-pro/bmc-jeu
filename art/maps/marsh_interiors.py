@@ -1,5 +1,5 @@
 """Les intérieurs du marais (lot 6, D31 ; le grand arbre, D58) : les cartes du jeu, tirées des plans écrits à la main
-(marsh_interior_plans.py), écrites dans art/out/maps/marsh_interiors.json (art/maps/maps.json).
+(marsh_interior_plans.py), écrites dans art/out/maps/marsh_interiors.json (levels/marsh/level.json, maps).
 
 Chaque bâtiment a deux cartes, `<id>-bas` et `<id>-haut`. La porte de la façade mène au bas, sur la case au-dessus
 de la porte de sortie (le seuil, dans le mur du sud) ; la sortie ramène dans la rue, devant la porte. L'escalier
@@ -23,7 +23,7 @@ import marsh_plan                                     # noqa: E402
 import piece_index                                    # noqa: E402
 from marsh_interior_plans import DEPTHS, INTERIORS    # noqa: E402
 
-MAP_FILES = json.loads((MAPS / "maps.json").read_text(encoding="utf-8"))
+MAP_FILES = json.loads((MAPS.parents[1] / "levels/marsh/level.json").read_text(encoding="utf-8"))["maps"]
 PIECE_INDEX = ROOT / "src" / "da" / "pieces_index.js"
 SOUTH, NORTH = 0, 1                                   # les sens du jeu (src/core/types.js, SUD et NORD)
 STAIR_WIDTH = 2

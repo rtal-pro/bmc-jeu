@@ -65,3 +65,12 @@
 :root{--plante:#3f7d2f}[data-p=plante]{--p:var(--plante)}
 @media(min-width:641px) and (min-height:561px){#tabs{grid-template-columns:repeat(9,minmax(0,1fr))}}
 @media(min-width:641px) and (max-width:900px) and (min-height:561px){#tabs strong{font-size:12px;letter-spacing:-.07em}}
+/* six places (D77) : des cartes plus étroites, où la bestiole tient en entier */
+@media(max-width:1250px) and (min-height:561px){.places{gap:6px}.place{height:196px;padding:3px}.place .bete{--c:82px}.place .jauge em{display:none}.place .nm{font-size:14px}}
+@media(min-width:901px) and (max-width:1100px) and (min-height:561px){.place{height:176px}.place .bete{--c:66px}.place .nm{font-size:12px}}
+@media(max-width:900px) and (min-height:561px) and (max-height:1120px){.place{height:176px}.place .bete{--c:74px}}
+/* qui laisse sa place : ses six cartes */
+#b-fiche>.dit:has(+[data-place],+.trois [data-place]){height:auto}
+#b-fiche>.cases.trois:has([data-place]){height:156px;grid-auto-rows:calc(50% - 3px)}
+#b-fiche .case.evol[data-place]{gap:1px;padding:2px;font-size:12px}#b-fiche .case.evol[data-place] .vig{width:40px;height:40px;flex:none}.case.evol small{display:block;color:var(--gold);font-size:11px}
+@media(orientation:landscape) and (max-height:560px){#b-fiche>.cases.trois:has([data-place]){height:122px}#b-fiche .case.evol[data-place]{gap:0;padding:0;font-size:11px;line-height:1.05}#b-fiche .case.evol[data-place] .vig{width:32px;height:32px}}
