@@ -39,6 +39,8 @@ function serveRoot() {
     const context = await browser.newContext({ viewport: { width: Number(width), height: Number(height) }, deviceScaleFactor: Number(scale) });
     // Le serveur n'a pas d'icône d'onglet : un Chrome neuf la demande et noterait un 404 dans la console.
     await context.route("**/favicon.ico", (route) => route.fulfill({ status: 204 }));
+    // Les contrôles regardent le jeu, pas son écran de chargement (D91) ; celui de cet écran le redemande (outils/check_loading.js).
+    await context.addInitScript(() => { window.__withoutLoading = true; });
     const page = await context.newPage();
     const result = await run(page, { page: `${origin}/dist/bmc-jeu.html`, origin, root, fs, path });
     console.log(JSON.stringify(result, null, 1));

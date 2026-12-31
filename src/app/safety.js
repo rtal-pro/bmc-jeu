@@ -6,6 +6,7 @@
   // Le jeu ne peut plus continuer : le dire à la place de l'image, avec de quoi relancer.
   function breakdown(text, error = null) {
     if (error) console.error(error);
+    LOADING.close();
     el("panneTexte").textContent = text;
     el("panne").hidden = false;
   }
