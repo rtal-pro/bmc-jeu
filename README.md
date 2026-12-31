@@ -51,6 +51,7 @@ node outils/run_page.cjs outils/check_restart.js       # « Rejouer » : la ques
 node outils/run_page.cjs outils/check_story.js         # une quête principale est toujours en cours, et la suite se joue (D83)
 node outils/run_page.cjs outils/check_loading.js 1 1180 620   # l'écran de chargement : tôt, sans se figer, et le jeu attend dessous (D91)
 node outils/run_page.cjs outils/check_map_return.js    # le retour à la carte, après de vrais combats : gagné, perdu, quitté, duel (D84)
+node outils/run_page.cjs outils/check_levels.js        # les niveaux : 1 au départ, 1 à 3 pour les sauvages du marais (D92)
 ```
 
 Après un changement **voulu** :

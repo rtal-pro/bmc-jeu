@@ -17,11 +17,11 @@
     { "who": "grande-soeur", "ask": ["« Dins min livre, y a eune larme qui guérit tout. Al tombe du grand arbre. »", "« Tiens, prinds mes deux fioles vides. On sait jamais. »"], "hint": "« L’grand arbre ? Tout drot au nord. Te l’verras d’loin. »" }
   ],
   "rival": {
-    "stop": ["« Halte-là, Quinquin ! Quo qu’t’as trouvé ? »", "« Y m’in faut aussi, pour min r’mède à mi. Donne ! »"],
-    "adoption": "« Te l’as adoptée, t’bestiole ? Mi, {foe}, j’l’ai capturée. Allez, duel ! Ch’est ti qui c’minche. »",
-    "capture": "« Te l’as capturée, t’bestiole ? Mi, {foe}, j’l’ai adoptée. Allez, duel ! Ch’est mi qui c’minche. »",
-    "victoire": "« Bon, t’as gagné. Garde-le, tin r’mède… »",
-    "defaite": "« Ha ! J’te l’avos bin dit. Ch’est à mi, acht’heure. »"
+    "stop": ["« Oh, Quinquin ! Arrête-toi un peu, fada ! C’est quoi que t’as trouvé ? »", "« Il m’en faut aussi, pour mon remède à moi. Allez, zou, donne ! »"],
+    "adoption": "« Tu l’as adoptée, ta bestiole ? Moi, {foe}, je l’ai capturée. Zou, duel ! C’est toi qui commences, collègue. »",
+    "capture": "« Tu l’as capturée, ta bestiole ? Moi, {foe}, je l’ai adoptée. Zou, duel ! Et c’est moi qui commence, té ! »",
+    "victoire": "« Oh fan… T’as gagné. Garde-le, va, ton remède… »",
+    "defaite": "« Ha ! Je te l’avais bien dit, collègue. Maintenant, c’est à moi ! »"
   },
   "mother": ["« Te v’là, min tiot ! J’étos morte d’inquiétude. »", "« Fais vir… Ch’est tout juste cha qu’y m’fallot ! »"],
   "healed": "{name} a retrouvé toute sa Forme.",

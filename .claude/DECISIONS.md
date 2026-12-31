@@ -1310,9 +1310,9 @@ Rodolphe a choisi la V18 et rebranché sa clé. Elle est copiée dans `maquettes
   marais et dix décors sauvages sont embarqués (17 Mo sur 40).
 - « Combattre » ouvre l'écran (`src/app/fight_screen.js`). La Forme, l'humeur et l'adoption fermée passent de la rencontre au combat,
   et reviennent si l'on quitte. Aliments et outils de capture sont ceux du sac.
-- Ses règles : la bestiole est au niveau de celle de Quinquin ; Forme pleine à chaque combat ; une équipe de cinq, Chiconou compris (D46), les
+- Ses règles : la bestiole est au niveau de celle de Quinquin (jusqu'à D92 : elle a le sien) ; Forme pleine à chaque combat ; une équipe de cinq, Chiconou compris (D46), les
   suivantes au refuge. Dès la première recrue, son écran de préparation permet de choisir qui se bat et ouvre le Refuge.
-- Choisi sans Rodolphe : Chiconou commence au niveau 5 (celui de son sac) ; une bestiole battue revient après une demi-journée ; perdre
+- Choisi sans Rodolphe : Chiconou commence au niveau 5 (celui de son sac ; 1 depuis D92) ; une bestiole battue revient après une demi-journée ; perdre
   ne coûte rien ; une prise de la ligne se bat sur le ponton ; en ville, au village et au bois, le décor suit le sol.
 
 ## D46 — Le bestiaire et l'épicerie sont ceux de Rodolphe, tels quels (28/12/2026)
@@ -1540,7 +1540,7 @@ Demandé par Rodolphe : la V03 puis la quête principale. Il a tranché : Grand-
   `?sac=`…) sautent le prologue et commencent avec Chiconou ; `?prologue=1` le force.
 - **Fermé jusqu'à la remise** : quêtes du village, bestioles sauvages, pêche (sauf au vieux ponton pour le départ de Papa), étal de l'épicière.
 - **Adoption ou Capture** : respect à 60 ou 35, confiance de la bestiole à 60 ou 40. Quinquin ouvre le duel s'il a adopté, le Minot s'il a capturé.
-- **Duel** : son ajout `BMC_Ajout_Minot_V18.zip`, tel quel. Le Minot oppose sa bestiole contraire, au même niveau (5, celui du départ) ; pas de fuite.
+- **Duel** : son ajout `BMC_Ajout_Minot_V18.zip`, tel quel. Le Minot oppose sa bestiole contraire, au même niveau (celui du départ : 5, puis 1 depuis D92) ; pas de fuite.
   Perdre ne bloque rien : l'ingrédient de secours prend le relais.
 - **Lieux** : le repère de la mare est au milieu de l'eau, l'argile est donc posée sur la berge sud (152, 148).
 
@@ -1753,7 +1753,7 @@ espèce. Remplace l'équipe de cinq et le starter toujours présent (D45, D46, D
 - **Ses écrans rangent par espèce** ; ils ne sont pas redessinés. Au sac, un double porte mille de plus que son numéro (`src/app/bag_screen.js`) ;
   au combat, l'acteur garde en plus son numéro à lui, `un` (`src/app/fight_screen.js`).
 - **Choisi par Claude** : la première debout de l'équipe ouvre le combat sans passer par l'écran de préparation, qui choisissait par espèce ; on
-  change ensuite avec « Équipe » (D54). Une bestiole prise sans combat a le niveau de celle qui mène l'équipe. Le bestiaire montre la première de
+  change ensuite avec « Équipe » (D54). Une bestiole prise sans combat a le niveau de celle qui mène l'équipe (jusqu'à D92 : elle garde le sien). Le bestiaire montre la première de
   l'espèce ; l'onglet Équipe les montre toutes.
 - **Anciennes parties** : relues et converties (`oldCreatures`) ; les doubles déjà attrapés réapparaissent, au refuge.
 
@@ -1933,3 +1933,30 @@ seule source, lue par `outils/loading_screen.py` avec des retouches vérifiées.
 Écarté : son écran titre (trois parties, réglages), que le jeu n'a pas encore ; attendre toujours les 8,4 s de la maquette.
 
 Ne vaut plus si : le jeu reçoit l'écran titre (le mur y mène, comme dans la maquette) ; la page se découpe en vrais fichiers.
+
+## D92 — On commence au niveau 1, et chaque sauvage a son niveau (31/12/2026)
+
+Demandé : les bestioles commencent toutes au niveau 1, plus au niveau 5 ; dans la zone 1, les sauvages ont un niveau au hasard, de 1 à 3.
+
+- **Le départ** : `STARTER_LEVEL` vaut 1 (`src/core/satchel.js`). La contre-bestiole du Minot suit, comme avant : même niveau que la première.
+- **Les sauvages** : un niveau tiré quand la bestiole paraît, dans les bornes de la zone (`levels`, `levels/<zone>/creatures.json`), chaque niveau
+  aussi probable. Celles de l'appât, de la ligne et des quêtes aussi. Il ne bouge plus : la carte de rencontre le montre, le combat s'en sert, et
+  la bestiole le garde une fois adoptée ou capturée, avec ou sans combat.
+- **Une partie déjà commencée** garde les niveaux de ses bestioles ; « Rejouer » (D82) repart au niveau 1.
+- Mesuré avec le moteur du combat, un joueur qui prend toujours l'attaque la plus forte : au niveau 1, il bat une sauvage de niveau 1 à 3 de
+  73 à 95 fois sur 100 selon sa bestiole ; le duel du Minot reste ce qu'il était, autour de 6 fois sur 10.
+- **Reste ouvert** : les duels des habitants (D64) ont les niveaux de la fiche de Rodolphe, faits pour un départ au niveau 5 (pêcheur 5 à 8,
+  Maurice 6 à 9, le caïd 8 à 12). Pas touchés.
+
+Contrôle : `outils/check_levels.js`.
+
+Ne vaut plus si : une autre zone ouvre (ses bornes à elle), ou si Rodolphe donne un niveau à chaque bestiole.
+
+## D93 — Le Minot parle comme dans le Sud (31/12/2026)
+
+Demandé : le Minot a le parler du Sud, pas celui du Nord. Ses répliques (`levels/marsh/prologue.json`, `residents.json`) sont en français du Midi
+qui se lit sans dictionnaire : « fada », « collègue », « zou », « té ». Aucun mot de ch'ti dans sa bouche. Le combat reste tel que Rodolphe l'a livré.
+
+Trop d'habitants parlent ch'ti : la liste de ceux qui le gardent est au choix de l'utilisateur, rien n'est encore changé pour eux.
+
+Ne vaut plus si : Rodolphe écrit lui-même les répliques du Minot.

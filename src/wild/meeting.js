@@ -128,7 +128,7 @@
       } }, () => {
         if (held) {
           wildlife.adopted(actor);
-          join(recruit(profile, actor.kind.code, true), "capturée");
+          join(recruit(profile, actor.kind.code, actor.level, true), "capturée");
           return;
         }
         actor.temper = Math.min(100, actor.temper + WILD.net.anger);
@@ -158,7 +158,7 @@
         }
         hearts(8);
         wildlife.adopted(met);
-        join(recruit(profile, met.kind.code), "adoptée");
+        join(recruit(profile, met.kind.code, met.level), "adoptée");
       });
     }
 

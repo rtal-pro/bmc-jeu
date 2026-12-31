@@ -35,7 +35,7 @@
       view.allow = "autoplay";
       view.style.visibility = "hidden";
       view.game = {
-        sheets: data.sheets, scenes: data.scenes, quinquin: data.quinquin, minot: data.minot, mode: actor.duel ? "duel" : "sauvage", first: actor.duel?.first ?? -1, foe: actor.duel ?? {}, music: data.music,
+        sheets: data.sheets, scenes: data.scenes, quinquin: data.quinquin, minot: data.minot, mode: actor.duel ? "duel" : "sauvage", first: actor.duel?.first ?? -1, foe: actor.duel ?? { level: actor.level }, music: data.music,
         icons: data.icons,
         // ses écrans désignent une espèce par son rang (lead, rival) ; une bestiole de Quinquin garde en plus son numéro à elle, « un » (D77)
         lead: data.numbers[leader.code], leader: leader.id, kind: (un) => data.numbers[recordOf(profile, un).code],

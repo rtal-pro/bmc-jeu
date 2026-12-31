@@ -1,7 +1,7 @@
   // src/core/satchel.js
   // Le sac de Quinquin et tout ce que la partie retient de lui (D39) : ses outils, ses briques, ses missions, les décors
   // qu'il a cassés, le temps joué. Gardé dans le navigateur, sous une clé à part de l'heure (src/app/main.js).
-  var SATCHEL_KEY = "bmc-jeu-sac-2", SLOT_MOST = 99, TEAM_MOST = 6, STARTER_LEVEL = 5;      // six dans l'équipe, le starter compte comme les autres (D77)
+  var SATCHEL_KEY = "bmc-jeu-sac-2", SLOT_MOST = 99, TEAM_MOST = 6, STARTER_LEVEL = 1;      // six dans l'équipe, le starter compte comme les autres (D77)
   // « -2 » : le prologue se joue, tout le monde recommence au réveil (D62) ; l'ancienne partie reste sous « bmc-jeu-sac », sans être lue.
   var STARTER_CODE = "BMC-003", GROUND_BAITS = ["sauce_samourai", "jeton_porte_bonheur"];   // ces appâts se posent au sol, jamais sur la ligne
   var TOOLS = ["rod", "net", "sickle"];
@@ -135,11 +135,11 @@
     if (!profile.wild.seen.includes(to)) profile.wild.seen.push(to);
   }
 
-  // Une bestiole de plus (D45, règles de la V18), au niveau de celle qui mène l'équipe ; elle y entre s'il reste une place.
-  function recruit(profile, code, caught = false) {
+  // Une bestiole de plus (D45, règles de la V18), au niveau qu'elle avait dans la nature (D92) ; elle entre dans l'équipe s'il reste une place.
+  function recruit(profile, code, level, caught = false) {
     const { wild } = profile, known = profile.creatures.some((one) => one.code === code);
     if (!known) wild.respect = Math.max(0, Math.min(100, wild.respect + (caught ? -2 : 2)));
-    return welcome(profile, code, { trust: caught ? 40 : 60, caught, level: leaderOf(profile)?.level ?? STARTER_LEVEL });
+    return welcome(profile, code, { trust: caught ? 40 : 60, caught, level });
   }
 
   var itemCount = (profile, id) => profile.slots.reduce((total, slot) => total + (slot.id === id ? slot.count : 0), 0);

@@ -70,8 +70,8 @@
       { "from": 20, "post": { "map": "minot-bas", "x": 6, "y": 4 }, "lines": "home" }
     ],
     "lines": {
-      "day": ["« Te v’là, ti. M’bestiole al est pus forte que l’tienne. »", "« J’m’intraîne tous les jours. Et ti, tu fais quo ? »"],
-      "home": ["« Quo, t’intres comme cha chez les gins ? »", "« R’viens d’main. J’te battrai d’main. »"]
+      "day": ["« Té, te voilà, toi ! Ma bestiole, elle est bien plus forte que la tienne. »", "« Moi, je m’entraîne tous les jours, collègue. Et toi, tu fais quoi ? »"],
+      "home": ["« Oh ! Tu rentres comme ça chez les gens ? T’es fada ou quoi ? »", "« Reviens demain, va. Demain, je t’escagasse ! »"]
     }
   },
   {

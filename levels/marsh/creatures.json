@@ -1,3 +1,1 @@
-{
-  "nocturnal": ["BMC-018"]
-}
+{ "nocturnal": ["BMC-018"], "levels": [1, 3] }
