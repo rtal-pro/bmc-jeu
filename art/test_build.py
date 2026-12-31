@@ -1215,7 +1215,7 @@ D7_CLEAN_JS = ("src/app/ambiance.js", "src/app/faune.js", "outils/check_works.js
                "src/app/action_fx.js", "src/app/angling.js", "src/app/actions.js", "src/app/satchel_view.js", "src/app/bag_screen.js", "src/app/fight_screen.js",
                "src/wild/settings.js", "src/wild/creatures.js", "src/wild/bait.js", "src/wild/meeting.js", "src/wild/approach.js",
                "src/app/workshop.js", "src/app/picture.js", "src/app/demo.js",
-               "src/app/restart.js", "outils/check_restart.js", "outils/check_story.js", "src/page/loading.js", "outils/check_loading.js", "site/worker.js")
+               "src/app/restart.js", "outils/check_restart.js", "outils/check_story.js", "src/page/loading.js", "outils/check_loading.js", "outils/check_map_return.js", "site/worker.js")
 
 
 def single_letter_js_names(text):
