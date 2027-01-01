@@ -1941,9 +1941,9 @@ comme en combat (barème de la V18).
 
 - **Niveau** : en zone 1, de 1 à 3 ; `levels` dans `levels/<zone>/creatures.json`, les deux bornes de la zone. Prise ou adoptée, la bestiole le garde.
 - **Chance de l'épuisette** (`net`, `src/wild/settings.js`), toujours à 50 % de Forme ou moins : 30 % si la sauvage est plus forte que la bestiole
-  qui combat ; 50 % si elle a le même niveau ou jusqu'à 4 de moins ; 70 % si elle a plus de 5 niveaux de moins. Pour une rare : 25, 40 et 50 %.
+  qui combat ; 50 % si elle a le même niveau ou jusqu'à 4 de moins ; 70 % si elle a 5 niveaux de moins ou plus. Pour une rare : 25, 40 et 50 %.
 - **Duels** : rien ne change, le Minot reste au niveau de l'équipe (D62) et les habitants ont le leur (D64).
-- **Choisi par Claude, à valider** : 5 niveaux de moins tout juste, c'est comme 4 ; une très rare ou une légendaire compte comme une rare ;
+- **Choisi par Claude, à valider** : une très rare ou une légendaire compte comme une rare ;
   sur la carte, la bestiole qui compte est la première debout de l'équipe (`leaderOf`) ; le niveau est tiré par place, gardé si l'on s'éloigne et revient, et se
   lit sur la carte de la rencontre ; une prise de la ligne garde celui de son ombre.
 - Le filet et la cage gardent leur barème par rareté : à niveau proche, l'épuisette vaut le filet sur une commune (50 %) et le dépasse sur une rare (40 contre 35).
