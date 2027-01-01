@@ -1238,6 +1238,20 @@ def test_new_engine_code_follows_d7():
     assert single_letter_js_names("const r = 2, ok = (a) => a; function f(b, x) {}") == ["a", "b", "r"]
     assert single_letter_js_names("rows.filter(([, x, y]) => x > y)") == []        # une déstructuration n'est pas un nom
 
+
+def test_village_duels_suit_the_zone():
+    """Les équipes de duel (D64, D65) : les bestioles de ses fiches, dans son ordre, quatre niveaux plus bas dans le marais (D94)."""
+    import zipfile
+    importlib.import_module("fight_screen")                  # le premier des deux, comme dans l'assembleur : ils se citent l'un l'autre
+    quest_book = importlib.import_module("quest_book")
+    cards = {card["id"]: card for card in json.loads(zipfile.ZipFile(ART.parent / levels.level()["questBook"]).read("quetes.json"))}
+    quests = json.loads(re.search(r">(.*)</script>", quest_book.block()).group(1))["quests"]
+    teams = {name: step["team"] for name, one in quests.items() for step in one.get("steps", []) if step["kind"] == "duel"}
+    assert {name: [one["level"] for one in team] for name, team in teams.items()} == {"QS12": [1, 2, 4], "QS13": [2, 3, 5], "QS14": [4, 5, 6, 8]}, teams
+    for name, team in teams.items():
+        assert [(one["name"], one["level"] + 4) for one in team] == [(foe["nom"], foe["niveau"]) for foe in cards[name]["equipe"]], name
+
+
 if __name__ == "__main__":
     failed = 0
     for name, fn in list(globals().items()):

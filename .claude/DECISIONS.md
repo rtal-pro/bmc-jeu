@@ -1564,7 +1564,7 @@ Ne vaut plus si : Rodolphe choisit d'autres objets de soin ; une quête demande 
 
 « Le champion du ponton » (le pêcheur du ponton est, après QS09) et « La revanche du maraîcher » (Maurice, après QS02 ou QS03).
 
-- **Équipes** : celles de ses fiches, noms et niveaux, lues à l'assemblage (`"team": "equipe"`, `outils/quest_book.py`) ; jamais recopiées.
+- **Équipes** : celles de ses fiches, noms et niveaux (baissés depuis D94), lues à l'assemblage (`"team": "equipe"`, `outils/quest_book.py`) ; jamais recopiées.
 - **Déroulé** (`src/app/quest_talk.js`) : un panneau montre l'équipe adverse et demande d'accepter ; les bestioles se suivent, un combat chacune.
   L'équipe de Quinquin est soignée avant le premier, puis garde ses coups. Perdre renvoie au début du duel, sans rien coûter d'autre.
 - **Écran** : celui du Minot (D62), avec le nom de l'habitant. Aucun dresseur n'est dessiné derrière sa bestiole pour l'instant :
@@ -1945,8 +1945,7 @@ Demandé : les bestioles commencent toutes au niveau 1, plus au niveau 5 ; dans 
 - **Une partie déjà commencée** garde les niveaux de ses bestioles ; « Rejouer » (D82) repart au niveau 1.
 - Mesuré avec le moteur du combat, un joueur qui prend toujours l'attaque la plus forte : au niveau 1, il bat une sauvage de niveau 1 à 3 de
   73 à 95 fois sur 100 selon sa bestiole ; le duel du Minot reste ce qu'il était, autour de 6 fois sur 10.
-- **Reste ouvert** : les duels des habitants (D64) ont les niveaux de la fiche de Rodolphe, faits pour un départ au niveau 5 (pêcheur 5 à 8,
-  Maurice 6 à 9, le caïd 8 à 12). Pas touchés.
+- Les duels des habitants (D64), faits pour un départ au niveau 5, suivent : D94.
 
 Contrôle : `outils/check_levels.js`.
 
@@ -1963,3 +1962,15 @@ autres parlent un français courant, avec les mots du pays (bacôve, watergang, 
 (`residents.json`), dans le prologue (`prologue.json`) et dans leurs quêtes (`quests.json`). Une réplique neuve suit la langue de celui qui la dit.
 
 Ne vaut plus si : Rodolphe écrit lui-même ces répliques.
+
+## D94 — Les duels du village, quatre niveaux plus bas (01/01/2027)
+
+Demandé, après D92 : les défis du pêcheur, de Maurice et du caïd étaient faits pour un départ au niveau 5.
+
+- **Un réglage de la zone** : `duelLevels`, dans `levels/<zone>/quests.json` (-4 dans le marais), ajouté aux niveaux des fiches de Rodolphe à
+  l'assemblage (`outils/quest_book.py`), jamais sous 1. Ses fiches ne changent pas.
+- **Ce que cela donne** : le pêcheur 1, 2, 4 ; Maurice 2, 3, 5 ; le caïd 4, 5, 6, 8, et trois de plus à sa revanche (D65), donc 7, 8, 9, 11.
+
+Contrôle : `test_village_duels_suit_the_zone` (`art/test_build.py`).
+
+Ne vaut plus si : Rodolphe refait les niveaux de ses équipes pour un départ au niveau 1 (`duelLevels` passe à 0).

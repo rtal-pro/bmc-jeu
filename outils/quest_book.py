@@ -16,9 +16,9 @@ def picture(data):
     return "data:image/webp;base64," + base64.b64encode(out.getvalue()).decode("ascii")
 
 
-def quest(name, one, cards, things, people):
-    """Une fiche du moteur : la sienne, plus nos étapes. Une prime qui ne se lit pas dans sa phrase arrête l'assemblage."""
-    made = {key: value for key, value in one.items() if key != "source"}
+def quest(name, one, cards, ours, people):
+    """Une fiche du moteur : la sienne, plus nos étapes, et ses équipes de duel au niveau de la zone (duelLevels, D94). Une prime qui ne se lit pas dans sa phrase arrête l'assemblage."""
+    made, things = {key: value for key, value in one.items() if key != "source"}, ours["things"]
     if one["giver"] not in people:
         raise SystemExit(f"quête {name} : habitant inconnu : {one['giver']}")
     card = cards.get(one.get("source"))
@@ -43,7 +43,7 @@ def quest(name, one, cards, things, people):
                 raise SystemExit(f"quête {name} : {fish['name']} n'est pas dans ses objectifs")
         if step.get("team") == "equipe":
             codes = fight_screen.codes()
-            step["team"] = [{"code": codes[foe["nom"]], "name": foe["nom"], "level": foe["niveau"]} for foe in card["equipe"]]
+            step["team"] = [{"code": codes[foe["nom"]], "name": foe["nom"], "level": max(1, foe["niveau"] + ours.get("duelLevels", 0))} for foe in card["equipe"]]
         if step.get("near") == "ressources":
             step["near"] = [things[found["id"]]["decor"] for found in card["ressources"]]
     return made
@@ -64,6 +64,6 @@ def block():
     archive, ours = zipfile.ZipFile(ROOT / level["questBook"]), level["quests"]
     cards = json.loads(archive.read("quetes.json"))
     people, by_id = {one["id"]: one for one in level["residents"]}, {card["id"]: card for card in cards}
-    quests = {name: quest(name, one, by_id, ours["things"], people) for name, one in ours["quests"].items()}
+    quests = {name: quest(name, one, by_id, ours, people) for name, one in ours["quests"].items()}
     data = {"faces": faces(archive, people), "prologue": level["prologue"], "quests": quests, "main": json.loads(archive.read("principale.json"))}
     return '<script type="application/json" id="quest-data">' + json.dumps(data, ensure_ascii=False).replace("<", "\\u003c") + "</script>\n"
