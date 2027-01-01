@@ -13,8 +13,9 @@ def screen():
     poster = base64.b64encode((PAGE / "intro.webp").read_bytes()).decode("ascii")
     satchel = re.search(r'SATCHEL_KEY = "([^"]+)"', (PAGE.parent / "core/satchel.js").read_text(encoding="utf-8"))[1]
     script = (PAGE / "intro.js").read_text(encoding="utf-8").replace('"{satchel}"', f'"{satchel}"')
-    return (f'<div id="intro"><style>{(PAGE / "intro.css").read_text(encoding="utf-8")}</style>'
-            f'<video playsinline poster="data:image/webp;base64,{poster}"></video>'
+    full = (PAGE / "fullscreen.js").read_text(encoding="utf-8")      # le plein écran des téléphones (D104), dès l'animation
+    return (f'<script>\n{full}</script>\n<div id="intro"><style>{(PAGE / "intro.css").read_text(encoding="utf-8")}</style>'
+            f'<canvas width="64" height="36" aria-hidden="true"></canvas><video playsinline poster="data:image/webp;base64,{poster}"></video>'
             f'<button type="button" id="introSound"></button><button type="button" id="introSkip">Passer</button></div><script>\n{script}</script>\n')
 
 

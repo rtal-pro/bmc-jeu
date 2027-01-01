@@ -3,7 +3,7 @@
 // Ce fichier passe en tout premier dans la page, avant src/page/loading.js ; la vidéo le suit, avant les données du jeu.
 // Le jeu s'en sert par INTRO. SATCHEL_KEY est remplie à l'assemblage (outils/intro_screen.py).
 var INTRO = (() => {
-  const SATCHEL_KEY = "{satchel}", FADE_MS = 700, panel = document.getElementById("intro"), video = panel.querySelector("video"), sound = panel.querySelector("#introSound");
+  const SATCHEL_KEY = "{satchel}", FADE_MS = 700, EDGES_MS = 120, panel = document.getElementById("intro"), video = panel.querySelector("video"), sound = panel.querySelector("#introSound"), edges = panel.querySelector("canvas");
   // Une partie neuve commence au réveil. Les adresses des contrôles (?carte=, ?x=, ?sac=…) le sautent, sauf ?prologue=1 (D62).
   function startsAnew(query) {
     if (query.get("prologue") === "1") return true;
@@ -26,6 +26,12 @@ var INTRO = (() => {
       panel.remove();
     }, FADE_MS);
   }
+  // Un écran plus large que la vidéo (un téléphone couché) : elle déborde, floue, jusqu'aux bords (D104).
+  function paintEdges() {
+    if (!open) return;
+    edges.getContext("2d").drawImage(video, 0, 0, edges.width, edges.height);
+    setTimeout(paintEdges, EDGES_MS);
+  }
   const showSound = () => { sound.textContent = video.paused ? "▶ Lancer" : video.muted ? "Activer le son" : "Couper le son"; };
   // Un navigateur refuse souvent le son, parfois la vidéo, tant que le joueur n'a rien touché : on joue alors sans son, ou l'on attend.
   async function play(muted) {
@@ -40,6 +46,7 @@ var INTRO = (() => {
       const bytes = Uint8Array.from(atob(data.textContent), (letter) => letter.charCodeAt(0));
       video.src = URL.createObjectURL(new Blob([bytes], { type: "video/mp4" }));
       play(false);
+      video.addEventListener("playing", paintEdges, { once: true });
     }
     data.textContent = "";
   }

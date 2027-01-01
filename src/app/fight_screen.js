@@ -90,11 +90,25 @@
         setItem: (key, text) => keep(JSON.parse(text))
       };
       // Hors du labo : ni décor, ni mode, ni niveau à régler ; la bestiole est celle que le joueur a engagée.
-      const start = "<script>const JEU=frameElement.game,localStorage=JEU;</" + "script><style>#modes,#choisirDecor,#reglageNiveau,#rejouer,#m>[data-pic]:last-child{display:none!important}#m{pointer-events:none}</style></head>";
+      const start = "<script>const JEU=frameElement.game,localStorage=JEU;</" + "script><style>#modes,#choisirDecor,#reglageNiveau,#rejouer,#m>[data-pic]:last-child{display:none!important}#m{pointer-events:none}#edges{position:fixed;inset:-6%;width:112%;height:112%;object-fit:cover;z-index:-1;filter:blur(18px) brightness(.5);pointer-events:none}</style></head>";
       view.srcdoc = data.page.replace("</head>", () => start);
-      view.addEventListener("load", () => view.contentWindow?.focus());
+      view.addEventListener("load", () => {
+        view.contentWindow?.focus();
+        dressEdges(view.contentDocument);
+      });
       panel.replaceChildren(view);
       panel.hidden = false;
+    }
+    // Un écran plus large que le décor (un téléphone couché) : le décor déborde, flou, jusqu'aux bords (D104).
+    function dressEdges(page) {
+      const scene = page?.getElementById("scene");
+      if (!scene) return;
+      const edges = page.createElement("img"), copy = () => { edges.src = scene.src; };
+      edges.id = "edges";
+      edges.alt = "";
+      scene.addEventListener("load", copy);
+      if (scene.src) copy();
+      page.body.prepend(edges);
     }
     function close() {
       frame = null;

@@ -27,7 +27,8 @@ html, body { height: 100%; }
 html { background: var(--abysse); }
 body { margin: 0; overflow: hidden; background: var(--abysse); color: var(--texte); font: 14px/1.45 var(--corps); -webkit-tap-highlight-color: transparent; }
 #app { position: relative; height: 100%; overflow: hidden; padding-left: var(--g); padding-right: var(--d); padding-block: 0; box-sizing: border-box; user-select: none; -webkit-user-select: none; touch-action: none; }
-#jeu, #calque { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+/* Les images vont jusqu'aux bords, sous l'encoche et la barre du téléphone ; l'interface, elle, garde la marge du haut et du bas (D104). */
+#jeu, #calque { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
 #calque { pointer-events: none; }
 button { font: inherit; color: inherit; cursor: pointer; }
 :focus-visible { outline: 2px solid var(--sable); outline-offset: 2px; }
@@ -65,8 +66,13 @@ button { font: inherit; color: inherit; cursor: pointer; }
 /* À l'étroit : la seule étape en cours, son rang dans le bandeau. */
 @media (max-width: 560px), (max-height: 480px) { #tracker { top: 76px; width: 206px; gap: 5px; } #tracker button { border-width: 9px; border-image-width: 9px; font-size: 13px; padding: 0 2px 2px; } #tracker .bandeau { font-size: 14px; margin-bottom: 5px; } #tracker .rouleau { width: 18px; height: 18px; } #tracker .titre { font-size: 16px; margin-bottom: 4px; } #tracker li:not(.encours) { display: none; } #tracker .fentes { gap: 3px 4px; } #tracker .cherche { width: 56px; font-size: 11px; } #tracker .fente { width: 48px; height: 48px; border-width: 7px; border-image-width: 7px; } #tracker .cible { width: 38px; height: 38px; } }
 @media (max-height: 480px) { #tracker { grid-template-columns: 206px 206px; width: auto; align-items: start; } #tracker .cherche .libelle { display: none; } }
-#restart { margin-left: auto; }
-#ouvrir, #restart { pointer-events: auto; flex: none; background: var(--sable); color: #1c2a2f; border: 0; border-radius: 10px; padding: 9px 14px; font: 700 14px/1 var(--titre); box-shadow: 0 2px 0 rgba(0, 0, 0, 0.35); }
+/* Téléphone couché : le panneau des quêtes s'arrête au-dessus des flèches (D104). */
+@media (pointer: coarse) and (max-height: 480px) { #tracker li:not(.encours), #tracker .fentes, #tracker [data-page="side"] { display: none; } #tracker .bandeau { white-space: nowrap; font-size: 14px; } #tracker .rouleau { width: 18px; height: 18px; } #tracker .titre { font-size: 16px; } }
+@media (pointer: coarse) and (max-height: 400px) { #tracker .titre { display: none; } #tracker ul { font-size: 13px; line-height: 1.3; } }
+@media (pointer: coarse) and (max-height: 340px) { #tracker { display: none; } }
+#entete .marque { margin-right: auto; }
+#fullscreen { display: grid; place-items: center; }
+#ouvrir, #restart, #fullscreen { pointer-events: auto; flex: none; background: var(--sable); color: #1c2a2f; border: 0; border-radius: 10px; padding: 9px 14px; font: 700 14px/1 var(--titre); box-shadow: 0 2px 0 rgba(0, 0, 0, 0.35); }
 #ouvrir[aria-expanded="true"] { background: var(--verre-fort); color: var(--sable); box-shadow: inset 0 0 0 1px var(--sable); }
 
 #atelier { position: absolute; top: 62px; right: var(--d); bottom: 12px; width: min(350px, calc(100% - var(--g) - var(--d))); background: var(--verre-fort); border: 1px solid var(--filet); border-radius: 14px; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; user-select: text; -webkit-user-select: text; display: flex; flex-direction: column; gap: 0; }
@@ -190,7 +196,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 @media (max-width: 560px), (max-height: 560px) { #dialogue { gap: 0 12px; } #dialogue .visage { width: 88px; height: 88px; image-rendering: auto; } #dialogue .texte { font-size: 16px; margin-top: 5px; } #dialogue .qui { font-size: 19px; } }
 @media (max-width: 560px) { .plaque { font-size: 12px; padding: 2px 6px; } }
 /* L'encart d'action (D47, src/app/action_sign.js) : le bouton de son inventaire. */
-#sign { position: absolute; left: 0; top: 0; z-index: 4; pointer-events: none; }
+#sign { position: absolute; left: 0; top: calc(-1 * env(safe-area-inset-top, 0px)); z-index: 4; pointer-events: none; }
 #sign[hidden] { display: none; }
 #sign { --image: var(--dore); display: flex; align-items: center; gap: 8px; min-height: 46px; box-sizing: border-box; padding: 0 4px 4px; margin: 0; border: 10px solid transparent; border-image: var(--image) 30 fill / 10px / 0 stretch; color: #151523; white-space: nowrap; transform: translate(-50%, calc(-100% - 10px)); animation: sign-in 0.22s ease-out, sign-bob 1.3s 0.22s ease-in-out infinite alternate; filter: drop-shadow(0 4px 0 #0005); }
 #sign.dessous { transform: translate(-50%, 10px); }
@@ -208,9 +214,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
 #quick.efface { opacity: 0; pointer-events: none; }
 #quick .appat-pose.actif { background: #ffcc60; }
 #quick .appat-pose { touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
-#satchel, #fight { position: absolute; inset: 0; z-index: 8; background: #02131c; }
+#satchel, #fight { position: fixed; inset: 0; z-index: 8; background: #02131c; }
 #satchel[hidden], #fight[hidden], #quickChoices[hidden] { display: none; }
-#mapReturn { position: absolute; inset: 0; z-index: 9; width: 100%; height: 100%; touch-action: none; }
+#mapReturn { position: fixed; inset: 0; z-index: 9; width: 100%; height: 100%; touch-action: none; }
 #mapReturn[hidden] { display: none; }
 #satchel iframe, #fight iframe { display: block; width: 100%; height: 100%; border: 0; }
 /* Ce qui entre au sac (D68) : l'image et le nom, sans cadre, au-dessus de Quinquin d'où que vienne l'objet. */
@@ -251,6 +257,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
       <h1 id="nomCarte">Côte d'Opale</h1>
       <p id="lecture" class="mono">case (10, 5) · étage 3 · sol</p>
     </div>
+    <button id="fullscreen" type="button" aria-label="Plein écran" title="Plein écran" hidden><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M2 2h8v3H5v5H2Zm12 0h8v8h-3V5h-5ZM2 14h3v5h5v3H2Zm17 0h3v8h-8v-3h5Z"/></svg></button>
     <button id="restart" type="button">Rejouer</button>
     <button id="ouvrir" type="button" aria-expanded="false" aria-controls="atelier">Atelier</button>
   </div>
