@@ -2,9 +2,9 @@
   // La rencontre (D42) : le joueur a engagé une bestiole, elle s'arrête, et il choisit. Les choix, leurs mots et leur habillage
   // sont ceux de son pack de pêche (sources/peche/hud.js) ; adopter et capturer suivent les règles de la V18 : l'épuisette
   // ne tient qu'à 50 % de Forme ou moins, et l'essayer ferme l'adoption. Combattre ouvre son écran (D45). Équipe pleine, la nouvelle
-  // attend une réponse (D77) : au refuge, ou à la place d'une autre. context : { game, profile, wildlife, actions, fight, mapReturn, sow }.
+  // attend une réponse (D77) : au refuge, ou à la place d'une autre. context : { game, profile, wildlife, actions, fight, mapReturn, welcoming, sow }.
   function createMeeting(context) {
-    const { game, profile, wildlife, actions, fight, mapReturn, sow } = context, hero = game.heros;
+    const { game, profile, wildlife, actions, fight, mapReturn, welcoming, sow } = context, hero = game.heros;
     const panel = el("meeting"), card = createMeetingCard(panel, profile), text = panel.querySelector(".texte"), buttons = panel.querySelector(".choix-rencontre");
     const FOODS = LEVEL_DATA.common.things.filter((thing) => thing.categorie === "nourriture" && thing.types);
     let met = null, feeding = false, drawn = "", arrival = null, picking = false;      // arrival : celle qui vient d'arriver, équipe pleine
@@ -93,6 +93,11 @@
       if (!profile.team.includes(one.id)) arrival = one;
       say(`${met.kind.name} est ${how} ! ${arrival ? "Ton équipe est au complet. Que fais-tu d’elle ?" : "Elle rejoint ton équipe."}`);
     }
+    // Recrutée sur la carte : sa scène passe par-dessus (D118) ; au combat, elle est déjà passée.
+    function greet(one, how) {
+      join(one, how);
+      welcoming.open(one);
+    }
     function settleIn(line) {
       arrival = null;
       picking = false;
@@ -128,7 +133,7 @@
       } }, () => {
         if (held) {
           wildlife.adopted(actor);
-          join(recruit(profile, actor.kind.code, actor.level, true), "capturée");
+          greet(recruit(profile, actor.kind.code, actor.level, true), "capturée");
           return;
         }
         actor.temper = Math.min(100, actor.temper + WILD.net.anger);
@@ -158,7 +163,7 @@
         }
         hearts(8);
         wildlife.adopted(met);
-        join(recruit(profile, met.kind.code, met.level), "adoptée");
+        greet(recruit(profile, met.kind.code, met.level), "adoptée");
       });
     }
 

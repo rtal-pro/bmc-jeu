@@ -9,7 +9,7 @@
   var NUMBERS = 2;      // la numérotation des bestioles : jusqu'à 1, Silurne portait le 169, devenu celui de Bacôtin (D56)
 
   function newProfile() {
-    const profile = { numbers: NUMBERS, clock: 0, tools: { rod: true, net: false, sickle: false }, equipped: null, bait: "bouillette", bricks: 0, slots: [{ id: "bouillette", count: 1 }], bag: {}, towns: [1], caught: {}, offered: [], quests: {}, tracked: null, story: newStory(), reputation: REPUTATION_START, harvested: {}, stashes: {}, creatures: [], team: [], starter: null, wild: { gone: {}, seen: [], respect: 50 }, records: {}, seen: {} };
+    const profile = { numbers: NUMBERS, clock: 0, tools: { rod: true, net: false, sickle: false }, equipped: null, bait: "bouillette", bricks: 0, slots: [{ id: "bouillette", count: 1 }], bag: {}, towns: [1], caught: {}, offered: [], quests: {}, tracked: null, story: newStory(), reputation: REPUTATION_START, harvested: {}, stashes: {}, creatures: [], team: [], starter: null, wild: { gone: {}, seen: [], welcomed: [], respect: 50 }, records: {}, seen: {} };
     welcomeStarter(profile, STARTER_CODE, 60);
     return profile;
   }
@@ -49,6 +49,7 @@
     profile.wild.seen = (Array.isArray(wild.seen) ? wild.seen : []).filter((code) => typeof code === "string");
     const { creatures, team, starter } = Array.isArray(saved.creatures) ? saved : oldCreatures(saved, wild, !!profile.story.way);
     profile.creatures = creatures.map(readCreature).filter(Boolean);
+    profile.wild.welcomed = Array.isArray(wild.welcomed) ? wild.welcomed : [...new Set(profile.creatures.map((one) => one.code))];      // (D118)
     profile.team = [...new Set(Array.isArray(team) ? team : [])].filter((id) => recordOf(profile, id)).slice(0, TEAM_MOST);
     profile.starter = recordOf(profile, starter)?.id ?? null;
     if (profile.story.way && !profile.starter) welcomeStarter(profile, STARTER_CODE, 60);

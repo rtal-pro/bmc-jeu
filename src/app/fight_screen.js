@@ -12,7 +12,7 @@
     let data = null;
     return () => data ??= { ...takeData("fight-screen"), icons: BAG_SCREEN.icons, book: BAG_SCREEN.book, evolve: BAG_SCREEN.evolve };
   })();
-  function createFightScreen(profile, wildlife, hour, mapReturn, care) {
+  function createFightScreen(profile, wildlife, hour, mapReturn, care, welcoming) {
     const panel = el("fight");
     let data = null, frame = null;
     const codeOf = (id) => Object.keys(data.numbers).find((code) => data.numbers[code] === id);
@@ -71,6 +71,7 @@
           first = false;
           return start;
         },
+        welcome: (tool) => welcoming.open(profile.creatures.at(-1), tool),      // celle que keep vient d'inscrire (D118)
         leave: (state) => {
           if (mapReturn.isOpen() || care.isOpen()) return;
           const [friend, rival] = state.acteurs;

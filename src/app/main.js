@@ -155,8 +155,9 @@
     const actions = createActions({ game: partie, meet, wildlife, meetCaught: (actor) => prologue.caught(actor) || (talks.fished(actor), meeting.open(actor)), mayFish: () => prologue.mayFish(), prize: (x, y) => questHaul(profile, x, y), hauled: (id) => talks.hauled(id), baitNear: (x, y) => bait.near(x, y), profile, decors, loot, stashes, sow: semer, preySources, took, showFrame: (name) => rendu.showFrame(name), say: annoncer, hour: () => state.hour,
       reap: (rule, x, y) => talks.reap(rule, x, y), fauna: { alarm: vie.fauna.alarm, shoalNear: (x, y) => vie.fauna.shoalNear(espaceCourant(partie), state.frames, rendu.vue, x, y) }, handle: (event) => traiter(event) });
     const care = createCare(partie, profile, () => saveSatchel(), (event) => traiter(event));
-    const { angling } = actions, mapReturn = createMapReturn(hatOnScreen), fight = createFightScreen(profile, wildlife, () => state.hour, mapReturn, care);
-    const meeting = createMeeting({ game: partie, profile, wildlife, actions, fight, mapReturn, sow: semer });
+    const welcoming = createWelcome(profile, () => state.hour);
+    const { angling } = actions, mapReturn = createMapReturn(hatOnScreen), fight = createFightScreen(profile, wildlife, () => state.hour, mapReturn, care, welcoming);
+    const meeting = createMeeting({ game: partie, profile, wildlife, actions, fight, mapReturn, welcoming, sow: semer });
     const prologue = createPrologue({ took, speech, game: partie, profile, companion, wildlife, actions, fight, sow: semer, say: annoncer, save: () => saveSatchel(), handle: (event) => traiter(event) });
     const lesson = createLesson(partie, profile, speech, prologue.talk, () => saveSatchel());
     const challenge = createChallenge(partie, profile, fight, annoncer, () => saveSatchel());
@@ -307,7 +308,7 @@
     workshop.meter.ready(performance.now());
     workshop.showMeter();
     function boucle(t) {
-      if (LOADING.isOpen() || workshop.catalogueOpen() || satchelView.isOpen() || fight.isOpen() || lesson.isOpen() || care.isOpen() || challenge.isOpen()) {
+      if (LOADING.isOpen() || welcoming.isOpen() || workshop.catalogueOpen() || satchelView.isOpen() || fight.isOpen() || lesson.isOpen() || care.isOpen() || challenge.isOpen()) {
         dernier = t;
         return;
       }

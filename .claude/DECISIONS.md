@@ -2336,3 +2336,22 @@ Elle remplace l'échange de D54 (`relayer`) et son entrée en scène, supprimés
 Contrôle : `outils/check_relay.js`.
 
 Ne vaut plus si : une nouvelle version de la relève arrive ; changer de bestiole doit soigner quelque chose.
+
+## D118 — Une nouvelle bestiole a sa scène de bienvenue, puis sa fiche (02/01/2027, livraison de l'utilisateur)
+
+`zone 1/BMC_Bienvenue_V01.zip`, seule source, lue par `outils/welcome_scene.py` ; `src/app/welcome.js` la lance.
+
+- **Quand** : une des 31 bestioles sauvages du marais vient d'être prise ou adoptée, sur la carte ou au combat, pêche et quêtes comprises.
+  Première de son espèce : la scène, puis sa fiche. Déjà eue : une scène courte, sans fiche. « Passer » mène droit à la fiche.
+- **Au combat**, elle remplace la fiche du labo (`fichePrise`), qui ne reste que pour une espèce sans scène.
+- **Équipe pleine** : la question de D77 revient derrière la fiche, inchangée.
+- **Ce qui est retenu** : `profile.wild.welcomed`, les espèces déjà accueillies. Une ancienne partie part des bestioles qu'elle a encore.
+- **Rien n'est embarqué deux fois** : les décors, la planche de Quinquin, les noms, les chiffres et les attaques sont ceux du jeu ; la fabrication
+  arrête tout si la planche ou les attaques diffèrent. 2 Mo au lieu de 5.
+- Mouvements réduits : la fiche vient d'emblée.
+- Sans scène : les starters, Samarou offert, les évolutions ; la livraison n'en a pas.
+- Écarté : son `patch.cjs`, qui corrige une page déjà fabriquée.
+
+Contrôle : `outils/check_welcome.js`.
+
+Ne vaut plus si : une nouvelle version de la scène arrive ; une nouvelle zone a ses propres bestioles.

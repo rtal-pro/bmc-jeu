@@ -146,6 +146,8 @@ PATCHES = {
         ("if(k==='escape'||k==='backspace'){e.preventDefault();accueil(true);return}", "if(k==='escape'||k==='backspace'){e.preventDefault();$('retour').click();return}"),
         ("$('fermerPrise').onclick=$('continuerPrise').onclick=()=>$('fichePrise').close();",
          "$('fermerPrise').onclick=$('continuerPrise').onclick=()=>{$('fichePrise').close();if(mode!=='prepa')JEU.leave(etat)};"),
+        # recrutée au combat : la scène et la fiche livrées (D118, src/app/welcome.js) ; la fiche du labo ne sert qu'à une espèce qu'elles ignorent
+        (" fichePrise(f.id,true);", " if(await JEU.welcome(essai.i)){JEU.leave(etat);return}\n fichePrise(f.id,true);"),
         ("prepa.forEach((b,k)=>b.onclick=()=>galerie(k));", "prepa[0].onclick=()=>galerie(0);"),
         # l'expérience va à celle qui se bat ; équipe pleine, la rencontre demande ensuite où va la nouvelle (D77, src/wild/meeting.js)
         ("if(gain)sauvegarder(etat.acteurs[0].id,gain);", "if(gain)JEU.gain(etat.acteurs[0].un,Duel.progression(gain));"),

@@ -53,6 +53,8 @@ data_block += ('<script type="application/json" id="map-data">'
 data_block += levels.block()
 import fight_screen                                      # noqa: E402  l'écran de combat (D45)
 fight = fight_screen.screen()
+import welcome_scene                                     # noqa: E402  l'arrivée d'une bestiole (D118)
+data_block += welcome_scene.block(fight)
 data_block += fight_screen.block(fight)
 import bag_screen                                        # noqa: E402  le sac, le bestiaire et l'épicerie (D44, D46)
 data_block += bag_screen.block(fight)
