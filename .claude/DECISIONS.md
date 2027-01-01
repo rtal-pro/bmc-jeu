@@ -2134,13 +2134,13 @@ Ne vaut plus si : le jeu devient une application installée ; le combat reçoit 
 
 Demandé avec `zone 1/BMC_Famille_Quinquin_Sprites_V01.zip` : le père, la mère, le grand-père et les deux sœurs, dessinés d'après leurs portraits.
 
-- **Leurs images** (`art/pieces/family_pack.py`) : 4 directions, repos, clignement et marche, 52 images chacun, reprises point pour point, avec le
+- **Leurs images** (`art/pieces/resident_packs.py`) : 4 directions, repos, clignement et marche, 52 images chacun, reprises point pour point, avec le
   relief livré. Elles remplacent les habitants peints de D39 et D62 ; mêmes noms, même taille, mêmes pieds au sol.
 - **Des poses répétées**, voulues par la livraison : six poses de marche sur huit images, un repos en deux temps.
 - **Son installateur n'est pas utilisé** (`appliquer.cjs`) : il corrige une page déjà fabriquée, la fabrication suivante l'effacerait.
 - Portraits, paroles et places ne changent pas. L'animation du début (D103) est une vidéo : la petite sœur y garde son ancien dessin.
 
-Contrôle : `test_family_is_the_pack`, `art/test_build.py`.
+Contrôle : `test_residents_are_the_packs`, `art/test_build.py`.
 
 Ne vaut plus si : une nouvelle planche arrive ; un autre habitant reçoit la sienne.
 
@@ -2176,3 +2176,16 @@ quatre essais sans rien prendre dans le sac.
 Contrôle : `outils/check_lessons.js`.
 
 Ne vaut plus si : une nouvelle version de la scène arrive, ou une règle qu'elle explique change.
+
+## D108 — Solange est celle de sa planche (01/01/2027)
+
+Demandé avec `zone 1/BMC_Solange_Sprites_V01.zip` : Solange, la soigneuse du refuge, a son propre dessin sur la carte.
+
+- **Ses images** : même format et même lecture que la famille (D105), dans le même fichier, renommé `art/pieces/resident_packs.py`. Elles
+  remplacent l'habitante peinte du lot 9 (D35) ; même nom (`marsh_bird_keeper`), même taille, mêmes pieds au sol.
+- **Son installateur n'est pas utilisé** (`appliquer.cjs`), pour la même raison qu'en D105.
+- Portrait, paroles, quête et place ne changent pas. La scène de soin au refuge reste à faire (D102) : la livraison la dit séparée.
+
+Contrôle : `test_residents_are_the_packs`, `art/test_build.py`.
+
+Ne vaut plus si : une nouvelle planche de Solange arrive.

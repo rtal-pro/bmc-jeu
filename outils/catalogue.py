@@ -48,7 +48,7 @@ def marsh_tabs(modules):
     plain = lambda module: [[piece.name] for piece in modules[module]]
     family = lambda *prefixes: [plain(name) for name in modules if modules[name]   # un module d'aides n'a pas de pièce
                                 and any(name == prefix or name.startswith(prefix + "_") for prefix in prefixes)]
-    residents = modules["marsh_characters"] + modules["family_pack"] + modules["minot_pack"]
+    residents = modules["marsh_characters"] + modules["resident_packs"] + modules["minot_pack"]
     people = list(dict.fromkeys(piece.figure[0] for piece in residents))
     boatmen = list(dict.fromkeys(piece.figure[0] for piece in modules["marsh_boatmen"]))
     walk_frames = {piece.figure[0]: piece.figure[1]["walk"] for piece in residents}   # art/kit/gait.py

@@ -1,4 +1,4 @@
-"""Les habitants du marais (lot 9, D35) : 28 personnages peints comme ceux de la côte (art/pieces/characters.py,
+"""Les habitants du marais (lot 9, D35) : 27 personnages peints comme ceux de la côte (art/pieces/characters.py,
 D16), qui marchent au pas (RESIDENT_POSES). Leurs noms sont les tenues que leur donne la distribution
 (levels/marsh/residents.json). Aucun objet tenu : chacun se reconnaît à son habit, ses cheveux et sa barbe.
 """
@@ -57,7 +57,7 @@ OUTFITS = {
                                        tall_boots=True, buttons=False)),
     "marsh_farmer_wife": (ADULT_WOMAN, Outfit(top="shutter_blue", bottom="work_brown", skirt=True, apron="linen", hat="straw",
                                               hat_ramp="straw", hair="hair_black", hair_style="bun", hem=-1.0, tall_boots=True, buttons=False)),
-    # La famille de Quinquin et le Minot ont leurs propres images : art/pieces/family_pack.py (D105), art/pieces/minot_pack.py (D81).
+    # La famille de Quinquin, Solange et le Minot ont leurs propres images : art/pieces/resident_packs.py (D105, D108), minot_pack.py (D81).
     # Les trois pêcheurs des pontons, d'après les portraits de Rodolphe (D63).
     "marsh_fisher_1": (ADULT_MAN, Outfit(top="olive_cloth", bottom="work_brown", collar="linen", hat="bucket", hat_ramp="straw", band="pack_red",
                                          hair="hair_brown", beard="hair_brown", hem=-3.0, tall_boots=True)),
@@ -71,9 +71,6 @@ OUTFITS = {
     # Le chantier : Albert, faiseur de bacôves, en bleu de travail.
     "marsh_boatwright": (ADULT_MAN, Outfit(top="denim", bottom="denim", hat="cap", hat_ramp="denim", hair="hair_brown",
                                            hem=-2.5, shoes="felt")),
-    # Le refuge : Solange, gilet vert, cheveux longs.
-    "marsh_bird_keeper": (ADULT_WOMAN, Outfit(top="shutter_green", bottom="work_brown", hat="none", hat_ramp="shutter_green",
-                                              hair="hair_brown", hair_style="long", hem=-2.0, tall_boots=True, buttons=False)),
     # La maison d'habitant : Pépère Marcel, béret, moustache blanche.
     "marsh_old_marcel": (ELDER, Outfit(top="oak", bottom="navy_wool", hat="beret", hat_ramp="navy_wool", hair="hair_white",
                                        beard="hair_white", beard_style="moustache", hem=-2.5, shoes="felt")),

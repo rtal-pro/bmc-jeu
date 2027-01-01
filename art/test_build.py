@@ -996,10 +996,10 @@ def test_opal_tileset_has_sixty_colours():
 def test_figures_move_in_every_pose():
     """Les personnages peints (D16) : chaque image que l'index annonce est dessinée et porte ses 60 couleurs, et
     les images d'une même animation diffèrent toutes (un personnage qui marche ne reste jamais figé)."""
-    from pieces.family_pack import FAMILY
+    from pieces.resident_packs import FIGURES
     problems = []
     for entry in piece_index.raw(INDEX):
-        if "figure" not in entry or entry["figure"] in ("heros", "heros_act", "marsh_minot", *FAMILY):     # test_hero_is_the_pack (D41), test_minot_is_the_pack (D81), test_family_is_the_pack (D105)
+        if "figure" not in entry or entry["figure"] in ("heros", "heros_act", "marsh_minot", *FIGURES):     # test_hero_is_the_pack (D41), test_minot_is_the_pack (D81), test_residents_are_the_packs (D105, D108)
             continue
         for view in piece_index.FIGURE_VIEWS:
             for animation, count in entry["poses"].items():
@@ -1056,13 +1056,13 @@ def test_minot_is_the_pack():
     assert not problems, problems
 
 
-def test_family_is_the_pack():
-    """D105 : la famille de Quinquin est celle de ses planches. Chaque image et chaque relief du jeu y est point pour point, les pieds sur
-    la même ligne que les autres habitants. Elle répète des poses exprès, mais bouge : six poses de marche sur huit, jamais trois pareilles
+def test_residents_are_the_packs():
+    """D105, D108 : la famille de Quinquin et Solange sont celles de leurs planches. Chaque image et chaque relief du jeu y est point pour point, les pieds sur
+    la même ligne que les autres habitants. Elles répètent des poses exprès, mais bougent : six poses de marche sur huit, jamais trois pareilles
     de suite, et un repos en deux temps."""
-    from pieces.family_pack import COUNTS, FAMILY, images
+    from pieces.resident_packs import COUNTS, FIGURES, images
     poses = {entry["figure"]: entry["poses"] for entry in piece_index.raw(INDEX) if "figure" in entry}
-    assert all(poses[figure] == COUNTS for figure in FAMILY), poses
+    assert all(poses[figure] == COUNTS for figure in FIGURES), poses
     wrong, delivered = [], images()
     for name, sources in delivered.items():
         made = [np.asarray(Image.open(build.OUT / f"{name}{end}.png").convert("RGBA")) for end in ("", ".relief")]
@@ -1070,12 +1070,12 @@ def test_family_is_the_pack():
             wrong.append(f"{name} : différente de la planche")
         if "walk" not in name and np.flatnonzero(made[0][..., 3].any(1))[-1] != 61:
             wrong.append(f"{name} : mal posée")
-    for figure in FAMILY:
+    for figure in FIGURES:
         for view in piece_index.FIGURE_VIEWS:
             walk, idle = ([delivered[f"{figure}_{view}_{animation}{index}"][0].tobytes() for index in range(COUNTS[animation])] for animation in ("walk", "idle"))
             if len(set(walk)) < 6 or len(set(idle)) < 2 or any(len({walk[index - back] for back in range(3)}) == 1 for index in range(len(walk))):
                 wrong.append(f"{figure} {view} : reste figé")
-    assert len(delivered) == 260 and not wrong, (len(delivered), wrong[:8])
+    assert len(delivered) == 52 * len(FIGURES) and not wrong, (len(delivered), wrong[:8])
 
 
 def painted_house_images():
