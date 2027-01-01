@@ -1984,7 +1984,27 @@ Demandé : la mère, le grand-père, la grande sœur et la petite sœur restent 
   la grande sœur, nourrir, l'épuisette et la nuit ; la petite sœur, à l'étage, aider le village. Ces conseils suivent les règles du jeu : les changer ensemble.
 - **Une fois** (`profile.story.told`), dans l'ordre qu'on veut, sans faire avancer la quête principale ; puis leurs répliques de tous les jours.
   Une partie déjà passée par là les entend aussi. Papa a déjà son épuisette à donner.
+- **Provisoire** : ces textes attendent ceux de D96, qui donne à Grand-père et à la grande sœur d'autres sujets.
 
 Contrôle : `outils/check_story.js`.
 
 Ne vaut plus si : Rodolphe écrit une scène de famille, ou une règle que l'un d'eux explique change.
+
+## D96 — Qui enseigne quoi (01/01/2027)
+
+Donné par l'utilisateur. Les dialogues seront définis plus tard, avec lui : rien n'est à écrire d'ici là.
+
+| Personnage | Enseignement |
+|---|---|
+| Père | Initiation à la pêche |
+| Minot | Initiation au combat |
+| M. Delattre | Cercle des affinités, et rien d'autre |
+| Grand-père | Adoption, capture et confiance |
+| Solange | Soins, refuge et évolution |
+| Ginette | Achat et vente |
+| Pêcheurs | Utilisation des appâts |
+| Grande sœur | Caractéristiques des bestioles |
+
+Une explication de règle va au personnage de ce tableau, et à lui seul.
+
+Ne vaut plus si : l'utilisateur change la répartition.
