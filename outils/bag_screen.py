@@ -9,6 +9,7 @@ from kit import capture_icons
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SCREENS = ROOT / "zone 1/BMC, les écrans du jeu (1).zip"
+EVOLUTIONS = ROOT / "zone 1/BMC_Evolutions_Starters_V02.zip"      # la cinématique des bestioles de départ (D113)
 SCRIPTS = ("donnees.js", "commun.js", "glisser.js", "sac.js", "bestiaire.js", "boutique.js")
 GROCER = 99      # Fricadou, qui tient l'épicerie
 # Le menu de l'essai suit l'adresse de la page ; dans un cadre, il garde l'écran choisi en mémoire.
@@ -89,6 +90,17 @@ def once(text, old, new):
     return text.replace(old, new)
 
 
+def starter_evolutions():
+    """Sa cinématique, telle quelle (D113). Elle écrit elle-même les noms et les seuils : ils doivent être ceux du jeu."""
+    archive = zipfile.ZipFile(EVOLUTIONS)
+    levels_of = json.loads((ROOT / "src/core/evolution_levels.json").read_text(encoding="utf-8"))
+    for pair in json.loads(archive.read("starter-pairs.json")):
+        ours = levels_of[pair["from"]]
+        if (pair["threshold"], pair["name"], pair["evolution"]) != (ours["level"], ours["from"], ours["to"]):
+            raise SystemExit(f"évolution de {pair['name']} : la livraison dit {pair['evolution']} au niveau {pair['threshold']}, le jeu {ours}")
+    return archive.read("BMC_StarterEvolution_V02.js").decode("utf-8")
+
+
 def unseen(name, kept):
     """Les grandes images des bestioles qu'on ne voit jamais restent dans le zip : leur case n'a qu'un « ? »."""
     found = re.fullmatch(r"img/[ab]/(\d+)\.png", name)
@@ -113,7 +125,7 @@ def screen(kept):
     # nos ajouts (D47) : taille fixe, pages au lieu du défilement, moment de la journée
     fit = {kind: (ROOT / f"src/page/bag_fit.{kind}").read_text(encoding="utf-8") for kind in ("css", "js")}
     team = "\n".join((ROOT / f"src/page/{name}.js").read_text(encoding="utf-8") for name in ("bag_team", "bag_spells", "bag_quests"))
-    page = once(page, "<script>\n{\nconst TITRES", f"<script>{team}</script><script>\n{{\nconst TITRES")
+    page = once(page, "<script>\n{\nconst TITRES", f"<script>{starter_evolutions()}</script><script>{team}</script><script>\n{{\nconst TITRES")
     page = page.replace("<script>", "<!--moteur--><script>", 1)
     look = "".join((ROOT / f"src/page/{name}.css").read_text(encoding="utf-8") for name in ("bag_team", "bag_quests"))
     page = page.replace("</head>", f"<style>{fit['css']}{look}</style></head>", 1).replace("</body>", f"<script>{fit['js']}</script></body>", 1)

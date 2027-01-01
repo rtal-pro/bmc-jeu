@@ -40,12 +40,13 @@ const nom=s&&D(s).nom,dit=!s?(FICHE.pre.length>1?`<b>${b.nom}</b> est la derniè
 :!mure(n)?`<b>${b.nom}</b> évoluera en <b>${nom}</b> au niveau ${JEU.evolveAt(n)}. Elle est au niveau ${S.mon[n].lv}.`
 :`Il faut l’avoir dans ton équipe pour la faire évoluer en <b>${nom}</b>.`;
 return[pas.join(FLECHE),dit]}
-/* elle blanchit, hésite entre ses deux formes de plus en plus vite, puis éclate de lumière */
+/* les bestioles de départ ont leur cinématique livrée (D113) ; sinon elle blanchit, hésite entre ses deux formes de plus en plus vite, puis éclate de lumière */
 async function evolue(n){const s=suite(n);if(!possible(n)||FICHE.occupe)return;FICHE.occupe=true;FICHE.sur=false;save();
 const scene=$('b-fiche').querySelector('.big'),etat=JEU.evolve(n,s);if(!etat){FICHE.occupe=false;return}
 S.mon=etat.mon;S.equipe=etat.equipe;S.vus=etat.vus;
 $('b-fiche').classList.add('mue');
-if(!matchMedia('(prefers-reduced-motion:reduce)').matches){
+const jouee=await BMCStarterEvolution.play({fromCode:Registre[espece(n)].code,toCode:Registre[s].code,level:S.mon[etat.choisie].lv});
+if(!jouee&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
 const avant=scene.querySelector('.bete'),t=document.createElement('template');t.innerHTML=bete(s,'f');const apres=t.content.firstChild;apres.style.opacity=0;apres.classList.add('neuf');avant.after(apres);
 const attend=ms=>new Promise(r=>setTimeout(r,ms));scene.classList.add('blanc');await attend(650);
 for(let i=0,d=260;i<11;i++,d=Math.max(55,d*.8)){const la=i%2===0;avant.style.opacity=la?0:1;apres.style.opacity=la?1:0;await attend(d)}

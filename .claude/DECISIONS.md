@@ -2259,3 +2259,16 @@ Proposé par Claude, à valider : rareté « Rare », rôle « Vitesse » ; « V
 Contrôle : `outils/check_challenge.js`.
 
 Ne vaut plus si : le grimoire reçoit les vrais sorts de Samarou ; une nouvelle version d'une des deux livraisons arrive.
+
+## D113 — Les bestioles de départ ont leur cinématique d'évolution (01/01/2027, livraison de l'utilisateur)
+
+`zone 1/BMC_Evolutions_Starters_V02.zip`, seule source, lue telle quelle (`outils/bag_screen.py`). Marmotte d'eau, Boule de vase, Chiconou et
+Cerf-volant jouent leur cinématique de 6,7 s en plein écran ; « Passer » ou Échap la coupe. Toutes les autres gardent l'animation de D48.
+
+- **Les règles ne changent pas** (D48, D52) : mêmes niveaux, même confirmation ; l'espèce a déjà changé quand l'image commence, la couper ne perd rien.
+- La cinématique écrit ses propres noms : si un nom ou un niveau n'est plus celui du jeu, la fabrication s'arrête.
+- Écarté : son `patch.cjs`, qui corrige une page déjà fabriquée ; la retouche est dans `src/page/bag_team.js`.
+
+Contrôle : `outils/check_evolution.js`.
+
+Ne vaut plus si : une nouvelle version de la cinématique arrive ; un niveau ou un nom d'évolution change.
