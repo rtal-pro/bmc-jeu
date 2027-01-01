@@ -3,13 +3,14 @@
 // données : il compte ce qui est arrivé, puis les images décodées, puis le démarrage. Le jeu s'en sert par LOADING.
 var LOADING = (() => {
   const PAGE_SHARE = 0.8, IMAGE_SHARE = 0.15, BREATH_MS = 12, size = Number(document.getElementById("charge").dataset.size), scripts = document.getElementsByTagName("script");
-  let open = !window.__withoutLoading, images = 0, ready = false, whole = 0, received = 0, busySince = 0;      // __withoutLoading : les contrôles (outils/run_page.cjs)
+  let open = !window.__withoutLoading, images = 0, ready = false, whole = 0, received = 0, farthest = 0, busySince = 0;      // __withoutLoading : les contrôles (outils/run_page.cjs)
   const lengthOf = (script) => [...script.childNodes].reduce((sum, text) => sum + text.length, 0);
-  // Les blocs de données arrivent l'un après l'autre : seul le dernier grandit encore. Tous arrivés, le jeu les retire en les lisant.
+  // Les blocs de données arrivent l'un après l'autre : seul le dernier grandit encore. Tous arrivés, le jeu les retire en les lisant,
+  // parfois avant que la page se dise finie : il en reste alors moins qu'on n'en a compté.
   function pageShare() {
-    if (document.readyState !== "loading") return 1;
+    if (document.readyState !== "loading" || whole >= scripts.length) return farthest = 1;
     for (; whole < scripts.length - 1; whole++) received += lengthOf(scripts[whole]);
-    return Math.min(1, (received + lengthOf(scripts[whole])) / size);
+    return farthest = Math.max(farthest, Math.min(1, (received + lengthOf(scripts[whole])) / size));
   }
   const close = () => {
     open = false;
