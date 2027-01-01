@@ -2091,8 +2091,8 @@ Même forme que D101 : des répliques et une question dans l'encart de parole. A
 
 - **Le Minot : le combat**, dans son parler du Midi (D93). Le Jus, le coup gratuit, passer son tour, changer de bestiole.
 - **Solange : repos, repas, refuge, évolution.** Sa quête passe avant ; refusée, elle laisse la place à la leçon (D101).
-- **Pas de soins** : l'utilisateur a choisi de ne pas ajouter les soins par Maman et Solange. Solange n'en parle donc pas ; la scène de la grande sœur
-  (D100) les annonce toujours, à tort.
+- **Les soins viendront plus tard** (l'utilisateur) : Maman et Solange soigneront les bestioles. D'ici là, Solange n'en parle pas ; la scène de la
+  grande sœur (D100) les annonce déjà, et sa phrase reste. Le jour venu, compléter la leçon de Solange.
 
 Contrôle : `outils/check_lessons.js`.
 
