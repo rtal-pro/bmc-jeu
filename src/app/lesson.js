@@ -7,6 +7,7 @@
   //   also                         une deuxième scène, au choix avec la première : { module, scene, accept } ;
   //   lines, question              ou bien ses répliques, puis sa question : { title, ask, answers }, right marque la bonne réponse.
   //   care                         ses soins, avant sa leçon ou sans leçon : { map, accept… } (D110, D111, src/app/care.js).
+  //   team                         ranger son équipe chez lui : { map, accept } (D115, src/page/bag_refuge.js).
   // Le jeu ne bouge pas pendant ce temps.
 
   // La première pose de face d'une bestiole : seule dans son image, ou dans une planche de huit poses par rangée (src/app/quest_icons.js).
@@ -25,13 +26,14 @@
     const modules = [...new Set(LEVEL.residents.flatMap(({ lesson }) => [lesson?.module, lesson?.also?.module]).filter(Boolean))];
     let opening = false;
 
-    // Ce qui suit les répliques de cet habitant : proposer sa leçon, son étal s'il en tient un (openStall l'ouvre), ses soins (openCare).
+    // Ce qui suit les répliques de cet habitant : proposer sa leçon, son étal s'il en tient un (openStall l'ouvre), ses soins (openCare), ranger l'équipe (openTeam).
     // null s'il n'en donne pas ici, ou avant la fin du prologue (D62).
-    function after(who, openStall, openCare) {
+    function after(who, openStall, openCare, openTeam) {
       const resident = LEVEL.residents.find((one) => one.id === who), lesson = resident?.lesson;
       if (!lesson || !profile.story.given || lesson.map && game.espace !== game.espaceDe[lesson.map]) return null;
       return () => speech.choose(resident.nom, lesson.title, lesson.ask, [
         ...lesson.care && game.espace === game.espaceDe[lesson.care.map] ? [[...lesson.care.accept, () => openCare(lesson.care)]] : [],
+        ...lesson.team && game.espace === game.espaceDe[lesson.team.map] ? [[...lesson.team.accept, openTeam]] : [],
         ...lesson.accept ? [[...lesson.accept, () => play(who, resident)]] : [],
         ...lesson.also ? [[...lesson.also.accept, () => play(who, { nom: resident.nom, lesson: lesson.also })]] : [],
         ...lesson.shop ? [[...lesson.shop, openStall]] : [], [...lesson.refuse, () => {}]]);

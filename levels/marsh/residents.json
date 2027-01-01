@@ -689,6 +689,7 @@
       "title": "Prendre soin de ses bestioles",
       "ask": "« Tes bestioles vont bien ? Tu as une question, mon grand ? »",
       "care": { "map": "refuge-bas", "module": "BMCRefuge", "told": "refuge", "accept": ["Tu peux soigner mes bestioles ?", "Toute ton équipe, gratuitement."] },
+      "team": { "map": "refuge-bas", "accept": ["Gérer mon équipe", "Déposer, reprendre ou échanger des bestioles."] },
       "accept": ["Comment je prends soin de mes bestioles ?", "Solange t’explique."],
       "refuse": ["Plus tard", "Tu pourras lui redemander."],
       "lines": [

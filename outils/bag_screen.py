@@ -10,6 +10,7 @@ from kit import capture_icons
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SCREENS = ROOT / "zone 1/BMC, les écrans du jeu (1).zip"
 EVOLUTIONS = ROOT / "zone 1/BMC_Evolutions_Starters_V02.zip"      # la cinématique des bestioles de départ (D113)
+KEEPER = ROOT / "zone 1/BMC_Refuge_Equipe_V01.zip"      # l'équipe, chez Solange (D115)
 SCRIPTS = ("donnees.js", "commun.js", "glisser.js", "sac.js", "bestiaire.js", "boutique.js")
 GROCER = 99      # Fricadou, qui tient l'épicerie
 # Le menu de l'essai suit l'adresse de la page ; dans un cadre, il garde l'écran choisi en mémoire.
@@ -101,6 +102,11 @@ def starter_evolutions():
     return archive.read("BMC_StarterEvolution_V02.js").decode("utf-8")
 
 
+def keeper_screen():
+    """L'écran livré où l'on range son équipe chez Solange (D115) ; src/page/bag_refuge.js l'ouvre."""
+    return zipfile.ZipFile(KEEPER).read("BMC_Refuge_Equipe_V01.js").decode("utf-8")
+
+
 def unseen(name, kept):
     """Les grandes images des bestioles qu'on ne voit jamais restent dans le zip : leur case n'a qu'un « ? »."""
     found = re.fullmatch(r"img/[ab]/(\d+)\.png", name)
@@ -124,8 +130,8 @@ def screen(kept):
         page = page.replace(tag, f"<script>{texts[name]}</script>")
     # nos ajouts (D47) : taille fixe, pages au lieu du défilement, moment de la journée
     fit = {kind: (ROOT / f"src/page/bag_fit.{kind}").read_text(encoding="utf-8") for kind in ("css", "js")}
-    team = "\n".join((ROOT / f"src/page/{name}.js").read_text(encoding="utf-8") for name in ("bag_team", "bag_spells", "bag_quests"))
-    page = once(page, "<script>\n{\nconst TITRES", f"<script>{starter_evolutions()}</script><script>{team}</script><script>\n{{\nconst TITRES")
+    team = "\n".join((ROOT / f"src/page/{name}.js").read_text(encoding="utf-8") for name in ("bag_team", "bag_refuge", "bag_spells", "bag_quests"))
+    page = once(page, "<script>\n{\nconst TITRES", f"<script>{starter_evolutions()}</script><script>{keeper_screen()}</script><script>{team}</script><script>\n{{\nconst TITRES")
     page = page.replace("<script>", "<!--moteur--><script>", 1)
     look = "".join((ROOT / f"src/page/{name}.css").read_text(encoding="utf-8") for name in ("bag_team", "bag_quests"))
     page = page.replace("</head>", f"<style>{fit['css']}{look}</style></head>", 1).replace("</body>", f"<script>{fit['js']}</script></body>", 1)

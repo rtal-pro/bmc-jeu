@@ -2288,3 +2288,16 @@ Ne vaut plus si : une nouvelle version de la cinématique arrive ; un niveau ou 
 Contrôle : `outils/check_skills.js`.
 
 Ne vaut plus si : une nouvelle version de la fiche arrive ; le nombre d'attaques portées change.
+
+## D115 — Chez Solange, un écran pour ranger son équipe (01/01/2027, livraison de l'utilisateur)
+
+`zone 1/BMC_Refuge_Equipe_V01.zip`, seule source, lue telle quelle (`outils/bag_screen.py`) ; `src/page/bag_refuge.js` l'ouvre dans la page du sac.
+
+- **Deux entrées**, au refuge seulement (D49) : la réponse « Gérer mon équipe » de Solange (`lesson.team`, `levels/marsh/residents.json`), entre ses soins
+  et sa leçon ; le bouton « Gérer » de l'onglet Équipe. Glisser une bestiole marche toujours.
+- **Rien ne change avant « Valider »** ; l'équipe passe alors par l'état du sac, comme un échange à la main. L'écran garde une bestiole debout dans l'équipe.
+- Écarté : son `patch.cjs`, qui corrige une page déjà fabriquée, et son `setRefugeTeam`, deuxième chemin d'enregistrement pour la même donnée.
+
+Contrôle : `outils/check_refuge_team.js`.
+
+Ne vaut plus si : une nouvelle version de l'écran arrive ; le refuge a un nombre de places limité.

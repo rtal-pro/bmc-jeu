@@ -7,7 +7,7 @@
     const beasts = createQuestBeast(context);
     let finish = null, teach = null, guests = [], chest = null;
 
-    const lessonOf = (who) => lesson.after(who, () => give(openShop()), care.open);
+    const lessonOf = (who) => lesson.after(who, () => give(openShop()), care.open, () => satchelView.toggle(true, "bestiaire", "refuge"));
     function listen() {
       const who = pnjEn(game, hero.x + DX[hero.dir], hero.y + DY[hero.dir])?.id;
       teach = null;

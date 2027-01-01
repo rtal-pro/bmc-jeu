@@ -6,7 +6,7 @@ async (page, site) => {
   const problems = [], errors = [], check = (ok, text) => ok || problems.push(text);
   page.on("pageerror", (error) => errors.push(error.message));
   const CARERS = [
-    { who: "solange", place: "carte=refuge-bas&x=3&y=3&h=10", root: ".bmc-refuge", told: "refuge", lines: 4, answers: 3 },
+    { who: "solange", place: "carte=refuge-bas&x=3&y=3&h=10", root: ".bmc-refuge", told: "refuge", lines: 4, answers: 4 },
     { who: "maman", place: "carte=quinquin-bas&x=5&y=4&h=10", root: ".bmc-maman", told: "soins-maman", lines: 2, answers: 2 }
   ];
   let stored = true;

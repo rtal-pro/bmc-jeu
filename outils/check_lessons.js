@@ -164,8 +164,8 @@ async (page, site) => {
       await page.locator(".decision button", { hasText: "Refuser" }).click();
     }
     const offered = await answers();
-    check(offered.length === (["ginette", "solange"].includes(who) ? 3 : 2), `${who} ne propose pas sa leçon : ${offered}`);
-    const said = await reply(offered[who === "solange" ? 1 : 0]);      // ses soins passent avant sa leçon (D110)
+    check(offered.length === (who === "solange" ? 4 : who === "ginette" ? 3 : 2), `${who} ne propose pas sa leçon : ${offered}`);
+    const said = await reply(offered[who === "solange" ? 2 : 0]);      // ses soins et l'équipe passent avant sa leçon (D110, D115)
     check(said.length === 5 && (await answers()).length === 2, `${who} : ${said.length} répliques, puis ${await answers()}`);
     check((await reply(wrong)).length === 1 && (await answers()).length === 2, `${who} : une mauvaise réponse ne repose pas la question`);
     check((await reply(right)).length === 1 && !(await answers()).length, `${who} : la bonne réponse ne finit pas la leçon`);
