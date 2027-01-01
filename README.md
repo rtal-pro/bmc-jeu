@@ -51,7 +51,7 @@ node outils/run_page.cjs outils/check_restart.js       # « Rejouer » : la ques
 node outils/run_page.cjs outils/check_story.js         # une quête principale est toujours en cours, et la suite se joue (D83)
 node outils/run_page.cjs outils/check_loading.js 1 1180 620   # l'écran de chargement : tôt, sans se figer, et le jeu attend dessous (D91)
 node outils/run_page.cjs outils/check_map_return.js    # le retour à la carte, après de vrais combats : gagné, perdu, quitté, duel (D84)
-node outils/run_page.cjs outils/check_levels.js        # les niveaux : 1 au départ, 1 à 3 pour les sauvages du marais (D92)
+node outils/run_page.cjs outils/check_levels.js        # les niveaux : 3 au départ, 1 à 3 pour les sauvages du marais (D92, D96)
 ```
 
 Après un changement **voulu** :
@@ -101,6 +101,7 @@ La **mini-carte**, en bas à droite, montre toute la carte et le héros ; la tou
 | `maquettes/` | son labo de combat V18 (`labo-combat-v18/index.html`, lu par `outils/fight_screen.py`) ; l'outil de zonage et ce qu'il a enregistré (`zonage-marais/`) |
 | `outils/fight_screen.py`, `bag_screen.py`, `spell_book.py`, `added_creatures.py` | ses écrans de combat et de sac, son grimoire, les bestioles livrées après : lus, retouchés par des retouches vérifiées, mis dans la page (D44 à D51) |
 | `outils/map_return.py` | son animation de retour à la carte, après un combat ou une rencontre (D84) |
+| `outils/lesson.py` | sa leçon des affinités, donnée par M. Delattre à l'école (D97) |
 | `art/` | le générateur des pièces : `kit/` dessine, `pieces/` dit quoi dessiner ; `charte.md` est la charte graphique |
 | `art/maps/` | le générateur des cartes : le plan de masse du marais, le terrain, la pose, le plan en image |
 | `outils/` | assemblage, catalogue, rejeu et contrôles |

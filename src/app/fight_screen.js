@@ -61,6 +61,7 @@
         rival: data.numbers[actor.kind.code],
         place: actor.duel?.place ? actor.duel.place : actor.fished ? FIGHT_PLACES.fished : FIGHT_PLACES.grounds[ground] ?? FIGHT_PLACES.usual, hour: time >= WILD.dusk || time < WILD.dawn ? "nuit" : "jour",
         tools: [profile.tools.net, itemCount(profile, "filet_peche") > 0, itemCount(profile, "cage_metallique") > 0],
+        net: (level, fighterLevel) => netChance(actor.kind, level, fighterLevel),      // l'épuisette, comme sur la carte (D95)
         eat: (index) => removeItem(profile, FIGHT_FOODS[index], 1),
         tired: (rival) => { rival.forme = Math.max(1, Math.floor(rival.formeMax * actor.forme / 100)); },
         mood: (contact) => Object.assign(contact, { agressivite: actor.temper, ouverture: actor.temper > 80, verrou: !!actor.wary, stock: FIGHT_FOODS.map((id) => itemCount(profile, id)) }),

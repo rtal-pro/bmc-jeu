@@ -177,6 +177,12 @@
     "nom": "M. Delattre, l’instituteur",
     "tenue": "marsh_teacher",
     "light": false,
+    "lesson": {
+      "map": "ecole-bas",
+      "scene": "m_delattre",
+      "title": "Le cercle des affinités",
+      "ask": "« Viens au tableau, Quinquin. Je te montre quelle bestiole a l’avantage sur l’autre. »"
+    },
     "schedule": [
       { "from": 7, "post": { "map": "ecole-bas", "x": 3, "y": 1 }, "lines": "work" },
       { "from": 12, "post": { "door": "ecole", "dx": -1, "dy": 1 }, "lines": "break" },

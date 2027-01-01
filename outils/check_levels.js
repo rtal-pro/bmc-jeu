@@ -1,4 +1,4 @@
-// Les niveaux de départ (D92) : une partie neuve commence avec une bestiole de niveau 1, une ancienne garde les siens. Les sauvages ont
+// Les niveaux de départ (D92, D96) : une partie neuve commence avec une bestiole de niveau 3, une ancienne garde les siens. Les sauvages ont
 // chacune un niveau tiré dans les bornes de levels/<zone>/creatures.json : le même sur leur carte, au combat et une fois recrutées.
 // Usage : node outils/run_page.cjs outils/check_levels.js
 async (page, site) => {
@@ -12,7 +12,7 @@ async (page, site) => {
   };
   await load(`${site.page}?sac=neuf&carte=marsh&outils=tous`);
   const starter = await page.evaluate(() => window.__demo.profile.creatures.map((one) => one.level));
-  check(starter.length === 1 && starter[0] === 1, `la première bestiole n'est pas au niveau 1 : ${starter}`);
+  check(starter.length === 1 && starter[0] === 3, `la première bestiole n'est pas au niveau 3 : ${starter}`);
 
   // Une centaine de bestioles, à leur place ou invitées (l'appât, la ligne, les quêtes passent par là).
   const seen = await page.evaluate(() => {

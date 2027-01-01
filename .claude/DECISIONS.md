@@ -1938,7 +1938,7 @@ Ne vaut plus si : le jeu reçoit l'écran titre (le mur y mène, comme dans la m
 
 Demandé : les bestioles commencent toutes au niveau 1, plus au niveau 5 ; dans la zone 1, les sauvages ont un niveau au hasard, de 1 à 3.
 
-- **Le départ** : `STARTER_LEVEL` vaut 1 (`src/core/satchel.js`). La contre-bestiole du Minot suit, comme avant : même niveau que la première.
+- **Le départ** (remplacé par D96 : niveau 3) : `STARTER_LEVEL` vaut 1 (`src/core/satchel.js`). La contre-bestiole du Minot suit, comme avant : même niveau que la première.
 - **Les sauvages** : un niveau tiré quand la bestiole paraît, dans les bornes de la zone (`levels`, `levels/<zone>/creatures.json`), chaque niveau
   aussi probable. Celles de l'appât, de la ligne et des quêtes aussi. Il ne bouge plus : la carte de rencontre le montre, le combat s'en sert, et
   la bestiole le garde une fois adoptée ou capturée, avec ou sans combat.
@@ -1975,24 +1975,67 @@ Contrôle : `test_village_duels_suit_the_zone` (`art/test_build.py`).
 
 Ne vaut plus si : Rodolphe refait les niveaux de ses équipes pour un départ au niveau 1 (`duelLevels` passe à 0).
 
-## D95 — Après le premier remède, la famille explique la suite (01/01/2027)
+## D95 — L'épuisette suit l'écart de niveau avec la bestiole qui combat (01/01/2027)
 
-Demandé : la mère, le grand-père, la grande sœur et la petite sœur restent à la maison et ont des explications à donner après la première quête.
+Demandé dans la session, chiffres compris : l'épuisette était trop difficile. Remplace ses chances, sur la carte (D43) comme en combat (barème de la V18).
+
+- **La chance** (`net`, `src/wild/settings.js`), toujours à 50 % de Forme ou moins : 30 % si la sauvage est plus forte que la bestiole qui combat ;
+  50 % si elle a le même niveau ou jusqu'à 4 de moins ; 70 % si elle a 5 niveaux de moins ou plus. Pour une rare : 25, 40 et 50 %.
+- En combat, le taux suit celle qui se bat, même si l'on en change (D54).
+- **Choisi par Claude, à valider** : une très rare ou une légendaire compte comme une rare ; sur la carte, la bestiole qui compte est la première
+  debout de l'équipe (`leaderOf`).
+- Le filet et la cage gardent leur barème par rareté : à niveau proche, l'épuisette vaut le filet sur une commune (50 %) et le dépasse sur une
+  rare (40 contre 35).
+
+Écarté : une chance qui monte niveau par niveau.
+
+Ne vaut plus si : Rodolphe fixe un autre barème, ou le filet et la cage suivent aussi l'écart de niveau.
+
+## D96 — Le starter commence au niveau 3 (01/01/2027)
+
+Demandé dans la session, après D92 : remplace son départ au niveau 1. `STARTER_LEVEL`, `src/core/satchel.js`.
+
+- Aucune sauvage du marais (1 à 3) n'est plus forte que lui au départ : l'épuisette commence au taux du milieu (D95).
+- Le duel du Minot suit, au même niveau (D62). Les duels du village restent à ceux de D94, réglés pour un départ au niveau 1.
+- Une partie déjà commencée garde le niveau de son starter.
+
+Contrôle : `outils/check_levels.js`.
+
+Ne vaut plus si : les sauvages de la première zone changent de niveau.
+
+## D97 — La leçon de M. Delattre : le cercle des affinités (01/01/2027, scène de Rodolphe, intégration proposée par Claude)
+
+La scène livrée (`zone 1/BMC_Ecole_Integration_V02.zip`, seule source, lue telle quelle par `outils/lesson.py`) explique quel type a
+l'avantage sur l'autre : la classe, la caméra qui s'approche de l'instituteur, le tableau, une question, puis le cercle à consulter.
+
+- **En classe seulement** : M. Delattre dit d'abord ses répliques d'habitude, puis propose la leçon dans l'encart de parole (D66). Dehors, à la
+  récréation, rien ne change. Une quête à lui passe avant.
+- **Après le prologue** (D62) : la leçon parle au joueur de ses bestioles.
+- **Qui, où, et l'invitation** sont une ligne « lesson » de sa fiche (`levels/marsh/residents.json`, D75) ; `src/app/lesson.js` ne nomme personne.
+- **Le jeu attend** : ni temps ni touche pendant la scène. Elle ne change ni le sac, ni les quêtes, ni la sauvegarde.
+- Ses chiffres (+20 %, −10 %) et ses flèches sont ceux du combat (`maquettes/labo-combat-v18/AFFINITES.md`), comparés type par type.
+
+Pas encore fait : son bouton « Affinités » pendant un combat. Sa notice le décrit pour le labo V26 ; le jeu a le labo V18 (D45).
+
+Ne vaut plus si : Rodolphe livre une nouvelle version, ou si les affinités du combat changent (la scène porte sa propre copie du tableau).
+
+## D98 — Après le premier remède, chacun à la maison explique la suite (01/01/2027)
+
+Demandé : la famille reste à la maison et a des explications à donner après la première quête.
 
 - **Chacun à sa place**, au choix de l'utilisateur : personne ne se déplace pour une scène commune. Une bulle « ! » montre qui a quelque chose à dire.
-- **Ce qu'ils disent** (`after`, `levels/<zone>/prologue.json`) : Maman, la recette et Ginette (D83) ; Grand-père, les combats, les niveaux et le repos ;
-  la grande sœur, nourrir, l'épuisette et la nuit ; la petite sœur, à l'étage, aider le village. Ces conseils suivent les règles du jeu : les changer ensemble.
-- **Une fois** (`profile.story.told`), dans l'ordre qu'on veut, sans faire avancer la quête principale ; puis leurs répliques de tous les jours.
-  Une partie déjà passée par là les entend aussi. Papa a déjà son épuisette à donner.
-- **Provisoire** : ces textes attendent ceux de D96, qui donne à Grand-père et à la grande sœur d'autres sujets.
+- Maman dit la recette (D83) ; la grande sœur et Grand-père donnent leur leçon (D100) ; la petite sœur, à l'étage, envoie aider le village
+  (`after`, `levels/<zone>/prologue.json`, texte provisoire, à revoir avec l'utilisateur).
+- **Une fois** (`profile.story.told`), dans l'ordre qu'on veut, sans faire avancer la quête principale. Une partie déjà passée par là les entend aussi.
 
 Contrôle : `outils/check_story.js`.
 
-Ne vaut plus si : Rodolphe écrit une scène de famille, ou une règle que l'un d'eux explique change.
+Ne vaut plus si : Rodolphe écrit une scène de famille.
 
-## D96 — Qui enseigne quoi (01/01/2027)
+## D99 — Qui enseigne quoi (01/01/2027)
 
-Donné par l'utilisateur. Les dialogues seront définis plus tard, avec lui : rien n'est à écrire d'ici là.
+Donné par l'utilisateur. Les dialogues arrivent de lui, un personnage après l'autre : rien n'est à écrire d'avance.
+Déjà là : M. Delattre (D97), Grand-père et la grande sœur (D100).
 
 | Personnage | Enseignement |
 |---|---|
@@ -2008,3 +2051,21 @@ Donné par l'utilisateur. Les dialogues seront définis plus tard, avec lui : ri
 Une explication de règle va au personnage de ce tableau, et à lui seul.
 
 Ne vaut plus si : l'utilisateur change la répartition.
+
+## D100 — Les leçons de la maison : la grande sœur et Grand-père (01/01/2027, scènes livrées par l'utilisateur)
+
+`zone 1/BMC_Maison_Integration_V01.zip` est la seule source, lue telle quelle (`outils/lesson.py`). Même chemin que l'école (D97) : après ses
+répliques d'habitude, l'habitant propose sa leçon ; le jeu attend ; rien ne change dans le sac, l'équipe ni les quêtes.
+
+- **La grande sœur** lit la fiche de la première bestiole, avec ses vraies valeurs du moment : la formule du combat (`statsOf`, `src/app/bag_screen.js`),
+  les points des trésors (D49), la Forme d'aujourd'hui, et son image à elle.
+- **Grand-père** montre l'adoption et la capture sur un Boucassin d'exercice, aux chiffres fixes de la scène.
+- **La bulle « ! »** jusqu'à la première écoute (`calls` dans sa fiche) ; la leçon se redemande ensuite autant qu'on veut.
+- Tout ce qui nomme une leçon est dans la fiche de l'habitant : la scène, l'invitation, la réponse de Quinquin.
+- **Écrit par Claude, à valider** : la phrase d'invitation de chacun. Les réponses de Quinquin viennent de la notice.
+- Comparé aux règles du jeu : Frite, Pif, Jus, Forme de la capture, goût du Boucassin, confiance et respect concordent. **Un écart** : la scène dit que
+  Maman et Solange soignent une bestiole épuisée ; dans le jeu, seuls un repas et le repos lui rendent sa Forme.
+
+Contrôle : `outils/check_lessons.js`.
+
+Ne vaut plus si : une nouvelle version des scènes arrive, ou une règle qu'elles expliquent change.

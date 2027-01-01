@@ -1,7 +1,8 @@
   // src/core/satchel.js
   // Le sac de Quinquin et tout ce que la partie retient de lui (D39) : ses outils, ses briques, ses missions, les décors
   // qu'il a cassés, le temps joué. Gardé dans le navigateur, sous une clé à part de l'heure (src/app/main.js).
-  var SATCHEL_KEY = "bmc-jeu-sac-2", SLOT_MOST = 99, TEAM_MOST = 6, STARTER_LEVEL = 1;      // six dans l'équipe, le starter compte comme les autres (D77)
+  var SATCHEL_KEY = "bmc-jeu-sac-2", SLOT_MOST = 99, TEAM_MOST = 6;      // six dans l'équipe, le starter compte comme les autres (D77)
+  var STARTER_LEVEL = 3;      // au départ d'une partie (D96)
   // « -2 » : le prologue se joue, tout le monde recommence au réveil (D62) ; l'ancienne partie reste sous « bmc-jeu-sac », sans être lue.
   var STARTER_CODE = "BMC-003", GROUND_BAITS = ["sauce_samourai", "jeton_porte_bonheur"];   // ces appâts se posent au sol, jamais sur la ligne
   var TOOLS = ["rod", "net", "sickle"];

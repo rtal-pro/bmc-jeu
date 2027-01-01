@@ -119,7 +119,7 @@
     }
     // Un coup d'épuisette : le geste et les durées de son pack (0,32 s par image). Le panier tient, ou elle se dégage.
     function throwNet() {
-      const actor = met, { name } = actor.kind, held = Math.random() < WILD.net.chance[fishingRank(actor.kind)];
+      const actor = met, { name } = actor.kind, held = Math.random() * 100 < netChance(actor.kind, actor.level, leaderOf(profile).level);
       actor.wary = true;
       actions.perform("net", [19, 19, 19, 24], { 2: () => {
         const at = wildlife.spot(actor);
