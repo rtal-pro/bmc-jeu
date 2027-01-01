@@ -2170,9 +2170,18 @@ quatre essais sans rien prendre dans le sac.
   remède, rejouables, la partie ne bouge pas. Sa bulle part dès que l'une des deux est écoutée.
 - **Écrans bas** (`src/page/lesson_fit.css`) : sur un téléphone couché, ses boutons sortaient de l'écran et le nom des bestioles était coupé. La scène
   passe à gauche, Grand-père et les boutons à droite. Le fichier livré n'est pas touché.
-- Comparé aux règles du jeu : goûts, 50 % de base, Merveilleux, confiance à 60, capture qui ferme l'adoption concordent. **Un écart** : la scène dit
-  qu'un plat refusé est perdu. C'est vrai en combat ; sur la carte, la bestiole n'y touche pas et il reste dans le sac (`offer`, `src/wild/meeting.js`).
+- Comparé aux règles du jeu : goûts, 50 % de base, Merveilleux, confiance à 60, capture qui ferme l'adoption concordent. La scène dit
+  qu'un plat refusé est perdu : vrai en combat, et sur la carte depuis D108.
 
 Contrôle : `outils/check_lessons.js`.
 
 Ne vaut plus si : une nouvelle version de la scène arrive, ou une règle qu'elle explique change.
+
+## D108 — Un plat refusé est perdu sur la carte aussi (01/01/2027)
+
+Choisi par l'utilisateur, sur proposition de Claude. En combat, une bestiole qui n'aime pas un plat le fait perdre ; sur la carte, il restait dans le
+sac. Maintenant il est perdu partout (`offer`, `src/wild/meeting.js`), comme le dit la leçon de Grand-père (D107). L'agressivité ne change pas.
+
+Contrôle : `outils/check_lessons.js`.
+
+Ne vaut plus si : la règle change en combat.

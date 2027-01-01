@@ -139,16 +139,16 @@
         } else say(`Raté ! ${name} se dégage. ${mood(actor.temper)}`);
       });
     }
-    // Offrir : l'aliment est mangé s'il lui plaît ; elle est adoptée selon le respect du joueur et son humeur.
+    // Offrir : l'aliment est perdu, qu'il lui plaise ou non, comme en combat (D108) ; s'il lui plaît, elle est adoptée selon le respect du joueur et son humeur.
     function offer(thing) {
       const liked = likes(thing, met.kind);
       feeding = false;
       actions.perform("feed", [19, 19, 19, 19], {}, () => {
+        removeItem(profile, thing.id, 1);
         if (!liked) {
-          say(`${met.kind.name} renifle, et tourne la tête. Elle n’aime pas ça.`);
+          say(`${met.kind.name} renifle, et tourne la tête. Elle n’aime pas ça : ton plat est perdu.`);
           return;
         }
-        removeItem(profile, thing.id, 1);
         met.temper = Math.max(0, met.temper - 15);
         const chance = thing.types.includes("Tous") ? 100 : 50 + tierBonus(wild.respect) - tierBonus(met.temper);
         hearts(3);

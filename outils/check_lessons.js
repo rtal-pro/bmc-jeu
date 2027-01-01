@@ -111,6 +111,28 @@ async (page, site) => {
     const food = foods.find((one) => plain(one.nom) === plain(name));
     check(food && types.every((type) => food.types.includes(type)) && food.types.length === types.length, `${name} : ${types} dans la leçon, ${food?.types} dans le jeu`);
   }
+  // Comme il le dit, un plat refusé est perdu, sur la carte aussi (D108).
+  const wrong = await page.evaluate(() => {
+    const { partie, profile, wildlife, meeting, avance } = window.__demo, hero = partie.heros;
+    const disliked = (one) => one.kind.type !== "Crasse" && one.kind.type !== "Farfelu", guest = () => wildlife.all().find((one) => !one.hidden && disliked(one));
+    Object.assign(partie, { espace: partie.espaceDe.marsh, dialogue: null, trajet: null });
+    for (let i = 0; !guest() && i < 300; i++) {
+      Object.assign(hero, { x: 20 + i * 37 % 160, y: 20 + i * 23 % 160, mouv: null });
+      avance(2);
+    }
+    const kept = JSON.stringify(profile.slots);
+    profile.slots[0] = { ...profile.slots[0], id: "betises_cambrai", count: 2 };
+    meeting.open(guest());
+    const { temper } = meeting.state();
+    document.querySelector('#meeting [data-id="feed"]').click();
+    document.querySelector('#meeting [data-id="betises_cambrai"]').click();
+    avance(120);
+    const after = { left: profile.slots[0].count, calm: meeting.state()?.temper === temper, text: meeting.state()?.text };
+    meeting.close();
+    profile.slots = JSON.parse(kept);
+    return after;
+  });
+  check(wrong.left === 1 && wrong.calm && wrong.text.includes("perdu"), `un plat refusé sur la carte : ${JSON.stringify(wrong)}`);
   // Les leçons dites dans l'encart de parole.
   const answers = () => page.evaluate(() => [...document.querySelectorAll(".decision button")].map((button) => button.firstChild.textContent));
   const finishTalk = () => page.evaluate(() => {
