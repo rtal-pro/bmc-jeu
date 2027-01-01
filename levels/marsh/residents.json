@@ -13,12 +13,12 @@
     ],
     "lines": {
       "work": [
-        "« Pus tu lances loin, pus ch’est gros. Mais au bord, y a d’quo faire aussi. »",
-        "« Quand l’fil y rougit, lâche ! Un poichon, cha s’fatigue. Un fil, cha casse. »",
-        "« Un ver d’vase, cha s’trouve dins chés tas d’curage. Mets-le à t’n hameçon, tu verras. »"
+        "« Plus tu lances loin, plus c’est gros. Mais au bord, il y a de quoi faire aussi. »",
+        "« Quand le fil rougit, lâche ! Un poisson, ça se fatigue. Un fil, ça casse. »",
+        "« Un ver de vase, ça se trouve dans les tas de curage. Mets-le à ton hameçon, tu verras. »"
       ],
-      "break": ["« Assis-te, min fiu. On minge, et après on r’tourne à l’iau. »", "« T’mère al dit qu’on sint l’poichon. Mi j’trouve point. »"],
-      "evening": ["« L’nuit, ch’est l’heure d’chés anguilles. Et du sandre. »", "« T’tiote sœur, al dort. Fais point d’bruit. »"]
+      "break": ["« Assieds-toi, mon grand. On mange, et après on retourne à l’eau. »", "« Ta mère dit qu’on sent le poisson. Moi, je ne trouve pas. »"],
+      "evening": ["« La nuit, c’est l’heure des anguilles. Et du sandre. »", "« Ta petite sœur dort. Ne fais pas de bruit. »"]
     }
   },
   {
@@ -30,8 +30,8 @@
     "schedule": [{ "from": 0, "post": { "map": "quinquin-bas", "x": 5, "y": 2 }, "lines": "home" }],
     "lines": {
       "home": [
-        "« T’as mis tes bottes, min tiot ? L’marais, y pardonne point. »",
-        "« T’tiote sœur, al va mieux. Mais y m’manque incore sept ingrédients pour l’guérir. »"
+        "« Tu as mis tes bottes, mon grand ? Le marais ne pardonne pas. »",
+        "« Ta petite sœur va mieux. Mais il me manque encore sept ingrédients pour la guérir. »"
       ]
     }
   },
@@ -49,7 +49,7 @@
     "tenue": "marsh_big_sister",
     "light": false,
     "schedule": [{ "from": 0, "post": { "map": "quinquin-bas", "x": 2, "y": 3 }, "lines": "home" }],
-    "lines": { "home": ["« J’ai lu tout l’livre des plantes. Deux fois. »", "« L’grand arbre, y chuchote quand y a du vint. J’te jure ! »"] }
+    "lines": { "home": ["« J’ai lu tout le livre des plantes. Deux fois. »", "« Le grand arbre chuchote quand il y a du vent. Je te jure ! »"] }
   },
   {
     "id": "petite-soeur",
@@ -57,7 +57,7 @@
     "tenue": "marsh_little_sister",
     "light": false,
     "schedule": [{ "from": 0, "post": { "map": "quinquin-haut", "x": 7, "y": 5 }, "lines": "home" }],
-    "lines": { "home": ["« Quinquin… T’m’racontes chés bestioles que t’as vues ? »", "« J’ai moins caud à m’tête. Ch’est grâce à ti. »"] }
+    "lines": { "home": ["« Quinquin… Tu me racontes les bestioles que tu as vues ? »", "« J’ai moins chaud à la tête. C’est grâce à toi. »"] }
   },
   {
     "id": "minot",
@@ -104,10 +104,10 @@
     ],
     "lines": {
       "day": [
-        "« Mi, j’pêche à l’épuisette. L’canne, ch’est pour chés gins qui sont pressés d’attinde. »",
-        "« Y a des nuits, in vot passer eune drôle d’ombre, au fond. J’te jure. »"
+        "« Moi, je pêche à l’épuisette. La canne, c’est pour les gens pressés d’attendre. »",
+        "« Certaines nuits, on voit passer une drôle d’ombre, au fond. Je te jure. »"
       ],
-      "evening": ["« R’garde l’iau, quand al dort. Al raconte des histoires. »", "« T’as point peur du noir, ti ? Bon signe. »"]
+      "evening": ["« Regarde l’eau, quand elle dort. Elle raconte des histoires. »", "« Tu n’as pas peur du noir, toi ? Bon signe. »"]
     }
   },
   {
@@ -140,8 +140,8 @@
       { "from": 22, "post": null }
     ],
     "lines": {
-      "day": ["« Quo qu’te r’gardes ? T’as jamais vu un caïd ? »", "« Ichi, tout l’monde y sait qui qu’ch’est l’pus fort. Et ch’est point l’Minot ! »"],
-      "evening": ["« M’mère, al veut qu’j’rinte pour l’soupe. Dis-l’ point à personne, hein. »", "« Un caïd, cha dort jamais. Bon… un tiot peu. »"]
+      "day": ["« Qu’est-ce que tu regardes ? T’as jamais vu un caïd ? »", "« Ici, tout le monde sait qui est le plus fort. Et c’est pas le Minot ! »"],
+      "evening": ["« Ma mère veut que je rentre pour la soupe. Le dis à personne, hein. »", "« Un caïd, ça dort jamais. Bon… un petit peu. »"]
     }
   },
   {
@@ -186,12 +186,12 @@
     ],
     "lines": {
       "work": [
-        "« Chut ! On est in classe, ichi. Assis-te et acoute, cha t’fra point d’mal. »",
-        "« Aujourd’hui, ch’est la géographie : l’Aa, chés watergangs et la mer du Nord. »",
-        "« Ech maître, y parle point patois dins s’classe… Sauf quand y s’fâche ! »"
+        "« Chut ! On est en classe, ici. Assieds-toi et écoute, ça ne te fera pas de mal. »",
+        "« Aujourd’hui, c’est la géographie : l’Aa, les watergangs et la mer du Nord. »",
+        "« Le maître ne parle pas patois dans sa classe… sauf quand il se fâche ! »"
       ],
-      "break": ["« La récré, ch’est sacré. Même pour ech maître. »", "« Chés tiots, y m’usent… Mais j’les aime bien, va. »"],
-      "evening": ["« J’corrige chés cahiers. Y en a un qui a écrit “chou-fleur” avec un X. »", "« Bonne soirée, min gamin. Et fais tes devoirs, hein ! »"]
+      "break": ["« La récré, c’est sacré. Même pour le maître. »", "« Ces enfants m’usent… Mais je les aime bien, va. »"],
+      "evening": ["« Je corrige les cahiers. Il y en a un qui a écrit “chou-fleur” avec un X. »", "« Bonne soirée, mon garçon. Et fais tes devoirs, hein ! »"]
     }
   },
   {
@@ -207,9 +207,9 @@
       { "from": 18, "post": null }
     ],
     "lines": {
-      "school": ["« J’ai point fini m’dictée… Tu m’souffles ? »", "« Ech maître, y dit qu’j’écris comme eune poule. Ch’est point vrai, hein ? »"],
-      "break": ["« À midi, j’ai eune tartine d’maroilles. Cha sint fort, mais ch’est bon ! »", "« On joue à cat ! Ch’est ti qui l’es ! »"],
-      "square": ["« Après l’école, on vient tourner autour d’la fontaine. »", "« Ichi, pour la ducasse, y a des manèges. Et des gaufres ! »"]
+      "school": ["« J’ai pas fini ma dictée… Tu me souffles ? »", "« Le maître dit que j’écris comme une poule. C’est pas vrai, hein ? »"],
+      "break": ["« À midi, j’ai une tartine de maroilles. Ça sent fort, mais c’est bon ! »", "« On joue à chat ! C’est toi le chat ! »"],
+      "square": ["« Après l’école, on vient tourner autour de la fontaine. »", "« Ici, pour la ducasse, il y a des manèges. Et des gaufres ! »"]
     }
   },
   {
@@ -225,9 +225,9 @@
       { "from": 18, "post": null }
     ],
     "lines": {
-      "school": ["« Chut… J’ai muché eune guernouille dins l’pupitre d’Lulu. »", "« Quand j’s’rai grand, j’frai des bacôves, comme Albert. »"],
-      "break": ["« T’as vu min béret ? Ch’est min pépère qui m’l’a donné. »", "« J’ai faim. Ch’est quo, l’manger, à midi, chez ti ? »"],
-      "square": ["« J’parie qu’j’saute pus loin qu’ti par-d’sus l’watergang ! »", "« On a l’droit d’traîner jusqu’à six heures. Après, ch’est la soupe. »"]
+      "school": ["« Chut… J’ai caché une grenouille dans le pupitre de Lulu. »", "« Quand je serai grand, je ferai des bacôves, comme Albert. »"],
+      "break": ["« T’as vu mon béret ? C’est mon pépère qui me l’a donné. »", "« J’ai faim. On mange quoi, à midi, chez toi ? »"],
+      "square": ["« Je parie que je saute plus loin que toi par-dessus le watergang ! »", "« On a le droit de traîner jusqu’à six heures. Après, c’est la soupe. »"]
     }
   },
   {
@@ -244,11 +244,11 @@
     ],
     "lines": {
       "school": [
-        "« Ch’est Momo qui a mis eune guernouille dins m’pupitre ! J’le dirai au maître ! »",
-        "« J’connais tous chés départements par cœur. L’Pas-de-Calais : soixante-deux ! »"
+        "« C’est Momo qui a mis une grenouille dans mon pupitre ! Je le dirai au maître ! »",
+        "« Je connais tous les départements par cœur. Le Pas-de-Calais : soixante-deux ! »"
       ],
-      "break": ["« À midi, j’mange chez m’mémère. Al fait des frites à la graisse ed’ bœuf. »", "« Tu viens jouer à la marelle ? »"],
-      "square": ["« J’compte chés pièces dins la fontaine. Y en a eune toute dorée ! »", "« Quand la cloche al sonne six heures, faut rintrer. »"]
+      "break": ["« À midi, je mange chez ma mémère. Elle fait des frites à la graisse de bœuf. »", "« Tu viens jouer à la marelle ? »"],
+      "square": ["« Je compte les pièces dans la fontaine. Il y en a une toute dorée ! »", "« Quand la cloche sonne six heures, il faut rentrer. »"]
     }
   },
   {
@@ -265,17 +265,17 @@
     ],
     "lines": {
       "work": [
-        "« Bienvenue à la mairie, min gamin. Ichi, ch’est la République, mais on cause ch’ti quand même. »",
-        "« J’signe, j’tamponne, j’signe… Un maire, ch’est eune machine à tampons. »",
-        "« L’année prochaine, j’veux un pont neuf su’ l’grand watergang. Si l’budget y veut bien. »"
+        "« Bienvenue à la mairie, mon garçon. Ici, c’est la République, mais on a le droit de parler ch’ti. »",
+        "« Je signe, je tamponne, je signe… Un maire, c’est une machine à tampons. »",
+        "« L’année prochaine, je veux un pont neuf sur le grand watergang. Si le budget veut bien. »"
       ],
       "break": [
-        "« Un maire, y doit s’montrer. Alors j’me montre, su’ l’pas d’min porte. »",
-        "« Bonjour, bonjour ! N’oublie point d’voter pour mi, quand t’s’ras grand. »"
+        "« Un maire doit se montrer. Alors je me montre, sur le pas de ma porte. »",
+        "« Bonjour, bonjour ! N’oublie pas de voter pour moi, quand tu seras grand. »"
       ],
       "evening": [
-        "« Ichi, au Poney Fringant, j’sus point l’maire. J’sus Wattel, ch’est tout. »",
-        "« Eune bistoule, Jojo ! Et pour l’gamin, un sirop d’grenadine. »"
+        "« Ici, au Poney Fringant, je ne suis pas le maire. Je suis Wattel, c’est tout. »",
+        "« Une bistoule, Jojo ! Et pour le gamin, un sirop de grenadine. »"
       ]
     }
   },
@@ -294,15 +294,15 @@
     ],
     "lines": {
       "work": [
-        "« Bonjour min gamin ! Ch’est pour quoi ? Des chicons, eune boîte ed’ sardines ? »",
-        "« J’ai d’tout, ichi : du café, du maroilles, du sucre, des lacets… Et les nouvelles du village, gratis. »",
-        "« Fais attintion à la marche in sortant, al est traîtresse. »"
+        "« Bonjour mon grand ! Ce sera quoi ? Des chicons, une boîte de sardines ? »",
+        "« J’ai de tout, ici : du café, du maroilles, du sucre, des lacets… Et les nouvelles du village, gratis. »",
+        "« Fais attention à la marche en sortant, elle est traîtresse. »"
       ],
       "break": [
-        "« J’ferme intre midi et deux. Même chés épicières, y mangent. »",
-        "« T’as vu l’ciel ? Y va dracher, ch’est sûr. J’sins cha dins mes genoux. »"
+        "« Je ferme entre midi et deux. Même les épicières mangent. »",
+        "« T’as vu le ciel ? Il va dracher, c’est sûr. Je le sens dans mes genoux. »"
       ],
-      "evening": ["« La journée, al est finie. Mes pieds, y n’in peuvent pus. »", "« Si t’as besoin d’quéqu’chose, reviens d’main. À c’t’heure, ch’est fermé. »"]
+      "evening": ["« La journée est finie. Mes pieds n’en peuvent plus. »", "« Si tu as besoin de quelque chose, reviens demain. À cette heure, c’est fermé. »"]
     }
   },
   {
@@ -344,14 +344,14 @@
     ],
     "lines": {
       "work": [
-        "« J’sus l’apprenti d’Gaston. Pour l’instant, j’balie surtout. »",
-        "« Un jour, ch’est mi qui frai chés roues. Les pus belles d’tout l’Audomarois ! »"
+        "« Je suis l’apprenti de Gaston. Pour l’instant, je balaie surtout. »",
+        "« Un jour, c’est moi qui ferai les roues. Les plus belles de tout l’Audomarois ! »"
       ],
       "break": [
-        "« Gaston, y crie fort, mais y est brave. Y m’a appris à forger un clou, hier. »",
-        "« Mes mains, al sont toutes noires. M’mère al va incore râler. »"
+        "« Gaston crie fort, mais il est brave. Il m’a appris à forger un clou, hier. »",
+        "« Mes mains sont toutes noires. Ma mère va encore râler. »"
       ],
-      "evening": ["« J’ai fini m’journée ! J’sus mort ed’ fatigue. »", "« T’sais siffler avec eune feuille ed’ roseau ? Mi, oui. »"]
+      "evening": ["« J’ai fini ma journée ! Je suis mort de fatigue. »", "« Tu sais siffler avec une feuille de roseau ? Moi, oui. »"]
     }
   },
   {
@@ -368,18 +368,18 @@
     ],
     "lines": {
       "oven": [
-        "« Chut, la pâte al lève. Faut point la réveiller. »",
-        "« J’sus d’bout d’puis trois heures. L’four, y attind point. »",
-        "« Sins-mi cha : du pain tout caud. Rien qu’l’odeur, cha nourrit. »"
+        "« Chut, la pâte lève. Il ne faut pas la réveiller. »",
+        "« Je suis debout depuis trois heures. Le four n’attend pas. »",
+        "« Sens-moi ça : du pain tout chaud. Rien que l’odeur, ça nourrit. »"
       ],
       "shop": [
-        "« Eune baguette ? Un pain d’campagne ? Ou eune tarte au chuc, min gamin ? »",
-        "« La tarte au chuc, ch’est la recette ed’ min grand-père. J’la donnerai à personne. »",
-        "« Pus d’pain après onze heures : après, j’dors ! »"
+        "« Une baguette ? Un pain de campagne ? Ou une tarte au sucre, mon grand ? »",
+        "« La tarte au sucre, c’est la recette de mon grand-père. Je ne la donnerai à personne. »",
+        "« Plus de pain après onze heures : après, je dors ! »"
       ],
       "evening": [
-        "« J’prinds l’frais avant d’aller m’coucher. D’main, ch’est trois heures, comme toudis. »",
-        "« Les gins, y croient qu’chés boulangers y dorment jamais. Y ont presque raison. »"
+        "« Je prends le frais avant d’aller me coucher. Demain, c’est trois heures, comme toujours. »",
+        "« Les gens croient que les boulangers ne dorment jamais. Ils ont presque raison. »"
       ]
     }
   },
@@ -420,17 +420,17 @@
     ],
     "lines": {
       "work": [
-        "« Bonjour ! Eune lettre, un colis ? Ou t’viens juste vir chés timbres ? »",
-        "« J’connais l’adresse ed’ tout l’monde dins l’marais. Même chés canards. »",
-        "« Au marais, l’courrier y va in barque. Ch’est point pus lint, ch’est pus joli. »"
+        "« Bonjour ! Une lettre, un colis ? Ou tu viens juste voir les timbres ? »",
+        "« Je connais l’adresse de tout le monde dans le marais. Même des canards. »",
+        "« Au marais, le courrier va en barque. Ce n’est pas plus lent, c’est plus joli. »"
       ],
       "break": [
-        "« J’ai distribué tout l’courrier d’la matinée. Mes mollets, y s’in souviennent. »",
-        "« Y a des gins qui m’écrivent rien qu’pour qu’j’passe les vir. Cha m’fait plaisir. »"
+        "« J’ai distribué tout le courrier de la matinée. Mes mollets s’en souviennent. »",
+        "« Il y a des gens qui m’écrivent rien que pour que je passe les voir. Ça me fait plaisir. »"
       ],
       "evening": [
-        "« Ch’est l’heure ed’ fermer l’guichet. Chés lettres, al attindront d’main. »",
-        "« Bonne soirée, min gamin. Et si t’écris eune lettre, mets un timbre, hein ! »"
+        "« C’est l’heure de fermer le guichet. Les lettres attendront demain. »",
+        "« Bonne soirée, mon grand. Et si tu écris une lettre, mets un timbre, hein ! »"
       ]
     }
   },
@@ -501,15 +501,15 @@
     ],
     "lines": {
       "work": [
-        "« Chés choux-fleurs ed’ Saint-Omer, y n’a point d’pareils. Ch’est l’iau du marais qui fait cha. »",
-        "« Ichi, on bine, on sème, on arrose… Et on prie qu’y drache point trop. »",
-        "« Chés légumes, y partent in bacôve jusqu’au marché. Par l’iau, ch’est l’pus court. »"
+        "« Les choux-fleurs de Saint-Omer n’ont pas leurs pareils. C’est l’eau du marais qui fait ça. »",
+        "« Ici, on bine, on sème, on arrose… Et on prie qu’il ne drache pas trop. »",
+        "« Les légumes partent en bacôve jusqu’au marché. Par l’eau, c’est le plus court. »"
       ],
       "break": [
-        "« Huguette, al fait eune soupe aux poireaux qu’on s’in lèche les doigts. »",
-        "« Un maraîcher, ch’est d’bout avec l’soleil, et couché avec li. »"
+        "« Huguette fait une soupe aux poireaux à s’en lécher les doigts. »",
+        "« Un maraîcher, c’est debout avec le soleil, et couché avec lui. »"
       ],
-      "evening": ["« La terre, al est bonne, ch’t’année. On aura des poireaux gros comme min bras. »", "« À c’t’heure, j’compte chés cageots pour d’main. »"]
+      "evening": ["« La terre est bonne, cette année. On aura des poireaux gros comme mon bras. »", "« À cette heure, je compte les cageots pour demain. »"]
     }
   },
   {
@@ -526,14 +526,14 @@
     ],
     "lines": {
       "work": [
-        "« Mes salades, al poussent mieux qu’chés mauvaises herbes. Ch’est déjà cha. »",
-        "« Fais attintion où t’marches, min gamin : ch’est des carottes, là-d’sous ! »"
+        "« Mes salades poussent mieux que les mauvaises herbes. C’est déjà ça. »",
+        "« Fais attention où tu marches, mon grand : c’est des carottes, là-dessous ! »"
       ],
       "break": [
-        "« Maurice, y croit qu’ch’est li qui fait pousser chés choux. Ch’est mi, hein. »",
-        "« Eune bonne soupe, du pain, du burre : ch’est tout c’qu’y faut. »"
+        "« Maurice croit que c’est lui qui fait pousser les choux. C’est moi, hein. »",
+        "« Une bonne soupe, du pain, du beurre : c’est tout ce qu’il faut. »"
       ],
-      "evening": ["« Ch’soir, on épluche chés poireaux. Y in a pour eune armée ! »", "« Bonne nuit, min gamin. Et mange tes légumes ! »"]
+      "evening": ["« Ce soir, on épluche les poireaux. Il y en a pour une armée ! »", "« Bonne nuit, mon grand. Et mange tes légumes ! »"]
     }
   },
   {
@@ -550,17 +550,17 @@
     ],
     "lines": {
       "work": [
-        "« Eune bacôve, ch’est eune barque à fond plat. Pour chés légumes, chés vaques, et même chés mariés ! »",
-        "« L’chêne, faut l’cauffer à la vapeur pour qu’y plie. Sinon, y casse. »",
-        "« Chés escutes, chés bacôves… J’les fais toutes à la main, comme min père. »"
+        "« Une bacôve, c’est une barque à fond plat. Pour les légumes, les vaches, et même les mariés ! »",
+        "« Le chêne, il faut le chauffer à la vapeur pour qu’il plie. Sinon, il casse. »",
+        "« Les escutes, les bacôves… Je les fais toutes à la main, comme mon père. »"
       ],
       "break": [
-        "« Respire-mi cha : l’goudron et l’bos frais. Ch’est l’meilleur parfum du monde. »",
-        "« Eune bonne barque, al dure chinquante ans. Si on la soigne. »"
+        "« Respire-moi ça : le goudron et le bois frais. C’est le meilleur parfum du monde. »",
+        "« Une bonne barque dure cinquante ans. Si on la soigne. »"
       ],
       "evening": [
-        "« D’main, j’mets eune bacôve à l’iau. S’y a point d’fuite, j’paie eune tournée. »",
-        "« La nuit, j’intinds chés barques craquer dins l’watergang. Ch’est comme eune canchon. »"
+        "« Demain, je mets une bacôve à l’eau. S’il n’y a pas de fuite, je paie une tournée. »",
+        "« La nuit, j’entends les barques craquer dans le watergang. C’est comme une chanson. »"
       ]
     }
   },
@@ -579,14 +579,14 @@
     ],
     "lines": {
       "work": [
-        "« Douchemint, min gamin ! Ichi, y a des oiseaux qui s’reposent. »",
-        "« Un héron avec eune patte cassée. J’l’ai soigné : y r’part d’main. »",
-        "« Chés canards du marais, y m’connaissent tous. Y vienn’tent minger dins m’main. »"
+        "« Doucement, mon grand ! Ici, il y a des oiseaux qui se reposent. »",
+        "« Un héron avec une patte cassée. Je l’ai soigné : il repart demain. »",
+        "« Les canards du marais me connaissent tous. Ils viennent manger dans ma main. »"
       ],
-      "break": ["« J’ai d’la plume partout. Même dins mes ch’veux. »", "« L’marais, ch’est un grand nid. Faut point l’déranger. »"],
+      "break": ["« J’ai de la plume partout. Même dans les cheveux. »", "« Le marais, c’est un grand nid. Il ne faut pas le déranger. »"],
       "evening": [
-        "« La nuit, j’veille chés tiots oiseaux. Y ont peur du noir, comme nous autes. »",
-        "« Acoute… Ch’est l’butor. On l’intind, mais on l’vot jamais. »"
+        "« La nuit, je veille les petits oiseaux. Ils ont peur du noir, comme nous autres. »",
+        "« Écoute… C’est le butor. On l’entend, mais on ne le voit jamais. »"
       ]
     }
   },
@@ -638,14 +638,14 @@
     ],
     "lines": {
       "work": [
-        "« Ichi, ch’est la héronnière. Fais point d’bruit : chés hérons, y couvent. »",
-        "« J’surveille l’marais : chés berges, chés oiseaux, et chés braconniers. »",
-        "« T’as vu l’héron, là-haut ? Y est pus vieux qu’mi, ch’ti-là. »"
+        "« Ici, c’est la héronnière. Ne fais pas de bruit : les hérons couvent. »",
+        "« Je surveille le marais : les berges, les oiseaux, et les braconniers. »",
+        "« Tu as vu le héron, là-haut ? Il est plus vieux que moi, celui-là. »"
       ],
       "round": [
-        "« Ch’est l’heure ed’ m’ronde. L’soir, ch’est là qu’chés braconniers y sortent. »",
-        "« Avec la brume, faut connaître l’marais par cœur. Mi, j’le connais. »",
-        "« Rinte à t’maison, min gamin. Su’ l’marais, la nuit, on s’perd vite. »"
+        "« C’est l’heure de ma ronde. Le soir, c’est là que les braconniers sortent. »",
+        "« Avec la brume, il faut connaître le marais par cœur. Moi, je le connais. »",
+        "« Rentre à la maison, mon grand. Sur le marais, la nuit, on se perd vite. »"
       ]
     }
   },
@@ -718,10 +718,10 @@
     ],
     "lines": {
       "day": [
-        "« La porte des Potagers. L’matin, ch’est la cohue : chés brouettes, chés cageots, chés maraîchers. »",
-        "« J’sus l’pus jeune des gardes. Les autes, y m’font faire toutes chés corvées. »"
+        "« La porte des Potagers. Le matin, c’est la cohue : les brouettes, les cageots, les maraîchers. »",
+        "« Je suis le plus jeune des gardes. Les autres me font faire toutes les corvées. »"
       ],
-      "night": ["« La nuit, j’intinds chés choux pousser. Si, si, j’te jure. »", "« Allez, file au lit, biloute. Mi, j’veille pour tout l’monde. »"]
+      "night": ["« La nuit, j’entends les choux pousser. Si, si, je te jure. »", "« Allez, file au lit, biloute. Moi, je veille pour tout le monde. »"]
     }
   }
 ]

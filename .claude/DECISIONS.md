@@ -1952,11 +1952,14 @@ Contrôle : `outils/check_levels.js`.
 
 Ne vaut plus si : une autre zone ouvre (ses bornes à elle), ou si Rodolphe donne un niveau à chaque bestiole.
 
-## D93 — Le Minot parle comme dans le Sud (31/12/2026)
+## D93 — Le Minot parle comme dans le Sud, et douze habitants gardent le ch'ti (31/12/2026)
 
 Demandé : le Minot a le parler du Sud, pas celui du Nord. Ses répliques (`levels/marsh/prologue.json`, `residents.json`) sont en français du Midi
 qui se lit sans dictionnaire : « fada », « collègue », « zou », « té ». Aucun mot de ch'ti dans sa bouche. Le combat reste tel que Rodolphe l'a livré.
 
-Trop d'habitants parlent ch'ti : la liste de ceux qui le gardent est au choix de l'utilisateur, rien n'est encore changé pour eux.
+Trop d'habitants parlaient ch'ti : douze le gardent, choisis par l'utilisateur dans un tableau de toutes les répliques. Grand-père, le pêcheur du
+ponton est, le pêcheur du ponton sud, l'abbé Dewitte, Gaston, Jojo, Mémère Germaine, Roger, Pépère Marcel, Gustave, Hector et Firmin. Les vingt et un
+autres parlent un français courant, avec les mots du pays (bacôve, watergang, ducasse, bistoule, dracher), dans tous leurs textes : au village
+(`residents.json`), dans le prologue (`prologue.json`) et dans leurs quêtes (`quests.json`). Une réplique neuve suit la langue de celui qui la dit.
 
-Ne vaut plus si : Rodolphe écrit lui-même les répliques du Minot.
+Ne vaut plus si : Rodolphe écrit lui-même ces répliques.

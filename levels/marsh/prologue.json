@@ -1,20 +1,20 @@
 {
-  "wake": ["Le jour se lève sur le marais.", "« Quinquin… J’ai caud… » Dans le lit d’en face, ta petite sœur a de la fièvre.", "Prends ton sac, puis descends voir ta mère."],
+  "wake": ["Le jour se lève sur le marais.", "« Quinquin… J’ai chaud… » Dans le lit d’en face, ta petite sœur a de la fièvre.", "Prends ton sac, puis descends voir ta mère."],
   "bag": "Tu prends ton sac.",
-  "noBag": ["« T’as oublié tin sac ! Y est in haut, dins t’chambre. »"],
+  "noBag": ["« Tu as oublié ton sac ! Il est en haut, dans ta chambre. »"],
   "lesson": [
-    "« Quinquin ! Viens ichi, j’ai queq’cose pour ti. »",
-    "« V’là m’vieille canne, et eune Bouillette pour l’hameçon. »",
-    "« Mets-te face à l’iau, lance, et ferre dès qu’l’bouchon y s’infonce. »",
-    "« Si l’fil y rougit, lâche un peu. Te peux r’commincher autant qu’te veux. »"
+    "« Quinquin ! Viens ici, j’ai quelque chose pour toi. »",
+    "« Voilà ma vieille canne, et une Bouillette pour l’hameçon. »",
+    "« Mets-toi face à l’eau, lance, et ferre dès que le bouchon s’enfonce. »",
+    "« Si le fil rougit, lâche un peu. Tu peux recommencer autant que tu veux. »"
   ],
-  "sick": ["« J’ai caud, Quinquin… Te r’viens vite, hein ? »"],
+  "sick": ["« J’ai chaud, Quinquin… Tu reviens vite, hein ? »"],
   "noFish": "Pas ici, pas maintenant : ta petite sœur attend son remède.",
   "routes": [
-    { "who": "papa", "ask": ["« In poichon du vieux ponton, ch’est bon contre l’fièvre. »", "« T’as l’canne. Y t’reste pus qu’à y aller. »"], "hint": "« L’vieux ponton ? Ch’est au sud-ouest du village, au bord de l’iau. »" },
+    { "who": "papa", "ask": ["« Un poisson du vieux ponton, c’est bon contre la fièvre. »", "« Tu as la canne. Il ne te reste plus qu’à y aller. »"], "hint": "« Le vieux ponton ? C’est au sud-ouest du village, au bord de l’eau. »" },
     { "who": "grand-pere", "ask": ["« D’min temps, ch’est l’argile d’l’vieille mare qui soignait les fièvres. »", "« J’y ai eune vieille amie. Al sort quand on vient douch’mint. »"], "hint": "« L’vieille mare ? Au sud-est du village. Attintion où qu’te mets tes pieds. »" },
-    { "who": "maman", "ask": ["« T’tiote sœur, al a d’l’fièvre. Y m’faut in premier ingrédient pour l’soigner. »", "« Y a eune fleur qui brille, dins l’marais. Mais coupe point chés plantes, hein ! »"], "hint": "« Eune fleur qui brille ? Au sud-est, dins l’végétation, bin après les remparts. »" },
-    { "who": "grande-soeur", "ask": ["« Dins min livre, y a eune larme qui guérit tout. Al tombe du grand arbre. »", "« Tiens, prinds mes deux fioles vides. On sait jamais. »"], "hint": "« L’grand arbre ? Tout drot au nord. Te l’verras d’loin. »" }
+    { "who": "maman", "ask": ["« Ta petite sœur a de la fièvre. Il me faut un premier ingrédient pour la soigner. »", "« Il y a une fleur qui brille, dans le marais. Mais ne coupe pas les plantes, hein ! »"], "hint": "« Une fleur qui brille ? Au sud-est, dans la végétation, bien après les remparts. »" },
+    { "who": "grande-soeur", "ask": ["« Dans mon livre, il y a une larme qui guérit tout. Elle tombe du grand arbre. »", "« Tiens, prends mes deux fioles vides. On ne sait jamais. »"], "hint": "« Le grand arbre ? Tout droit au nord. Tu le verras de loin. »" }
   ],
   "rival": {
     "stop": ["« Oh, Quinquin ! Arrête-toi un peu, fada ! C’est quoi que t’as trouvé ? »", "« Il m’en faut aussi, pour mon remède à moi. Allez, zou, donne ! »"],
@@ -23,18 +23,18 @@
     "victoire": "« Oh fan… T’as gagné. Garde-le, va, ton remède… »",
     "defaite": "« Ha ! Je te l’avais bien dit, collègue. Maintenant, c’est à moi ! »"
   },
-  "mother": ["« Te v’là, min tiot ! J’étos morte d’inquiétude. »", "« Fais vir… Ch’est tout juste cha qu’y m’fallot ! »"],
+  "mother": ["« Te voilà, mon grand ! J’étais morte d’inquiétude. »", "« Fais voir… C’est tout juste ce qu’il me fallait ! »"],
   "healed": "{name} a retrouvé toute sa Forme.",
   "recipe": {
     "maman": [
-      "« T’tiote sœur, al va mieux. Mais pour l’guérir pour d’bon, y faut toute l’recette. »",
-      "« Y reste sept ingrédients. L’prochain, y pousse point ichi : y vient d’la Côte d’Opale. »",
-      "« Mi, j’y sus jamais allée. Va vir Ginette, à l’épicerie : al a des commandes d’là-bas. »"
+      "« Ta petite sœur va mieux. Mais pour la guérir pour de bon, il faut toute la recette. »",
+      "« Il reste sept ingrédients. Le prochain ne pousse pas ici : il vient de la Côte d’Opale. »",
+      "« Moi, je n’y suis jamais allée. Va voir Ginette, à l’épicerie : elle a des commandes de là-bas. »"
     ],
     "ginette": [
-      "« L’Côte d’Opale ? Bin seûr que j’connos ! J’ai eune commande qui vient d’là-bas. »",
-      "« La route, al part d’la porte que Firmin y garde, à l’ouest. Mais pour l’moumint, al est point ouverte. »",
-      "« Prépare tes bestioles in attindant, min tiot. Et in cop d’main au village, cha s’refuse point ! »"
+      "« La Côte d’Opale ? Bien sûr que je connais ! J’ai une commande qui vient de là-bas. »",
+      "« La route part de la porte que garde Firmin, à l’ouest. Mais pour le moment, elle n’est pas ouverte. »",
+      "« Prépare tes bestioles en attendant, mon grand. Et un coup de main au village, ça ne se refuse pas ! »"
     ]
   },
   "open": "Les quêtes du village, la pêche et l’épicerie sont ouvertes."

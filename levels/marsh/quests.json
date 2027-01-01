@@ -18,11 +18,11 @@
       "portrait": "pere",
       "title": "L’épuisette de Papa",
       "ask": [
-        "« Ah, Quinquin ! T’as t’canne ? Bien. Aujourd’hui, j’te donne autre chose. »",
-        "« M’vieille épuisette. Al a pris pus d’bestioles qu’ti t’as d’cheveux. »",
-        "« Reste appuyé pour avancer à pas d’loup, et lâche pour abattre l’filet. Et pour l’canne : dès qu’l’bouchon y plonge, tire ! »",
-        "« Ch’manche, y casse chés vieux cageots, aussi. Un pêcheur, y jette rien : y récupère. »",
-        "« Et passe donc vir Solange, au refuge d’chés oiseaux. Al cherche quéqu’un pour chés plantes. »"
+        "« Ah, Quinquin ! Tu as ta canne ? Bien. Aujourd’hui, je te donne autre chose. »",
+        "« Ma vieille épuisette. Elle a pris plus de bestioles que tu n’as de cheveux. »",
+        "« Reste appuyé pour avancer à pas de loup, et lâche pour abattre le filet. Et pour la canne : dès que le bouchon plonge, tire ! »",
+        "« Le manche casse les vieux cageots, aussi. Un pêcheur ne jette rien : il récupère. »",
+        "« Et passe donc voir Solange, au refuge des oiseaux. Elle cherche quelqu’un pour des plantes. »"
       ],
       "summary": "Papa te confie sa vieille épuisette.",
       "objectives": [
@@ -38,9 +38,9 @@
       "portrait": "solange",
       "title": "Les plantes de Solange",
       "ask": [
-        "« Quinquin ! Tu tombes bien. J’ai des oiseaux qui font d’la fièvre. »",
-        "« Y m’faut trois reines-des-prés, chés blanches, et trois salicaires, chés pourpres. Al poussent au bord d’l’iau. »",
-        "« Prinds m’serpe. Reste appuyé pour couper large, mais touche point à chés roseaux où y a un nid ! »"
+        "« Quinquin ! Tu tombes bien. J’ai des oiseaux qui font de la fièvre. »",
+        "« Il me faut trois reines-des-prés, les blanches, et trois salicaires, les pourpres. Elles poussent au bord de l’eau. »",
+        "« Prends ma serpe. Reste appuyé pour couper large, mais ne touche pas aux roseaux où il y a un nid ! »"
       ],
       "gift": {
         "tool": "sickle"
@@ -60,8 +60,8 @@
             { "item": "loosestrife", "count": 3, "decor": "marsh_loosestrife" }
           ],
           "lines": [
-            "« Oh, qu’al sont belles ! Mes oiseaux y vont dormir tranquilles, à ch’soir. »",
-            "« Garde l’serpe, al est à ti. Et tiens, pour t’peine. »"
+            "« Oh, qu’elles sont belles ! Mes oiseaux vont dormir tranquilles, ce soir. »",
+            "« Garde la serpe, elle est à toi. Et tiens, pour ta peine. »"
           ]
         }
       ],
@@ -71,7 +71,7 @@
         "Rapporter les plantes à Solange, au refuge."
       ],
       "waiting": [
-        "« Trois reines-des-prés, trois salicaires. Chés blanches et chés pourpres, au bord d’l’iau. »"
+        "« Trois reines-des-prés, trois salicaires. Les blanches et les pourpres, au bord de l’eau. »"
       ],
       "rewardText": "40 briques et 2 gaufres lilloises. La serpe reste à toi.",
       "reward": {
@@ -92,12 +92,12 @@
       "giver": "maurice",
       "tool": "sickle",
       "unequipped": [
-        "« Si t’avais eune serpe, j’te donnerais d’l’ouvrage. Va vir Solange, au refuge : al in a eune. »"
+        "« Si tu avais une serpe, je te donnerais de l’ouvrage. Va voir Solange, au refuge : elle en a une. »"
       ],
       "ask": [
-        "« Quinquin ! Tu tombes à pic. J’sus in r’tard pour m’tournée, et y m’reste quatre rangées à récolter. »",
-        "« Y m’faut {liste}. Tout cha pousse dins chés potagers. »",
-        "« Prinds t’serpe, et fais attintion : des fos, y a eune bestiole qui s’muche dins chés légumes ! »"
+        "« Quinquin ! Tu tombes à pic. Je suis en retard pour ma tournée, et il me reste quatre rangées à récolter. »",
+        "« Il me faut {liste}. Tout ça pousse dans les potagers. »",
+        "« Prends ta serpe, et fais attention : des fois, il y a une bestiole qui se cache dans les légumes ! »"
       ],
       "steps": [
         {
@@ -119,13 +119,13 @@
           "kind": "bring",
           "needs": "ressources",
           "lines": [
-            "« Ch’est tout bon ! Grâce à ti, j’vas être à l’heure pour m’tournée. »",
-            "« Tiens, vlo pour t’peine. Et si t’as faim, Huguette al a toudis d’la soupe. »"
+            "« C’est tout bon ! Grâce à toi, je vais être à l’heure pour ma tournée. »",
+            "« Tiens, voilà pour ta peine. Et si tu as faim, Huguette a toujours de la soupe. »"
           ]
         }
       ],
       "waiting": [
-        "« Y m’manque incore {manque}. Cherche dins chés potagers, min fiu. »"
+        "« Il me manque encore {manque}. Cherche dans les potagers, mon gars. »"
       ],
       "reward": {
         "items": [
@@ -250,11 +250,11 @@
       "giver": "maurice",
       "after": ["QS02"],
       "tool": "sickle",
-      "unequipped": ["« Va vir Solange, au refuge : sans serpe, te peux rin faire ichi. »"],
+      "unequipped": ["« Va voir Solange, au refuge : sans serpe, tu ne peux rien faire ici. »"],
       "ask": [
-        "« Quinquin ! In m’bouffe mes légumes ! Toutes les nuits, y in a qui disparaissent. »",
-        "« Ramasse chés abîmés, dins chés potagers : {liste}. Au moins, y s’ront point perdus. »",
-        "« Et là-bas, au sud, l’herbe al est couchée. Y a quéqu’un qui passe par là, et ch’est point mi ! »"
+        "« Quinquin ! On me mange mes légumes ! Toutes les nuits, il y en a qui disparaissent. »",
+        "« Ramasse les abîmés, dans les potagers : {liste}. Au moins, ils ne seront pas perdus. »",
+        "« Et là-bas, au sud, l’herbe est couchée. Il y a quelqu’un qui passe par là, et ce n’est pas moi ! »"
       ],
       "steps": [
         { "kind": "gather", "needs": "ressources", "only": ["potirons", "haricots_à_rames", "carottes"] },
@@ -284,17 +284,17 @@
             "recruited": ["Boucassin te suit, et laisse les potagers tranquilles. Il faut prévenir Maurice."],
             "talk": ["Boucassin a faim, c’est tout. Un coin de potager lui suffirait. Il faut en parler à Maurice."]
           },
-          "waiting": ["« Alors, ch’est qui, l’voleur ? Suis chés traces, min fiu ! »"],
+          "waiting": ["« Alors, c’est qui, le voleur ? Suis les traces, mon gars ! »"],
           "reputation": { "won": 1, "recruited": 3, "talk": 5 },
           "done": {
-            "won": ["« Un Boucassin ! Et y est parti ? Bon… Y r’viendra p’tête, mais point d’sitôt. »", "« Merci pour chés légumes. L’herbe, al f’ra du paillage. Tiens, vlo pour ti. »"],
-            "recruited": ["« Ch’est li qui mingeot mes légumes ? Y a l’air bin nourri, faut dire ! Garde-l’ à l’œil. »", "« Merci pour tout cha. L’herbe, al f’ra du paillage. Tiens, vlo pour ti. »"],
-            "talk": ["« Li réserver un coin ? À ch’voleur ? … Bah. Mi aussi, quand j’ai faim, j’sus point aimable. »", "« Va pour l’bout d’rang, au fond. L’herbe, al li f’ra un lit. T’es un brave tiot, tout l’village va l’savoir. »"]
+            "won": ["« Un Boucassin ! Et il est parti ? Bon… Il reviendra peut-être, mais pas de sitôt. »", "« Merci pour les légumes. L’herbe fera du paillage. Tiens, voilà pour toi. »"],
+            "recruited": ["« C’est lui qui mangeait mes légumes ? Il a l’air bien nourri, faut dire ! Garde-le à l’œil. »", "« Merci pour tout ça. L’herbe fera du paillage. Tiens, voilà pour toi. »"],
+            "talk": ["« Lui réserver un coin ? À ce voleur ? … Bah. Moi aussi, quand j’ai faim, je ne suis pas aimable. »", "« Va pour le bout de rang, au fond. L’herbe lui fera un lit. Tu es un brave petit, tout le village va le savoir. »"]
           }
         }
       ],
-      "waiting": ["« Y m’manque incore {manque}. Y in a dins tous chés potagers, point seulemint ichi. »"],
-      "later": { "maurice": ["« Mes légumes, y dorment tranquilles. Et mi aussi. »"] },
+      "waiting": ["« Il me manque encore {manque}. Il y en a dans tous les potagers, pas seulement ici. »"],
+      "later": { "maurice": ["« Mes légumes dorment tranquilles. Et moi aussi. »"] },
       "reward": { "items": [["brick", 30]] }
     },
     "QS13": {
@@ -302,27 +302,27 @@
       "giver": "maurice",
       "after": ["QS02", "QS03"],
       "ask": [
-        "« Te sais, Quinquin, j’ai point toudis planté des poireaux. Dins l’temps, j’me battos. Et bin ! »",
-        "« Mes bestioles, al sont restées dins ch’potager. Verdure, toutes les trois. In s’fait un duel amical ? »"
+        "« Tu sais, Quinquin, je n’ai pas toujours planté des poireaux. Dans le temps, je me battais. Et bien ! »",
+        "« Mes bestioles sont restées dans le potager. Verdure, toutes les trois. On se fait un duel amical ? »"
       ],
       "steps": [
         { "kind": "note" },
-        { "kind": "accept", "lines": ["« Alors, ch’duel ? Mes légumes, y s’impatientent. »"] },
+        { "kind": "accept", "lines": ["« Alors, ce duel ? Mes légumes s’impatientent. »"] },
         {
           "kind": "duel",
           "foe": "Maurice",
           "place": "village",
           "team": "equipe",
-          "lines": ["« In r’met cha ? J’ai incore d’la réserve, mi. »"],
-          "won": ["« Oh, bé ! Cha fait vingt ans qu’in m’avot point battu comme cha. »", "« Tiens, t’l’as gagné. Et merci, min fiu : cha m’a rajeuni. »"],
-          "lost": ["« Les vieux légumes, cha tient au corps, hein ? R’viens quand te veux. »"]
+          "lines": ["« On remet ça ? J’ai encore de la réserve, moi. »"],
+          "won": ["« Oh, eh ben ! Ça fait vingt ans qu’on ne m’avait pas battu comme ça. »", "« Tiens, tu l’as gagné. Et merci, mon gars : ça m’a rajeuni. »"],
+          "lost": ["« Les vieux légumes, ça tient au corps, hein ? Reviens quand tu veux. »"]
         }
       ],
-      "waiting": ["« Mes légumes, y s’impatientent. »"],
+      "waiting": ["« Mes légumes s’impatientent. »"],
       "later": {
         "maurice": [
-          "« Mes bestioles, al parlent incore d’ti. Enfin… à leur manière. »",
-          "« J’ai r’sorti m’vieille casquette ed’ combattant. Huguette, al dit qu’al me va bin. »"
+          "« Mes bestioles parlent encore de toi. Enfin… à leur manière. »",
+          "« J’ai ressorti ma vieille casquette de combattant. Huguette dit qu’elle me va bien. »"
         ]
       },
       "reward": { "items": [["brick", 70], ["gaufre_lilloise", 2]] }
@@ -331,25 +331,25 @@
       "source": "QS14",
       "giver": "habitant-4",
       "ask": [
-        "« Hé, ti ! L’tiot au capiau d’paille ! In m’a dit qu’t’avos eune bestiole. »",
-        "« Ichi, l’caïd, ch’est mi. Quatre bestioles, et point eune qui a perdu. T’oses ? »"
+        "« Hé, toi ! Le petit au chapeau de paille ! On m’a dit que t’avais une bestiole. »",
+        "« Ici, le caïd, c’est moi. Quatre bestioles, et pas une qui a perdu. T’oses ? »"
       ],
       "steps": [
-        { "kind": "accept", "lines": ["« Te r’viens ? J’croyos qu’t’avos eu les pètes. Allez, in y va ? »"] },
+        { "kind": "accept", "lines": ["« Tu reviens ? Je croyais que t’avais eu les pétoches. Allez, on y va ? »"] },
         {
           "kind": "duel",
           "foe": "Le caïd",
           "place": "ville",
           "team": "equipe",
           "friendly": false,
-          "lines": ["« Incore ti ? T’as du cran, j’dois dire. In r’met cha ? »"],
-          "won": ["« Quo ? Mes quatre… Nan, mais là, y avot du vint. »", "« Laiche-mi souffler. R’viens m’vir, et dis rin à personne. »"],
-          "lost": ["« Ha ha ! L’caïd, ch’est toudis mi ! Va t’intraîner, min tiot. »"]
+          "lines": ["« Encore toi ? T’as du cran, je dois dire. On remet ça ? »"],
+          "won": ["« Quoi ? Mes quatre… Non, mais là, il y avait du vent. »", "« Laisse-moi souffler. Reviens me voir, et dis rien à personne. »"],
+          "lost": ["« Ha ha ! Le caïd, c’est toujours moi ! Va t’entraîner, petit. »"]
         },
-        { "kind": "talk", "lines": ["« Bon. T’es pus fort qu’t’in as l’air. Tiens, t’l’as point volé. »", "« Mais j’vas m’intraîner, mi aussi. Et l’prochain coup… te verras bin ! »"] }
+        { "kind": "talk", "lines": ["« Bon. T’es plus fort que t’en as l’air. Tiens, tu l’as pas volé. »", "« Mais je vais m’entraîner, moi aussi. Et le prochain coup… tu verras bien ! »"] }
       ],
-      "waiting": ["« Alors, t’oses ou t’oses point ? »"],
-      "again": ["« J’m’ai intraîné tous les jours. Mes bestioles, al ont pris du muscle. Eune revanche ? »"],
+      "waiting": ["« Alors, t’oses ou t’oses pas ? »"],
+      "again": ["« Je me suis entraîné tous les jours. Mes bestioles ont pris du muscle. Une revanche ? »"],
       "stronger": 3,
       "reward": { "items": [["brick", 120]], "reputation": 5 }
     },
@@ -357,9 +357,9 @@
       "source": "QS10",
       "giver": "pecheur-2",
       "ask": [
-        "« Te veux rire d’mi, ti aussi ? Tout l’village y rigole. Mais j’sais bin cha qu’j’ai vu. »",
-        "« Deux têtes ! Deux têtes qui sortottent d’l’iau, in même temps, et qui m’argardottent. »",
-        "« Ch’étot à min poste, au nord-ouest d’ichi, su’ l’canal, avant l’grand arbre. Prinds t’canne, et ramène-mi l’preuve ! »"
+        "« Tu veux rire de moi, toi aussi ? Tout le village rigole. Mais je sais bien ce que j’ai vu. »",
+        "« Deux têtes ! Deux têtes qui sortaient de l’eau, en même temps, et qui me regardaient. »",
+        "« C’était à mon poste, au nord-ouest d’ici, sur le canal, avant le grand arbre. Prends ta canne, et ramène-moi la preuve ! »"
       ],
       "steps": [
         { "kind": "note" },
@@ -367,15 +367,15 @@
         {
           "kind": "talk",
           "lines": [
-            "« Eune bestiole avec deux têtes ? Un Anguibulle ! J’étos point folle, alors ! »",
-            "« Merci, Quinquin. Acht’heure, y vont moins rigoler, au Poney Fringant. Tiens, ch’est pour ti. »"
+            "« Une bestiole avec deux têtes ? Un Anguibulle ! Je n’étais pas folle, alors ! »",
+            "« Merci, Quinquin. Maintenant, ils vont moins rigoler, au Poney Fringant. Tiens, c’est pour toi. »"
           ]
         }
       ],
-      "waiting": ["« Au nord-ouest, su’ l’canal, avant l’grand arbre. Y est point pressé d’morde : laiche-li l’temps. »"],
+      "waiting": ["« Au nord-ouest, sur le canal, avant le grand arbre. Il n’est pas pressé de mordre : laisse-lui le temps. »"],
       "later": {
         "pecheur-1": ["« Alors ch’étot vrai, chés deux têtes ? J’dos des excuses à l’pêcheuse. Et eune chope. »"],
-        "pecheur-2": ["« L’pêcheur du ponton est, y m’a payé eune chope. Y a point dit pourquoi. Mi, j’sais. »"],
+        "pecheur-2": ["« Le pêcheur du ponton est m’a payé une chope. Il n’a pas dit pourquoi. Moi, je sais. »"],
         "pecheur-3": ["« Un Anguibulle, al a dit, l’pêcheuse. Mi qui croyos qu’al avot forcé su’ l’genièvre… »"]
       },
       "reward": { "items": [["brick", 100]] }
