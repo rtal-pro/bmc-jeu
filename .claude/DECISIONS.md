@@ -2144,6 +2144,23 @@ Contrôle : `test_family_is_the_pack`, `art/test_build.py`.
 
 Ne vaut plus si : une nouvelle planche arrive ; un autre habitant reçoit la sienne.
 
+## D106 — Les 17 bestioles du marais redessinées pour le combat (01/01/2027, dessins livrés par l'utilisateur)
+
+Demandé : mettre dans le dépôt les dessins de son « Correctif graphique Zone 1 » : 17 bestioles (004 à 020), 355 poses, leurs effets.
+Source : `zone 1/BMC_Correctif_Combat_Z01_V01.zip`, sans son labo ni sa copie du jeu (110 Mo, GitHub refuse plus de 100 par fichier).
+
+- **Lu tel quel** (`outils/marsh_motion.py`) : planches, animations (`anims.cjs`) et grands blocs de `patch.cjs`. Ses petites retouches y sont
+  reprises, vérifiées une à une, et se posent après celles du carnet (D56). `src/page/fight_marsh.js` installe les poses.
+- **Les anciennes planches de combat de ces 17 ne sont plus embarquées.** La page passe de 75 à 88 Mo.
+- **Seul le combat change** : carte, sac et bestiaire gardent leurs dessins, stats et sorts ne bougent pas. Le Cerf-volant a donc deux
+  dessins, le nouveau en combat et l'ancien ailleurs.
+- **Écarté** : copier le dossier `bestiole/` de la livraison, fait sur une version d'avant D100 ; lancer son `patch.cjs` sur la page fabriquée,
+  à refaire à chaque fabrication.
+
+Proposé par Claude : la façon de les brancher.
+
+Ne vaut plus si : une nouvelle version de ces dessins arrive (remplacer le zip), ou le labo V18 est remplacé.
+
 ## D107 — Les cadeaux d'adoption, deuxième leçon de Grand-père (01/01/2027, scène livrée par l'utilisateur)
 
 `zone 1/BMC_Adoption_Integration_V01.zip`, seule source, lue telle quelle (`outils/lesson.py`). Le plat préféré de chaque type, le Merveilleux, puis

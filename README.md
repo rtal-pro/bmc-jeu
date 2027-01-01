@@ -102,7 +102,7 @@ La **mini-carte**, en bas à droite, montre toute la carte et le héros ; la tou
 | `src/page/` | l'enveloppe HTML ; `src/ordre.json` dit l'ordre d'assemblage ; `bag_*` et `fight_*`, nos ajouts dans les écrans de Rodolphe |
 | `zone 1/`, `Starter/` | ses livraisons (zip, grimoire), seules sources de ses écrans, icônes, sorts et bestioles : on y dépose, on ne recopie pas |
 | `maquettes/` | son labo de combat V18 (`labo-combat-v18/index.html`, lu par `outils/fight_screen.py`) ; l'outil de zonage et ce qu'il a enregistré (`zonage-marais/`) |
-| `outils/fight_screen.py`, `bag_screen.py`, `spell_book.py`, `added_creatures.py` | ses écrans de combat et de sac, son grimoire, les bestioles livrées après : lus, retouchés par des retouches vérifiées, mis dans la page (D44 à D51) |
+| `outils/fight_screen.py`, `marsh_motion.py`, `bag_screen.py`, `spell_book.py`, `added_creatures.py` | ses écrans de combat et de sac, son grimoire, les bestioles livrées après : lus, retouchés par des retouches vérifiées, mis dans la page (D44 à D51) |
 | `outils/intro_screen.py` | l'animation du début d'une partie, et sa version allégée `src/page/intro.mp4` (D103) |
 | `outils/map_return.py` | son animation de retour à la carte, après un combat ou une rencontre (D84) |
 | `outils/lesson.py` | les leçons livrées : M. Delattre à l'école, la grande sœur et Grand-père à la maison (D97, D100) ; les autres sont dans `residents.json` (D101, D102) |
