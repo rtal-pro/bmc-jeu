@@ -1,5 +1,6 @@
 // L'évolution dans la fiche du bestiaire (D48, D113), par les vrais boutons : chaque bestiole de départ joue sa cinématique, entière ou passée par
-// « Passer » ou Échap, sans fermer le sac ; les autres gardent leur animation ; l'espèce change une seule fois, le niveau et le numéro restent.
+// « Passer » ou Échap, sans fermer le sac ; les autres gardent leur animation ; l'espèce change une seule fois, le niveau et le numéro restent, et la forme
+// suivante attend son niveau.
 // Usage : node outils/run_page.cjs outils/check_evolution.js
 // SHOTS=<dossier> : des captures des quatre cinématiques, et sur téléphone.
 async (page, site) => {
@@ -36,6 +37,7 @@ async (page, site) => {
     check(await page.locator('iframe[title="Le sac de Quinquin"]').count() === 1, `${from} : le sac s'est fermé`);
     const [one, ...others] = await page.evaluate(() => window.__demo.profile.creatures);
     check(!others.length && one.id === 1 && one.level === 30 && one.xp === 5 && (to ? one.code === to : one.code !== from), `${from} : ${JSON.stringify([one, ...others])}`);
+    check(await frame.locator('[data-sur="oui"]').count() === 0, `${from} : la forme suivante est offerte dès le niveau 30`);
     await shot(`${from}_c`);
     await page.evaluate(() => window.__demo.satchel.toggle(false));
   }

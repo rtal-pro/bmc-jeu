@@ -2266,6 +2266,8 @@ Ne vaut plus si : le grimoire reçoit les vrais sorts de Samarou ; une nouvelle 
 Cerf-volant jouent leur cinématique de 6,7 s en plein écran ; « Passer » ou Échap la coupe. Toutes les autres gardent l'animation de D48.
 
 - **Les règles ne changent pas** (D48, D52) : mêmes niveaux, même confirmation ; l'espèce a déjà changé quand l'image commence, la couper ne perd rien.
+- **Deuxième évolution au niveau 38** pour Marmousse, Vasouillard et Brisail, comme Chicosta (choisi par l'utilisateur). Elles n'avaient pas de
+  niveau : le jeu les laissait évoluer aussitôt.
 - La cinématique écrit ses propres noms : si un nom ou un niveau n'est plus celui du jeu, la fabrication s'arrête.
 - Écarté : son `patch.cjs`, qui corrige une page déjà fabriquée ; la retouche est dans `src/page/bag_team.js`.
 
