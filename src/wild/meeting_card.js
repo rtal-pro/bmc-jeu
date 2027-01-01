@@ -35,7 +35,7 @@
       const tier = FISHING.tiers.indexOf(fishingRank(kind));
       name.textContent = kind.name;
       plates.replaceChildren(...(kind.types ?? kind.type).split("/").map((type) => plate(type, `type-${type.toLowerCase()}`, bagImage(`img/t_${type}.png`))), plate(kind.rarity, `rare-${tier}`),
-        plate(`Niv. ${actor.level}`, "or"), ...mine ? [plate(`XP ${mine.xp}/${100 + 20 * (mine.level - 1)}`, "xp")] : []);
+        plate(`Niv. ${(mine ?? actor).level}`, "or"), ...mine ? [plate(`XP ${mine.xp}/${100 + 20 * (mine.level - 1)}`, "xp")] : []);
       bar.classList.toggle("moyen", actor.forme <= 50 && actor.forme > 20);
       bar.classList.toggle("bas", actor.forme <= 20);
       bar.querySelector("u").style.width = `${actor.forme}%`;

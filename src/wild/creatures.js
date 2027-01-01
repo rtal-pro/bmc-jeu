@@ -10,8 +10,8 @@
     const space = game.espaces[game.espaceDe[MAP]], map = space?.cartes.find((placed) => placed.id === MAP);
     const actors = new Map();
     let clock = 0, guests = 0;
-    // Le niveau d'une sauvage est celui de sa zone, tiré entre les deux bornes de levels/<zone>/creatures.json (D92). share : de 0 à 1.
-    const [lowest, highest] = LEVEL.creatures.levels, levelAt = (share) => lowest + Math.floor(share * (highest - lowest + 1));
+    // Son niveau, tiré quand elle paraît (D92) : entre les deux de levels/<zone>/creatures.json, compris.
+    const drawLevel = () => { const [least, most] = LEVEL.creatures.levels; return least + Math.floor(Math.random() * (most - least + 1)); };
     const night = () => context.hour() >= WILD.dusk || context.hour() < WILD.dawn;
     const awake = (kind) => !(kind.night || LEVEL.creatures.nocturnal.includes(kind.code)) || night();
     const present = (index, kind) => {
@@ -28,10 +28,9 @@
 
     function born(index, view) {
       const [species, mode, x, y, outX, outY] = data.places[index], kind = data.species[species];
-      const actor = { index, species, kind, mode, home: { x: x + map.ox, y: y + map.oy }, exit: { x: outX + map.ox, y: outY + map.oy }, x: x + map.ox, y: y + map.oy,
+      const actor = { index, species, kind, mode, level: drawLevel(), home: { x: x + map.ox, y: y + map.oy }, exit: { x: outX + map.ox, y: outY + map.oy }, x: x + map.ox, y: y + map.oy,
         move: null, rest: 30 + Math.floor(Math.random() * 120), left: hacher(index, 5) < 0.5, age: Math.floor(hacher(index, 7) * 600), held: false, seen: mode !== HIDDEN, fade: 1 };
       actor.phase = Math.floor(hacher(index, 9) * WILD.hide.cycle);
-      actor.level = levelAt(hacher(index, Math.floor(profile.clock / WILD.period), 223));      // le même si on s'éloigne et qu'on revient
       // Née sous les yeux du joueur (il vient d'arriver, ou la nuit tombe) : elle apparaît en douceur.
       if (within(view, actor.x, actor.y, 0)) actor.fade = 0;
       actors.set(index, actor);
@@ -220,8 +219,8 @@
     }
     // Une invitée : elle arrive par `path` (cases à suivre), et repart quand on la congédie.
     function invite(species, path, wet) {
-      const [x, y] = path.shift(), index = `guest${guests++}`, actor = { index, species, kind: data.species[species], mode: wet ? WATER : LAND, home: { x, y }, x, y,
-        move: null, rest: 60, left: false, age: 0, phase: Math.floor(Math.random() * 1500), held: false, seen: true, fade: 0, guest: true, level: levelAt(Math.random()), path: path.length ? path : null };
+      const [x, y] = path.shift(), index = `guest${guests++}`, actor = { index, species, kind: data.species[species], mode: wet ? WATER : LAND, level: drawLevel(), home: { x, y }, x, y,
+        move: null, rest: 60, left: false, age: 0, phase: Math.floor(Math.random() * 1500), held: false, seen: true, fade: 0, guest: true, path: path.length ? path : null };
       actors.set(index, actor);
       return actor;
     }
@@ -253,7 +252,6 @@
       const actor = invite(data.species.indexOf(kind), [...wide, [hero.x + DX[dir], hero.y + DY[dir]]].slice(0, 1), false);
       Object.assign(actor, { fade: 1, fished: true, left: dir === 3 });
       if (from) {
-        actor.level = from.level;
         if (!from.guest) {
           actor.origin = from.index;
           profile.wild.gone[from.index] = profile.clock + 1200;    // on ne la voit plus nager tout de suite

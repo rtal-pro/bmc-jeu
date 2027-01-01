@@ -2,7 +2,7 @@
   // Le sac de Quinquin et tout ce que la partie retient de lui (D39) : ses outils, ses briques, ses missions, les décors
   // qu'il a cassés, le temps joué. Gardé dans le navigateur, sous une clé à part de l'heure (src/app/main.js).
   var SATCHEL_KEY = "bmc-jeu-sac-2", SLOT_MOST = 99, TEAM_MOST = 6;      // six dans l'équipe, le starter compte comme les autres (D77)
-  var STARTER_LEVEL = 3;      // au départ d'une partie (D93)
+  var STARTER_LEVEL = 3;      // au départ d'une partie (D96)
   // « -2 » : le prologue se joue, tout le monde recommence au réveil (D62) ; l'ancienne partie reste sous « bmc-jeu-sac », sans être lue.
   var STARTER_CODE = "BMC-003", GROUND_BAITS = ["sauce_samourai", "jeton_porte_bonheur"];   // ces appâts se posent au sol, jamais sur la ligne
   var TOOLS = ["rod", "net", "sickle"];
@@ -136,7 +136,7 @@
     if (!profile.wild.seen.includes(to)) profile.wild.seen.push(to);
   }
 
-  // Une bestiole de plus (D45, règles de la V18), au niveau qu'elle avait sauvage (D92) ; elle entre dans l'équipe s'il reste une place.
+  // Une bestiole de plus (D45, règles de la V18), au niveau qu'elle avait dans la nature (D92) ; elle entre dans l'équipe s'il reste une place.
   function recruit(profile, code, level, caught = false) {
     const { wild } = profile, known = profile.creatures.some((one) => one.code === code);
     if (!known) wild.respect = Math.max(0, Math.min(100, wild.respect + (caught ? -2 : 2)));
