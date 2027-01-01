@@ -1,6 +1,6 @@
 // Le jeu sur un téléphone (D104) : le premier toucher demande le plein écran, une seule fois, et le bouton du haut aussi ; l'image du
 // jeu, l'animation du début et le combat vont jusqu'aux bords ; couché ou droit, ni l'en-tête ni le panneau des quêtes ne se
-// chevauchent avec les flèches. Un ordinateur n'a pas le bouton et ne passe pas en plein écran.
+// chevauchent avec les flèches, et la leçon des cadeaux y tient. Un ordinateur n'a pas le bouton et ne passe pas en plein écran.
 // Usage : node outils/run_page.cjs outils/check_phone.js
 async (page, site) => {
   const problems = [], errors = [], check = (ok, text) => ok || problems.push(text);
@@ -36,6 +36,16 @@ async (page, site) => {
     check(title.right <= full.left && full.right <= restart.left && restart.right <= open.left && open.right <= width, `${width} × ${height} : l'en-tête se chevauche`);
     check(tracker.bottom <= arrows.top, `${width} × ${height} : les quêtes passent sous les flèches (${tracker.bottom} / ${arrows.top})`);
   }
+  // La leçon des cadeaux, couché (D107) : à chaque page, tout est dans l'écran.
+  await phone.setViewportSize({ width: 815, height: 360 });
+  await phone.evaluate(() => BMCAdoption.ouvrir());
+  for (const key of ["next", "next", "next", "next", "next", "next", "next", "adopt", "food0"]) {
+    const out = await phone.evaluate(() => [...document.querySelectorAll("#bmc-adoption :is(.ba-nav button, .ba-nom, .ba-choice, .ba-talk p)")]
+      .filter((one) => one.getBoundingClientRect().bottom > innerHeight || one.getBoundingClientRect().top < 0).map((one) => one.textContent.slice(0, 30)));
+    check(!out.length, `leçon des cadeaux, avant « ${key} » : hors de l'écran ${out}`);
+    await phone.locator(`#bmc-adoption [data-ba="${key}"]`).tap();
+  }
+  await phone.evaluate(() => BMCAdoption.fermer());
   await phone.setViewportSize({ width: 915, height: 412 });
   await phone.evaluate(() => { const { fight, wildlife } = window.__demo; fight.open(wildlife.all()[0], () => {}); });
   await phone.waitForFunction(() => document.querySelector("#fight iframe")?.contentDocument?.getElementById("edges")?.naturalWidth > 0, null, { timeout: 15000 }).catch(() => problems.push("le décor du combat ne va pas jusqu'aux bords"));

@@ -2143,3 +2143,19 @@ Demandé avec `zone 1/BMC_Famille_Quinquin_Sprites_V01.zip` : le père, la mère
 Contrôle : `test_family_is_the_pack`, `art/test_build.py`.
 
 Ne vaut plus si : une nouvelle planche arrive ; un autre habitant reçoit la sienne.
+
+## D107 — Les cadeaux d'adoption, deuxième leçon de Grand-père (01/01/2027, scène livrée par l'utilisateur)
+
+`zone 1/BMC_Adoption_Integration_V01.zip`, seule source, lue telle quelle (`outils/lesson.py`). Le plat préféré de chaque type, le Merveilleux, puis
+quatre essais sans rien prendre dans le sac.
+
+- **Grand-père propose les deux leçons**, au choix (`also` dans sa fiche) : gagner sa confiance (D100), et les cadeaux. Même règle : après le premier
+  remède, rejouables, la partie ne bouge pas. Sa bulle part dès que l'une des deux est écoutée.
+- **Écrans bas** (`src/page/lesson_fit.css`) : sur un téléphone couché, ses boutons sortaient de l'écran et le nom des bestioles était coupé. La scène
+  passe à gauche, Grand-père et les boutons à droite. Le fichier livré n'est pas touché.
+- Comparé aux règles du jeu : goûts, 50 % de base, Merveilleux, confiance à 60, capture qui ferme l'adoption concordent. **Un écart** : la scène dit
+  qu'un plat refusé est perdu. C'est vrai en combat ; sur la carte, la bestiole n'y touche pas et il reste dans le sac (`offer`, `src/wild/meeting.js`).
+
+Contrôle : `outils/check_lessons.js`.
+
+Ne vaut plus si : une nouvelle version de la scène arrive, ou une règle qu'elle explique change.

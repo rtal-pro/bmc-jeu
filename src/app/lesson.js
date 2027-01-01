@@ -1,13 +1,14 @@
   // src/app/lesson.js
-  // La leçon d'un habitant (D97, D100, D101) : une scène livrée (outils/lesson.py) ou des répliques, proposée quand il a fini de parler.
+  // La leçon d'un habitant (D97, D100, D101, D107) : une scène livrée (outils/lesson.py) ou des répliques, proposée quand il a fini de parler.
   // Tout ce qui la nomme est dans sa fiche (« lesson », levels/<zone>/residents.json) :
   //   title, ask, accept, refuse   l'invitation et les réponses de Quinquin ; shop, chez l'épicière, celle qui ouvre l'étal ;
   //   map                          où il la donne (sans elle, partout) ; calls : une bulle l'annonce jusqu'à la première écoute ;
   //   module, scene                la page qui la joue et ce qu'on y demande ; starter : elle montre la première bestiole ;
+  //   also                         une deuxième scène, au choix avec la première : { module, scene, accept } ;
   //   lines, question              ou bien ses répliques, puis sa question : { title, ask, answers }, right marque la bonne réponse.
   // Le jeu ne bouge pas pendant ce temps.
   function createLesson(game, profile, speech, talk, save) {
-    const modules = [...new Set(LEVEL.residents.map((one) => one.lesson?.module).filter(Boolean))];
+    const modules = [...new Set(LEVEL.residents.flatMap(({ lesson }) => [lesson?.module, lesson?.also?.module]).filter(Boolean))];
     let opening = false;
 
     // Ce qui suit les répliques de cet habitant : proposer sa leçon, et son étal s'il en tient un (openStall l'ouvre).
@@ -16,6 +17,7 @@
       const resident = LEVEL.residents.find((one) => one.id === who), lesson = resident?.lesson;
       if (!lesson || !profile.story.given || lesson.map && game.espace !== game.espaceDe[lesson.map]) return null;
       return () => speech.choose(resident.nom, lesson.title, lesson.ask, [[...lesson.accept, () => play(who, resident)],
+        ...lesson.also ? [[...lesson.also.accept, () => play(who, { nom: resident.nom, lesson: lesson.also })]] : [],
         ...lesson.shop ? [[...lesson.shop, openStall]] : [], [...lesson.refuse, () => {}]]);
     }
     async function play(who, { nom, lesson }) {

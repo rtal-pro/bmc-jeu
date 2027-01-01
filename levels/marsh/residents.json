@@ -48,6 +48,11 @@
       "title": "Adoption et capture",
       "ask": "« T’as eune question, min tiot ? »",
       "accept": ["Comment gagner sa confiance ?", "Grand-père te montre, avec un Boucassin."],
+      "also": {
+        "module": "BMCAdoption",
+        "scene": "grand_pere",
+        "accept": ["Quels cadeaux pour adopter une bestiole ?", "Le plat préféré de chaque type."]
+      },
       "refuse": ["Plus tard", "Tu pourras lui redemander."]
     },
     "schedule": [{ "from": 0, "post": { "map": "quinquin-bas", "x": 9, "y": 5 }, "lines": "home" }],

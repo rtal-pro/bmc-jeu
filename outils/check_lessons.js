@@ -1,4 +1,4 @@
-// Les leçons des habitants (D97, D100) : proposées après le premier remède et pas avant, annoncées par une bulle jusqu'à la première écoute,
+// Les leçons des habitants (D97, D100, D107) : proposées après le premier remède et pas avant, annoncées par une bulle jusqu'à la première écoute,
 // jouées jusqu'au bout sans rien changer au sac ni à l'équipe, et rejouables. La grande sœur montre les valeurs que le combat utilise.
 // Les autres parlent dans l'encart : une mauvaise réponse repose la question ; une quête refusée laisse place à la leçon (D101, D102).
 // Usage : node outils/run_page.cjs outils/check_lessons.js
@@ -59,7 +59,7 @@ async (page, site) => {
       Object.assign(one, { espace: game.espaceDe["ecole-bas"], x: 3, y: 1 });
     }, id);
     const before = await state(), talk = await talkTo(id);
-    check(talk.answers.length === 2, `${who} ne propose pas sa leçon : ${JSON.stringify(talk)}`);
+    check(talk.answers.length === (who === "grand-pere" ? 3 : 2), `${who} ne propose pas sa leçon : ${JSON.stringify(talk)}`);
     check(talk.called === (who !== "m-delattre"), `${who} : bulle ${talk.called}`);
     await page.locator(".decision button").first().click();
     await page.waitForFunction((module) => window[module].estOuvert(), name, { timeout: 5000 });
@@ -83,8 +83,33 @@ async (page, site) => {
     const frame = await page.evaluate(() => window.__demo.partie.trame);
     await page.waitForFunction((was) => window.__demo.partie.trame > was, frame, { timeout: 4000 }).catch(() => problems.push(`${who} : le jeu ne repart pas`));
     const again = await talkTo(id);
-    check(!again.called && again.answers.length === 2, `${who} : la leçon ne se redemande pas : ${JSON.stringify(again)}`);
+    check(!again.called && again.answers.length === talk.answers.length, `${who} : la leçon ne se redemande pas : ${JSON.stringify(again)}`);
     await page.locator(".decision button").last().click();
+  }
+  // Les cadeaux d'adoption, la deuxième leçon de Grand-père (D107) : jusqu'au bout, un plat raté compris, et ses goûts sont ceux du jeu.
+  const unchanged = await state();
+  await talkTo("grand-pere");
+  await page.locator(".decision button", { hasText: "Quels cadeaux" }).click();
+  const press = (key) => page.locator(`#bmc-adoption button[data-ba="${key}"]`).click({ timeout: 4000 });
+  for (let i = 0; i < 7; i++) await press("next");
+  for (const [round, food] of [0, 1, 2, 3].entries()) {
+    const name = await page.locator("#bmc-adoption .ba-nom").textContent();
+    await press("adopt");
+    if (!round) {
+      await press("food3");
+      check(await page.locator("#bmc-adoption .ba-feedback.no").waitFor({ timeout: 4000 }).then(() => true, () => false), "un mauvais plat est accepté");
+    }
+    await press(`food${food}`);
+    await press("next").catch(() => problems.push(`${name} refuse son plat préféré`));
+  }
+  const tastes = await page.locator("#bmc-adoption .ba-recap .ba-row").evaluateAll((rows) => rows.map((row) => [row.querySelector("strong").textContent, [...row.querySelectorAll(".ba-type")].map((one) => one.textContent)]));
+  await press("finish");
+  check(!await isOpen("BMCAdoption") && await state() === unchanged, "la leçon des cadeaux ne se ferme pas, ou a changé la partie");
+  const plain = (text) => text.replace(/’/g, "'").toLowerCase(), html = site.fs.readFileSync(site.path.join(site.root, "dist/bmc-jeu.html"), "utf8");
+  const foods = JSON.parse(html.split('id="level-data">')[1].split("</script>")[0]).common.things.filter((one) => one.categorie === "nourriture");
+  for (const [name, types] of tastes) {
+    const food = foods.find((one) => plain(one.nom) === plain(name));
+    check(food && types.every((type) => food.types.includes(type)) && food.types.length === types.length, `${name} : ${types} dans la leçon, ${food?.types} dans le jeu`);
   }
   // Les leçons dites dans l'encart de parole.
   const answers = () => page.evaluate(() => [...document.querySelectorAll(".decision button")].map((button) => button.firstChild.textContent));
