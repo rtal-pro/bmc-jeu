@@ -21,9 +21,7 @@
 @media(max-aspect-ratio:3/4){#gauche button{font-size:3.55cqw;padding:1.7cqw 4cqw}#menu #coups{min-height:0}}
 @media(max-aspect-ratio:6/5){#coups:has(.capacite:nth-child(5):not([hidden])){grid-template-rows:repeat(5,minmax(0,1fr));gap:1.2cqw}#coups:has(.capacite:nth-child(5):not([hidden])) .capacite{padding-block:0}#coups:has(.capacite:nth-child(5):not([hidden])) .detail{font-size:2.75cqw;margin-top:.3cqw}.capacite .detail{white-space:normal}}
 /* une attaque apprise (D52) */
-#recit .appris{color:#ffe25a}#prendre{font-size:1.6cqw;padding:.5cqw 1.6cqw;margin-top:.5cqw}#passerTour[hidden]{display:none}
-#recit:has(#prendre){display:grid;grid-template-columns:1fr auto;column-gap:1.5cqw;align-items:center}#recit:has(#prendre)>:not(#prendre){grid-column:1}#prendre{grid-column:2;grid-row:1/9}
-@media(max-aspect-ratio:3/4){#recit:has(#prendre){display:block}#prendre{display:block;font-size:4.4cqw;padding:2.4cqw 6cqw;margin:3cqw auto 0}}
+#recit .appris{color:#ffe25a}#passerTour[hidden]{display:none}
 /* changer de bestiole (D54) : Équipe à côté d'Attaquer, ses équipières sur les boutons d'attaque */
 #retour[hidden],#equipeInactive[hidden]{display:none}.capacite canvas{width:4.4cqw;height:3.85cqw;flex:none;image-rendering:pixelated}
 @media(min-aspect-ratio:6/5){#choix .invite{width:22%;font-size:1.95cqw;padding-left:.4cqw}#choix .action.recrutement{width:17%}}

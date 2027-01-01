@@ -51,11 +51,11 @@ function renoncer(){if(releve.force)return;finReleve();accueil(true)}
 /* D71 : le combat fini, on lit le résultat et on repart tout seul ; toucher l'écran ou valider fait repartir tout de suite. */
 var sortie=0,suite=null;
 function sortir(ms){
- const partir=()=>{clearTimeout(sortie);removeEventListener('pointerdown',suite);removeEventListener('keydown',suite);if(frameElement&&!lecon)JEU.leave(etat)};
+ const partir=()=>{clearTimeout(sortie);removeEventListener('pointerdown',suite);removeEventListener('keydown',suite);if(frameElement)JEU.leave(etat)};
  $('nouveau').hidden=true;clearTimeout(sortie);removeEventListener('pointerdown',suite);removeEventListener('keydown',suite);
- suite=e=>{if(lecon||e.target.closest?.('#prendre,#son,dialog')||document.activeElement===$('prendre')||e.key&&!['Enter',' ','Escape'].includes(e.key))return;partir()};
+ suite=e=>{if(e.target.closest?.('#son,dialog')||e.key&&!['Enter',' ','Escape'].includes(e.key))return;partir()};
  addEventListener('pointerdown',suite);addEventListener('keydown',suite);
- sortie=setTimeout(partir,$('prendre')?4000:ms);
+ sortie=setTimeout(partir,ms);
 }
 async function relayer(i){
  const un=releve.ids[i];if(un===undefined||JEU.out(un))return;

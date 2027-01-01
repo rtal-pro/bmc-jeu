@@ -18,6 +18,7 @@ from spell_book import spell_book
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 ICONS = ROOT / "zone 1/BMC_Icones_V02.zip"      # ses icônes de sorts et de boutons
 DUEL = ROOT / "zone 1/BMC_Ajout_Minot_V18.zip"      # le Minot en duel : ses gestes, son entrée en scène (D62)
+SKILLS = ROOT / "zone 1/BMC_Competences_V01.zip"      # la fiche d'une attaque apprise (D114)
 LAB = ROOT / "maquettes/labo-combat-v18/index.html"
 SCRIPTS = ("bestiaire", "sprites", "moteur", "decors", "gabarits", "capture", "acteurs", "effets", "rencontres", "jeu")
 LEVEL = levels.level()                          # la zone jouée : ses bestioles, ses décors de combat (D75)
@@ -130,20 +131,19 @@ PATCHES = {
         ("$('nouveau').hidden=n==='prepa'||(n==='message'&&!etat.termine);", "$('nouveau').hidden=(n==='message'||!Terrains.sauvage)&&!etat?.termine;"),
         ("$('nouveau').onclick=()=>etat.termine?preparer():", "$('nouveau').onclick=()=>etat.termine||mode==='prepa'?JEU.leave(etat):"),
         ("$('quitter').onclick=()=>{$('confirmation').close();preparer()};", "$('quitter').onclick=()=>{$('confirmation').close();JEU.leave(etat)};"),
-        ("$('rejouer').focus({preventScroll:true});", "instruire(gain);sortir(gain?.niveaux?1900:1100);"),
+        ("$('rejouer').focus({preventScroll:true});", "try{await instruire(gain)}finally{sortir(gain?.niveaux?1900:1100)}"),
         # l'expérience gagnée monte pendant la fin de combat (D73, src/page/fight_gain.js) ; un combat interrompu fait sortir aussi
         ("try{await FX.fin(g,reduit.matches)}", "try{await Promise.all([FX.fin(g,reduit.matches),montrerGain(gain)])}"),
         ("raconter('Pause','Action interrompue.','Relance le duel.');$('nouveau').hidden=$('rejouer').hidden=false}", f"raconter('Pause','Action interrompue.','{LEVEL['fight']['back']}');sortir(1700)}}"),
         ("['Quinquin glisse l’épuisette sous la bestiole…',", "['Quinquin abat l’épuisette sur la bestiole…',"),
         ("if(mode!=='menu')return;\n if(k==='escape'", "if(mode!=='menu')return;\n if(releve&&choisirReleve(e,k,validation))return;\n if(k==='escape'"),
-        # une attaque apprise se prend avec les mêmes boutons (D52, src/page/fight_lesson.js)
-        ("async function lancer(index){\n if(mode!=='menu')return;", "async function lancer(index){\n if(mode!=='menu')return;\n if(lecon){remplacer(index);return}\n if(releve){relayer(index);return}"),
+        ("async function lancer(index){\n if(mode!=='menu')return;", "async function lancer(index){\n if(mode!=='menu')return;\n if(releve){relayer(index);return}"),
         # changer de bestiole (D54, src/page/fight_relay.js) : à la place d'un tour, ou quand la sienne est K.-O.
         ("vise=0;journal=[];", "vise=0;journal=[];releve=null;banc={};"),
         ("$('sac').hidden=$('equipeInactive').hidden=sauvage;", "$('sac').hidden=true;boutonEquipe();"),
         ("if(etat.termine)await terminer();", "if(etat.termine&&etat.gagnant===1&&remplacantes().length){etat.termine=false;etat.tour++;JEU.bench(etat.acteurs[0]);appeler(true)}\n  else if(etat.termine)await terminer();"),
         ("document.activeElement!==$('adopter')&&", "document.activeElement!==$('adopter')&&document.activeElement!==$('equipeInactive')&&"),
-        ("$('retour').onclick=()=>accueil(true);", "$('retour').onclick=()=>releve?renoncer():lecon?finirLecon():accueil(true);"),
+        ("$('retour').onclick=()=>accueil(true);", "$('retour').onclick=()=>releve?renoncer():accueil(true);"),
         ("if(k==='escape'||k==='backspace'){e.preventDefault();accueil(true);return}", "if(k==='escape'||k==='backspace'){e.preventDefault();$('retour').click();return}"),
         ("$('fermerPrise').onclick=$('continuerPrise').onclick=()=>$('fichePrise').close();",
          "$('fermerPrise').onclick=$('continuerPrise').onclick=()=>{$('fichePrise').close();if(mode!=='prepa')JEU.leave(etat)};"),
@@ -186,7 +186,8 @@ def screen():
         for old, new in [pair for step in steps for pair in step.get(name, [])]:
             texts[name] = once(texts[name], old, new, name)
 
-    lesson = "".join((ROOT / f"src/page/{name}.js").read_text(encoding="utf-8") for name in ("fight_relay", "fight_lesson", "fight_gain"))
+    lesson = zipfile.ZipFile(SKILLS).read("BMC_Competences_V01.js").decode("utf-8") + "\n"
+    lesson += "".join((ROOT / f"src/page/{name}.js").read_text(encoding="utf-8") for name in ("fight_relay", "fight_lesson", "fight_gain"))
     texts["jeu"] = once(texts["jeu"], "\nwindow.BMC=", "\n" + lesson + "window.BMC=", "jeu")
     texts["capture"] = once(texts["capture"], " function dessiner(ctx,p,temps,a,f,copier,ombre,rides,stable){", (ROOT / "src/page/fight_net.js").read_text(encoding="utf-8") + " function dessiner(ctx,p,temps,a,f,copier,ombre,rides,stable){", "capture")
     engine = texts["moteur"] = spells(texts["moteur"])

@@ -1398,7 +1398,7 @@ Demandé par Rodolphe : l'évolution dépend de la bestiole et de ses caractéri
 
 - **Niveaux** : `src/core/evolution_levels.json`, seule source, à corriger ligne par ligne. Aucun de ses fichiers ne les donnait : valeurs proposées
   d'après la somme des stats et la rareté de la forme suivante (16 à 25 pour la première évolution, 38 pour Chicogne).
-- **Attaque apprise** : `src/page/fight_lesson.js` l'annonce et la fait prendre avec les boutons d'attaque du labo. `fresh` (fiche de la bestiole)
+- **Attaque apprise** : `src/page/fight_lesson.js` l'annonce et la fait prendre dans la fiche livrée (D114, qui remplace les boutons d'attaque du labo). `fresh` (fiche de la bestiole)
   garde ce qui n'a pas été regardé ; ouvrir le volet Attaques l'efface.
 
 ## D53 — Les plantes à couper, refaites dans le trait des bestioles, et cinq espèces de plus (28/12/2026)
@@ -2274,3 +2274,17 @@ Cerf-volant jouent leur cinématique de 6,7 s en plein écran ; « Passer » ou 
 Contrôle : `outils/check_evolution.js`.
 
 Ne vaut plus si : une nouvelle version de la cinématique arrive ; un niveau ou un nom d'évolution change.
+
+## D114 — Une attaque apprise se montre dans sa fiche, à la fin du combat (01/01/2027, livraison de l'utilisateur)
+
+`zone 1/BMC_Competences_V01.zip`, seule source, lue telle quelle (`outils/fight_screen.py`) ; `src/page/fight_lesson.js` la branche.
+
+- **Après l'expérience**, une fiche par attaque apprise : son icône, son effet, ses chiffres. « Équiper » demande laquelle des quatre remplacer, puis
+  confirme ; « Plus tard » ou Échap la laisse dans le grimoire, marquée nouvelle. Le combat attend la dernière fiche pour se fermer.
+- Elle remplace le bouton « La prendre » et ses réglages (D52), supprimés. Les niveaux et les attaques ne changent pas.
+- Écarté : son `patch.cjs`, qui corrige une page déjà fabriquée, et son repli sur l'ancien bouton.
+- L'expérience gagnée hors combat (quêtes) n'ouvre pas la fiche, comme le dit sa notice.
+
+Contrôle : `outils/check_skills.js`.
+
+Ne vaut plus si : une nouvelle version de la fiche arrive ; le nombre d'attaques portées change.

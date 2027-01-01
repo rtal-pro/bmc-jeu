@@ -55,6 +55,7 @@ node outils/run_page.cjs outils/check_phone.js                # un téléphone :
 node outils/run_page.cjs outils/check_care.js                 # les soins de Solange et de Maman : toute l'équipe, rien si elle va bien (D110, D111)
 node outils/run_page.cjs outils/check_challenge.js            # le défi d'Émile : énigmes, duel perdu puis gagné, Samarou donné une seule fois (D112)
 node outils/run_page.cjs outils/check_evolution.js            # l'évolution : la cinématique des bestioles de départ, entière ou passée (D113)
+node outils/run_page.cjs outils/check_skills.js               # une attaque apprise : équipée, reportée, l'ultime (D114)
 node outils/run_page.cjs outils/check_map_return.js    # le retour à la carte, après de vrais combats : gagné, perdu, quitté, duel (D84)
 node outils/run_page.cjs outils/check_levels.js        # les niveaux : 3 au départ, 1 à 3 pour les sauvages du marais (D92, D96)
 node outils/run_page.cjs outils/check_lessons.js       # les leçons des habitants : proposées, jouées jusqu'au bout, avec les vraies valeurs (D97, D100 à D102)
