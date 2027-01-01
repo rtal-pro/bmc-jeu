@@ -2177,7 +2177,7 @@ Contrôle : `outils/check_lessons.js`.
 
 Ne vaut plus si : une nouvelle version de la scène arrive, ou une règle qu'elle explique change.
 
-## D108 — Solange est celle de sa planche (01/01/2027)
+## D109 — Solange est celle de sa planche (01/01/2027)
 
 Demandé avec `zone 1/BMC_Solange_Sprites_V01.zip` : Solange, la soigneuse du refuge, a son propre dessin sur la carte.
 

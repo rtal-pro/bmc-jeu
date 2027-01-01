@@ -1,4 +1,4 @@
-"""Les habitants du marais livrés en planches : la famille de Quinquin (D105) et Solange (D108). Leurs zips, dans zone 1/, sont la seule
+"""Les habitants du marais livrés en planches : la famille de Quinquin (D105) et Solange (D109). Leurs zips, dans zone 1/, sont la seule
 source. Ils sont à la taille du jeu : chaque image est reprise point pour point, avec le relief livré pour la lumière (D11). Rien n'est
 repeint.
 """

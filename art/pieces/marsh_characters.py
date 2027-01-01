@@ -57,7 +57,7 @@ OUTFITS = {
                                        tall_boots=True, buttons=False)),
     "marsh_farmer_wife": (ADULT_WOMAN, Outfit(top="shutter_blue", bottom="work_brown", skirt=True, apron="linen", hat="straw",
                                               hat_ramp="straw", hair="hair_black", hair_style="bun", hem=-1.0, tall_boots=True, buttons=False)),
-    # La famille de Quinquin, Solange et le Minot ont leurs propres images : art/pieces/resident_packs.py (D105, D108), minot_pack.py (D81).
+    # La famille de Quinquin, Solange et le Minot ont leurs propres images : art/pieces/resident_packs.py (D105, D109), minot_pack.py (D81).
     # Les trois pêcheurs des pontons, d'après les portraits de Rodolphe (D63).
     "marsh_fisher_1": (ADULT_MAN, Outfit(top="olive_cloth", bottom="work_brown", collar="linen", hat="bucket", hat_ramp="straw", band="pack_red",
                                          hair="hair_brown", beard="hair_brown", hem=-3.0, tall_boots=True)),

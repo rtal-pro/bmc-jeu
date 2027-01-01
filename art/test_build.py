@@ -999,7 +999,7 @@ def test_figures_move_in_every_pose():
     from pieces.resident_packs import FIGURES
     problems = []
     for entry in piece_index.raw(INDEX):
-        if "figure" not in entry or entry["figure"] in ("heros", "heros_act", "marsh_minot", *FIGURES):     # test_hero_is_the_pack (D41), test_minot_is_the_pack (D81), test_residents_are_the_packs (D105, D108)
+        if "figure" not in entry or entry["figure"] in ("heros", "heros_act", "marsh_minot", *FIGURES):     # test_hero_is_the_pack (D41), test_minot_is_the_pack (D81), test_residents_are_the_packs (D105, D109)
             continue
         for view in piece_index.FIGURE_VIEWS:
             for animation, count in entry["poses"].items():
@@ -1057,7 +1057,7 @@ def test_minot_is_the_pack():
 
 
 def test_residents_are_the_packs():
-    """D105, D108 : la famille de Quinquin et Solange sont celles de leurs planches. Chaque image et chaque relief du jeu y est point pour point, les pieds sur
+    """D105, D109 : la famille de Quinquin et Solange sont celles de leurs planches. Chaque image et chaque relief du jeu y est point pour point, les pieds sur
     la même ligne que les autres habitants. Elles répètent des poses exprès, mais bougent : six poses de marche sur huit, jamais trois pareilles
     de suite, et un repos en deux temps."""
     from pieces.resident_packs import COUNTS, FIGURES, images
