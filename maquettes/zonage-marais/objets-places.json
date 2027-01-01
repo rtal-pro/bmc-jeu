@@ -24,14 +24,6 @@
   "r": 0
  },
  {
-  "id": "f8qdq17fjbmy7j9vdr",
-  "code": "betises_cambrai",
-  "nom": "Bêtises de Cambrai",
-  "x": 110,
-  "y": 118,
-  "r": 0
- },
- {
   "id": "qq20j4vd2zmy7j8nlq",
   "code": "betises_cambrai",
   "nom": "Bêtises de Cambrai",
@@ -256,6 +248,14 @@
   "r": 0
  },
  {
+  "id": "moulesmarinieresx82y114",
+  "code": "moules_marinieres",
+  "nom": "Moules marinières",
+  "x": 82,
+  "y": 114,
+  "r": 0
+ },
+ {
   "id": "68m1xak3mjmy7j8c7g",
   "code": "moules_marinieres",
   "nom": "Moules marinières",
@@ -277,22 +277,6 @@
   "nom": "Pain d'épices",
   "x": 76,
   "y": 122,
-  "r": 0
- },
- {
-  "id": "8vxqi9egngmy7j9qjl",
-  "code": "pain_epices",
-  "nom": "Pain d'épices",
-  "x": 114,
-  "y": 118,
-  "r": 0
- },
- {
-  "id": "ugk40gq54vmy7j9ssf",
-  "code": "pain_epices",
-  "nom": "Pain d'épices",
-  "x": 115,
-  "y": 118,
   "r": 0
  },
  {
