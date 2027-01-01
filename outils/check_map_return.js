@@ -48,14 +48,19 @@ async (page, site) => {
     window.__result = null;
     demo.fight.open({ kind: { code: "BMC-001", name: "Marmotte d’eau" }, x: hero.x, y: hero.y, forme: 100, duel: { first: 0 } }, (result) => { window.__result = result; });
   });
-  // Entre dans le cadre du combat. Il présente ses deux bestioles à la partie (rested, tired) : on les garde pour régler leur Forme.
+  // Le combat présente ses deux bestioles à la partie (rested, tired) : on les garde pour régler leur Forme. Branché dès que son cadre
+  // paraît, avant qu'il ne démarre : plus tard, il aurait parfois déjà parlé.
+  await page.evaluate(() => new MutationObserver(() => {
+    const game = document.querySelector("#fight iframe")?.game;
+    if (!game || game.watched) return;
+    const { rested, tired } = game;
+    window.__sides = [];
+    game.watched = true;
+    game.rested = (friend) => { window.__sides[0] = friend; rested(friend); };
+    game.tired = (rival) => { window.__sides[1] = rival; tired(rival); };
+  }).observe(document.getElementById("fight"), { childList: true, subtree: true }));
+  // Entre dans le cadre du combat.
   const cage = async () => {
-    await page.evaluate(() => {
-      const game = document.querySelector("#fight iframe").game, { rested, tired } = game;
-      window.__sides = [];
-      game.rested = (friend) => { window.__sides[0] = friend; rested(friend); };
-      game.tired = (rival) => { window.__sides[1] = rival; tired(rival); };
-    });
     const frame = await (await page.waitForSelector("#fight iframe", { state: "attached" })).contentFrame();
     await frame.waitForSelector("#passer:not([hidden])", { timeout: 30000 });
     await frame.click("#passer");

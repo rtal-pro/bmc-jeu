@@ -2114,6 +2114,22 @@ Contrôle : `outils/check_intro.js`.
 
 Ne vaut plus si : une nouvelle version de l'animation arrive ; le jeu reçoit l'écran titre (D91) ; la page se découpe en vrais fichiers.
 
+## D104 — Le jeu remplit l'écran du téléphone (01/01/2027)
+
+Demandé : sur Android, le plein écran ne prenait pas tout l'écran. Le bouton est sur l'accueil du site, et changer de page en fait sortir :
+Chrome remettait ses barres dans le jeu. Sur sa capture, le panneau des quêtes passait aussi sous les flèches.
+
+- **Le jeu demande le plein écran lui-même** (`src/page/fullscreen.js`), au premier toucher, dès l'animation du début, et se met couché. Un navigateur
+  ne l'accepte qu'après un toucher. Quitté par le joueur, il revient par le bouton du haut. Seulement au doigt ; Safari sur iPhone ne le permet pas.
+- **Les images vont jusqu'aux bords** : le jeu, le sac, le combat et la fin du combat passent sous l'encoche ; les boutons gardent la marge.
+- **L'animation et le combat** ont une image moins large qu'un téléphone : l'image déborde, floue, à gauche et à droite. L'agrandir aurait
+  coupé des textes et des boutons.
+- **Téléphone couché** : le panneau des quêtes se réduit à l'étape en cours et reste au-dessus des flèches ; sous 340 points de haut, il se cache.
+
+Contrôle : `outils/check_phone.js`.
+
+Ne vaut plus si : le jeu devient une application installée ; le combat reçoit des décors plus larges.
+
 ## D105 — Les 17 bestioles du marais redessinées pour le combat (01/01/2027, dessins livrés par l'utilisateur)
 
 Demandé : mettre dans le dépôt les dessins de son « Correctif graphique Zone 1 » : 17 bestioles (004 à 020), 355 poses, leurs effets.
@@ -2127,6 +2143,6 @@ Source : `zone 1/BMC_Correctif_Combat_Z01_V01.zip`, sans son labo ni sa copie du
 - **Écarté** : copier le dossier `bestiole/` de la livraison, fait sur une version d'avant D100 ; lancer son `patch.cjs` sur la page fabriquée,
   à refaire à chaque fabrication.
 
-Proposé par Claude : la façon de les brancher. Le numéro D104 est pris par une autre branche.
+Proposé par Claude : la façon de les brancher.
 
 Ne vaut plus si : une nouvelle version de ces dessins arrive (remplacer le zip), ou le labo V18 est remplacé.
