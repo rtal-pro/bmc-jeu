@@ -2091,12 +2091,12 @@ Même forme que D101 : des répliques et une question dans l'encart de parole. A
 
 - **Le Minot : le combat**, dans son parler du Midi (D93). Le Jus, le coup gratuit, passer son tour, changer de bestiole.
 - **Solange : repos, repas, refuge, évolution.** Sa quête passe avant ; refusée, elle laisse la place à la leçon (D101).
-- **Les soins viendront plus tard** (l'utilisateur) : Maman et Solange soigneront les bestioles. D'ici là, Solange n'en parle pas ; la scène de la
-  grande sœur (D100) les annonce déjà, et sa phrase reste. Le jour venu, compléter la leçon de Solange.
+- **Les soins** : Solange les donne depuis D110, et sa deuxième réplique le dit. La scène de la grande sœur (D100) annonce aussi ceux de Maman,
+  que le jeu n'a pas encore (l'utilisateur : plus tard).
 
 Contrôle : `outils/check_lessons.js`.
 
-Ne vaut plus si : les soins entrent dans le jeu (Solange les dirait), ou une règle du combat, du refuge ou de l'évolution change.
+Ne vaut plus si : une règle du combat, du refuge ou de l'évolution change.
 
 ## D103 — L'animation du début d'une partie (01/01/2027, vidéo livrée par l'utilisateur)
 
@@ -2198,3 +2198,23 @@ Demandé avec `zone 1/BMC_Solange_Sprites_V01.zip` : Solange, la soigneuse du re
 Contrôle : `test_residents_are_the_packs`, `art/test_build.py`.
 
 Ne vaut plus si : une nouvelle planche de Solange arrive.
+
+## D110 — Solange soigne l'équipe (01/01/2027, scène livrée par l'utilisateur)
+
+`zone 1/BMC_Refuge_Soins_V04.zip`, seule source, lue telle quelle (`outils/lesson.py`) : une bestiole entre pour toutes les autres, et toute
+l'équipe retrouve sa Forme. `src/app/refuge.js` lui donne les vraies bestioles et applique le soin.
+
+- **Au refuge, en parlant à Solange** : « Tu peux soigner mes bestioles ? », avant sa leçon (D102). Gratuit, autant qu'on veut, après le premier
+  remède. Ses horaires ne changent pas : à l'intérieur de 6 h à 12 h et de 14 h à 18 h. Une quête qu'elle propose passe avant ; refusée, les soins suivent.
+- **Ce qui est rendu** : toute la Forme, K.-O. compris, et les maux. Les bestioles du refuge ne sont pas concernées. Le Jus n'est pas gardé entre
+  deux combats : la scène ne le montre donc pas.
+- **La première visite** présente le refuge et les trois bestioles que Quinquin n'a pas choisies (`told`, « refuge ») ; ensuite, l'animation est courte.
+- **Une équipe en pleine forme** repart sans animation.
+- **À la taille de l'écran** (`src/page/refuge_fit.css`) : la scène défilait, et son bouton restait en dessous. Le fichier livré n'est pas touché.
+- **Clavier** : Entrée, Espace et E pressent ses boutons ; elle n'avait que la souris et Échap.
+
+Proposé par Claude, à valider : la réponse de Quinquin.
+
+Contrôle : `outils/check_refuge.js`.
+
+Ne vaut plus si : une nouvelle version de la scène arrive ; Maman soigne aussi ; le Jus se garde entre deux combats.

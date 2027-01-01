@@ -6,17 +6,31 @@
   //   module, scene                la page qui la joue et ce qu'on y demande ; starter : elle montre la première bestiole ;
   //   also                         une deuxième scène, au choix avec la première : { module, scene, accept } ;
   //   lines, question              ou bien ses répliques, puis sa question : { title, ask, answers }, right marque la bonne réponse.
+  //   care                         au refuge, les soins avant la leçon : { map, accept } (D110, src/app/refuge.js).
   // Le jeu ne bouge pas pendant ce temps.
+
+  // La première pose de face d'une bestiole : seule dans son image, ou dans une planche de 8 × 4 (src/app/quest_icons.js).
+  async function facePose(number) {
+    const sheet = new Image(), canvas = document.createElement("canvas"), alone = bagImage(`img/a/${number}.png`);
+    sheet.src = bagImage(`img/b/${number}.png`);
+    await sheet.decode();
+    const [width, height, top] = alone ? [sheet.naturalWidth, sheet.naturalHeight, 0] : [sheet.naturalWidth / 8, sheet.naturalHeight / 4, EVOLVED_ROWS[0] * sheet.naturalHeight / 4];
+    Object.assign(canvas, { width, height });
+    canvas.getContext("2d").drawImage(sheet, 0, top, width, height, 0, 0, width, height);
+    return canvas;
+  }
   function createLesson(game, profile, speech, talk, save) {
     const modules = [...new Set(LEVEL.residents.flatMap(({ lesson }) => [lesson?.module, lesson?.also?.module]).filter(Boolean))];
     let opening = false;
 
-    // Ce qui suit les répliques de cet habitant : proposer sa leçon, et son étal s'il en tient un (openStall l'ouvre).
+    // Ce qui suit les répliques de cet habitant : proposer sa leçon, son étal s'il en tient un (openStall l'ouvre), ses soins (openCare).
     // null s'il n'en donne pas ici, ou avant la fin du prologue (D62).
-    function after(who, openStall) {
+    function after(who, openStall, openCare) {
       const resident = LEVEL.residents.find((one) => one.id === who), lesson = resident?.lesson;
       if (!lesson || !profile.story.given || lesson.map && game.espace !== game.espaceDe[lesson.map]) return null;
-      return () => speech.choose(resident.nom, lesson.title, lesson.ask, [[...lesson.accept, () => play(who, resident)],
+      return () => speech.choose(resident.nom, lesson.title, lesson.ask, [
+        ...lesson.care && game.espace === game.espaceDe[lesson.care.map] ? [[...lesson.care.accept, openCare]] : [],
+        [...lesson.accept, () => play(who, resident)],
         ...lesson.also ? [[...lesson.also.accept, () => play(who, { nom: resident.nom, lesson: lesson.also })]] : [],
         ...lesson.shop ? [[...lesson.shop, openStall]] : [], [...lesson.refuse, () => {}]]);
     }
@@ -43,17 +57,7 @@
       const { forme, jus, ...others } = statsOf(number, one.level, grownOf(profile, one.id));
       const bestiole = { nom: BAG_SCREEN.names[one.code], type: BAG_SCREEN.stats[number].type, niveau: one.level, ...others,
         forme: Math.ceil(forme * healthOf(profile, one.id) / 100), formeMax: forme, jus, jusMax: jus };
-      return { bestiole, sprite: await picture(number) };
-    }
-    // Sa première pose de face : seule dans son image, ou dans une planche de 8 × 4 (src/app/quest_icons.js).
-    async function picture(number) {
-      const sheet = new Image(), canvas = document.createElement("canvas"), alone = bagImage(`img/a/${number}.png`);
-      sheet.src = bagImage(`img/b/${number}.png`);
-      await sheet.decode();
-      const [width, height, top] = alone ? [sheet.naturalWidth, sheet.naturalHeight, 0] : [sheet.naturalWidth / 8, sheet.naturalHeight / 4, EVOLVED_ROWS[0] * sheet.naturalHeight / 4];
-      Object.assign(canvas, { width, height });
-      canvas.getContext("2d").drawImage(sheet, 0, top, width, height, 0, 0, width, height);
-      return canvas;
+      return { bestiole, sprite: await facePose(number) };
     }
     return { after, isOpen: () => opening || modules.some((name) => window[name].estOuvert()) };
   }

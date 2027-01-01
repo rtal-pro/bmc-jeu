@@ -63,6 +63,7 @@
   "app/great_tree.js",
   "app/quest_beast.js",
   "app/lesson.js",
+  "app/refuge.js",
   "app/quest_talk.js",
   "app/quest_icons.js",
   "app/quest_list.js",

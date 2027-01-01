@@ -1,0 +1,50 @@
+/* Les soins de Solange (D110) à la taille de l'écran : la scène livrée défilait, et son bouton restait en dessous. Lu par outils/lesson.py. */
+@media(min-width:560px){
+body .bmc-refuge{padding:10px max(10px,env(safe-area-inset-right)) 10px max(10px,env(safe-area-inset-left))}
+body .bmc-refuge .refuge-wrap{width:min(1120px,100%,calc((100dvh - 90px)*1.1579 + 330px));max-width:none}
+body .bmc-refuge .refuge-head{margin-bottom:8px}
+body .bmc-refuge .refuge-location{margin:0}
+body .bmc-refuge .refuge-grid{grid-template-columns:minmax(0,1fr) 316px;align-items:stretch}
+body .bmc-refuge .refuge-scene{display:flex;align-items:center}
+body .bmc-refuge .refuge-panel{display:flex;flex-direction:column;max-height:calc(100dvh - 82px)}
+body .bmc-refuge .refuge-dialogue{flex:none}
+body .bmc-refuge .refuge-team{flex:1 1 0;min-height:60px;max-height:none;margin:0 0 10px;align-content:start}
+body .bmc-refuge .refuge-actions{margin-top:auto}
+body .bmc-refuge .refuge-foot{margin-top:6px}
+}
+@media(max-height:760px) and (min-width:560px){
+body .bmc-refuge .refuge-panel{padding:10px 12px}
+body .bmc-refuge .refuge-speaker{padding-bottom:8px}
+body .bmc-refuge .refuge-portrait{width:60px;height:60px}
+body .bmc-refuge .refuge-dialogue{min-height:0;padding:10px 0;font-size:16px}
+body .bmc-refuge .refuge-card{padding:4px 8px;grid-template-columns:42px 1fr}
+body .bmc-refuge .refuge-card img{width:40px;height:40px}
+body .bmc-refuge .refuge-actions{grid-auto-flow:column;grid-auto-columns:1fr}
+}
+/* Téléphone droit : le bouton doré sans défiler. */
+@media(max-width:559px){
+body .bmc-refuge .refuge-location,body .bmc-refuge .refuge-foot{display:none}
+body .bmc-refuge .refuge-dialogue{min-height:0;font-size:15px}
+body .bmc-refuge .refuge-team{max-height:max(96px,calc(100dvh - 82vw - 330px));margin:0 0 10px}
+body .bmc-refuge .refuge-actions{grid-auto-flow:column;grid-auto-columns:1fr}
+body .bmc-refuge .refuge-actions button{padding:8px}
+}
+/* Téléphone couché. */
+@media(max-height:480px) and (min-width:560px){
+body .bmc-refuge{padding-block:6px}
+body .bmc-refuge .refuge-wrap{width:min(100%,calc((100dvh - 28px)*1.1579 + 340px))}
+body .bmc-refuge .refuge-wrap{position:relative}
+body .bmc-refuge .refuge-head{position:absolute;right:9px;top:9px;margin:0;z-index:1}
+body .bmc-refuge .refuge-head>div{display:none}
+body .bmc-refuge button{min-height:38px;padding:6px 10px;font-size:14px}
+body .bmc-refuge .refuge-grid{gap:8px}
+body .bmc-refuge .refuge-panel{padding:8px 10px;max-height:calc(100dvh - 12px)}
+body .bmc-refuge .refuge-speaker{padding-bottom:5px}
+body .bmc-refuge .refuge-portrait{width:44px;height:44px}
+body .bmc-refuge .refuge-name{font-size:17px}
+body .bmc-refuge .refuge-dialogue{min-height:0;padding:7px 0;font-size:14px;line-height:1.3}
+body .bmc-refuge .refuge-card{padding:3px 6px;grid-template-columns:36px 1fr}
+body .bmc-refuge .refuge-card img{width:34px;height:34px}
+body .bmc-refuge .refuge-actions{gap:5px;grid-auto-flow:column;grid-auto-columns:1fr}
+body .bmc-refuge .refuge-foot{margin-top:3px}
+}

@@ -158,7 +158,8 @@
     const meeting = createMeeting({ game: partie, profile, wildlife, actions, fight, mapReturn, sow: semer });
     const prologue = createPrologue({ took, speech, game: partie, profile, companion, wildlife, actions, fight, sow: semer, say: annoncer, save: () => saveSatchel(), handle: (event) => traiter(event) });
     const lesson = createLesson(partie, profile, speech, prologue.talk, () => saveSatchel());
-    const talks = createQuestTalk({ lesson, prologue, fight, meeting, speech, game: partie, profile, wildlife, loot, actions, satchelView, say: annoncer, save: () => saveSatchel() });
+    const refuge = createRefuge(profile, () => saveSatchel());
+    const talks = createQuestTalk({ lesson, refuge, prologue, fight, meeting, speech, game: partie, profile, wildlife, loot, actions, satchelView, say: annoncer, save: () => saveSatchel() });
     const bait = createBait({ game: partie, wildlife, actions, sow: semer, say: annoncer });
     dressBaitButton(baitButton, bait, hab);
     const tracker = createQuestTracker(partie, profile, questIcons, (page) => satchelView.toggle(true, "quetes", page), prologue.goal);
@@ -305,7 +306,7 @@
     workshop.meter.ready(performance.now());
     workshop.showMeter();
     function boucle(t) {
-      if (LOADING.isOpen() || workshop.catalogueOpen() || satchelView.isOpen() || fight.isOpen() || lesson.isOpen()) {
+      if (LOADING.isOpen() || workshop.catalogueOpen() || satchelView.isOpen() || fight.isOpen() || lesson.isOpen() || refuge.isOpen()) {
         dernier = t;
         return;
       }

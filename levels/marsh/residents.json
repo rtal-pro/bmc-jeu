@@ -676,11 +676,12 @@
       "calls": true,
       "title": "Prendre soin de ses bestioles",
       "ask": "« Tes bestioles vont bien ? Tu as une question, mon grand ? »",
+      "care": { "map": "refuge-bas", "accept": ["Tu peux soigner mes bestioles ?", "Toute ton équipe, gratuitement."] },
       "accept": ["Comment je prends soin de mes bestioles ?", "Solange t’explique."],
       "refuse": ["Plus tard", "Tu pourras lui redemander."],
       "lines": [
         "« Une bestiole blessée se repose toute seule, mais il lui faut une demi-journée. »",
-        "« Un bon repas la remet plus vite sur pied. »",
+        "« Un bon repas la remet plus vite sur pied. Et si tu passes me voir, je soigne toute ton équipe. »",
         "« Ton équipe, c’est six bestioles, pas plus. Les autres restent ici, au refuge, bien au chaud. »",
         "« Pour en échanger, viens me voir : c’est ici que ça se passe. »",
         "« Et quand une bestiole a assez grandi, elle peut évoluer. Regarde sa fiche, mais réfléchis bien : elle ne redeviendra jamais comme avant. »"
