@@ -1933,3 +1933,21 @@ seule source, lue par `outils/loading_screen.py` avec des retouches vérifiées.
 Écarté : son écran titre (trois parties, réglages), que le jeu n'a pas encore ; attendre toujours les 8,4 s de la maquette.
 
 Ne vaut plus si : le jeu reçoit l'écran titre (le mur y mène, comme dans la maquette) ; la page se découpe en vrais fichiers.
+
+## D92 — Les sauvages ont leur niveau, et l'épuisette suit l'écart avec la bestiole qui combat (01/01/2027)
+
+Demandé dans la session, chiffres compris. Remplace le niveau copié sur l'équipe (D45, D77), et les chances de l'épuisette, sur la carte (D43)
+comme en combat (barème de la V18).
+
+- **Niveau** : en zone 1, de 1 à 3 ; `levels` dans `levels/<zone>/creatures.json`, les deux bornes de la zone. Prise ou adoptée, la bestiole le garde.
+- **Chance de l'épuisette** (`net`, `src/wild/settings.js`), toujours à 50 % de Forme ou moins : 30 % si la sauvage est plus forte que la bestiole
+  qui combat ; 50 % si elle a le même niveau ou jusqu'à 4 de moins ; 70 % si elle a plus de 5 niveaux de moins. Pour une rare : 25, 40 et 50 %.
+- **Duels** : rien ne change, le Minot reste au niveau de l'équipe (D62) et les habitants ont le leur (D64).
+- **Choisi par Claude, à valider** : 5 niveaux de moins tout juste, c'est comme 4 ; une très rare ou une légendaire compte comme une rare ;
+  sur la carte, la bestiole qui compte est la première debout de l'équipe (`leaderOf`) ; le niveau est tiré par place, gardé si l'on s'éloigne et revient, et se
+  lit sur la carte de la rencontre ; une prise de la ligne garde celui de son ombre.
+- Le filet et la cage gardent leur barème par rareté : à niveau proche, l'épuisette vaut le filet sur une commune (50 %) et le dépasse sur une rare (40 contre 35).
+
+Écarté : une chance qui monte niveau par niveau.
+
+Ne vaut plus si : Rodolphe fixe un autre barème, ou le filet et la cage suivent aussi l'écart de niveau.

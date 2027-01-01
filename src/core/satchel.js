@@ -135,11 +135,11 @@
     if (!profile.wild.seen.includes(to)) profile.wild.seen.push(to);
   }
 
-  // Une bestiole de plus (D45, règles de la V18), au niveau de celle qui mène l'équipe ; elle y entre s'il reste une place.
-  function recruit(profile, code, caught = false) {
+  // Une bestiole de plus (D45, règles de la V18), au niveau qu'elle avait sauvage (D92) ; elle entre dans l'équipe s'il reste une place.
+  function recruit(profile, code, level, caught = false) {
     const { wild } = profile, known = profile.creatures.some((one) => one.code === code);
     if (!known) wild.respect = Math.max(0, Math.min(100, wild.respect + (caught ? -2 : 2)));
-    return welcome(profile, code, { trust: caught ? 40 : 60, caught, level: leaderOf(profile)?.level ?? STARTER_LEVEL });
+    return welcome(profile, code, { trust: caught ? 40 : 60, caught, level });
   }
 
   var itemCount = (profile, id) => profile.slots.reduce((total, slot) => total + (slot.id === id ? slot.count : 0), 0);

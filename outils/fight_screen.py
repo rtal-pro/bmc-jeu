@@ -35,7 +35,8 @@ PATCHES = {
         ("  if(!ancien){\n   p.respect=", "  {\n   if(!JEU.owned(id))p.respect="),
         # les aliments et les outils sont ceux du sac
         ("return outils.map((nom,i)=>({nom,taux:bareme[R[id].rarete][i]}));",
-         "return outils.map((nom,i)=>({nom,taux:bareme[R[id].rarete][i],stock:JEU.tools[i]?undefined:0}));"),
+         # l'épuisette suit l'écart de niveau avec celle qui combat (D92) ; le filet et la cage gardent son barème
+         "return outils.map((nom,i)=>({nom,taux:i?bareme[R[id].rarete][i]:JEU.net(f.niveau,s.acteurs[0].niveau),stock:JEU.tools[i]?undefined:0}));"),
         ("else{c.stock[i]--;", "else{c.stock[i]--;JEU.eat(i);"),
         ("p.equipe.length<5", "JEU.room()"),
     ],

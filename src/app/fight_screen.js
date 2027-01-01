@@ -35,7 +35,7 @@
       view.allow = "autoplay";
       view.style.visibility = "hidden";
       view.game = {
-        sheets: data.sheets, scenes: data.scenes, quinquin: data.quinquin, minot: data.minot, mode: actor.duel ? "duel" : "sauvage", first: actor.duel?.first ?? -1, foe: actor.duel ?? {}, music: data.music,
+        sheets: data.sheets, scenes: data.scenes, quinquin: data.quinquin, minot: data.minot, mode: actor.duel ? "duel" : "sauvage", first: actor.duel?.first ?? -1, foe: actor.duel ?? { level: actor.level }, music: data.music,
         icons: data.icons,
         // ses écrans désignent une espèce par son rang (lead, rival) ; une bestiole de Quinquin garde en plus son numéro à elle, « un » (D77)
         lead: data.numbers[leader.code], leader: leader.id, kind: (un) => data.numbers[recordOf(profile, un).code],
@@ -61,6 +61,7 @@
         rival: data.numbers[actor.kind.code],
         place: actor.duel?.place ? actor.duel.place : actor.fished ? FIGHT_PLACES.fished : FIGHT_PLACES.grounds[ground] ?? FIGHT_PLACES.usual, hour: time >= WILD.dusk || time < WILD.dawn ? "nuit" : "jour",
         tools: [profile.tools.net, itemCount(profile, "filet_peche") > 0, itemCount(profile, "cage_metallique") > 0],
+        net: (level, fighterLevel) => netChance(actor.kind, level, fighterLevel),      // l'épuisette, comme sur la carte (D92)
         eat: (index) => removeItem(profile, FIGHT_FOODS[index], 1),
         tired: (rival) => { rival.forme = Math.max(1, Math.floor(rival.formeMax * actor.forme / 100)); },
         mood: (contact) => Object.assign(contact, { agressivite: actor.temper, ouverture: actor.temper > 80, verrou: !!actor.wary, stock: FIGHT_FOODS.map((id) => itemCount(profile, id)) }),
