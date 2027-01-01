@@ -18,7 +18,7 @@ async (page, site) => {
     await page.waitForFunction(() => window.__pret === true, null, { timeout: 90000 });
     // Six bestioles et une au refuge, toutes blessées ; la première est K.-O. avec un mal.
     const hurt = () => page.evaluate(() => {
-      const { profile } = window.__demo, codes = ["BMC-003", "BMC-005", "BMC-011", "BMC-013", "BMC-016", "BMC-020", "BMC-017"];
+      const { profile } = window.__demo, codes = ["BMC-003", "BMC-005", "BMC-011", "BMC-013", "BMC-016", "BMC-190", "BMC-017"];
       profile.creatures = codes.map((code, index) => ({ id: index + 1, code, level: 5, xp: 0, trust: 50, hurt: { left: index * 10, at: profile.clock, down: !index }, ailments: index ? [] : ["Poison"] }));
       Object.assign(profile, { team: [1, 2, 3, 4, 5, 6], starter: 1 });
       Object.assign(profile.quests, { "don-solange": { step: 99, done: true } });

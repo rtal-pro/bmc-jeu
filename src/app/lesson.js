@@ -11,8 +11,9 @@
 
   // La première pose de face d'une bestiole : seule dans son image, ou dans une planche de huit poses par rangée (src/app/quest_icons.js).
   async function facePose(number) {
-    const sheet = new Image(), canvas = document.createElement("canvas"), alone = bagImage(`img/a/${number}.png`);
-    sheet.src = bagImage(`img/b/${number}.png`);
+    const sheet = new Image(), canvas = document.createElement("canvas"), still = bagImage(`img/b/${number}.svg`);      // still : Silurne n'a qu'un repos dessiné (D50)
+    const alone = still || bagImage(`img/a/${number}.png`);
+    sheet.src = still || bagImage(`img/b/${number}.png`);
     await sheet.decode();
     const cell = sheet.naturalWidth / 8;                 // carrée ; la planche d'une bestiole du carnet a une rangée de plus (D56)
     const [width, height, top] = alone ? [sheet.naturalWidth, sheet.naturalHeight, 0] : [cell, cell, EVOLVED_ROWS[0] * cell];
