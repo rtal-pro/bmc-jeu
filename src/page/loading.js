@@ -4,6 +4,7 @@
 var LOADING = (() => {
   const PAGE_SHARE = 0.8, IMAGE_SHARE = 0.15, BREATH_MS = 12, size = Number(document.getElementById("charge").dataset.size), scripts = document.getElementsByTagName("script");
   let open = !window.__withoutLoading, images = 0, ready = false, whole = 0, received = 0, farthest = 0, busySince = 0;      // __withoutLoading : les contrôles (outils/run_page.cjs)
+  const isOpen = () => open || INTRO.isOpen();           // l'animation du début se joue par-dessus (D103, src/page/intro.js)
   const lengthOf = (script) => [...script.childNodes].reduce((sum, text) => sum + text.length, 0);
   // Les blocs de données arrivent l'un après l'autre : seul le dernier grandit encore. Tous arrivés, le jeu les retire en les lisant,
   // parfois avant que la page se dise finie : il en reste alors moins qu'on n'en a compté.
@@ -18,7 +19,7 @@ var LOADING = (() => {
   };
   // À attendre entre deux morceaux d'un long travail : l'image avance au moins toutes les BREATH_MS. Page cachée, inutile.
   async function breathe() {
-    if (!open || document.hidden || performance.now() - busySince < BREATH_MS) return;
+    if (!isOpen() || document.hidden || performance.now() - busySince < BREATH_MS) return;
     await new Promise((resolve) => setTimeout(resolve));
     busySince = performance.now();
   }
@@ -30,9 +31,9 @@ var LOADING = (() => {
     event.preventDefault();
     document.getElementById("charge").click();
   }, true);
-  addEventListener("error", (event) => event.error && !ready && close());           // le jeu ne démarrera pas : ne pas le cacher
+  addEventListener("error", (event) => event.error && !ready && (close(), INTRO.close()));           // le jeu ne démarrera pas : ne pas le cacher
   return {
-    isOpen: () => open,
+    isOpen,
     progress: () => ready ? 1 : PAGE_SHARE * pageShare() + IMAGE_SHARE * images,
     imagesDone: (share) => { images = share; },
     breathe,

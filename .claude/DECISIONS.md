@@ -2097,3 +2097,19 @@ Même forme que D101 : des répliques et une question dans l'encart de parole. A
 Contrôle : `outils/check_lessons.js`.
 
 Ne vaut plus si : les soins entrent dans le jeu (Solange les dirait), ou une règle du combat, du refuge ou de l'évolution change.
+
+## D103 — L'animation du début d'une partie (01/01/2027, vidéo livrée par l'utilisateur)
+
+Demandé : jouer l'animation quand un joueur démarre une partie, et s'en servir pour charger le jeu, qui faisait attendre quelques secondes.
+Source : `zone 1/BMC_Intro_B5_V05.mp4` (53 s, avec son). Elle finit dans la chambre de Quinquin, là où la partie commence.
+
+- **Pour une partie neuve** : première visite, ou « Tout recommencer » (D82). Une partie commencée garde l'écran de chargement seul (D91).
+- **Par-dessus l'écran de chargement** (`src/page/intro.js`), en tête de page : la vidéo part dès qu'elle est arrivée, le reste du jeu se charge
+  derrière, sans bouger. À la fin, ou passée une fois le jeu prêt, on joue aussitôt. Passée avant, l'écran de chargement prend le relais.
+- **Passer** : le bouton, Entrée ou Échap. **Le son** : essayé d'office ; refusé par le navigateur, la vidéo joue sans, et toucher l'image le met.
+- **Une version allégée** dans la page (`src/page/intro.mp4`, 4,8 Mo au lieu de 12,3 ; commande dans `outils/intro_screen.py`) : ce qui pèse en tête
+  retarde le jeu. Même taille d'image ; comparée à la source, aucune différence visible. La page gagne 6,4 Mo.
+
+Contrôle : `outils/check_intro.js`.
+
+Ne vaut plus si : une nouvelle version de l'animation arrive ; le jeu reçoit l'écran titre (D91) ; la page se découpe en vrais fichiers.

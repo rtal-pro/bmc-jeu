@@ -8,6 +8,7 @@ async (page, site) => {
   page.on("pageerror", (error) => errors.push(error.message));
   await page.addInitScript(() => {
     window.__withoutLoading = false;
+    window.__withoutIntro = true;                        // l'animation du début a son contrôle, check_intro.js
     const seen = window.__seen = { first: null, last: null, longest: 0, shares: [], texts: new Set(), gone: null, startedAt: null, stepsBehind: 0 };
     const look = (time) => {
       const screen = document.getElementById("charge");

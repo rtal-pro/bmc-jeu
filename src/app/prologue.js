@@ -9,17 +9,8 @@
   var { cast: PROLOGUE_CAST, start: PROLOGUE_START, bag: PROLOGUE_BAG, home: PROLOGUE_HOME, door: PROLOGUE_DOOR,
     town: PROLOGUE_TOWN, places: PROLOGUE_PLACES } = LEVEL.story ?? { cast: {}, places: [] };
 
-  // Une partie neuve commence au réveil. Les adresses des contrôles (?carte=, ?x=, ?sac=…) le sautent, sauf ?prologue=1.
-  function opensPrologue(query) {
-    if (!LEVEL.story) return false;
-    if (query.get("prologue") === "1") return true;
-    if (["carte", "x", "h", "t", "sac", "fige", "pause", "relief", "outils"].some((name) => query.has(name))) return false;
-    try {
-      return !localStorage.getItem(SATCHEL_KEY);
-    } catch {
-      return true;
-    }
-  }
+  // Une partie neuve commence au réveil, si la zone a une histoire ; la règle est celle de l'animation du début (src/page/intro.js, D103).
+  var opensPrologue = (query) => !!LEVEL.story && INTRO.startsAnew(query);
 
   // context : { game, profile, companion, wildlife, actions, fight, speech, took, sow, say, save, handle }.
   function createPrologue(context) {

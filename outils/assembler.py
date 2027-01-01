@@ -64,7 +64,9 @@ import lesson                                            # noqa: E402  les leço
 data_block += lesson.block()
 page = page.replace("<script>", data_block + "<script>", 1)
 import loading_screen                                    # noqa: E402  l'écran de chargement (D91), avant tout le reste
-page = fight_screen.once(page, '<div id="app">', loading_screen.block(len(page)) + '<div id="app">', "src/page/tete.html")
+import intro_screen                                      # noqa: E402  l'animation du début d'une partie (D103), par-dessus
+film = intro_screen.film()
+page = fight_screen.once(page, '<div id="app">', intro_screen.screen() + loading_screen.block(len(page) + len(film)) + film + '<div id="app">', "src/page/tete.html")
 sortie = ici / (sys.argv[1] if len(sys.argv) > 1 else "dist/bmc-jeu.html")
 sortie.parent.mkdir(parents=True, exist_ok=True)
 sortie.write_text(page, encoding="utf-8")
