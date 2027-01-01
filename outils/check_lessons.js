@@ -1,5 +1,6 @@
 // Les leçons des habitants (D97, D100) : proposées après le premier remède et pas avant, annoncées par une bulle jusqu'à la première écoute,
 // jouées jusqu'au bout sans rien changer au sac ni à l'équipe, et rejouables. La grande sœur montre les valeurs que le combat utilise.
+// La pêcheuse et Ginette parlent dans l'encart : une mauvaise réponse repose la question ; une quête refusée laisse place à la leçon (D101).
 // Usage : node outils/run_page.cjs outils/check_lessons.js
 async (page, site) => {
   const problems = [], errors = [], KEY = "bmc-jeu-sac-2", ready = () => page.waitForFunction(() => window.__pret === true, null, { timeout: 90000 });
@@ -33,7 +34,7 @@ async (page, site) => {
   }, id);
   const state = () => page.evaluate(() => {
     const { slots, creatures, team, wild, quests, bricks } = window.__demo.profile;
-    return JSON.stringify({ slots, creatures, team, wild, quests, bricks });
+    return JSON.stringify({ slots, creatures, team, respect: wild.respect, quests, bricks });      // sans les bestioles aperçues : il en passe
   });
   const isOpen = (name) => page.evaluate((module) => window[module].estOuvert(), name);
 
@@ -85,7 +86,49 @@ async (page, site) => {
     check(!again.called && again.answers.length === 2, `${who} : la leçon ne se redemande pas : ${JSON.stringify(again)}`);
     await page.locator(".decision button").last().click();
   }
-  check(await page.evaluate((key) => JSON.parse(localStorage.getItem(key)).story.told.length, KEY) === 2, "les leçons écoutées ne sont pas enregistrées");
+  // Les leçons dites dans l'encart de parole.
+  const answers = () => page.evaluate(() => [...document.querySelectorAll(".decision button")].map((button) => button.firstChild.textContent));
+  const finishTalk = () => page.evaluate(() => {
+    const demo = window.__demo, read = [];
+    for (let i = 0; i < 4000 && (!read.length || demo.partie.dialogue); i++) {
+      const talk = demo.partie.dialogue, line = talk?.lignes[talk.i];
+      if (line && read.at(-1) !== line) read.push(line);
+      demo.avance(1, null, true);
+    }
+    demo.avance(3);
+    return read;
+  });
+  const reply = async (text) => {
+    await page.locator(".decision button", { hasText: text }).click();
+    return finishTalk();
+  };
+  await page.evaluate(() => { window.__demo.profile.story.recipe = 2; });
+  for (const [who, wrong, right] of [["pecheur-2", "La Bouillette", "maroilles"], ["ginette", "40 briques", "20 briques"]]) {
+    await page.evaluate((id) => {
+      const { partie, profile } = window.__demo;
+      if (id === "pecheur-2") Object.assign(partie.pnjs.find((one) => one.id === id), { espace: partie.espaceDe.marsh });
+      profile.tools.rod = true;
+    }, who);
+    const before = await state(), talk = await talkTo(who);
+    check(talk.called, `${who} : pas de bulle`);
+    if (who === "pecheur-2") {
+      check(talk.answers.includes("Refuser"), `${who} ne propose pas sa quête d'abord : ${talk.answers}`);
+      await page.locator(".decision button", { hasText: "Refuser" }).click();
+    }
+    const offered = await answers();
+    check(offered.length === (who === "ginette" ? 3 : 2), `${who} ne propose pas sa leçon : ${offered}`);
+    const said = await reply(offered[0]);
+    check(said.length === 5 && (await answers()).length === 2, `${who} : ${said.length} répliques, puis ${await answers()}`);
+    check((await reply(wrong)).length === 1 && (await answers()).length === 2, `${who} : une mauvaise réponse ne repose pas la question`);
+    check((await reply(right)).length === 1 && !(await answers()).length, `${who} : la bonne réponse ne finit pas la leçon`);
+    check(await state() === before, `${who} : la leçon a changé la partie`);
+  }
+  await talkTo("ginette");
+  await page.locator(".decision button", { hasText: "Faire mes courses" }).click();
+  await page.waitForTimeout(400);
+  check(await page.evaluate(() => window.__demo.satchel.isOpen()), "Ginette n'ouvre plus l'épicerie");
+  await page.evaluate(() => window.__demo.satchel.toggle(false));
+  check(await page.evaluate((key) => JSON.parse(localStorage.getItem(key)).story.told.length, KEY) === 4, "les leçons écoutées ne sont pas enregistrées");
   await page.evaluate(() => window.__demo.satchel.toggle(true, "bestiaire"));
   await page.frameLocator("#satchel iframe").locator("body").waitFor();
   await page.waitForTimeout(800);

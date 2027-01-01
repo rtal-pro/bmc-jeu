@@ -2035,7 +2035,7 @@ Ne vaut plus si : Rodolphe écrit une scène de famille.
 ## D99 — Qui enseigne quoi (01/01/2027)
 
 Donné par l'utilisateur. Les dialogues arrivent de lui, un personnage après l'autre : rien n'est à écrire d'avance.
-Déjà là : M. Delattre (D97), Grand-père et la grande sœur (D100).
+Déjà là : M. Delattre (D97), Grand-père et la grande sœur (D100), la pêcheuse et Ginette (D101).
 
 | Personnage | Enseignement |
 |---|---|
@@ -2069,3 +2069,17 @@ répliques d'habitude, l'habitant propose sa leçon ; le jeu attend ; rien ne ch
 Contrôle : `outils/check_lessons.js`.
 
 Ne vaut plus si : une nouvelle version des scènes arrive, ou une règle qu'elles expliquent change.
+
+## D101 — Les leçons de la pêcheuse et de Ginette (01/01/2027, textes écrits par Claude, validés par l'utilisateur)
+
+Sans scène livrée, la leçon se dit dans l'encart de parole (D66) : cinq répliques, puis une question ; une mauvaise réponse la repose.
+Tout est dans la fiche de l'habitant (`lines`, `question`, `levels/marsh/residents.json`) ; `src/app/lesson.js` ne nomme personne.
+
+- **La pêcheuse du ponton nord : les appâts.** Sa quête passe avant ; refusée, elle laisse la place à la leçon, qui sinon resterait cachée.
+  Sa réplique « Moi, je pêche à l'épuisette… » contredisait la leçon : remplacée.
+- **Ginette : acheter et vendre.** Lui parler ouvrait l'étal tout de suite ; elle laisse maintenant le choix entre la leçon et les courses.
+- Les règles dites sont celles du jeu : goûts des appâts, appât qui revient (`src/wild/bait.js`), reprise à moitié prix, favoris, trésors (D49).
+
+Contrôle : `outils/check_lessons.js`.
+
+Ne vaut plus si : l'utilisateur livre leurs scènes, ou une de ces règles change.

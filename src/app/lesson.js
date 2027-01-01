@@ -1,27 +1,38 @@
   // src/app/lesson.js
-  // La leçon d'un habitant (D97, D100) : une scène livrée (outils/lesson.py), proposée quand il a fini de parler, là où il la donne.
-  // Tout ce qui la nomme est dans sa fiche (« lesson », levels/<zone>/residents.json) : module, la page qui la joue ; scene, ce qu'elle
-  // y demande ; map, où ; title et ask, l'invitation ; accept et refuse, les réponses ; starter, si elle montre la première bestiole ;
-  // calls, si une bulle l'annonce jusqu'à la première écoute. Le jeu ne bouge pas pendant ce temps.
-  function createLesson(game, profile, speech, save) {
+  // La leçon d'un habitant (D97, D100, D101) : une scène livrée (outils/lesson.py) ou des répliques, proposée quand il a fini de parler.
+  // Tout ce qui la nomme est dans sa fiche (« lesson », levels/<zone>/residents.json) :
+  //   title, ask, accept, refuse   l'invitation et les réponses de Quinquin ; shop, chez l'épicière, celle qui ouvre l'étal ;
+  //   map                          où il la donne (sans elle, partout) ; calls : une bulle l'annonce jusqu'à la première écoute ;
+  //   module, scene                la page qui la joue et ce qu'on y demande ; starter : elle montre la première bestiole ;
+  //   lines, question              ou bien ses répliques, puis sa question : { title, ask, answers }, right marque la bonne réponse.
+  // Le jeu ne bouge pas pendant ce temps.
+  function createLesson(game, profile, speech, talk, save) {
     const modules = [...new Set(LEVEL.residents.map((one) => one.lesson?.module).filter(Boolean))];
     let opening = false;
 
-    // Ce qui suit les répliques de cet habitant : proposer sa leçon ; null s'il n'en donne pas ici, ou avant la fin du prologue (D62).
-    function after(who) {
+    // Ce qui suit les répliques de cet habitant : proposer sa leçon, et son étal s'il en tient un (openStall l'ouvre).
+    // null s'il n'en donne pas ici, ou avant la fin du prologue (D62).
+    function after(who, openStall) {
       const resident = LEVEL.residents.find((one) => one.id === who), lesson = resident?.lesson;
-      if (!lesson || !profile.story.given || game.espace !== game.espaceDe[lesson.map]) return null;
-      return () => speech.choose(resident.nom, lesson.title, lesson.ask, [[...lesson.accept, () => play(who, lesson)], [...lesson.refuse, () => {}]]);
+      if (!lesson || !profile.story.given || lesson.map && game.espace !== game.espaceDe[lesson.map]) return null;
+      return () => speech.choose(resident.nom, lesson.title, lesson.ask, [[...lesson.accept, () => play(who, resident)],
+        ...lesson.shop ? [[...lesson.shop, openStall]] : [], [...lesson.refuse, () => {}]]);
     }
-    async function play(who, lesson) {
-      opening = true;
-      const shown = lesson.starter ? await starterCard() : void 0;
-      opening = false;
-      if (!window[lesson.module].interagir(lesson.scene, shown)) throw new Error(`leçon refusée par la scène : ${lesson.scene}`);
+    async function play(who, { nom, lesson }) {
       if (explains(profile, who)) {
         profile.story.told.push(who);
         save();
       }
+      if (lesson.lines) return talk(nom, lesson.lines, () => quiz(nom, lesson.question));
+      opening = true;
+      const shown = lesson.starter ? await starterCard() : void 0;
+      opening = false;
+      if (!window[lesson.module].interagir(lesson.scene, shown)) throw new Error(`leçon refusée par la scène : ${lesson.scene}`);
+    }
+    // La question de la fin : une mauvaise réponse a sa réplique, puis elle est reposée.
+    function quiz(nom, question) {
+      speech.choose(nom, question.title, question.ask, question.answers.map(({ text, detail, reply, right }) =>
+        [text, detail, () => talk(nom, [reply], right ? null : () => quiz(nom, question))]));
     }
 
     // La première bestiole de Quinquin, avec ses valeurs du moment et son image, dans la forme que la scène attend.

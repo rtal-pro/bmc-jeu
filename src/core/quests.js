@@ -162,9 +162,10 @@
   // La bulle au-dessus de sa tête : il propose une quête, ou attend qu'on lui en rende une.
   var questCalls = (profile, who) => ["ready", "offer"].includes(questOf(profile, who)?.state);
 
+  var openShop = () => ({ shop: true });      // ce qui suit les répliques de l'épicière quand aucune quête ne l'attend (D46)
   // Ce que dit l'habitant, et ce qui change quand il a fini de parler ; hint : une phrase de plus après ses répliques d'habitude.
   function questTalk(profile, who) {
-    const found = questOf(profile, who), shop = LEVEL.residents.some((one) => one.id === who && one.role === "grocer") && profile.story.given ? () => ({ shop: true }) : null;      // l'épicière ouvre son étal (D46)
+    const found = questOf(profile, who), shop = LEVEL.residents.some((one) => one.id === who && one.role === "grocer") && profile.story.given ? openShop : null;      // l'épicière ouvre son étal (D46)
     if (!found) {
       const beaten = Object.keys(QUESTS).find((id) => QUESTS[id].giver === who && questDone(profile, id) && questDuel(id));
       if (beaten && QUESTS[beaten].again) return { lines: QUESTS[beaten].again, finish: () => ({ duel: beaten }) };

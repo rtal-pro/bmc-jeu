@@ -157,7 +157,7 @@
     const { angling } = actions, mapReturn = createMapReturn(hatOnScreen), fight = createFightScreen(profile, wildlife, () => state.hour, mapReturn);
     const meeting = createMeeting({ game: partie, profile, wildlife, actions, fight, mapReturn, sow: semer });
     const prologue = createPrologue({ took, speech, game: partie, profile, companion, wildlife, actions, fight, sow: semer, say: annoncer, save: () => saveSatchel(), handle: (event) => traiter(event) });
-    const lesson = createLesson(partie, profile, speech, () => saveSatchel());
+    const lesson = createLesson(partie, profile, speech, prologue.talk, () => saveSatchel());
     const talks = createQuestTalk({ lesson, prologue, fight, meeting, speech, game: partie, profile, wildlife, loot, actions, satchelView, say: annoncer, save: () => saveSatchel() });
     const bait = createBait({ game: partie, wildlife, actions, sow: semer, say: annoncer });
     dressBaitButton(baitButton, bait, hab);

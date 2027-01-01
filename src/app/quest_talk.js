@@ -7,18 +7,24 @@
     const beasts = createQuestBeast(context);
     let finish = null, teach = null, guests = [], chest = null;
 
+    const lessonOf = (who) => lesson.after(who, () => give(openShop()));
     function listen() {
       const who = pnjEn(game, hero.x + DX[hero.dir], hero.y + DY[hero.dir])?.id;
       teach = null;
       if (prologue.listen(who)) return;
       const talk = questTalk(profile, who);
       finish = talk?.finish ?? null;
-      teach = finish ? null : lesson.after(who);           // une quête passe avant sa leçon (D97)
+      teach = finish && finish !== openShop ? null : lessonOf(who);     // une quête passe avant sa leçon (D97)
+      if (teach) finish = null;
       if (talk?.lines) game.dialogue.lignes = talk.lines;
       else if (talk?.hint) game.dialogue.lignes = [...game.dialogue.lignes, ...talk.hint];
     }
     function receive() {
-      if (!finish) return teach?.();
+      if (!finish) {
+        const then = teach;
+        teach = null;
+        return then?.();
+      }
       const given = finish();
       finish = null;
       give(given);
@@ -36,7 +42,7 @@
       speech.choose(speaker(id), title, `Nouvelle quête. ${objectives[steps[0].kind === "note" ? 1 : 0]}`, [
         ...current ? [["Accepter et suivre", `« ${QUESTS[current].title} » reste dans tes quêtes.`, accept(true)], ["Accepter pour plus tard", "Elle t’attend dans tes quêtes.", accept(false)]]
           : [["Accepter", "Elle s’ajoute à tes quêtes.", accept(true)]],
-        ["Refuser", "Tu pourras revenir la prendre.", () => {}]
+        ["Refuser", "Tu pourras revenir la prendre.", () => lessonOf(QUESTS[id].giver)?.()]      // sinon, une quête refusée cacherait sa leçon (D101)
       ]);
     }
     // Il le brandit, et l'avis de butin le nomme.

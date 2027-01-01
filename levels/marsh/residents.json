@@ -119,13 +119,35 @@
     "tenue": "marsh_fisher_2",
     "face": "pecheur_02",
     "light": true,
+    "lesson": {
+      "calls": true,
+      "title": "Les appâts",
+      "ask": "« Tu veux savoir comment on fait venir les bestioles ? »",
+      "accept": ["À quoi sert un appât ?", "La pêcheuse t’explique."],
+      "refuse": ["Plus tard", "Tu pourras lui redemander."],
+      "lines": [
+        "« Un appât, ça fait venir les bestioles. Mais chacune a ses goûts : si rien ne lui plaît, personne ne vient ! »",
+        "« La Bouillette, c’est la plus facile : elle attire la Verdure, la Flotte, la Gadoue et l’Air. »",
+        "« À terre, pose-la devant toi, recule un peu, et attends. Une bestiole finira bien par venir goûter. »",
+        "« Dans l’eau, lance-la, puis guette les ombres. Après, c’est à ta ligne de tomber juste à côté. »",
+        "« Et n’aie pas peur d’en manquer : ton appât te revient toujours. »"
+      ],
+      "question": {
+        "title": "Petit test",
+        "ask": "« Tu cherches une bestiole de Crasse. Tu prends quoi ? »",
+        "answers": [
+          { "text": "Le Vieux maroilles", "detail": "Un fromage qui a du caractère.", "reply": "« Bien vu ! Ça sent fort, et la Crasse adore ça. »", "right": true },
+          { "text": "La Bouillette", "detail": "L’appât de tous les jours.", "reply": "« Raté ! La Crasse n’en veut pas. Essaie ce qui sent le plus fort… »" }
+        ]
+      }
+    },
     "schedule": [
       { "from": 6, "post": { "landmark": "ponton-nord", "dx": 0, "dy": 0 }, "lines": "day" },
       { "from": 20, "post": { "landmark": "ponton-nord", "dx": 0, "dy": 0 }, "lines": "evening" }
     ],
     "lines": {
       "day": [
-        "« Moi, je pêche à l’épuisette. La canne, c’est pour les gens pressés d’attendre. »",
+        "« Un bon appât, un peu de patience, et l’eau finit toujours par répondre. »",
         "« Certaines nuits, on voit passer une drôle d’ombre, au fond. Je te jure. »"
       ],
       "evening": ["« Regarde l’eau, quand elle dort. Elle raconte des histoires. »", "« Tu n’as pas peur du noir, toi ? Bon signe. »"]
@@ -315,6 +337,29 @@
     "tenue": "marsh_grocer",
     "role": "grocer",
     "light": false,
+    "lesson": {
+      "calls": true,
+      "title": "Acheter et vendre",
+      "ask": "« Tu viens faire tes courses, ou tu veux que je t’explique ? »",
+      "accept": ["Comment ça marche, ta boutique ?", "Ginette t’explique."],
+      "shop": ["Faire mes courses", "Ouvrir l’épicerie."],
+      "refuse": ["Plus tard", "Tu pourras revenir."],
+      "lines": [
+        "« Ici, on paie en briques. Tu choisis, tu dis combien, et je range tout dans ton sac. »",
+        "« J’ai de quoi nourrir tes bestioles, et de quoi les aider au combat. »",
+        "« Je reprends aussi ce que tu ramasses, à la moitié de son prix. Il faut bien que je vive ! »",
+        "« Un objet que tu veux garder ? Mets-le en favori dans ton sac : je n’y toucherai pas. »",
+        "« Et réfléchis avant de me vendre un trésor : donné à une bestiole, il la rend plus forte pour toujours. »"
+      ],
+      "question": {
+        "title": "Petit test",
+        "ask": "« Un objet vaut 40 briques. Je le reprends combien ? »",
+        "answers": [
+          { "text": "20 briques", "detail": "Ça paraît peu.", "reply": "« Voilà ! Toi, tu ne te feras pas rouler. »", "right": true },
+          { "text": "40 briques", "detail": "Ça paraît juste.", "reply": "« Ah non, mon grand ! Je reprends à moitié prix. »" }
+        ]
+      }
+    },
     "schedule": [
       { "from": 6, "post": { "map": "epicerie-bas", "x": 4, "y": 3 }, "lines": "work" },
       { "from": 12, "post": { "door": "epicerie", "dx": 1, "dy": 1 }, "lines": "break" },
