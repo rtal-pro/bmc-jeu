@@ -8,6 +8,7 @@ from quest_book import picture
 
 import carnet_motion
 import levels
+import marsh_motion
 from kit import capture_icons
 from added_creatures import BLOWS, added, cells, data_url, join_families, poses
 from spell_book import spell_book
@@ -177,9 +178,10 @@ def screen():
         raise SystemExit(f"écran de combat : {len(found)} scripts dans le labo, {len(SCRIPTS)} attendus")
     texts, whole = dict(zip(SCRIPTS, found)), dict(zip(SCRIPTS, found))
     minot = duel(texts)
-    motion = carnet_motion.patches()
-    for name in {*PATCHES, *motion}:
-        for old, new in [*PATCHES.get(name, []), *motion.get(name, [])]:
+    # dans cet ordre : celles du marais (D105) se posent sur celles du carnet
+    steps = (PATCHES, carnet_motion.patches(), marsh_motion.patches())
+    for name in {name for step in steps for name in step}:
+        for old, new in [pair for step in steps for pair in step.get(name, [])]:
             texts[name] = once(texts[name], old, new, name)
 
     lesson = "".join((ROOT / f"src/page/{name}.js").read_text(encoding="utf-8") for name in ("fight_relay", "fight_lesson", "fight_gain"))
@@ -207,7 +209,15 @@ def screen():
         sheets["acteurs"].append(poses(one, len(sheets["sources"]) - 1))
         if not one["record"].get("atlas"):
             sheets["frappes"][one["record"]["code"]] = cells(len(sheets["sources"]) - 1, BLOWS)
-    used = set()
+    # les bestioles retravaillées du marais (D105) quittent leurs anciennes planches ; leurs poses s'installent dans la page
+    places, redrawn = {one["code"]: i for i, one in enumerate(records)}, {}
+    for code, sheet in marsh_motion.sheets().items():
+        sheets["sources"].append(sheet)
+        redrawn[code] = len(sheets["sources"]) - 1
+        sheets["acteurs"][places[code]] = None
+        for old in ("frappes", "grands"):
+            sheets[old].pop(code, None)
+    used = set(redrawn.values())
 
     def walk(cell):
         if isinstance(cell, list) and len(cell) == 5 and all(isinstance(one, (int, float)) for one in cell):
@@ -220,7 +230,7 @@ def screen():
         walk([sheets["acteurs"][i], sheets["frappes"].get(code), sheets["grands"].get(code)])
     sources = {str(i): sheets["sources"][i] for i in sorted(used)}
     rest = {key: value for key, value in sheets.items() if key != "sources"}
-    texts["sprites"] = f"const Planches={{sources:JEU.sheets,...{json.dumps(rest, ensure_ascii=False, separators=(',', ':'))}}};"
+    texts["sprites"] = f"const Planches={{sources:JEU.sheets,...{json.dumps(rest, ensure_ascii=False, separators=(',', ':'))}}};\n" + marsh_motion.setup(redrawn)
 
     drawn = re.search(r"const images=(\{.*?\});", texts["decors"], re.S)
     every = json.loads(drawn.group(1))
