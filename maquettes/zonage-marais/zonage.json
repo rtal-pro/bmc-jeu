@@ -152,11 +152,11 @@
   "r": 15
  },
  {
-  "id": "zb2qxa4jzfmy7hzjnp",
+  "id": "z010x27y169",
   "code": "BMC-010",
   "nom": "Coulervrine",
-  "x": 38,
-  "y": 186,
+  "x": 27,
+  "y": 169,
   "r": 17
  },
  {
@@ -544,6 +544,14 @@
   "r": 8
  },
  {
+  "id": "z170x169y50",
+  "code": "BMC-170",
+  "nom": "Carpépère",
+  "x": 169,
+  "y": 50,
+  "r": 8
+ },
+ {
   "id": "7l5xggoc64my7y2h6l",
   "code": "BMC-171",
   "nom": "Gardinguette",
@@ -584,11 +592,27 @@
   "r": 8
  },
  {
+  "id": "z173x167y187",
+  "code": "BMC-173",
+  "nom": "Sangsuçon",
+  "x": 167,
+  "y": 187,
+  "r": 8
+ },
+ {
   "id": "697x59bbbmmy7y385q",
   "code": "BMC-174",
   "nom": "Lunécaille",
   "x": 45,
   "y": 156,
+  "r": 8
+ },
+ {
+  "id": "z174x170y23",
+  "code": "BMC-174",
+  "nom": "Lunécaille",
+  "x": 170,
+  "y": 23,
   "r": 8
  },
  {
@@ -608,6 +632,14 @@
   "r": 8
  },
  {
+  "id": "z176x19y160",
+  "code": "BMC-176",
+  "nom": "Vélorouille",
+  "x": 19,
+  "y": 160,
+  "r": 8
+ },
+ {
   "id": "v5uyf3i8ikmy7y1w8p",
   "code": "BMC-176",
   "nom": "Vélorouille",
@@ -621,6 +653,14 @@
   "nom": "Théièrex",
   "x": 92,
   "y": 70,
+  "r": 8
+ },
+ {
+  "id": "z177x189y187",
+  "code": "BMC-177",
+  "nom": "Théièrex",
+  "x": 189,
+  "y": 187,
   "r": 8
  }
 ]
