@@ -2301,3 +2301,20 @@ Ne vaut plus si : une nouvelle version de la fiche arrive ; le nombre d'attaques
 Contrôle : `outils/check_refuge_team.js`.
 
 Ne vaut plus si : une nouvelle version de l'écran arrive ; le refuge a un nombre de places limité.
+
+## D116 — Toute l'équipe tombée, Quinquin se réveille chez Solange (01/01/2027, scène livrée par l'utilisateur)
+
+`zone 1/BMC_Defaite_V01.zip`, seule source, lue par `outils/lesson.py` ; `rescue`, dans `src/app/care.js`, la branche.
+
+- **Quand** : battu par une bestiole sauvage, pêche comprise, et plus personne debout dans l'équipe. Les duels (Minot, habitants, Émile) et les
+  bestioles d'une quête gardent le retour à la carte (D84).
+- **Ce qui se passe** : Quinquin s'agenouille près de la dernière tombée, puis arrive au rez-de-chaussée du refuge (5, 6) ; Solange soigne toute
+  l'équipe, maux compris. Les bestioles du refuge ne changent pas. Ni brique, ni objet, ni expérience perdus. Passer la scène soigne aussi.
+- **Où il arrive, et chez qui** : `lesson.care.rescue`, `levels/marsh/residents.json`. Une zone sans cette fiche garde le retour à la carte.
+- **Ses images ne sont pas embarquées deux fois** : celles du refuge sont exactement celles des soins (D110), la fabrication le vérifie ; celles des
+  bestioles viennent du bestiaire (`facePose`). 41 Ko au lieu de 4,5 Mo.
+- Écarté : son `patch.cjs`, qui corrige une page déjà fabriquée.
+
+Contrôle : `outils/check_defeat.js`.
+
+Ne vaut plus si : une nouvelle version de la scène arrive ; perdre doit coûter quelque chose.

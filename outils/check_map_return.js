@@ -108,8 +108,7 @@ async (page, site) => {
   await ended("gagné");
   check(!await page.evaluate(() => window.__demo.meeting.isOpen()), "gagné : la rencontre reste ouverte");
 
-  await meet();
-  await page.click('#meeting [data-id="fight"]');
+  await duel();                                          // battu par une sauvage, Quinquin est recueilli au refuge (D116, check_defeat.js)
   await finish(await cage(), 0);
   await ended("perdu");
 

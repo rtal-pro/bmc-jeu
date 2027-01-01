@@ -12,7 +12,7 @@
     let data = null;
     return () => data ??= { ...takeData("fight-screen"), icons: BAG_SCREEN.icons, book: BAG_SCREEN.book, evolve: BAG_SCREEN.evolve };
   })();
-  function createFightScreen(profile, wildlife, hour, mapReturn) {
+  function createFightScreen(profile, wildlife, hour, mapReturn, care) {
     const panel = el("fight");
     let data = null, frame = null;
     const codeOf = (id) => Object.keys(data.numbers).find((code) => data.numbers[code] === id);
@@ -72,7 +72,7 @@
           return start;
         },
         leave: (state) => {
-          if (mapReturn.isOpen()) return;
+          if (mapReturn.isOpen() || care.isOpen()) return;
           const [friend, rival] = state.acteurs;
           view.game.bench(friend, state.tour > 1);
           if (state.contact) Object.assign(actor, { temper: state.contact.agressivite, wary: state.contact.verrou });
@@ -83,6 +83,10 @@
             onEnd(result);
           };
           if (result === "won" && actor.duel?.more) return show();                // la bestiole suivante du même duel : on ne revient pas à la carte
+          if (result === "lost" && !actor.duel && !actor.quest && care.rescues()) {           // Solange le recueille (D116)
+            care.rescue(friend.un, data.scenes[`sauvage/${view.game.place}-${view.game.hour}`], show);
+            return;
+          }
           const ground = view.contentDocument.getElementById("terrain").getBoundingClientRect();
           mapReturn.play([ground.x + ground.width * FIGHT_HAT[0], ground.y + ground.height * FIGHT_HAT[1]], show);
         },
