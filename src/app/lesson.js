@@ -6,7 +6,7 @@
   //   module, scene                la page qui la joue et ce qu'on y demande ; starter : elle montre la première bestiole ;
   //   also                         une deuxième scène, au choix avec la première : { module, scene, accept } ;
   //   lines, question              ou bien ses répliques, puis sa question : { title, ask, answers }, right marque la bonne réponse.
-  //   care                         au refuge, les soins avant la leçon : { map, accept } (D110, src/app/refuge.js).
+  //   care                         ses soins, avant sa leçon ou sans leçon : { map, accept… } (D110, D111, src/app/care.js).
   // Le jeu ne bouge pas pendant ce temps.
 
   // La première pose de face d'une bestiole : seule dans son image, ou dans une planche de 8 × 4 (src/app/quest_icons.js).
@@ -29,8 +29,8 @@
       const resident = LEVEL.residents.find((one) => one.id === who), lesson = resident?.lesson;
       if (!lesson || !profile.story.given || lesson.map && game.espace !== game.espaceDe[lesson.map]) return null;
       return () => speech.choose(resident.nom, lesson.title, lesson.ask, [
-        ...lesson.care && game.espace === game.espaceDe[lesson.care.map] ? [[...lesson.care.accept, openCare]] : [],
-        [...lesson.accept, () => play(who, resident)],
+        ...lesson.care && game.espace === game.espaceDe[lesson.care.map] ? [[...lesson.care.accept, () => openCare(lesson.care)]] : [],
+        ...lesson.accept ? [[...lesson.accept, () => play(who, resident)]] : [],
         ...lesson.also ? [[...lesson.also.accept, () => play(who, { nom: resident.nom, lesson: lesson.also })]] : [],
         ...lesson.shop ? [[...lesson.shop, openStall]] : [], [...lesson.refuse, () => {}]]);
     }

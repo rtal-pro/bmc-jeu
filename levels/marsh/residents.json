@@ -28,6 +28,18 @@
     "face": "mere",
     "light": false,
     "schedule": [{ "from": 0, "post": { "map": "quinquin-bas", "x": 5, "y": 2 }, "lines": "home" }],
+    "lesson": {
+      "title": "Les soins de Maman",
+      "ask": "« Et tes bestioles, min grand, elles vont bien ? »",
+      "care": {
+        "map": "quinquin-bas",
+        "module": "BMCSoinsMaman",
+        "told": "soins-maman",
+        "present": { "fatherPresent": "papa", "sisterPresent": "grande-soeur", "grandfatherPresent": "grand-pere" },
+        "accept": ["Soigner mes bestioles", "Toute ton équipe, gratuitement."]
+      },
+      "refuse": ["Plus tard", "Tu pourras lui redemander."]
+    },
     "lines": {
       "home": [
         "« Tu as mis tes bottes, mon grand ? Le marais ne pardonne pas. »",
@@ -676,7 +688,7 @@
       "calls": true,
       "title": "Prendre soin de ses bestioles",
       "ask": "« Tes bestioles vont bien ? Tu as une question, mon grand ? »",
-      "care": { "map": "refuge-bas", "accept": ["Tu peux soigner mes bestioles ?", "Toute ton équipe, gratuitement."] },
+      "care": { "map": "refuge-bas", "module": "BMCRefuge", "told": "refuge", "accept": ["Tu peux soigner mes bestioles ?", "Toute ton équipe, gratuitement."] },
       "accept": ["Comment je prends soin de mes bestioles ?", "Solange t’explique."],
       "refuse": ["Plus tard", "Tu pourras lui redemander."],
       "lines": [

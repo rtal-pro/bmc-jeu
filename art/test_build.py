@@ -1238,7 +1238,7 @@ D7_CLEAN_JS = ("src/app/ambiance.js", "src/app/faune.js", "outils/check_works.js
                "src/app/action_fx.js", "src/app/angling.js", "src/app/actions.js", "src/app/satchel_view.js", "src/app/bag_screen.js", "src/app/fight_screen.js",
                "src/wild/settings.js", "src/wild/creatures.js", "src/wild/bait.js", "src/wild/meeting.js", "src/wild/approach.js",
                "src/app/workshop.js", "src/app/picture.js", "src/app/demo.js",
-               "src/app/restart.js", "outils/check_restart.js", "outils/check_story.js", "src/page/loading.js", "outils/check_loading.js", "outils/check_map_return.js", "outils/check_levels.js", "outils/check_lessons.js", "src/page/intro.js", "outils/check_intro.js", "src/page/fullscreen.js", "outils/check_phone.js", "src/app/refuge.js", "outils/check_refuge.js", "src/app/lesson.js",
+               "src/app/restart.js", "outils/check_restart.js", "outils/check_story.js", "src/page/loading.js", "outils/check_loading.js", "outils/check_map_return.js", "outils/check_levels.js", "outils/check_lessons.js", "src/page/intro.js", "outils/check_intro.js", "src/page/fullscreen.js", "outils/check_phone.js", "src/app/care.js", "outils/check_care.js", "src/app/lesson.js",
                "site/worker.js")
 
 

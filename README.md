@@ -52,7 +52,7 @@ node outils/run_page.cjs outils/check_story.js         # une quête principale e
 node outils/run_page.cjs outils/check_loading.js 1 1180 620   # l'écran de chargement : tôt, sans se figer, et le jeu attend dessous (D91)
 node outils/run_page.cjs outils/check_intro.js 1 1180 620     # l'animation du début : jouée pour une partie neuve, le jeu se charge derrière (D103)
 node outils/run_page.cjs outils/check_phone.js                # un téléphone : plein écran au premier toucher, rien ne se chevauche, images jusqu'aux bords (D104)
-node outils/run_page.cjs outils/check_refuge.js               # les soins de Solange : toute l'équipe, une seule fois la leçon, rien si elle va bien (D110)
+node outils/run_page.cjs outils/check_care.js                 # les soins de Solange et de Maman : toute l'équipe, rien si elle va bien (D110, D111)
 node outils/run_page.cjs outils/check_map_return.js    # le retour à la carte, après de vrais combats : gagné, perdu, quitté, duel (D84)
 node outils/run_page.cjs outils/check_levels.js        # les niveaux : 3 au départ, 1 à 3 pour les sauvages du marais (D92, D96)
 node outils/run_page.cjs outils/check_lessons.js       # les leçons des habitants : proposées, jouées jusqu'au bout, avec les vraies valeurs (D97, D100 à D102)
@@ -106,7 +106,7 @@ La **mini-carte**, en bas à droite, montre toute la carte et le héros ; la tou
 | `outils/fight_screen.py`, `marsh_motion.py`, `bag_screen.py`, `spell_book.py`, `added_creatures.py` | ses écrans de combat et de sac, son grimoire, les bestioles livrées après : lus, retouchés par des retouches vérifiées, mis dans la page (D44 à D51) |
 | `outils/intro_screen.py` | l'animation du début d'une partie, et sa version allégée `src/page/intro.mp4` (D103) |
 | `outils/map_return.py` | son animation de retour à la carte, après un combat ou une rencontre (D84) |
-| `outils/lesson.py` | les leçons livrées : M. Delattre à l'école, la grande sœur et Grand-père à la maison (D97, D100, D107), les soins de Solange (D110) ; les autres sont dans `residents.json` (D101, D102) |
+| `outils/lesson.py` | les leçons livrées : M. Delattre à l'école, la grande sœur et Grand-père à la maison (D97, D100, D107), les soins de Solange et de Maman (D110, D111) ; les autres sont dans `residents.json` (D101, D102) |
 | `art/` | le générateur des pièces : `kit/` dessine, `pieces/` dit quoi dessiner ; `charte.md` est la charte graphique |
 | `art/maps/` | le générateur des cartes : le plan de masse du marais, le terrain, la pose, le plan en image |
 | `outils/` | assemblage, catalogue, rejeu et contrôles |

@@ -2064,8 +2064,8 @@ répliques d'habitude, l'habitant propose sa leçon ; le jeu attend ; rien ne ch
 - **La bulle « ! »** jusqu'à la première écoute (`calls` dans sa fiche) ; la leçon se redemande ensuite autant qu'on veut.
 - Tout ce qui nomme une leçon est dans la fiche de l'habitant : la scène, l'invitation, la réponse de Quinquin.
 - **Écrit par Claude, à valider** : la phrase d'invitation de chacun. Les réponses de Quinquin viennent de la notice.
-- Comparé aux règles du jeu : Frite, Pif, Jus, Forme de la capture, goût du Boucassin, confiance et respect concordent. **Un écart** : la scène dit que
-  Maman et Solange soignent une bestiole épuisée ; dans le jeu, seuls un repas et le repos lui rendent sa Forme.
+- Comparé aux règles du jeu : Frite, Pif, Jus, Forme de la capture, goût du Boucassin, confiance et respect concordent. La scène dit que
+  Maman et Solange soignent une bestiole épuisée : vrai depuis D110 et D111.
 
 Contrôle : `outils/check_lessons.js`.
 
@@ -2092,7 +2092,7 @@ Même forme que D101 : des répliques et une question dans l'encart de parole. A
 - **Le Minot : le combat**, dans son parler du Midi (D93). Le Jus, le coup gratuit, passer son tour, changer de bestiole.
 - **Solange : repos, repas, refuge, évolution.** Sa quête passe avant ; refusée, elle laisse la place à la leçon (D101).
 - **Les soins** : Solange les donne depuis D110, et sa deuxième réplique le dit. La scène de la grande sœur (D100) annonce aussi ceux de Maman,
-  que le jeu n'a pas encore (l'utilisateur : plus tard).
+  qu'elle donne depuis D111.
 
 Contrôle : `outils/check_lessons.js`.
 
@@ -2202,7 +2202,7 @@ Ne vaut plus si : une nouvelle planche de Solange arrive.
 ## D110 — Solange soigne l'équipe (01/01/2027, scène livrée par l'utilisateur)
 
 `zone 1/BMC_Refuge_Soins_V04.zip`, seule source, lue telle quelle (`outils/lesson.py`) : une bestiole entre pour toutes les autres, et toute
-l'équipe retrouve sa Forme. `src/app/refuge.js` lui donne les vraies bestioles et applique le soin.
+l'équipe retrouve sa Forme. `src/app/care.js` lui donne les vraies bestioles et applique le soin.
 
 - **Au refuge, en parlant à Solange** : « Tu peux soigner mes bestioles ? », avant sa leçon (D102). Gratuit, autant qu'on veut, après le premier
   remède. Ses horaires ne changent pas : à l'intérieur de 6 h à 12 h et de 14 h à 18 h. Une quête qu'elle propose passe avant ; refusée, les soins suivent.
@@ -2210,11 +2210,28 @@ l'équipe retrouve sa Forme. `src/app/refuge.js` lui donne les vraies bestioles 
   deux combats : la scène ne le montre donc pas.
 - **La première visite** présente le refuge et les trois bestioles que Quinquin n'a pas choisies (`told`, « refuge ») ; ensuite, l'animation est courte.
 - **Une équipe en pleine forme** repart sans animation.
-- **À la taille de l'écran** (`src/page/refuge_fit.css`) : la scène défilait, et son bouton restait en dessous. Le fichier livré n'est pas touché.
+- **À la taille de l'écran** (`src/page/care_fit.css`) : la scène défilait, et son bouton restait en dessous. Le fichier livré n'est pas touché.
 - **Clavier** : Entrée, Espace et E pressent ses boutons ; elle n'avait que la souris et Échap.
 
 Proposé par Claude, à valider : la réponse de Quinquin.
 
-Contrôle : `outils/check_refuge.js`.
+Contrôle : `outils/check_care.js`.
 
-Ne vaut plus si : une nouvelle version de la scène arrive ; Maman soigne aussi ; le Jus se garde entre deux combats.
+Ne vaut plus si : une nouvelle version de la scène arrive ; le Jus se garde entre deux combats.
+
+## D111 — Maman soigne l'équipe (01/01/2027, scène livrée par l'utilisateur)
+
+`zone 1/BMC_Soins_Maman_V01.zip`, seule source, lue telle quelle (`outils/lesson.py`). Même soin que Solange (D110) et même code
+(`src/app/care.js`) : ce qui change de l'une à l'autre est dans sa fiche (`lesson.care`, `levels/marsh/residents.json`).
+
+- **À la maison, en parlant à Maman**, à toute heure : « Soigner mes bestioles ». Gratuit, autant qu'on veut, après le premier remède. Ce qu'elle a
+  à dire pour la quête principale passe avant ; les soins suivent quand on lui reparle. La soupe est un accessoire : rien n'est pris dans le sac.
+- **Qui entre** : la bestiole du départ si elle a besoin de soins, sinon la première blessée. Toute l'équipe remonte en même temps.
+- **Papa, la grande sœur et Grand-père** sont dans la scène seulement s'ils sont dans la pièce à cette heure-là.
+- **La première fois** est plus longue (`told`, « soins-maman »). Une équipe en pleine forme repart sans animation.
+
+Proposé par Claude, à valider : la question de Maman, « Et tes bestioles, min grand, elles vont bien ? ».
+
+Contrôle : `outils/check_care.js`.
+
+Ne vaut plus si : une nouvelle version de la scène arrive ; le Jus se garde entre deux combats.
