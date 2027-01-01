@@ -2129,3 +2129,17 @@ Chrome remettait ses barres dans le jeu. Sur sa capture, le panneau des quêtes 
 Contrôle : `outils/check_phone.js`.
 
 Ne vaut plus si : le jeu devient une application installée ; le combat reçoit des décors plus larges.
+
+## D105 — La famille de Quinquin est celle de ses planches (01/01/2027)
+
+Demandé avec `zone 1/BMC_Famille_Quinquin_Sprites_V01.zip` : le père, la mère, le grand-père et les deux sœurs, dessinés d'après leurs portraits.
+
+- **Leurs images** (`art/pieces/family_pack.py`) : 4 directions, repos, clignement et marche, 52 images chacun, reprises point pour point, avec le
+  relief livré. Elles remplacent les habitants peints de D39 et D62 ; mêmes noms, même taille, mêmes pieds au sol.
+- **Des poses répétées**, voulues par la livraison : six poses de marche sur huit images, un repos en deux temps.
+- **Son installateur n'est pas utilisé** (`appliquer.cjs`) : il corrige une page déjà fabriquée, la fabrication suivante l'effacerait.
+- Portraits, paroles et places ne changent pas. L'animation du début (D103) est une vidéo : la petite sœur y garde son ancien dessin.
+
+Contrôle : `test_family_is_the_pack`, `art/test_build.py`.
+
+Ne vaut plus si : une nouvelle planche arrive ; un autre habitant reçoit la sienne.
