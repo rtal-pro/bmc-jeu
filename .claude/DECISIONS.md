@@ -2035,7 +2035,8 @@ Ne vaut plus si : Rodolphe écrit une scène de famille.
 ## D99 — Qui enseigne quoi (01/01/2027)
 
 Donné par l'utilisateur. Les dialogues arrivent de lui, un personnage après l'autre : rien n'est à écrire d'avance.
-Déjà là : M. Delattre (D97), Grand-père et la grande sœur (D100), la pêcheuse et Ginette (D101).
+Déjà là : M. Delattre (D97), Grand-père et la grande sœur (D100), la pêcheuse et Ginette (D101), le Minot et Solange (D102).
+Le Père enseigne la pêche en donnant sa canne, dans le prologue (D62) : rien à ajouter.
 
 | Personnage | Enseignement |
 |---|---|
@@ -2083,3 +2084,16 @@ Tout est dans la fiche de l'habitant (`lines`, `question`, `levels/marsh/residen
 Contrôle : `outils/check_lessons.js`.
 
 Ne vaut plus si : l'utilisateur livre leurs scènes, ou une de ces règles change.
+
+## D102 — Les leçons du Minot et de Solange (01/01/2027, textes écrits par Claude, validés par l'utilisateur)
+
+Même forme que D101 : des répliques et une question dans l'encart de parole. Avec elles, chaque enseignement de D99 est dans le jeu.
+
+- **Le Minot : le combat**, dans son parler du Midi (D93). Le Jus, le coup gratuit, passer son tour, changer de bestiole.
+- **Solange : repos, repas, refuge, évolution.** Sa quête passe avant ; refusée, elle laisse la place à la leçon (D101).
+- **Pas de soins** : l'utilisateur a choisi de ne pas ajouter les soins par Maman et Solange. Solange n'en parle donc pas ; la scène de la grande sœur
+  (D100) les annonce toujours, à tort.
+
+Contrôle : `outils/check_lessons.js`.
+
+Ne vaut plus si : les soins entrent dans le jeu (Solange les dirait), ou une règle du combat, du refuge ou de l'évolution change.

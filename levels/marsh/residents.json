@@ -86,6 +86,28 @@
     "tenue": "marsh_minot",
     "face": "le_minot",
     "light": false,
+    "lesson": {
+      "calls": true,
+      "title": "Le combat",
+      "ask": "« Qu’est-ce que tu regardes ? Tu veux des leçons, peut-être ? »",
+      "accept": ["Tu m’apprends à me battre\u00a0?", "Le Minot t’explique."],
+      "refuse": ["Plus tard", "Tu pourras lui redemander."],
+      "lines": [
+        "« Té, tu veux des conseils, collègue ? Bon, écoute bien, je ne le dirai pas deux fois. »",
+        "« Tes meilleurs coups, ils coûtent du Jus. Le premier, lui, il est gratuit, et il t’en rend un peu quand il touche ! »",
+        "« Plus de Jus ? Passe ton tour : tu en récupères un bon quart. Ce n’est pas de la triche, c’est malin ! »",
+        "« Ta bestiole fatigue ? Change-la ! Mais attention, fada : pendant ce temps, l’autre, il joue. »",
+        "« Et tant qu’il t’en reste une debout, ce n’est pas perdu. Allez, zou, va t’entraîner ! »"
+      ],
+      "question": {
+        "title": "Petit test",
+        "ask": "« Ta bestiole n’a plus de Jus. Tu fais quoi ? »",
+        "answers": [
+          { "text": "J’abandonne", "detail": "Le combat est mal parti.", "reply": "« T’es fada ? Jamais de la vie ! Réfléchis un peu. »" },
+          { "text": "Je passe mon tour", "detail": "Elle souffle un peu.", "reply": "« Oh fan… Tu apprends vite, collègue ! »", "right": true }
+        ]
+      }
+    },
     "schedule": [
       { "from": 7, "post": { "door": "minot", "dx": 1, "dy": 1 }, "lines": "day" },
       { "from": 20, "post": { "map": "minot-bas", "x": 6, "y": 4 }, "lines": "home" }
@@ -645,6 +667,28 @@
     "tenue": "marsh_bird_keeper",
     "role": "keeper",
     "light": false,
+    "lesson": {
+      "calls": true,
+      "title": "Prendre soin de ses bestioles",
+      "ask": "« Tes bestioles vont bien ? Tu as une question, mon grand ? »",
+      "accept": ["Comment je prends soin de mes bestioles ?", "Solange t’explique."],
+      "refuse": ["Plus tard", "Tu pourras lui redemander."],
+      "lines": [
+        "« Une bestiole blessée se repose toute seule, mais il lui faut une demi-journée. »",
+        "« Un bon repas la remet plus vite sur pied. »",
+        "« Ton équipe, c’est six bestioles, pas plus. Les autres restent ici, au refuge, bien au chaud. »",
+        "« Pour en échanger, viens me voir : c’est ici que ça se passe. »",
+        "« Et quand une bestiole a assez grandi, elle peut évoluer. Regarde sa fiche, mais réfléchis bien : elle ne redeviendra jamais comme avant. »"
+      ],
+      "question": {
+        "title": "Petit test",
+        "ask": "« Tu veux faire évoluer une bestiole. Où doit-elle être ? »",
+        "answers": [
+          { "text": "Dans mon équipe", "detail": "Avec toi, sur les chemins.", "reply": "« C’est ça. Il faut qu’elle soit avec toi. »", "right": true },
+          { "text": "Au refuge", "detail": "Bien au chaud.", "reply": "« Non, mon grand. Au refuge, elle se repose. Prends-la d’abord avec toi. »" }
+        ]
+      }
+    },
     "schedule": [
       { "from": 6, "post": { "map": "refuge-bas", "x": 3, "y": 2 }, "lines": "work" },
       { "from": 12, "post": { "door": "refuge", "dx": 1, "dy": 1 }, "lines": "break" },
