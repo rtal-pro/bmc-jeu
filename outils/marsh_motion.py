@@ -1,4 +1,4 @@
-"""Les bestioles du marais retravaillées pour le combat (D105) : 17 planches, leurs poses et leurs effets, lus dans la livraison
+"""Les bestioles du marais retravaillées pour le combat (D106) : 17 planches, leurs poses et leurs effets, lus dans la livraison
 « Correctif Combat Zone 1 ». Ses animations (anims.cjs) et ses grands blocs (patch.cjs) sont pris tels quels ; les petites retouches
 de son patch.cjs sont reprises ici, même forme que les PATCHES de fight_screen.py : (texte cherché, texte posé)."""
 import base64, json, re, zipfile

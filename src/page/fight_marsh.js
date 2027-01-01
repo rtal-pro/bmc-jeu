@@ -1,4 +1,4 @@
-/* src/page/fight_marsh.js — D105 : les bestioles du marais retravaillées pour le combat. Chacune passe de ses anciennes planches à
+/* src/page/fight_marsh.js — D106 : les bestioles du marais retravaillées pour le combat. Chacune passe de ses anciennes planches à
    ses cellules, des deux côtés. SHEETS et CONFIG viennent de la livraison (outils/marsh_motion.py) ; le nom « MaraisHD » aussi, ses
    retouches l'appellent ainsi. */
 const MaraisHD={ids:new Set(Object.values(SHEETS)),config:CONFIG};

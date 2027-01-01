@@ -178,7 +178,7 @@ def screen():
         raise SystemExit(f"écran de combat : {len(found)} scripts dans le labo, {len(SCRIPTS)} attendus")
     texts, whole = dict(zip(SCRIPTS, found)), dict(zip(SCRIPTS, found))
     minot = duel(texts)
-    # dans cet ordre : celles du marais (D105) se posent sur celles du carnet
+    # dans cet ordre : celles du marais (D106) se posent sur celles du carnet
     steps = (PATCHES, carnet_motion.patches(), marsh_motion.patches())
     for name in {name for step in steps for name in step}:
         for old, new in [pair for step in steps for pair in step.get(name, [])]:
@@ -209,7 +209,7 @@ def screen():
         sheets["acteurs"].append(poses(one, len(sheets["sources"]) - 1))
         if not one["record"].get("atlas"):
             sheets["frappes"][one["record"]["code"]] = cells(len(sheets["sources"]) - 1, BLOWS)
-    # les bestioles retravaillées du marais (D105) quittent leurs anciennes planches ; leurs poses s'installent dans la page
+    # les bestioles retravaillées du marais (D106) quittent leurs anciennes planches ; leurs poses s'installent dans la page
     places, redrawn = {one["code"]: i for i, one in enumerate(records)}, {}
     for code, sheet in marsh_motion.sheets().items():
         sheets["sources"].append(sheet)
