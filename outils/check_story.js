@@ -1,5 +1,6 @@
 // La quête principale (D83) : à chaque moment de l'histoire, une et une seule est en cours ; une partie enregistrée avant la suite la
-// reprend depuis Maman ; parler à Maman, puis à Ginette, la fait avancer, et sa dernière étape reste ouverte.
+// reprend depuis Maman ; parler à Maman, puis à Ginette, la fait avancer, et sa dernière étape reste ouverte. Après le remède, chacun à la
+// maison explique la suite une fois, sans la faire avancer (D95).
 // Usage : node outils/run_page.cjs outils/check_story.js
 async (page, site) => {
   const KEY = "bmc-jeu-sac-2", problems = [], errors = [];
@@ -60,10 +61,17 @@ async (page, site) => {
     check(talk.called && talk.recipe === recipe && talk.read.length === 3, `${who} : ${JSON.stringify(talk)}`);
     check((await pockets()).cours.join() === "Les sept ingrédients", `après ${who}, plus de quête principale en cours`);
   }
+  for (const who of ["grand-pere", "grande-soeur", "petite-soeur"]) {
+    const first = await talkTo(who), second = await talkTo(who);
+    check(first.called && first.read.length === 3 && first.recipe === 2, `${who} n'explique pas la suite : ${JSON.stringify(first)}`);
+    check(!second.called && second.read.length && !second.read.some((line) => first.read.includes(line)), `${who} répète son explication : ${JSON.stringify(second)}`);
+    talks.push(first);
+  }
   const again = await talkTo("maman");
   check(!again.called && again.recipe === 2, `Maman répète la quête : ${JSON.stringify(again)}`);
   await page.goto(site.page);
   await page.waitForFunction(() => window.__pret === true, null, { timeout: 90000 });
   check(await page.evaluate((key) => JSON.parse(localStorage.getItem(key)).story.recipe, KEY) === 2, "l'avancée n'est pas enregistrée");
+  check(await page.evaluate(() => window.__demo.profile.story.told.length) === 3 && !(await talkTo("grand-pere")).called, "la famille recommence après un rechargement");
   return { ok: !problems.length && !errors.length, problems, errors, talks };
 }

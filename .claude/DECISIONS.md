@@ -1974,3 +1974,17 @@ Demandé, après D92 : les défis du pêcheur, de Maurice et du caïd étaient f
 Contrôle : `test_village_duels_suit_the_zone` (`art/test_build.py`).
 
 Ne vaut plus si : Rodolphe refait les niveaux de ses équipes pour un départ au niveau 1 (`duelLevels` passe à 0).
+
+## D95 — Après le premier remède, la famille explique la suite (01/01/2027)
+
+Demandé : la mère, le grand-père, la grande sœur et la petite sœur restent à la maison et ont des explications à donner après la première quête.
+
+- **Chacun à sa place**, au choix de l'utilisateur : personne ne se déplace pour une scène commune. Une bulle « ! » montre qui a quelque chose à dire.
+- **Ce qu'ils disent** (`after`, `levels/<zone>/prologue.json`) : Maman, la recette et Ginette (D83) ; Grand-père, les combats, les niveaux et le repos ;
+  la grande sœur, nourrir, l'épuisette et la nuit ; la petite sœur, à l'étage, aider le village. Ces conseils suivent les règles du jeu : les changer ensemble.
+- **Une fois** (`profile.story.told`), dans l'ordre qu'on veut, sans faire avancer la quête principale ; puis leurs répliques de tous les jours.
+  Une partie déjà passée par là les entend aussi. Papa a déjà son épuisette à donner.
+
+Contrôle : `outils/check_story.js`.
+
+Ne vaut plus si : Rodolphe écrit une scène de famille, ou une règle que l'un d'eux explique change.

@@ -53,8 +53,12 @@
         after = then;
         return true;
       };
-      if (stage() === 4) return who === recipeGuide(profile) && speak(lines.recipe[who], () => {      // la suite (D83)
+      if (stage() === 4 && who === recipeGuide(profile)) return speak(lines.recipe[who], () => {      // la suite (D83)
         story.recipe++;
+        save();
+      });
+      if (stage() === 4) return explains(profile, who) && speak(lines.after[who], () => {             // ce que la famille en dit (D95)
+        story.told.push(who);
         save();
       });
       if (who === PROLOGUE_CAST.sick) return speak(lines.sick);
@@ -263,7 +267,7 @@
         say(profile.tools.rod ? lines.noFish : "Il te faut une canne.");
         return false;
       },
-      calls: (who) => stage() === 0 && story.bag && lines.routes.some((one) => one.who === who) || stage() === 3 && who === PROLOGUE_CAST.mother || !!who && who === recipeGuide(profile),
+      calls: (who) => stage() === 0 && story.bag && lines.routes.some((one) => one.who === who) || stage() === 3 && who === PROLOGUE_CAST.mother || !!who && who === recipeGuide(profile) || explains(profile, who),
       goal: () => {
         if (stage() === 1) return { x: place().x + 0.5, y: place().y + 0.5 };
         if (stage() === 4) return recipeGuide(profile) && { who: recipeGuide(profile) };
