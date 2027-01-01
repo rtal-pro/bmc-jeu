@@ -2002,3 +2002,19 @@ Demandé dans la session, après D92 : remplace son départ au niveau 1. `STARTE
 Contrôle : `outils/check_levels.js`.
 
 Ne vaut plus si : les sauvages de la première zone changent de niveau.
+
+## D97 — La leçon de M. Delattre : le cercle des affinités (01/01/2027, scène de Rodolphe, intégration proposée par Claude)
+
+La scène livrée (`zone 1/BMC_Ecole_Integration_V02.zip`, seule source, lue telle quelle par `outils/lesson.py`) explique quel type a
+l'avantage sur l'autre : la classe, la caméra qui s'approche de l'instituteur, le tableau, une question, puis le cercle à consulter.
+
+- **En classe seulement** : M. Delattre dit d'abord ses répliques d'habitude, puis propose la leçon dans l'encart de parole (D66). Dehors, à la
+  récréation, rien ne change. Une quête à lui passe avant.
+- **Après le prologue** (D62) : la leçon parle au joueur de ses bestioles.
+- **Qui, où, et l'invitation** sont une ligne « lesson » de sa fiche (`levels/marsh/residents.json`, D75) ; `src/app/lesson.js` ne nomme personne.
+- **Le jeu attend** : ni temps ni touche pendant la scène. Elle ne change ni le sac, ni les quêtes, ni la sauvegarde.
+- Ses chiffres (+20 %, −10 %) et ses flèches sont ceux du combat (`maquettes/labo-combat-v18/AFFINITES.md`), comparés type par type.
+
+Pas encore fait : son bouton « Affinités » pendant un combat. Sa notice le décrit pour le labo V26 ; le jeu a le labo V18 (D45).
+
+Ne vaut plus si : Rodolphe livre une nouvelle version, ou si les affinités du combat changent (la scène porte sa propre copie du tableau).

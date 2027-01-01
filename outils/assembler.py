@@ -60,6 +60,8 @@ import quest_book                                        # noqa: E402  les quêt
 data_block += quest_book.block()
 import map_return                                        # noqa: E402  le retour à la carte (D84)
 data_block += map_return.block()
+import lesson                                            # noqa: E402  la leçon des affinités, à l'école (D97)
+data_block += lesson.block()
 page = page.replace("<script>", data_block + "<script>", 1)
 import loading_screen                                    # noqa: E402  l'écran de chargement (D91), avant tout le reste
 page = fight_screen.once(page, '<div id="app">', loading_screen.block(len(page)) + '<div id="app">', "src/page/tete.html")
