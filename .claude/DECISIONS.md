@@ -1951,3 +1951,13 @@ comme en combat (barème de la V18).
 Écarté : une chance qui monte niveau par niveau.
 
 Ne vaut plus si : Rodolphe fixe un autre barème, ou le filet et la cage suivent aussi l'écart de niveau.
+
+## D93 — Le starter commence au niveau 3 (01/01/2027)
+
+Demandé dans la session. Remplace le niveau 5 (D45), que Claude avait pris dans le sac de Rodolphe. `STARTER_LEVEL`, `src/core/satchel.js`.
+
+- Les sauvages de la zone 1 vont de 1 à 3 (D92) : aucune n'est plus forte que lui au départ, et l'épuisette commence au taux du milieu.
+- Le duel du Minot suit, au même niveau (D62). Les équipes des habitants gardent les niveaux de leurs fiches (D64).
+- Une partie déjà commencée garde le niveau de son starter.
+
+Ne vaut plus si : les sauvages de la première zone changent de niveau.
