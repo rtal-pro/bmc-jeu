@@ -25,7 +25,7 @@ const lasts=(blow,usual)=>{
 /* ce que le combat lui fait jouer : { clip, from, at } : la séquence, prise à from seconde, commence à l’instant at */
 function cue(a,scene){
  const {action,start,ms,p:blow,gagnant}=scene,{k:camp,acted:{cuts}}=a,busy=a.play&&['physical','air','verdure'].includes(a.play.clip)?ending(a):0;
- if(action==='entree')return blow?.relais&&camp?null:{clip:'entry',from:0,at:start+(blow?.relais?0:600+camp*350)};
+ if(action==='entree')return {clip:'entry',from:0,at:start+600+camp*350};
  if(action==='fin')return camp===gagnant?{clip:'victory',from:0,at:Math.max(start,busy)}
   :gagnant<0||a.play?.clip==='loss'?null:{clip:'loss',from:cuts.loss.impact,at:Math.max(start,busy)};
  if(action==='attaque'){

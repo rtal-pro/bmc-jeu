@@ -19,6 +19,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 ICONS = ROOT / "zone 1/BMC_Icones_V02.zip"      # ses icônes de sorts et de boutons
 DUEL = ROOT / "zone 1/BMC_Ajout_Minot_V18.zip"      # le Minot en duel : ses gestes, son entrée en scène (D62)
 SKILLS = ROOT / "zone 1/BMC_Competences_V01.zip"      # la fiche d'une attaque apprise (D114)
+RELAY = ROOT / "zone 1/BMC_Relais_V01.zip"      # la relève en plein combat (D117)
 LAB = ROOT / "maquettes/labo-combat-v18/index.html"
 SCRIPTS = ("bestiaire", "sprites", "moteur", "decors", "gabarits", "capture", "acteurs", "effets", "rencontres", "jeu")
 LEVEL = levels.level()                          # la zone jouée : ses bestioles, ses décors de combat (D75)
@@ -63,8 +64,6 @@ PATCHES = {
  async function chargerDuel(ids){"""),
         ("miniature,", "miniature,vivante,"),
         ("if(Terrains.sauvage||!atlas.naturalWidth)return;", "if(Terrains.sauvage||JEU.foe.name&&!JEU.foe.trainer||!atlas.naturalWidth)return;"),
-        # au relais, seule la nouvelle bestiole entre en scène (D54)
-        ("if(m.action==='entree'&&!stable){", "if(m.action==='entree'&&!stable&&!(m.p?.relais&&k)){"),
     ],
     "jeu": [
         # qui se bat, où, à quelle heure : la partie le dit
@@ -173,6 +172,16 @@ def once(text, old, new, where):
     return text.replace(old, new)
 
 
+def relay():
+    """La relève livrée (D117), en deux morceaux : son film, qui se joue dans la scène du combat, et l'échange des deux bestioles."""
+    parts = zipfile.ZipFile(RELAY).read("BMC_Relais_V01.js").decode("utf-8").split("let passageBMC=false;")
+    if len(parts) != 2:
+        raise SystemExit("écran de combat : la relève livrée ne se coupe plus en deux")
+    # la première image peut dater d'un instant avant le départ : le temps était négatif, et le film s'annulait
+    parts[0] = once(parts[0], "let t=now-start;", "let t=Math.max(0,now-start);", "la relève")
+    return parts[0], "let passageBMC=false;" + parts[1]
+
+
 def screen():
     page = LAB.read_text(encoding="utf-8")
     found = re.findall(r"<script>\n(.*?)\n</script>", page, re.S)
@@ -186,7 +195,10 @@ def screen():
         for old, new in [pair for step in steps for pair in step.get(name, [])]:
             texts[name] = once(texts[name], old, new, name)
 
-    lesson = zipfile.ZipFile(SKILLS).read("BMC_Competences_V01.js").decode("utf-8") + "\n"
+    film, swap = relay()
+    scene = "return {chargerDuel,miniature,vivante,etape,visee"
+    texts["acteurs"] = once(texts["acteurs"], scene, f"{film}\n {scene},relaisFilm", "acteurs")
+    lesson = zipfile.ZipFile(SKILLS).read("BMC_Competences_V01.js").decode("utf-8") + "\n" + swap + "\n"
     lesson += "".join((ROOT / f"src/page/{name}.js").read_text(encoding="utf-8") for name in ("fight_relay", "fight_lesson", "fight_gain"))
     texts["jeu"] = once(texts["jeu"], "\nwindow.BMC=", "\n" + lesson + "window.BMC=", "jeu")
     texts["capture"] = once(texts["capture"], " function dessiner(ctx,p,temps,a,f,copier,ombre,rides,stable){", (ROOT / "src/page/fight_net.js").read_text(encoding="utf-8") + " function dessiner(ctx,p,temps,a,f,copier,ombre,rides,stable){", "capture")

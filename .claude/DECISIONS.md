@@ -1423,7 +1423,8 @@ l'eau, doit se lancer avec la jauge de la ligne, couler, puis laisser le joueur 
 
 - **Relais** : `src/page/fight_relay.js`, sur le bouton Équipe du labo, qui y était verrouillé. Règles de son grimoire : changer prend le tour,
   l'adversaire joue ; l'Enracinement l'interdit. Choisi sans Rodolphe : après un K.-O., le remplacement ne coûte pas de tour ; le combat n'est perdu
-  que si plus personne ne tient debout ; l'XP va à celle qui finit. Celle qui sort garde Forme, Jus et maux. « Un allié est K.-O. » compte l'équipe.
+  que si plus personne ne tient debout ; l'XP va à celle qui finit. Celle qui sort garde Forme, Jus et maux. « Un allié est K.-O. » compte l'équipe. (L'échange et ce qui reste à celle
+  qui sort : D117.)
 - **Appât** : `throwBait` (`src/app/angling.js`), même jauge, mêmes distances (5 cases) que la ligne. Dans l'eau il disparaît ; des ronds disent où.
   Les taches qu'il attire restent autour et ne vont qu'au bouchon tombé à 1,6 case au plus (`WILD.bait.water.near`, provisoire).
 - **Vue libre** : l'encart « Pêcher » est toujours au-dessus de Quinquin ; face au nord, le cadre de la jauge passe sous lui.
@@ -2318,3 +2319,20 @@ Ne vaut plus si : une nouvelle version de l'écran arrive ; le refuge a un nombr
 Contrôle : `outils/check_defeat.js`.
 
 Ne vaut plus si : une nouvelle version de la scène arrive ; perdre doit coûter quelque chose.
+
+## D117 — La relève en combat a son film, et garde tous les maux (02/01/2027, livraison de l'utilisateur)
+
+`zone 1/BMC_Relais_V01.zip`, seule source (`outils/fight_screen.py`) : Quinquin rappelle l'une et lance l'autre, en 2,4 secondes.
+Elle remplace l'échange de D54 (`relayer`) et son entrée en scène, supprimés ; le choix de la bestiole (`src/page/fight_relay.js`) ne change pas.
+
+- **Règle changée** : celle qui sort garde tous ses maux pendant le combat, arrêtés tant qu'elle est sur le banc. Avant, le Sommeil, la Confusion,
+  l'Étourdissement, l'Aveuglement et la Provocation partaient en la changeant. Ses bonus et son coup préparé sont toujours perdus.
+- **Inchangé** : un échange choisi laisse l'adversaire jouer, un remplacement après un K.-O. non ; l'Enracinement interdit l'échange ; entre deux
+  combats, seuls les maux durables restent (D51).
+- **Une retouche**, vérifiée à la fabrication : le film s'annulait parfois, quand sa première image datait d'un instant avant son départ.
+- Mouvements réduits : l'échange se fait sans film.
+- Écarté : son `patch.cjs`, qui corrige une page déjà fabriquée.
+
+Contrôle : `outils/check_relay.js`.
+
+Ne vaut plus si : une nouvelle version de la relève arrive ; changer de bestiole doit soigner quelque chose.

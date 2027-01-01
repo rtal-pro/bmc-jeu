@@ -58,6 +58,7 @@ node outils/run_page.cjs outils/check_evolution.js            # l'évolution : l
 node outils/run_page.cjs outils/check_skills.js               # une attaque apprise : équipée, reportée, l'ultime (D114)
 node outils/run_page.cjs outils/check_refuge_team.js          # ranger son équipe chez Solange : échanger, déposer, annuler (D115)
 node outils/run_page.cjs outils/check_defeat.js               # toute l'équipe tombée face à une sauvage : Solange recueille Quinquin (D116)
+node outils/run_page.cjs outils/check_relay.js                # changer de bestiole en combat : le film, la riposte, les maux, après un K.-O. (D117)
 node outils/run_page.cjs outils/check_map_return.js    # le retour à la carte, après de vrais combats : gagné, perdu, quitté, duel (D84)
 node outils/run_page.cjs outils/check_levels.js        # les niveaux : 3 au départ, 1 à 3 pour les sauvages du marais (D92, D96)
 node outils/run_page.cjs outils/check_lessons.js       # les leçons des habitants : proposées, jouées jusqu'au bout, avec les vraies valeurs (D97, D100 à D102)

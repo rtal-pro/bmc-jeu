@@ -1,6 +1,7 @@
 /* src/page/fight_relay.js — D54 : changer de bestiole en plein combat, avec les boutons de Rodolphe. Règles de son grimoire : le
    changement passe avant les attaques et prend le tour, l'Enracinement l'interdit, il annule un coup préparé. Une bestiole K.-O.
-   se fait remplacer sans perdre de tour. Celle qui sort garde sa Forme, son Jus et ses maux. (var : lu avant cette ligne) */
+   se fait remplacer sans perdre de tour. L'échange lui-même, relayer, est livré avec son film (D117, outils/fight_screen.py).
+   (var : lu avant cette ligne) */
 var releve=null,banc={};
 const equipiers=()=>JEU.team().filter(un=>un!==etat.acteurs[0].un),remplacantes=()=>equipiers().filter(un=>!JEU.out(un));
 /* un : le numéro de cette bestiole-là, pas celui de son espèce ; l'équipe peut en compter plusieurs pareilles (D77) */
@@ -56,18 +57,6 @@ function sortir(ms){
  suite=e=>{if(e.target.closest?.('#son,dialog')||e.key&&!['Enter',' ','Escape'].includes(e.key))return;partir()};
  addEventListener('pointerdown',suite);addEventListener('keydown',suite);
  sortie=setTimeout(partir,ms);
-}
-async function relayer(i){
- const un=releve.ids[i];if(un===undefined||JEU.out(un))return;
- const {force}=releve,sort=etat.acteurs[0],f=fiche(un),gardes=Duel.gardes(sort);finReleve();
- JEU.bench(sort);
- banc[sort.un]={...sort,effets:{},prep:null,dernier:null,statuts:sort.statuts.filter(s=>gardes.includes(s.nom))};
- etat.acteurs[0]=f;f.alliee=JEU.team().some(n=>JEU.out(n));ids[0]=f.id;
- vue('message');raconter('Quinquin','À toi, '+f.nom+' !',force?sort.nom+' se repose.':sort.nom+' revient près de toi.');
- await Scene.chargerDuel(ids);initialiser(f,0);maj(etat.acteurs);
- const ms=reduit.matches?300:1500;
- Scene.etape('entree',ms,{relais:true});await new Promise(resolve=>setTimeout(resolve,ms));Scene.etape(null);
- if(force)accueil(true);else await executer(Duel.riposte(etat));
 }
 $('equipeInactive').onclick=()=>{if(mode==='choix'&&!etat.termine)appeler(false)};
 /* D68 : un bouchon par bestiole de chaque équipe, gris quand elle est K.-O. Seul contre une bestiole sauvage, rien à compter. */
