@@ -247,7 +247,7 @@ def screen():
     # le bestiaire montre les mêmes planches : le nom de son image, et leur numéro ici
     carnet = {f"img/b/{int(records[i]['code'][4:])}.png": str(sheets["acteurs"][i][0]["idle"][0][0]) for i in kept if records[i].get("version") == 20}
     return {"page": page, "carnet": carnet, "sheets": sources, "scenes": scenes, "quinquin": quinquin, "minot": minot["sheet"], "music": music,
-            "numbers": {records[i]["code"]: i for i in kept + foes}, "foes": {records[i]["contre"]: {"code": records[i]["code"], "name": records[i]["n"]} for i in foes}, "formes": formes(records, kept, texts["moteur"]),
+            "numbers": {records[i]["code"]: i for i in kept + foes}, "foes": {records[i]["contre"]: {"code": records[i]["code"], "name": records[i]["n"]} for i in foes}, "stats": stats(records, kept, texts["moteur"]),
             "icons": icons(texts["jeu"], book["forms"]), "engine": engine, "evolve": evolution(), "book": book,
             "fighters": {int(records[i]["code"][4:]): {key: records[i][key] for key in ("n", "code", "t", "s", "rang", "types")} for i in kept}}
 
@@ -290,10 +290,10 @@ def icons(script, forms):
     return {"drawings": {**own, **made["drawings"], **pictures}, "attacks": attacks}
 
 
-def formes(records, kept, engine):
-    """La Forme de chaque bestiole au niveau 1, avant arrondi : le sac et le bestiaire montrent celle du combat."""
+def stats(records, kept, engine):
+    """Le type et les six stats de chaque bestiole au niveau 1, avant arrondi : le sac et les leçons montrent celles du combat."""
     ranks = {name: int(value) for name, value in re.findall(r"'([^']+)':(\d+)", re.search(r"const indices=Object\.freeze\(\{(.*?)\}\)", engine).group(1))}
-    return {int(records[i]["code"][4:]): records[i]["s"][0] * ranks[records[i]["rang"]] / 100 for i in kept}
+    return {int(records[i]["code"][4:]): {"type": records[i].get("types") or records[i]["t"], "base": [value * ranks[records[i]["rang"]] / 100 for value in records[i]["s"]]} for i in kept}
 
 
 def block(made):

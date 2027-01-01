@@ -57,7 +57,7 @@
         story.recipe++;
         save();
       });
-      if (stage() === 4) return explains(profile, who) && speak(lines.after[who], () => {             // ce que la famille en dit (D95)
+      if (stage() === 4) return !!lines.after[who] && explains(profile, who) && speak(lines.after[who], () => {             // ce que la famille en dit (D98)
         story.told.push(who);
         save();
       });

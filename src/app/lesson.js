@@ -1,18 +1,46 @@
   // src/app/lesson.js
-  // La leçon d'un habitant (D97) : la scène de Rodolphe (BMCEcole, outils/lesson.py), proposée quand il a fini de parler, dans sa classe.
-  // Qui la donne, où et ce qu'il en dit : « lesson » dans sa fiche (levels/<zone>/residents.json). Le jeu ne bouge pas pendant ce temps.
-  function createLesson(game, profile, speech) {
+  // La leçon d'un habitant (D97, D100) : une scène livrée (outils/lesson.py), proposée quand il a fini de parler, là où il la donne.
+  // Tout ce qui la nomme est dans sa fiche (« lesson », levels/<zone>/residents.json) : module, la page qui la joue ; scene, ce qu'elle
+  // y demande ; map, où ; title et ask, l'invitation ; accept et refuse, les réponses ; starter, si elle montre la première bestiole ;
+  // calls, si une bulle l'annonce jusqu'à la première écoute. Le jeu ne bouge pas pendant ce temps.
+  function createLesson(game, profile, speech, save) {
+    const modules = [...new Set(LEVEL.residents.map((one) => one.lesson?.module).filter(Boolean))];
+    let opening = false;
+
     // Ce qui suit les répliques de cet habitant : proposer sa leçon ; null s'il n'en donne pas ici, ou avant la fin du prologue (D62).
     function after(who) {
       const resident = LEVEL.residents.find((one) => one.id === who), lesson = resident?.lesson;
       if (!lesson || !profile.story.given || game.espace !== game.espaceDe[lesson.map]) return null;
-      return () => speech.choose(resident.nom, lesson.title, lesson.ask, [
-        ["Aller au tableau", "La leçon commence.", () => play(lesson.scene)],
-        ["Une autre fois", "Tu pourras revenir en classe.", () => {}]
-      ]);
+      return () => speech.choose(resident.nom, lesson.title, lesson.ask, [[...lesson.accept, () => play(who, lesson)], [...lesson.refuse, () => {}]]);
     }
-    function play(scene) {
-      if (!BMCEcole.interagir(scene)) throw new Error(`leçon refusée par la scène : ${scene}`);
+    async function play(who, lesson) {
+      opening = true;
+      const shown = lesson.starter ? await starterCard() : void 0;
+      opening = false;
+      if (!window[lesson.module].interagir(lesson.scene, shown)) throw new Error(`leçon refusée par la scène : ${lesson.scene}`);
+      if (explains(profile, who)) {
+        profile.story.told.push(who);
+        save();
+      }
     }
-    return { after, isOpen: () => BMCEcole.estOuvert() };
+
+    // La première bestiole de Quinquin, avec ses valeurs du moment et son image, dans la forme que la scène attend.
+    async function starterCard() {
+      const one = starterOf(profile) ?? leaderOf(profile), number = Number(one.code.slice(4));
+      const { forme, jus, ...others } = statsOf(number, one.level, grownOf(profile, one.id));
+      const bestiole = { nom: BAG_SCREEN.names[one.code], type: BAG_SCREEN.stats[number].type, niveau: one.level, ...others,
+        forme: Math.ceil(forme * healthOf(profile, one.id) / 100), formeMax: forme, jus, jusMax: jus };
+      return { bestiole, sprite: await picture(number) };
+    }
+    // Sa première pose de face : seule dans son image, ou dans une planche de 8 × 4 (src/app/quest_icons.js).
+    async function picture(number) {
+      const sheet = new Image(), canvas = document.createElement("canvas"), alone = bagImage(`img/a/${number}.png`);
+      sheet.src = bagImage(`img/b/${number}.png`);
+      await sheet.decode();
+      const [width, height, top] = alone ? [sheet.naturalWidth, sheet.naturalHeight, 0] : [sheet.naturalWidth / 8, sheet.naturalHeight / 4, EVOLVED_ROWS[0] * sheet.naturalHeight / 4];
+      Object.assign(canvas, { width, height });
+      canvas.getContext("2d").drawImage(sheet, 0, top, width, height, 0, 0, width, height);
+      return canvas;
+    }
+    return { after, isOpen: () => opening || modules.some((name) => window[name].estOuvert()) };
   }

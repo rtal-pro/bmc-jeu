@@ -40,6 +40,16 @@
     "nom": "Grand-père",
     "tenue": "marsh_grandfather",
     "light": false,
+    "lesson": {
+      "module": "BMCFamille",
+      "scene": "grand_pere",
+      "map": "quinquin-bas",
+      "calls": true,
+      "title": "Adoption et capture",
+      "ask": "« T’as eune question, min tiot ? »",
+      "accept": ["Comment gagner sa confiance ?", "Grand-père te montre, avec un Boucassin."],
+      "refuse": ["Plus tard", "Tu pourras lui redemander."]
+    },
     "schedule": [{ "from": 0, "post": { "map": "quinquin-bas", "x": 9, "y": 5 }, "lines": "home" }],
     "lines": { "home": ["« D’min temps, l’vieille mare, al soignait tout l’village. »", "« Eune bestiole, cha s’commande point. Cha s’mérite. »"] }
   },
@@ -48,6 +58,17 @@
     "nom": "Grande sœur",
     "tenue": "marsh_big_sister",
     "light": false,
+    "lesson": {
+      "module": "BMCFamille",
+      "scene": "grande_soeur",
+      "map": "quinquin-bas",
+      "calls": true,
+      "starter": true,
+      "title": "La fiche de ta bestiole",
+      "ask": "« Tu voulais me demander quelque chose, frérot ? »",
+      "accept": ["Tu peux m’expliquer sa fiche ?", "Ta première bestiole, chiffre par chiffre."],
+      "refuse": ["Plus tard", "Tu pourras lui redemander."]
+    },
     "schedule": [{ "from": 0, "post": { "map": "quinquin-bas", "x": 2, "y": 3 }, "lines": "home" }],
     "lines": { "home": ["« J’ai lu tout le livre des plantes. Deux fois. »", "« Le grand arbre chuchote quand il y a du vent. Je te jure ! »"] }
   },
@@ -178,10 +199,13 @@
     "tenue": "marsh_teacher",
     "light": false,
     "lesson": {
-      "map": "ecole-bas",
+      "module": "BMCEcole",
       "scene": "m_delattre",
+      "map": "ecole-bas",
       "title": "Le cercle des affinités",
-      "ask": "« Viens au tableau, Quinquin. Je te montre quelle bestiole a l’avantage sur l’autre. »"
+      "ask": "« Viens au tableau, Quinquin. Je te montre quelle bestiole a l’avantage sur l’autre. »",
+      "accept": ["Aller au tableau", "La leçon commence."],
+      "refuse": ["Une autre fois", "Tu pourras revenir en classe."]
     },
     "schedule": [
       { "from": 7, "post": { "map": "ecole-bas", "x": 3, "y": 1 }, "lines": "work" },

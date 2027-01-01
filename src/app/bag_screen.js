@@ -23,6 +23,11 @@
       return urls[name] ?? "";
     };
   })();
+  // Les six stats d'une bestiole de Quinquin, comme en combat (D45) : sa formule, plus ce que les trésors lui ont apporté (D49).
+  var STAT_NAMES = ["forme", "patate", "couenne", "frite", "pif", "jus"];
+  function statsOf(number, level, plus = {}) {
+    return Object.fromEntries(BAG_SCREEN.stats[number].base.map((value, index) => [STAT_NAMES[index], Math.round(value + (level - 1) * Math.max(1, value * 0.04)) + (plus[STAT_NAMES[index]] ?? 0)]));
+  }
   function createBagScreen(profile, picture, onClose, hour, atRefuge, questIcons) {
     const panel = el("satchel"), url = bagImage, plants = Object.keys(ITEMS).filter((id) => ITEMS[id].plant);
     const codes = { ...BAG_SCREEN.codes, ...Object.fromEntries(plants.map((id) => [id, `item_${id}`])) };      // ses 42 objets, et les plantes (D70)
@@ -36,7 +41,7 @@
       owners = {};
       for (const one of profile.creatures) {
         let number = numberOf(one.code);
-        if (!BAG_SCREEN.formes[number]) continue;
+        if (!BAG_SCREEN.stats[number]) continue;
         while (owners[number]) number += 1000;
         owners[number] = one.id;
       }
@@ -45,7 +50,7 @@
     const points = (number, level) => Math.ceil(forme(number, level) * healthOf(profile, owners[number]) / 100);
 
     // Ses images portent son code ; une plante cueillie pour Solange porte le nom de sa pièce.
-    const forme = (number, level) => Math.round(BAG_SCREEN.formes[number % 1000] + (level - 1) * Math.max(1, BAG_SCREEN.formes[number % 1000] * 0.04)) + (grownOf(profile, owners[number]).forme ?? 0);   // la formule du combat (D45)
+    const forme = (number, level) => statsOf(number % 1000, level, grownOf(profile, owners[number])).forme;
     const picturesOf = (name) => name.replace(/^([abv]\/)(\d+)$/, (_, folder, number) => folder + number % 1000);
     const file = (code, name = picturesOf(code)) => name === "p_plante" ? picture("iris", 64).toDataURL() : name.startsWith("item_") ? picture(name.slice(5), 64).toDataURL() : url(`img/${name}.png`) || url(`img/${name}.svg`);
 
@@ -103,7 +108,7 @@
     const evolveAt = (number) => BAG_SCREEN.evolve[codeOf(number % 1000)] ?? 1;            // chaque bestiole a son niveau (D52)
     function change(from, to) {
       const id = owners[from];
-      if (!BAG_SCREEN.formes[to] || recordOf(profile, id).level < evolveAt(from)) return null;
+      if (!BAG_SCREEN.stats[to] || recordOf(profile, id).level < evolveAt(from)) return null;
       evolve(profile, id, codeOf(to));
       const state = JSON.parse(read());
       return { ...state, choisie: keyOf(id) };

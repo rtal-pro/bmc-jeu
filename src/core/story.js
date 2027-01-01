@@ -3,7 +3,7 @@
   // profile.story a la forme de son journal : { path } le départ choisi (0 à 3, -1 aucun), { way } adoption ou capture,
   // { outcome } l'issue du duel, { given } l'ingrédient remis à la mère ; et { bag }, le sac pris dans la chambre (D62). Ensuite,
   // « Les sept ingrédients » (D83) : { recipe }, combien de ses guides il a écoutés (levels/<zone>/story.json) ;
-  // { told }, ceux de la famille qui lui ont expliqué la suite (D95).
+  // { told }, ceux de la famille qui lui ont expliqué la suite (D98).
   var STORY = QUEST_BOOK.main ?? null;
   var STARTER_CODES = ["BMC-001", "BMC-002", "BMC-003", "BMC-004"];          // la bestiole de chaque départ, dans l'ordre de parcours
   // Une partie des contrôles commence après le prologue, avec Chiconou ; une vraie partie, au réveil (startStory).
@@ -36,8 +36,10 @@
   // La suite que son zip annonce (STORY.conclusion, STORY.suite), dans la fiche de la zone (story.json, « next ») : à qui parler, dans
   // l'ordre. Sa dernière étape reste ouverte : il y a toujours une quête principale en cours (D83).
   var recipeGuide = (profile) => storyStage(profile) === 4 ? LEVEL.story?.next?.guides[profile.story.recipe] ?? null : null;
-  // Après le premier remède, chacun à la maison a une explication à donner, une fois (levels/<zone>/prologue.json, « after », D95).
-  var explains = (profile, who) => storyStage(profile) === 4 && !!QUEST_BOOK.prologue?.after?.[who] && !profile.story.told.includes(who);
+  // Après le premier remède, chacun à la maison a une explication à donner, une fois : des répliques (levels/<zone>/prologue.json,
+  // « after »), ou une leçon que sa bulle annonce (levels/<zone>/residents.json, « lesson »). Vrai tant qu'il ne l'a pas donnée (D98, D100).
+  var explains = (profile, who) => storyStage(profile) === 4 && !profile.story.told.includes(who)
+    && !!(QUEST_BOOK.prologue?.after?.[who] || LEVEL.residents.find((one) => one.id === who)?.lesson?.calls);
   function nextStory(profile) {
     const { title, summary, steps, texts } = LEVEL.story.next, { recipe } = profile.story, who = recipeGuide(profile);
     return { id: "recipe", title, summary, steps, at: recipe, text: texts[recipe], targets: who ? [{ who, name: "" }] : [] };
