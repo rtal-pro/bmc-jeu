@@ -40,8 +40,10 @@ async (page, site) => {
   const card = async () => {
     await scene.locator("article").waitFor({ timeout: 12000 });
     return scene.evaluate((dialog) => ({
-      title: dialog.querySelector("header strong").textContent, name: dialog.querySelector("h2").textContent, button: dialog.querySelector("footer button").textContent,
-      stats: [...dialog.querySelectorAll("aside b")].map((one) => Number(one.textContent)), moves: [...dialog.querySelectorAll("li")].map((one) => one.firstChild.textContent),
+      title: dialog.querySelector("header strong").textContent, name: dialog.querySelector("h2").textContent,
+      button: dialog.querySelector("footer button").textContent,
+      stats: [...dialog.querySelectorAll("aside b")].map((one) => Number(one.textContent)),
+      moves: [...dialog.querySelectorAll("li")].map((one) => one.firstChild.textContent),
       fits: dialog.scrollWidth <= dialog.clientWidth + 1, shown: [...dialog.querySelectorAll("figure img")].every((image) => image.naturalWidth > 0)
     }));
   };
