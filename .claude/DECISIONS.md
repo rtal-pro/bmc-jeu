@@ -2045,7 +2045,7 @@ Déjà là : M. Delattre (D97), Grand-père et la grande sœur (D100).
 | Grand-père | Adoption, capture et confiance |
 | Solange | Soins, refuge et évolution |
 | Ginette | Achat et vente |
-| Le pêcheur du ponton est (`pecheur-1`), lui seul | Utilisation des appâts |
+| La pêcheuse du ponton nord (`pecheur-2`), elle seule ; sa quête passe avant | Utilisation des appâts |
 | Grande sœur | Caractéristiques des bestioles |
 
 Une explication de règle va au personnage de ce tableau, et à lui seul.
