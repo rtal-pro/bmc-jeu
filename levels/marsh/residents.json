@@ -860,5 +860,16 @@
       ],
       "night": ["« La nuit, j’entends les choux pousser. Si, si, je te jure. »", "« Allez, file au lit, biloute. Moi, je veille pour tout le monde. »"]
     }
+  },
+  {
+    "id": "emile",
+    "nom": "Émile",
+    "tenue": "marsh_emile",
+    "schedule": [{ "from": 0, "post": { "map": "grand_arbre-bas", "x": 8, "y": 3 }, "lines": "home" }],
+    "lines": { "home": ["Alors, min Quinquin… tu veux relever mes trois énigmes ?"] },
+    "challenge": {
+      "module": "BMCEmile", "foe": { "code": "BMC-191", "level": 8 }, "place": "bois",
+      "told": ["emile-enigmes", "emile-duel", "emile-bestiole"]
+    }
   }
 ]

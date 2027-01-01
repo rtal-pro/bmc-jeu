@@ -7,5 +7,16 @@
     "bait": "bouillette",
     "icons": ["BMC-098-01", "BMC-084-02", "BMC-045-06", "BMC-003-03"],
     "learns": ["011", "011", "021", "011", "085", "011", "010", "011"]
+  },
+  {
+    "code": "BMC-191",
+    "archive": "zone 1/BMC_Samarou_Combat_V01.zip",
+    "motion": { "script": "samarou.mjs", "poses": "Samarou_Combat_V01.json", "sheet": "planches/Samarou_16_poses.webp", "book": [0, 3, 1, 2, 9, 12, 14] },
+    "record": {
+      "n": "Samarou", "t": "Air", "types": "Air/Verdure", "s": [46, 13, 9, 19, 15, 14], "rarete": "Rare", "rencontre": "Offerte", "role": "Vitesse",
+      "moves": ["Piqué de samare", "Rafale ailée", "Brise légère", "Sève vive"], "eff": ["esquive", "frite"]
+    },
+    "icons": ["BMC-105-01", "BMC-004-02", "BMC-019-03", "BMC-014-04"],
+    "learns": [["014", "Vrille végétale"], "095", "003", "003", "035", "134", "004", "105"]
   }
 ]

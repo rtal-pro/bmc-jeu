@@ -8,6 +8,7 @@ LAB = ROOT / "maquettes/labo-combat-v18/index.html"
 CARNET = ROOT / "art/sources/carnet_creatures.json"
 POSES = {"idle": "repos", "walk": "repos", "attack": "attaque", "hurt": "repos", "victory": "repos"}
 CELL = 192                                             # une pose du carnet ; sept par planche, tournées vers la droite
+FEET = 176                                             # la ligne du sol dans une pose du carnet
 REST, BLINK, READY, STRIKE, CAST, RECOIL, WIN = range(7)
 # L'ordre des poses pendant le combat : celui de son installer.cjs.
 FIGHT = {"idle": (REST, BLINK), "walk": (READY, REST, STRIKE, REST, READY, REST), "attack": (REST, READY, STRIKE, CAST, REST),
@@ -62,8 +63,32 @@ def added():
     out = carnet()
     for one in json.loads((ROOT / "art/sources/added_creatures.json").read_text(encoding="utf-8")):
         archive = zipfile.ZipFile(ROOT / one["archive"])
+        if one.get("motion"):                          # sa fiche est ici : sa livraison n'a que ses dessins (D112)
+            record = {"version": 20, "essai": True, "types": one["record"]["t"], "rang": one["record"]["rarete"], "categorie": "Base",
+                      "zone": registry()["BMC-005"]["zone"], "stade": 1, "origine": "—", "evolution": "—", "nomStatut": "Proposé", **one["record"], "code": one["code"]}
+            out.append({**one, "record": record, "atlas": strip(archive, one["motion"])})
+            continue
         out.append({**one, "record": {**json.loads(archive.read(one["record"])), "code": one["code"]}, "atlas": archive.read(one["atlas"])})
     return out
+
+
+def strip(archive, motion):
+    """Ses sept poses du bestiaire (repos, clin d'œil, élan, coup, sort, recul, victoire), à la taille d'une planche du carnet, le corps au même endroit."""
+    from PIL import Image
+    poses, atlas = json.loads(archive.read(motion["poses"]))["poses"], Image.open(io.BytesIO(archive.read(motion["sheet"]))).convert("RGBA")
+    shown = [poses[index] for index in motion["book"]]
+    sides = [(x * one["scale"], y * one["scale"], (one["w"] - x) * one["scale"], (one["h"] - y) * one["scale"]) for one in shown for x, y in [one["anchor"]]]
+    left, high, right, low = (max(side) for side in zip(*sides))
+    ratio = (CELL - 4) / max(left + right, high + low)
+    made = Image.new("RGBA", (CELL * len(shown), CELL))
+    for column, one in enumerate(shown):
+        x, y, w, h = one["atlas"]
+        size = ratio * one["scale"]
+        small = atlas.crop((x, y, x + w, y + h)).resize((round(w * size), round(h * size)), Image.LANCZOS)
+        made.alpha_composite(small, (column * CELL + 2 + round(left * ratio - one["anchor"][0] * size), round(FEET - low * ratio - one["anchor"][1] * size)))
+    out = io.BytesIO()
+    made.save(out, "PNG", optimize=True)
+    return out.getvalue()
 
 
 def data_url(data):

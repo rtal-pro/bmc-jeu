@@ -872,6 +872,7 @@
     {"figure":"marsh_big_sister","poses":{"idle":4,"blink":1,"walk":8},"l":2,"h":2,"ax":1,"ay":1.85},
     {"figure":"marsh_little_sister","poses":{"idle":4,"blink":1,"walk":8},"l":2,"h":2,"ax":1,"ay":1.85},
     {"figure":"marsh_bird_keeper","poses":{"idle":4,"blink":1,"walk":8},"l":2,"h":2,"ax":1,"ay":1.85},
+    {"figure":"marsh_emile","poses":{"idle":4,"blink":1,"walk":8},"l":2,"h":2,"ax":1,"ay":1.85},
     {"nom":"workbench","l":3,"h":1.75,"ax":0,"ay":1.69,"jointif":false},
     {"nom":"scrap_pile","l":2,"h":1.5,"ax":0,"ay":1.44,"jointif":false},
     {"nom":"anvil","l":1,"h":1,"ax":0,"ay":0.94,"jointif":false},

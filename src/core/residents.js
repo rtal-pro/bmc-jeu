@@ -14,7 +14,7 @@
   //                                       porte-eau, place, cabane-garde, potager-0 … potager-5, ponton-est, ponton-nord, ponton-sud (art/maps/landmarks.py).
   // lines nomme la liste de répliques de l'entrée (deux à quatre, en ch'ti qui se lit sans dictionnaire) ; une quête
   // pourra plus tard les remplacer, d'où l'identifiant stable de chacun. light : une lumière le suit la nuit.
-  // role : ce que le moteur attend de lui (« grocer » ouvre l'étal, « keeper » tient le refuge) ; face : son portrait, s'il ne porte pas son nom (D66, D75).
+  // role : ce que le moteur attend de lui (« grocer » ouvre l'étal, « keeper » tient le refuge) ; challenge : son défi (D112) ; face : son portrait, s'il ne porte pas son nom (D66, D75).
   var RESIDENT_STEP_FRAMES = 24;           // une case au pas : 0,4 s (le héros marche une case en 16 images)
   var RESIDENT_WAIT_FRAMES = [240, 600];   // l'attente entre deux promenades : de 4 à 10 s
   var RESIDENT_REACH_OUTSIDE = 3;          // à combien de cases de son poste il flâne, dehors

@@ -9,12 +9,13 @@
   //   care                         ses soins, avant sa leçon ou sans leçon : { map, accept… } (D110, D111, src/app/care.js).
   // Le jeu ne bouge pas pendant ce temps.
 
-  // La première pose de face d'une bestiole : seule dans son image, ou dans une planche de 8 × 4 (src/app/quest_icons.js).
+  // La première pose de face d'une bestiole : seule dans son image, ou dans une planche de huit poses par rangée (src/app/quest_icons.js).
   async function facePose(number) {
     const sheet = new Image(), canvas = document.createElement("canvas"), alone = bagImage(`img/a/${number}.png`);
     sheet.src = bagImage(`img/b/${number}.png`);
     await sheet.decode();
-    const [width, height, top] = alone ? [sheet.naturalWidth, sheet.naturalHeight, 0] : [sheet.naturalWidth / 8, sheet.naturalHeight / 4, EVOLVED_ROWS[0] * sheet.naturalHeight / 4];
+    const cell = sheet.naturalWidth / 8;                 // carrée ; la planche d'une bestiole du carnet a une rangée de plus (D56)
+    const [width, height, top] = alone ? [sheet.naturalWidth, sheet.naturalHeight, 0] : [cell, cell, EVOLVED_ROWS[0] * cell];
     Object.assign(canvas, { width, height });
     canvas.getContext("2d").drawImage(sheet, 0, top, width, height, 0, 0, width, height);
     return canvas;

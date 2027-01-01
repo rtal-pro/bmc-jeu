@@ -1,4 +1,4 @@
-"""Les habitants du marais livrés en planches : la famille de Quinquin (D105) et Solange (D109). Leurs zips, dans zone 1/, sont la seule
+"""Les habitants du marais livrés en planches : la famille de Quinquin (D105), Solange (D109) et Émile (D112). Leurs zips, dans zone 1/, sont la seule
 source. Ils sont à la taille du jeu : chaque image est reprise point pour point, avec le relief livré pour la lumière (D11). Rien n'est
 repeint.
 """
@@ -16,6 +16,7 @@ DELIVERIES = pathlib.Path(__file__).resolve().parents[2] / "zone 1"
 PACKS = {
     "BMC_Famille_Quinquin_Sprites_V01.zip": ("marsh_father", "marsh_mother", "marsh_grandfather", "marsh_big_sister", "marsh_little_sister"),
     "BMC_Solange_Sprites_V01.zip": ("marsh_bird_keeper",),
+    "BMC_Emile_Enigmes_V01.zip": ("marsh_emile",),
 }
 FIGURES = tuple(figure for figures in PACKS.values() for figure in figures)
 COUNTS = {"idle": 4, "blink": 1, "walk": 8}

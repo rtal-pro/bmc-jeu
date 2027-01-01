@@ -23,8 +23,8 @@
       for (const [id, one] of Object.entries(prises)) welcome(profile, codeOf(Number(id)), { trust: one.confiance, caught: one.mode === "capture", level: one.niveau, xp: one.xp });
     }
 
-    // actor.duel : un duel (D62), { first } qui joue en premier (0 Quinquin, 1 l’autre), et pour un habitant (D64) { name, level, place, round, more } ;
-    // sans name, c’est le Minot. onEnd reçoit « won », « lost », « recruited » ou « left ».
+    // actor.duel : un duel (D62), { first } qui joue en premier (0 Quinquin, 1 l’autre), et pour un habitant (D64) { name, level, place, round, more },
+    // et trainer s’il a sa planche, dessinée derrière sa bestiole (D112) ; sans name, c’est le Minot. onEnd reçoit « won », « lost », « recruited » ou « left ».
     function open(actor, onEnd) {
       if (frame) return;
       data ??= fightData();
@@ -35,7 +35,7 @@
       view.allow = "autoplay";
       view.style.visibility = "hidden";
       view.game = {
-        sheets: data.sheets, scenes: data.scenes, quinquin: data.quinquin, minot: data.minot, mode: actor.duel ? "duel" : "sauvage", first: actor.duel?.first ?? -1, foe: actor.duel ?? { level: actor.level }, music: data.music,
+        sheets: data.sheets, scenes: data.scenes, quinquin: data.quinquin, minot: data.trainers[actor.duel?.trainer] ?? data.minot, mode: actor.duel ? "duel" : "sauvage", first: actor.duel?.first ?? -1, foe: actor.duel ?? { level: actor.level }, music: data.music,
         icons: data.icons,
         // ses écrans désignent une espèce par son rang (lead, rival) ; une bestiole de Quinquin garde en plus son numéro à elle, « un » (D77)
         lead: data.numbers[leader.code], leader: leader.id, kind: (un) => data.numbers[recordOf(profile, un).code],

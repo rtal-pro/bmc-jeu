@@ -7,6 +7,7 @@ import levels
 from PIL import Image
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
+LATER_FACES = {"emile": ("BMC_Emile_Enigmes_V01.zip", "Emile_portrait_128.png")}      # livrés après sa planche de portraits (D112)
 
 
 def picture(data):
@@ -54,7 +55,16 @@ def faces(archive, people):
     face, dans residents.json : le nom de son portrait s'il n'a pas le sien ; null, absent de la planche."""
     cells = {one["id"]: one["index"] for one in json.loads(archive.read("pnj/portraits.json"))["portraits"]}
     named = {who: one.get("face", who.replace("-", "_")) for who, one in people.items()}
-    return {"sheet": picture(archive.read("pnj/PNJ_128.png")), "cells": {who: cells[face] for who, face in named.items() if face}}
+    sheet = Image.open(io.BytesIO(archive.read("pnj/PNJ_128.png"))).convert("RGBA")
+    for face, (pack, file) in LATER_FACES.items():         # dans la première case libre de sa planche
+        cells[face] = index = max(cells.values()) + 1
+        spot = (index % 6 * 128, index // 6 * 128)
+        if sheet.crop((*spot, spot[0] + 128, spot[1] + 128)).getbbox():
+            raise SystemExit(f"portraits : la case {index} est déjà prise, {face} n'a pas de place")
+        sheet.paste(Image.open(io.BytesIO(zipfile.ZipFile(ROOT / "zone 1" / pack).read(file))).convert("RGBA"), spot)
+    out = io.BytesIO()
+    sheet.save(out, "PNG")
+    return {"sheet": picture(out.getvalue()), "cells": {who: cells[face] for who, face in named.items() if face}}
 
 
 def block():

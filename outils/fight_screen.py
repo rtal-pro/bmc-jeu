@@ -6,9 +6,11 @@ import base64, json, pathlib, re, zipfile
 
 from quest_book import picture
 
+import acted_motion
 import carnet_motion
 import levels
 import marsh_motion
+import trainers
 from kit import capture_icons
 from added_creatures import BLOWS, added, cells, data_url, join_families, poses
 from spell_book import spell_book
@@ -59,7 +61,7 @@ PATCHES = {
  }
  async function chargerDuel(ids){"""),
         ("miniature,", "miniature,vivante,"),
-        ("if(Terrains.sauvage||!atlas.naturalWidth)return;", "if(Terrains.sauvage||JEU.foe.name||!atlas.naturalWidth)return;"),
+        ("if(Terrains.sauvage||!atlas.naturalWidth)return;", "if(Terrains.sauvage||JEU.foe.name&&!JEU.foe.trainer||!atlas.naturalWidth)return;"),
         # au relais, seule la nouvelle bestiole entre en scène (D54)
         ("if(m.action==='entree'&&!stable){", "if(m.action==='entree'&&!stable&&!(m.p?.relais&&k)){"),
     ],
@@ -114,7 +116,7 @@ PATCHES = {
         # combien il en reste de chaque côté (D68), à côté du niveau
         ("<div class=\"niveaubande\">Niv. '+f.niveau+'</div>'+", "<div class=\"niveaubande\">Niv. '+f.niveau+'<span class=\"reste\" role=\"img\"></span></div>'+"),
         ("box.querySelector('.bonus').innerHTML=Duel.etiquettes(f);", "box.querySelector('.bonus').innerHTML=Duel.etiquettes(f);compter(box.querySelector('.reste'),f,k);"),
-        # les duels des habitants (D64) : leur nom, leur bestiole et son niveau ; seul le Minot est dessiné derrière elle
+        # les duels des habitants (D64) : leur nom, leur bestiole et son niveau ; derrière elle, le Minot, ou l'habitant qui a sa planche (outils/trainers.py)
         ("!Terrains.sauvage&&contreAuto&&cible>=0", "!Terrains.sauvage&&!JEU.foe.name&&contreAuto&&cible>=0"),
         ("const adversaires={duel:", "const adversaires={duel:JEU.foe.name?JEU.rival:"),
         ("$('voirDuos').hidden=n!=='prepa'||Terrains.sauvage;", "$('voirDuos').hidden=true;"),
@@ -179,7 +181,7 @@ def screen():
     texts, whole = dict(zip(SCRIPTS, found)), dict(zip(SCRIPTS, found))
     minot = duel(texts)
     # dans cet ordre : celles du marais (D106) se posent sur celles du carnet
-    steps = (PATCHES, carnet_motion.patches(), marsh_motion.patches())
+    steps = (PATCHES, carnet_motion.patches(), marsh_motion.patches(), acted_motion.patches())
     for name in {name for step in steps for name in step}:
         for old, new in [pair for step in steps for pair in step.get(name, [])]:
             texts[name] = once(texts[name], old, new, name)
@@ -217,7 +219,12 @@ def screen():
         sheets["acteurs"][places[code]] = None
         for old in ("frappes", "grands"):
             sheets[old].pop(code, None)
-    used = set(redrawn.values())
+    # celles qui ont leurs propres animations (D112) gardent leur planche pour leurs vignettes, et jouent sur leur atlas
+    acted = {}
+    for code, sheet in acted_motion.sheets(new).items():
+        sheets["sources"].append(sheet)
+        acted[code] = len(sheets["sources"]) - 1
+    used = {*redrawn.values(), *acted.values()}
 
     def walk(cell):
         if isinstance(cell, list) and len(cell) == 5 and all(isinstance(one, (int, float)) for one in cell):
@@ -230,7 +237,7 @@ def screen():
         walk([sheets["acteurs"][i], sheets["frappes"].get(code), sheets["grands"].get(code)])
     sources = {str(i): sheets["sources"][i] for i in sorted(used)}
     rest = {key: value for key, value in sheets.items() if key != "sources"}
-    texts["sprites"] = f"const Planches={{sources:JEU.sheets,...{json.dumps(rest, ensure_ascii=False, separators=(',', ':'))}}};\n" + marsh_motion.setup(redrawn)
+    texts["sprites"] = f"const Planches={{sources:JEU.sheets,...{json.dumps(rest, ensure_ascii=False, separators=(',', ':'))}}};\n" + marsh_motion.setup(redrawn) + acted_motion.setup(new, acted)
 
     drawn = re.search(r"const images=(\{.*?\});", texts["decors"], re.S)
     every = json.loads(drawn.group(1))
@@ -256,7 +263,7 @@ def screen():
     book = spell_book([records[i] for i in kept + foes], new)
     # le bestiaire montre les mêmes planches : le nom de son image, et leur numéro ici
     carnet = {f"img/b/{int(records[i]['code'][4:])}.png": str(sheets["acteurs"][i][0]["idle"][0][0]) for i in kept if records[i].get("version") == 20}
-    return {"page": page, "carnet": carnet, "sheets": sources, "scenes": scenes, "quinquin": quinquin, "minot": minot["sheet"], "music": music,
+    return {"page": page, "carnet": carnet, "sheets": sources, "scenes": scenes, "quinquin": quinquin, "minot": minot["sheet"], "trainers": trainers.sheets(), "music": music,
             "numbers": {records[i]["code"]: i for i in kept + foes}, "foes": {records[i]["contre"]: {"code": records[i]["code"], "name": records[i]["n"]} for i in foes}, "stats": stats(records, kept, texts["moteur"]),
             "icons": icons(texts["jeu"], book["forms"]), "engine": engine, "evolve": evolution(), "book": book,
             "fighters": {int(records[i]["code"][4:]): {key: records[i][key] for key in ("n", "code", "t", "s", "rang", "types")} for i in kept}}

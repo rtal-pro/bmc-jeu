@@ -2235,3 +2235,27 @@ Proposé par Claude, à valider : la question de Maman, « Et tes bestioles, min
 Contrôle : `outils/check_care.js`.
 
 Ne vaut plus si : une nouvelle version de la scène arrive ; le Jus se garde entre deux combats.
+
+## D112 — Émile et Samarou : trois énigmes, un duel, une bestiole (01/01/2027, livraisons de l'utilisateur)
+
+`zone 1/BMC_Emile_Enigmes_V01.zip` et `zone 1/BMC_Samarou_Combat_V01.zip`, seules sources, lues telles quelles.
+
+- **Émile**, habitant du Grand Arbre à toute heure. Lui parler ouvre sa scène, après le premier remède : trois énigmes, puis un duel contre sa seule
+  bestiole, puis il la donne. Tout est dans sa fiche (`challenge`, `levels/marsh/residents.json`) ; `src/app/challenge.js` lance le vrai combat.
+- **Ce qui reste acquis** (`profile.story.told` : « emile-enigmes », « emile-duel », « emile-bestiole ») : les énigmes réussies, même après une
+  défaite ; la victoire, même si la remise échoue. La bestiole et sa marque s'enregistrent ensemble : elle ne se donne qu'une fois. L'équipe est
+  soignée avant le duel, comme pour les autres (D64). Équipe pleine : elle part au refuge.
+- **Samarou est BMC-191**, Air et Verdure, offert : ni sauvage, ni pêché, sans évolution. Choisis par l'utilisateur : niveau 8 au duel et au don (la
+  baisse de D94 ne s'applique pas), ses stats « rapides », et les cinq noms d'attaques de la livraison.
+- **Ses animations de combat sont les siennes** (`src/page/fight_acted.js`, `outils/acted_motion.py`) : l'attaque choisit la séquence selon ce
+  qu'elle est, Air et Verdure séparés, et le coup porte à l'instant prévu par son script. Écarté : le réduire aux sept poses du carnet ; elles ne
+  servent qu'au bestiaire et aux soins. Une autre bestiole livrée ainsi est une fiche de plus (`motion`, `art/sources/added_creatures.json`).
+- **Émile est dessiné derrière Samarou pendant le duel** (demandé par l'utilisateur) : ses grands dessins livrés, rangés dans la forme de la planche du
+  Minot, à sa place et avec ses gestes (`outils/trainers.py`).
+
+Proposé par Claude, à valider : rareté « Rare », rôle « Vitesse » ; « Vrille végétale » apprise au niveau 3 ; les sorts suivants, empruntés au grimoire
+(Rase-branches, Photosynthèse, Feuilles tranchantes, Vent contraire, Envol solidaire, Cyclone des Flandres, Descente en piqué) ; le décor du bois.
+
+Contrôle : `outils/check_challenge.js`.
+
+Ne vaut plus si : le grimoire reçoit les vrais sorts de Samarou ; une nouvelle version d'une des deux livraisons arrive.

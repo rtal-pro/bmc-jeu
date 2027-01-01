@@ -121,6 +121,13 @@
     if (names.length) one.ailments = names;
     else delete one.ailments;
   }
+  // Toute l'équipe en pleine forme : avant un duel (D64, D112).
+  function healTeam(profile) {
+    for (const id of profile.team) {
+      setHealth(profile, id, 100);
+      setAilments(profile, id, []);
+    }
+  }
   // Ce que les objets reçus lui ont apporté pour toujours (D49, src/core/training.json) : { patate: 2, … }, en points.
   var grownOf = (profile, id) => Object.fromEntries(Object.entries(recordOf(profile, id)?.plus ?? {}).filter(([, points]) => Number.isFinite(points) && points > 0));
   function grow(fighter, plus) {

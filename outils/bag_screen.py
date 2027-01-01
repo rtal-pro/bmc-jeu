@@ -137,7 +137,7 @@ def screen(kept):
 def row(record, numbers):
     """Sa ligne du bestiaire (l'ordre est écrit en tête de donnees.js)."""
     rarity = {"Commune": 0, "Rare": 1, "Très rare": 2, "Légendaire": 3}[record["rarete"]]
-    met = {"Pêche exclusive": "p", "Terre et pêche": "m", "Terrestre": "t", "Évolution seule": "e"}[record["rencontre"]]
+    met = {"Pêche exclusive": "p", "Terre et pêche": "m", "Terrestre": "t", "Évolution seule": "e", "Offerte": "s"}[record["rencontre"]]
     return [int(record["code"][4:]), record["n"], record["types"], int(record["zone"][1]) if record["zone"][1].isdigit() else 0, rarity, met, numbers.get(record["origine"], 0), 0 if record.get("atlas") else 2, 0, int(record.get("periode") == "nuit"), 1]
 
 

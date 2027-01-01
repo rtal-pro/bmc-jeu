@@ -3,7 +3,7 @@
   // profile.story a la forme de son journal : { path } le départ choisi (0 à 3, -1 aucun), { way } adoption ou capture,
   // { outcome } l'issue du duel, { given } l'ingrédient remis à la mère ; et { bag }, le sac pris dans la chambre (D62). Ensuite,
   // « Les sept ingrédients » (D83) : { recipe }, combien de ses guides il a écoutés (levels/<zone>/story.json) ;
-  // { told }, ceux de la famille qui lui ont expliqué la suite (D98).
+  // { told }, ceux de la famille qui lui ont expliqué la suite (D98), la première fois des soins (D110), et où il en est du défi d'Émile (D112).
   var STORY = QUEST_BOOK.main ?? null;
   var STARTER_CODES = ["BMC-001", "BMC-002", "BMC-003", "BMC-004"];          // la bestiole de chaque départ, dans l'ordre de parcours
   // Une partie des contrôles commence après le prologue, avec Chiconou ; une vraie partie, au réveil (startStory).

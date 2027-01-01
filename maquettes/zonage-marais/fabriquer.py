@@ -29,7 +29,7 @@ def read_creatures(sources):
     # puis celles du carnet qui se rencontrent (D56) : leur pose d'attente, la première case de leur planche
     creatures += [{"code": record["code"], "nom": record["n"], "type": record["t"], "rarete": record["rarete"], "rencontre": record["rencontre"],
                    "box": [0, 0, CELL, CELL], "source": data_url(one["atlas"])}
-                  for one in added() for record in [one["record"]] if record["version"] == 20 and record["categorie"] == "Base"]
+                  for one in added() for record in [one["record"]] if record["version"] == 20 and record["categorie"] == "Base" and record["rencontre"] != "Offerte"]
     for creature in creatures:
         sheet = Image.open(io.BytesIO(base64.b64decode(creature.pop("source").split(",", 1)[1]))).convert("RGBA")
         x, y, w, h = creature.pop("box")

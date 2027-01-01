@@ -53,6 +53,7 @@ node outils/run_page.cjs outils/check_loading.js 1 1180 620   # l'écran de char
 node outils/run_page.cjs outils/check_intro.js 1 1180 620     # l'animation du début : jouée pour une partie neuve, le jeu se charge derrière (D103)
 node outils/run_page.cjs outils/check_phone.js                # un téléphone : plein écran au premier toucher, rien ne se chevauche, images jusqu'aux bords (D104)
 node outils/run_page.cjs outils/check_care.js                 # les soins de Solange et de Maman : toute l'équipe, rien si elle va bien (D110, D111)
+node outils/run_page.cjs outils/check_challenge.js            # le défi d'Émile : énigmes, duel perdu puis gagné, Samarou donné une seule fois (D112)
 node outils/run_page.cjs outils/check_map_return.js    # le retour à la carte, après de vrais combats : gagné, perdu, quitté, duel (D84)
 node outils/run_page.cjs outils/check_levels.js        # les niveaux : 3 au départ, 1 à 3 pour les sauvages du marais (D92, D96)
 node outils/run_page.cjs outils/check_lessons.js       # les leçons des habitants : proposées, jouées jusqu'au bout, avec les vraies valeurs (D97, D100 à D102)
