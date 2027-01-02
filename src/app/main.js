@@ -106,7 +106,7 @@
       if (meet.touch(px, py)) return;
       const cx = Math.floor(px), cy = Math.floor(py);
       const t = viser(partie, cx, cy);
-      if (t && (stashes.at(espaceCourant(partie), cx, cy)?.state < 2 || decors.ruleAt(espaceCourant(partie), cx, cy))) {
+      if (t && (stashes.at(espaceCourant(partie), cx, cy)?.state < 2 || decors.ruleAt(espaceCourant(partie), cx, cy) || bed.at(cx, cy))) {
         // Ce qui se casse ou se fouille (D39) : s'arrêter devant, et agir.
         if (t.dirFinale === null && t.dirs.length) t.dirFinale = t.dirs.pop();
         t.agir = true;
@@ -153,7 +153,8 @@
     } };
     const preySources = [critters, wildPrey];
     const meet = createApproach(partie, wildlife, () => meeting);
-    const actions = createActions({ game: partie, meet, wildlife, meetCaught: (actor) => prologue.caught(actor) || (talks.fished(actor), meeting.open(actor)), mayFish: () => prologue.mayFish(), prize: (x, y) => questHaul(profile, x, y), hauled: (id) => talks.hauled(id), baitNear: (x, y) => bait.near(x, y), profile, decors, loot, stashes, sow: semer, preySources, took, showFrame: (name) => rendu.showFrame(name), say: annoncer, hour: () => state.hour,
+    const bed = createBed({ game: partie, profile, state, speech, say: annoncer, save: () => { saveSatchel(); retenir(); } });
+    const actions = createActions({ game: partie, bed, meet, wildlife, meetCaught: (actor) => prologue.caught(actor) || (talks.fished(actor), meeting.open(actor)), mayFish: () => prologue.mayFish(), prize: (x, y) => questHaul(profile, x, y), hauled: (id) => talks.hauled(id), baitNear: (x, y) => bait.near(x, y), profile, decors, loot, stashes, sow: semer, preySources, took, showFrame: (name) => rendu.showFrame(name), say: annoncer, hour: () => state.hour,
       reap: (rule, x, y) => talks.reap(rule, x, y), fauna: { alarm: vie.fauna.alarm, shoalNear: (x, y) => vie.fauna.shoalNear(espaceCourant(partie), state.frames, rendu.vue, x, y) }, handle: (event) => traiter(event) });
     const care = createCare(partie, profile, () => saveSatchel(), (event) => traiter(event));
     const welcoming = createWelcome(profile, () => state.hour);
@@ -231,6 +232,7 @@
       wildlife.step(viewBox());
       bait.step();
       talks.step();
+      bed.step();
       if (meeting.isOpen()) meeting.refresh();
       if (actions.busy()) actions.step(e);
       else if (meeting.isOpen() || prologue.halted()) partie.trame++;

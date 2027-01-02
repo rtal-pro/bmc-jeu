@@ -2515,3 +2515,18 @@ Le marais s'arrête à douze quêtes secondaires (`levels/marsh/quests.json`), p
 - **Restent possibles** : corriger ou retoucher celles qui existent, continuer la quête principale, et les quêtes des autres zones (D74).
 
 Ne vaut plus si : l'utilisateur ou Rodolphe rouvre la liste.
+
+## D129 — Quinquin peut dormir pour passer le temps (02/01/2027, choix de l'utilisateur)
+
+Beaucoup d'habitants rentrent chez eux le soir ; la nuit durait huit minutes d'attente (D35).
+
+- **Son lit**, dans sa chambre, se touche ou s'active comme le reste : « Dormir », puis jusqu'au matin (7 h) ou jusqu'au soir (18 h). L'écran se ferme, l'heure
+  change, la partie s'enregistre. Ses cases et ses réveils sont dans `levels/<zone>/level.json` (`bed`) ; `src/app/bed.js` les lit.
+- **Dormir ne soigne personne** : c'est l'affaire de Maman et de Solange (D110, D111).
+- **Chez lui seulement**, et après le prologue, qui tient sa propre heure.
+- **Seule l'heure avance** : ce qui repousse ou revient suit le temps de jeu, pour que dormir ne serve pas à tout faire repousser.
+- Proposé par Claude et accepté : les deux heures et les limites ci-dessus. De Claude : les textes, et la dernière limite.
+
+Contrôle : `outils/check_bed.js`.
+
+Ne vaut plus si : on peut dormir ailleurs, ou dormir rend la Forme.

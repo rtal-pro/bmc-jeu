@@ -195,7 +195,9 @@
     function plan() {
       const wild = meet?.near();
       if (wild) return { gesture: "meet", wild, x: wild.x, y: wild.y };
-      const [x, y] = front(), rule = decors.ruleAt(space(), x, y), held = profile.equipped, stash = stashes.at(space(), x, y);
+      const [x, y] = front();
+      if (context.bed.at(x, y)) return { gesture: "sleep", x, y };
+      const rule = decors.ruleAt(space(), x, y), held = profile.equipped, stash = stashes.at(space(), x, y);
       if (stash && !stash.state) return { gesture: "smash", tool: held === "rod" || held === "net" ? held : "foot", stash, x, y };
       if (rule?.gesture === "search") return { gesture: "search", x, y };
       if (rule?.gesture === "cut" && held !== "net" && profile.tools.sickle) return { gesture: "cut", x, y };
@@ -213,6 +215,7 @@
       const planned = plan();
       if (!planned) return false;
       if (planned.gesture === "meet") meet.open(planned.wild.actor);
+      else if (planned.gesture === "sleep") context.bed.open();
       else if (planned.gesture === "smash") smash(planned.stash, planned.tool);
       else if (planned.gesture === "search") search();
       else if (planned.gesture === "cut") cut();
