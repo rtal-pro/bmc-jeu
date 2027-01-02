@@ -9,7 +9,7 @@
 | Le village de décembre (62 × 58 cases) | Garder ses dessins, refaire entièrement le plan |
 | Le vrai lieu | Les deux caps : Blanc-Nez pour la craie, Gris-Nez pour le phare, un village de pêcheurs entre les deux |
 | La taille | Comme le marais, environ 200 × 200 cases |
-| L'entrée du village | Par l'est (demandé sur la première esquisse, où la route arrivait du nord) |
+| L'orientation (troisième esquisse) | La mer au nord-ouest, l'entrée par le sud, la sortie vers l'est |
 
 ## Ce que dit déjà l'histoire
 
@@ -49,7 +49,7 @@ Type : **littoral**, avec un peu de campagne au nord. Rien à sauter.
 | 4. Sols | pelouse rase de falaise, galets, champs, flaques en plus | herbe, sable, chemin, pavé |
 | 5. Eau | mer claire puis large ; les maisons englouties se voient sous l'eau | la mer et son écume |
 | 6. Végétation | criste marine et plantes confirmées, haies | oyat, argousier, fleurs, arbres |
-| 7. Grand ouvrage | **les deux falaises** : la craie sur 15 rangées au plus haut, la grise sur 8 | craie, 2 rangées de haut seulement |
+| 7. Grand ouvrage | **les deux falaises** : la craie sur 16 rangées au plus haut, la grise en bordure basse | craie, 2 rangées de haut seulement |
 | 8. Bâtiments, intérieurs | quelques fermes | 11 bâtiments, 5 intérieurs |
 | 9. Repères | obélisque, grottes, épave | phare, entrées de grotte |
 | 10. Objets, petite faune | flobarts, filets, casiers ; oiseaux, phoques | étals, barques, réverbères, phoque |
@@ -61,20 +61,21 @@ Type : **littoral**, avec un peu de campagne au nord. Rien à sauter.
 
 ![Esquisse](2027-01-02-cote-opale-esquisse.png)
 
-Dessinée par un script jetable ; ses positions sont une proposition, à juger en marchant à l'étape 3. Environ 29 % de mer, 40 % d'herbe, de prés et de
-champs, 8 % de plage, 3 % de dunes, 3 % de falaises.
+Dessinée par un script jetable ; ses positions sont une proposition, à juger en marchant à l'étape 3. Environ 20 % de mer, 50 % d'herbe, de prés et de
+champs, 9 % de bois, 6 % de plage, 2 % de falaises, 1 % de dunes.
 
-- **La mer est en bas**, comme au premier village : c'est le seul sens qui montre la face des falaises.
-- **Trois descentes vers la plage** : le cran à l'ouest, le grand escalier sous la place, le sentier des dunes à l'est. On fait des boucles, sans demi-tour.
-- **On arrive du marais par l'est**, comme on en sort par l'ouest (la porte de la Côte, zone 1). L'entrée du village ouvre sur une grand-rue pavée, bordée de
-  maisons, qui mène à la place ; la place donne sur l'escalier et la mer.
-- **Les façades restent tournées vers le bas de l'écran** : la vue ne montre qu'elles. C'est le plan du village qui tourne, pas les maisons.
-- **Le bourg est sur la hauteur**, à mi-chemin des deux caps.
+- **C'est l'orientation du vrai lieu** : la mer au nord-ouest, le Blanc-Nez au nord, le Gris-Nez au sud-ouest.
+- **On arrive du marais par le sud** : l'entrée du village ouvre sur une grand-rue pavée qui monte à la place. **On repart par l'est**, vers Gravelines.
+- **Le Blanc-Nez est une avancée** (proposé par Claude) : la vue ne montre que les parois tournées vers le bas de l'écran. Son flanc sud, au-dessus de la
+  plage, montre donc toute la craie et les grottes ; son côté mer n'est qu'un liseré blanc. Le vrai cap n'avance pas dans la mer.
+- **Le Gris-Nez** ne montre qu'un liseré gris : c'est le phare et les rochers qui le font reconnaître.
+- **Trois descentes vers la plage** : le cran, le grand escalier, le sentier du sud. On fait des boucles, sans demi-tour.
 - **Proposé par Claude** : les fermes, les champs, l'épave, les maisons englouties visibles sous l'eau, et la place des grottes sous la craie.
 
 ## Ce qui peut coincer
 
-- **La hauteur des falaises** : le dessin actuel couvre 2 rangées. Une muraille de 15 demande un dessin neuf ; on commencera par un morceau témoin.
+- **Les falaises tournées vers la mer** n'ont pas encore de dessin : ni la bordure vue de dessus, ni l'écume et la plage au nord-ouest n'ont été essayées.
+- **La hauteur des falaises** : le dessin actuel couvre 2 rangées. Une muraille de 16 demande un dessin neuf ; on commencera par un morceau témoin.
 - **Le générateur de cartes** ne connaît que le marais ; D75 prévoit de lui apprendre à choisir la carte à la deuxième zone, donc maintenant.
 - **Passer du marais à la côte** : le jeu ne charge qu'une zone à la fois (D75). À décider avant l'essai final.
 - **Le poids de la page** : elle fait déjà plus de 100 Mo.
