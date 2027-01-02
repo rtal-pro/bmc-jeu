@@ -23,6 +23,8 @@
       if (teach) finish = null;
       if (talk?.lines) game.dialogue.lignes = talk.lines;
       else if (talk?.hint) game.dialogue.lignes = [...game.dialogue.lignes, ...talk.hint];
+      const greeting = TRAINER_CARD.marshGreeting(who, profile.wild.respect);      // d'abord ce qu'il pense de Quinquin (D125)
+      if (greeting) game.dialogue.lignes = [`« ${greeting} »`, ...game.dialogue.lignes];
     }
     function receive() {
       if (!finish) {

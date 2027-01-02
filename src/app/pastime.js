@@ -26,6 +26,7 @@
         save();
         return said;
       };
+      keep.greeting = TRAINER_CARD.marshGreeting(id, profile.wild.respect);
       keep.image = bagImage(`img/b/${Number(prize.code.slice(4))}.svg`);
       window[start](known ? streak : 0, keep);
     }

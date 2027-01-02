@@ -1,7 +1,7 @@
   // src/app/trainer_card.js
-  // La fiche de dresseur et le guide de l'honneur (D124) : livrés tout faits (outils/trainer_card.py), ils reçoivent ici les chiffres de la partie.
-  // L'honneur est profile.wild.respect. Les défis de la fiche : « trainer », dans levels/<zone>/level.json, nomme l'habitant du jeu de dés (dice) et la
-  // quête de cueillette (harvest).
+  // La fiche de dresseur et le guide de l'honneur (D124), l'accueil des habitants et les remises de l'épicerie (D125) : livrés tout faits
+  // (outils/trainer_card.py), ils reçoivent ici les chiffres de la partie. L'honneur est profile.wild.respect. Les défis de la fiche : « trainer », dans
+  // levels/<zone>/level.json, nomme l'habitant du jeu de dés (dice) et la quête de cueillette (harvest).
   var TRAINER_CARD = window.BMCFiche({
     PIECE_IMAGES, TEAM_MOST, teamOf, bagImage, trainerStats, prizeImage: () => bagImage(`img/b/${Number(dicePrize().code.slice(4))}.svg`)
   });

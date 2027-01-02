@@ -1,10 +1,10 @@
-"""La fiche de dresseur et le guide de l'honneur (D124), lus dans leur zip, seule source. La livraison est un ancien moteur entier : on n'y prend que ces
-deux morceaux, avec leurs noms de rangs. src/app/trainer_card.js leur donne les chiffres de la partie. Les retouches sont vérifiées."""
-import pathlib, re, zipfile
+"""La fiche de dresseur et le guide de l'honneur (D124), l'accueil des habitants et l'épicerie aux remises (D125), lus dans leur zip, seule source. La
+livraison est un ancien jeu entier : on n'y prend que ces morceaux. src/app/trainer_card.js leur donne les chiffres de la partie. Les retouches sont vérifiées."""
+import json, pathlib, re, zipfile
 
 from fight_screen import once
 
-DELIVERY = pathlib.Path(__file__).resolve().parent.parent / "zone 1/Fiche-dresseur.zip"
+DELIVERY = pathlib.Path(__file__).resolve().parent.parent / "zone 1/Remises-Ginette.zip"
 PATCHES = [
     ('/5")}', '/"+TEAM_MOST)}'),                                   # six dans l'équipe (D77)
     ("${window.dedou.image}", "${prizeImage()}"),
@@ -20,6 +20,16 @@ def between(text, start, end):
     return text[text.index(start):text.index(end)]
 
 
+def grocery():
+    """Le script de son épicerie (D125) : sa page est le début d'un bloc de données coupé en morceaux."""
+    data = zipfile.ZipFile(DELIVERY).read("bestiole/bag-screen-0-d685aeee0a.txt").decode("utf-8")
+    page = json.JSONDecoder().raw_decode(data, data.index('"page": ') + len('"page": '))[0]
+    found = [script for script in re.findall(r"<script>(.*?)</script>", page, re.S) if "const VENTE=" in script]
+    if len(found) != 1 or "JEU.discount" not in found[0]:
+        raise SystemExit(f"épicerie (D125) : son script n'est plus dans {DELIVERY.name}")
+    return found[0]
+
+
 def block():
     engine = zipfile.ZipFile(DELIVERY).read("bestiole/jeu-98ab15cc7d.js").decode("utf-8")
     script = (between(engine, "  const honorRanks = ", "  function trainerStats(") + between(engine, "  function installTrainerCard(", "  function createBagScreen(")
@@ -29,4 +39,4 @@ def block():
     for old, new in PATCHES:
         script = once(script, old, new, DELIVERY.name)
     return ("<script>\nwindow.BMCFiche = ({ PIECE_IMAGES, TEAM_MOST, teamOf, bagImage, prizeImage, trainerStats }) => {\n"
-            + script + "  return { installTrainerCard, createHonorGuide, honorRank };\n};\n</script>\n")
+            + script + "  return { installTrainerCard, createHonorGuide, honorRank, marshGreeting, shopDiscount };\n};\n</script>\n")

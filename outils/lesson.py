@@ -41,11 +41,12 @@ def dice_table(script):
     tenue du jeu (D120) ; la livraison avait pris celle du charron."""
     player = next(one for one in json.loads(levels.source("level/residents.json").read_text(encoding="utf-8")) if one.get("pastime"))
     face = base64.b64encode((ROOT / f"art/out/{player['tenue']}_s_idle0.png").read_bytes()).decode("ascii")
+    hello = "« Assieds-te, biloute ! On s’fait un 421 pour l’honneur ? »"      # il accueille selon l'honneur, comme les autres (D125)
     made, found = re.subn(r'(const portraits=\["[^"]+",)"[^"]+"(?=\])', rf'\1"data:image/png;base64,{face}"', script)
     close_up = "#des421 .portrait img{"                # notre page bride les images à la largeur de leur cadre : Félix y perdait son gros plan
-    if found != 1 or "window.dedou.image" not in script or script.count(close_up) != 1:
+    if found != 1 or "window.dedou.image" not in script or script.count(close_up) != 1 or script.count(hello) != 1:
         raise SystemExit("le 421 (D123) : ses portraits ou son lot ne sont plus au même endroit")
-    return made.replace("window.dedou", "saveWins").replace(close_up, close_up + "max-width:none;")
+    return made.replace("window.dedou", "saveWins").replace(close_up, close_up + "max-width:none;").replace(hello, "« ${saveWins.greeting} »")
 
 
 def block():
