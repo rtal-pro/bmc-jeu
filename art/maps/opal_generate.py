@@ -1,4 +1,4 @@
-"""Le générateur de la Côte d'Opale (zone 2), D129 : il lit le plan de masse (opal_plan.py) et écrit la carte fine dans la grammaire
+"""Le générateur de la Côte d'Opale (zone 2), D130 : il lit le plan de masse (opal_plan.py) et écrit la carte fine dans la grammaire
 du jeu (D1). Sorties : art/out/maps/opal.json et opal_interiors.json. Il partage
 avec le marais ce qui ne dépend d'aucun lieu (terrain.py : le bruit, les tampons), jamais son plan (D74).
 Toute la terre est au même étage : c'est la falaise qui barre le passage. Une case où l'on ne pourrait pas arriver à pied se couvre d'arbres ou de roche.
@@ -133,7 +133,7 @@ def nature():
 
 
 def lay_soils(grid):
-    """Les sols peints que le lieu commande (D130) : chacun autour d'une falaise ou de l'eau, sa largeur ondulée par un bruit doux."""
+    """Les sols peints que le lieu commande (D131) : chacun autour d'une falaise ou de l'eau, sa largeur ondulée par un bruit doux."""
     cliff, sea = grid == "C", np.isin(grid, ["w", "~", "|"])
     wave = BROAD * 2 + FINE                              # de -1,5 à 1,5
     def near(mask, reach):

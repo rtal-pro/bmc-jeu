@@ -1,4 +1,4 @@
-"""Les sols de la Côte d'Opale, zone 2 (D130, jalon 2), en plus de ceux du premier village (opal_ground.py). Des sols à parité (D20) : 32 carreaux pleins,
+"""Les sols de la Côte d'Opale, zone 2 (D131, jalon 2), en plus de ceux du premier village (opal_ground.py). Des sols à parité (D20) : 32 carreaux pleins,
 jamais deux pareils côte à côte.
 
 - La pelouse rase des falaises, humeur de l'herbe : broutée par le vent et le sel, piquée de thym et de lotier, des éclats de craie.

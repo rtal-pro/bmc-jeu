@@ -1,4 +1,4 @@
-"""Le plan de masse de la Côte d'Opale (zone 2), D129 : la seule source de la carte, écrite et retouchée à la main. Le générateur
+"""Le plan de masse de la Côte d'Opale (zone 2), D130 : la seule source de la carte, écrite et retouchée à la main. Le générateur
 (opal_generate.py) en tire la carte fine de 200 × 200 cases. Cahier : docs/conception/2027-01-02-zone-2-cote-opale.md. Coordonnées en cases :
 x vers l'est, y vers le sud, (0, 0) au nord-ouest. La mer est au nord-ouest ; on arrive du marais par le sud et on repart par l'est."""
 

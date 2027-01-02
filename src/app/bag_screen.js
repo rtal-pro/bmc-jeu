@@ -125,7 +125,7 @@
       frame.addEventListener("load", () => {
         const view = frame?.contentDocument;
         if (!view) return;
-        const card = LEVEL.trainer && TRAINER_CARD.installTrainerCard(view, profile);      // ses défis sont ceux de la zone (D129)
+        const card = LEVEL.trainer && TRAINER_CARD.installTrainerCard(view, profile);      // ses défis sont ceux de la zone (D130)
         view.addEventListener("keydown", (event) => {
           if (card?.open) {                                  // Échap ferme la fiche, et laisse le sac ouvert
             if (event.code === "KeyI") card.close();

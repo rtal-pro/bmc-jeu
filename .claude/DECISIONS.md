@@ -2516,7 +2516,22 @@ Le marais s'arrête à douze quêtes secondaires (`levels/marsh/quests.json`), p
 
 Ne vaut plus si : l'utilisateur ou Rodolphe rouvre la liste.
 
-## D129 — La Côte d'Opale, zone 2, se fait par jalons ; le premier est son plan jouable (02/01/2027, choix de l'utilisateur)
+## D129 — Quinquin peut dormir pour passer le temps (02/01/2027, choix de l'utilisateur)
+
+Beaucoup d'habitants rentrent chez eux le soir ; la nuit durait huit minutes d'attente (D35).
+
+- **Son lit**, dans sa chambre, se touche ou s'active comme le reste : « Dormir », puis jusqu'au matin (7 h) ou jusqu'au soir (18 h). L'écran se ferme, l'heure
+  change, la partie s'enregistre. Ses cases et ses réveils sont dans `levels/<zone>/level.json` (`bed`) ; `src/app/bed.js` les lit.
+- **Dormir ne soigne personne** : c'est l'affaire de Maman et de Solange (D110, D111).
+- **Chez lui seulement**, et après le prologue, qui tient sa propre heure.
+- **Seule l'heure avance** : ce qui repousse ou revient suit le temps de jeu, pour que dormir ne serve pas à tout faire repousser.
+- Proposé par Claude et accepté : les deux heures et les limites ci-dessus. De Claude : les textes, et la dernière limite.
+
+Contrôle : `outils/check_bed.js`.
+
+Ne vaut plus si : on peut dormir ailleurs, ou dormir rend la Forme.
+
+## D130 — La Côte d'Opale, zone 2, se fait par jalons ; le premier est son plan jouable (02/01/2027, choix de l'utilisateur)
 
 - **Choisi par l'utilisateur** : les deux caps, 200 × 200 cases, les dessins du premier village gardés et son plan refait ; l'entrée au sud, la sortie à l'est,
   la mer au nord-ouest ; un travail par jalons, comme Rodolphe pour le marais. Leur liste : `docs/conception/2027-01-02-zone-2-cote-opale.md`.
@@ -2524,7 +2539,7 @@ Ne vaut plus si : l'utilisateur ou Rodolphe rouvre la liste.
   zone nomme le sien (`mapMaker`, `level.json`), ce que D75 laissait à régler à la deuxième zone. Les deux partagent ce qui ne dépend d'aucun lieu (`terrain.py`).
 - **Un seul étage** : c'est la falaise qui barre le passage, pas la hauteur.
 - **Y jouer** : `BMC_LEVEL=opal python3 -I outils/assembler.py dist/opal.html`. Le jeu publié reste celui du marais (`levels/start.json`).
-- **Provisoire** : les panneaux « Ici, … » tiennent la place de ce qui n'est pas dessiné ; les portes sont fermées, sauf celle du refuge (D130) ; ni quête, ni bestiole sauvage ;
+- **Provisoire** : les panneaux « Ici, … » tiennent la place de ce qui n'est pas dessiné ; les portes sont fermées, sauf celle du refuge (D131) ; ni quête, ni bestiole sauvage ;
   `zone` vaut `Z1` dans `level.json`, pour que le combat garde les bestioles du marais tant que celles de la côte ne sont pas livrées.
 - **Hors de la zone, deux retouches d’une ligne**, compte demandé par la marche à suivre : sans joueur de dés, pas de table du 421 (`outils/lesson.py`) ; sans
   défis de zone (`trainer`, `level.json`), pas d’onglet Profil au sac (`src/app/bag_screen.js`). Le marais ne change pas.
@@ -2532,7 +2547,7 @@ Ne vaut plus si : l'utilisateur ou Rodolphe rouvre la liste.
 
 Ne vaut plus si : l'utilisateur refuse ce plan, ou une même page doit contenir les deux zones.
 
-## D130 — Zone 2, jalon 2 : six sols de plus ; le refuge ouvert sur la place (02/01/2027)
+## D131 — Zone 2, jalon 2 : six sols de plus ; le refuge ouvert sur la place (02/01/2027)
 
 - **Choisi par l'utilisateur** : le plan du jalon 1 est reçu ; il manquait un refuge au village.
 - **Le refuge** existait au plan, mais en retrait, fermé, sans panneau. Il échange sa place avec l'épicerie et donne sur la place. Son intérieur est une donnée du plan

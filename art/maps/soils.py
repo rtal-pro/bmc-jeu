@@ -40,7 +40,7 @@ LIGHT_WEEDY_PAVING = "marsh_weedy_yard_light"                   # et son second 
 WITHOUT_MOODS = (CITY_PAVING, "marsh_mud")
 MOODS = {}                                                      # le sol de base → ((humeur, graine), ...)
 for mood, base in piece_index.moods(PIECE_INDEX).items():
-    if base not in WITHOUT_MOODS and mood.startswith("marsh_"):     # l'index porte aussi les humeurs des autres zones (D130)
+    if base not in WITHOUT_MOODS and mood.startswith("marsh_"):     # l'index porte aussi les humeurs des autres zones (D131)
         MOODS.setdefault(base, []).append((mood, MOOD_SEEDS[mood]))
 MOOD_PERIOD = 9                                                 # une bosse de bruit toutes les 9 cases
 BASE_LEAD = 0.12

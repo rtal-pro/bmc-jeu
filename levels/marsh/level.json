@@ -10,6 +10,13 @@
   "shelter": "refuge",
   "questBook": "zone 1/BMC_Quetes_Z01_V03.zip",
   "trainer": { "dice": "felix421", "harvest": "don-solange", "hunt": "lantern" },
+  "bed": {
+    "map": "quinquin-haut", "x": 1, "y": 5, "l": 1, "h": 2,
+    "wakes": [
+      { "hour": 7, "label": "Jusqu’au matin", "said": "Il est 7 h. Une nouvelle journée commence." },
+      { "hour": 18, "label": "Jusqu’au soir", "said": "Il est 18 h. La nuit va bientôt tomber." }
+    ]
+  },
   "biome": {
     "fond": "marsh_mud",
     "hors": { "sol": "marsh_meadow", "decor": "marsh_alder", "etage": 3 },

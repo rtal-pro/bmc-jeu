@@ -17,6 +17,7 @@
       const planned = actions.plan();
       if (planned?.prey) return { text: planned.prey.label, x: planned.x, y: planned.y - 0.9 };
       if (planned?.wild) return { text: planned.wild.actor.kind.name, x: planned.x, y: planned.y - 0.75 };
+      if (planned?.gesture === "sleep") return { text: "Dormir", x, y: south ? y + 1.9 : y - 0.9 };
       if (planned?.stash) return { text: "Casser", x, y: south ? y + 1.9 : y - 0.9 };
       const rule = decors.ruleAt(espaceCourant(game), x, y);
       if (planned?.gesture !== "cut" && peutPecher(game).ok && profile.equipped !== "net" && profile.equipped !== "sickle")

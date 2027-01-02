@@ -65,6 +65,7 @@ node outils/run_page.cjs outils/check_prize.js                # Dédou, gagné a
 node outils/run_page.cjs outils/check_prize_fight.js          # Dédou au combat : attaques, relève, victoire (D121)
 node outils/run_page.cjs outils/check_trainer_card.js         # la fiche de dresseur et le guide de l'honneur (D124)
 node outils/run_page.cjs outils/check_honor.js                # l'accueil des habitants et les remises de Ginette (D125)
+node outils/run_page.cjs outils/check_bed.js                  # dormir, chez Quinquin : l'heure change, rien d'autre (D129)
 node outils/run_page.cjs outils/check_lantern.js              # la lanterne du marais, et Lumibave (D126) ; son combat : BEAST=193, check_prize_fight.js
 node outils/run_page.cjs outils/check_map_return.js    # le retour à la carte, après de vrais combats : gagné, perdu, quitté, duel (D84)
 node outils/run_page.cjs outils/check_levels.js        # les niveaux : 3 au départ, 1 à 3 pour les sauvages du marais (D92, D96)

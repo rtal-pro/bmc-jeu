@@ -48,6 +48,7 @@
   "app/action_fx.js",
   "app/angling_view.js",
   "app/angling.js",
+  "app/bed.js",
   "app/actions.js",
   "app/bag_screen.js",
   "app/trainer_card.js",
