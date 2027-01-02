@@ -2506,3 +2506,19 @@ Sur la table du 421, un dicton tiré au hasard remplace « Gagne trois parties d
 Contrôle : `outils/check_prize.js`.
 
 Ne vaut plus si : la table annonce de nouveau son lot.
+
+## D128 — La Côte d'Opale, zone 2, se fait par jalons ; le premier est son plan jouable (02/01/2027, choix de l'utilisateur)
+
+- **Choisi par l'utilisateur** : les deux caps, 200 × 200 cases, les dessins du premier village gardés et son plan refait ; l'entrée au sud, la sortie à l'est,
+  la mer au nord-ouest ; un travail par jalons, comme Rodolphe pour le marais. Leur liste : `docs/conception/2027-01-02-zone-2-cote-opale.md`.
+- **La carte** : `art/maps/opal_plan.py` est la seule source du plan, `art/maps/opal_generate.py` en tire la carte fine. Le marais garde son générateur : chaque
+  zone nomme le sien (`mapMaker`, `level.json`), ce que D75 laissait à régler à la deuxième zone. Les deux partagent ce qui ne dépend d'aucun lieu (`terrain.py`).
+- **Un seul étage** : c'est la falaise qui barre le passage, pas la hauteur.
+- **Y jouer** : `BMC_LEVEL=opal python3 -I outils/assembler.py dist/opal.html`. Le jeu publié reste celui du marais (`levels/start.json`).
+- **Provisoire** : les panneaux « Ici, … » tiennent la place de ce qui n'est pas dessiné ; les portes sont fermées ; ni habitant, ni quête, ni bestiole sauvage ;
+  `zone` vaut `Z1` dans `level.json`, pour que le combat garde les bestioles du marais tant que celles de la côte ne sont pas livrées.
+- **Hors de la zone, deux retouches d’une ligne**, compte demandé par la marche à suivre : sans joueur de dés, pas de table du 421 (`outils/lesson.py`) ; sans
+  défis de zone (`trainer`, `level.json`), pas d’onglet Profil au sac (`src/app/bag_screen.js`). Le marais ne change pas.
+- L'ancien village (`src/biomes/opal_coast.js`) reste tant que les contrôles s'en servent (`outils/replay.mjs`, `outils/walk_village.js`).
+
+Ne vaut plus si : l'utilisateur refuse ce plan, ou une même page doit contenir les deux zones.

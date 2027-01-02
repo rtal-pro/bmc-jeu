@@ -1,0 +1,5 @@
+{
+  "fauna": { "flowery": [], "flowerGround": null, "floating": [], "lilies": [], "butterflies": [], "shoal": [], "jumper": null, "sprites": {} },
+  "boats": { "hull": null, "crew": [] },
+  "lights": { "trees": ["opal_tree"], "late": {}, "dawn": {} }
+}

@@ -40,7 +40,9 @@ def refuge_scenes():
 def dice_table(script):
     """La table du 421 (D123) : le lot qu'elle montre est celui que le jeu donne avec la série (D121, src/app/pastime.js), et Félix y porte sa
     tenue du jeu (D120) ; la livraison avait pris celle du charron."""
-    player = next(one for one in json.loads(levels.source("level/residents.json").read_text(encoding="utf-8")) if one.get("pastime"))
+    player = next((one for one in json.loads(levels.source("level/residents.json").read_text(encoding="utf-8")) if one.get("pastime")), None)
+    if not player:                                      # une zone sans joueur de dés (D128)
+        return ""
     face = base64.b64encode((ROOT / f"art/out/{player['tenue']}_s_idle0.png").read_bytes()).decode("ascii")
     hello = "« Assieds-te, biloute ! On s’fait un 421 pour l’honneur ? »"      # il accueille selon l'honneur, comme les autres (D125)
     bet = "'Gagne trois parties de suite pour obtenir Dédou, une bestiole de type Farfelu.'"      # un dicton du Nord à la place (D127)

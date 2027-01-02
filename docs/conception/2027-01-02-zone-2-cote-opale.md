@@ -72,6 +72,27 @@ champs, 9 % de bois, 6 % de plage, 2 % de falaises, 1 % de dunes.
 - **Trois descentes vers la plage** : le cran, le grand escalier, le sentier du sud. On fait des boucles, sans demi-tour.
 - **Proposé par Claude** : les fermes, les champs, l'épave, les maisons englouties visibles sous l'eau, et la place des grottes sous la craie.
 
+## Les jalons
+
+Choix de l'utilisateur (02/01/2027) : la carte se fait par jalons, comme Rodolphe l'a fait pour le marais (« Les lots et leurs réceptions »,
+`2026-12-18-marais-audomarois.md`). Un jalon ne commence que lorsque le précédent a reçu un oui. Le découpage et son contenu sont proposés par Claude.
+
+| Jalon | Contenu | Ce que l'utilisateur valide |
+|---|---|---|
+| 0 | **L'esquisse** vue de haut : entrée au sud, sortie à l'est, mer au nord-ouest. | **Reçu le 02/01/2027.** |
+| 1 | **Le plan jouable**, habillé avec les dessins du premier village. Un panneau annonce ce qui n'a pas encore de dessin. | Il se promène : distances, passages, forme. |
+| 2 | **Les sols** : un coin témoin (un bord de falaise vu de dessus, un bout de plage, de champ et de chemin), puis toute la carte. | Deux fois : le témoin, puis l'ensemble. |
+| 3 | **La mer** : un bout de rivage témoin, puis l'eau claire, le large et les maisons englouties vues sous l'eau. | Deux fois. |
+| 4 | **La végétation** : dunes, pelouse rase, haies, bois. | Le dessin, la densité. |
+| 5 | **Les deux falaises**, le grand ouvrage de la zone : un pan de craie témoin, puis le Blanc-Nez, le Gris-Nez, le cran et le grand escalier. | Deux fois. |
+| 6 | **Les bâtiments** : ceux du village gardés, leurs portes et leurs intérieurs, les fermes en plus. | Une visite. |
+| 7 | **Les repères** : phare, obélisque, grottes, épave. | Les repères, vus dans le jeu. |
+| 8 | **Le foisonnement** : flobarts, filets, étals, oiseaux, phoques ; puis « pas d'écran vide ». | Il cherche un coin vide. |
+| 9 | **Les habitants** : ceux du document, leurs horaires, leurs répliques. | Les personnages et leur parler. |
+| 10 | **La nuit et la vie** : le faisceau du phare, l'algue qui luit, les vagues. | Des captures de jour et de nuit. |
+
+Les bestioles, la pêche et les quêtes viennent ensuite de la personne qui en a la charge (D74).
+
 ## Ce qui peut coincer
 
 - **Les falaises tournées vers la mer** n'ont pas encore de dessin : ni la bordure vue de dessus, ni l'écume et la plage au nord-ouest n'ont été essayées.

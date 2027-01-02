@@ -1,0 +1,18 @@
+{
+  "id": "opal",
+  "name": "Côte d'Opale",
+  "map": "opal",
+  "mapName": "La Côte d'Opale",
+  "interiors": null,
+  "maps": { "opal": "art/out/maps/opal.json" },
+  "mapMaker": "art/maps/opal_generate.py",
+  "zone": "Z1",
+  "shelter": "refuge",
+  "pending": ["story", "quests", "prologue"],
+  "biome": {
+    "fond": "opal_sand",
+    "hors": { "sol": "opal_grass", "decor": "opal_tree", "etage": 3 },
+    "eau": { "peu": "#5ccfc4", "profond": "#1d5d8c", "clarte": 0.8, "ecume": 1 },
+    "feuilles": 20
+  }
+}
