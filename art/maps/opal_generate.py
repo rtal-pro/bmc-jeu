@@ -22,7 +22,7 @@ NORTH, SOUTH = 1, 0                                   # les sens du jeu (src/cor
 LEGEND = {
     "g": {"sol": "opal_grass"}, "f": {"sol": "opal_grass", "decor": "opal_tall_grass"}, "t": {"sol": "opal_grass", "decor": "opal_tree"},
     "p": {"sol": "opal_path"}, "q": {"sol": "cobble_square"}, "s": {"sol": "opal_sand"}, "v": {"sol": "opal_sand", "decor": "opal_marram"},
-    "a": {"sol": "opal_sand", "decor": "opal_buckthorn"}, "C": {"sol": "opal_rock"},
+    "a": {"sol": "opal_sand", "decor": "opal_buckthorn"}, "C": {"sol": "opal_rock"}, "R": {"sol": "opal_rock"},
     "r": {"sol": "opal_turf"}, "b": {"sol": "opal_bare_chalk"}, "m": {"sol": "opal_wet_sand"}, "k": {"sol": "opal_shingle"}, "l": {"sol": "opal_plough"},
     "h": {"sol": "opal_stubble"}, "w": {"sol": "eau"}, "~": {"sol": "eau_profonde"}, "|": {"sol": "eau", "decor": "opal_pier"},
 }
@@ -113,7 +113,7 @@ def rows_of(mask):
 def nature():
     """La côte sans les hommes : la mer, la plage, les falaises, les dunes, l'herbe et les bois."""
     plateau = inland(plan.PLATEAU)
-    land = inland(plan.SHORE) | plateau
+    land = inland(plan.SHORE) & (grid_x >= plan.WEST_SEA) | plateau
     grid = np.where(land, "s", "~")
     grid[grown(land, plan.SHALLOW) & ~land] = "w"
     grid[plateau] = "g"
@@ -123,9 +123,9 @@ def nature():
     grid[dune & (FINE > 0.06)], grid[dune & (FINE > 0.3)] = "v", "a"
     left, right = plan.ROCKS["x"]
     first, last = plan.ROCKS["y"]
-    tide = grown(land, 6) & ~grown(plateau, plan.RIM + 4) & (grid_x >= left) & (grid_x < right) & (grid_y >= first) & (grid_y < last)
+    tide = grown(land, 6) & (grid_x >= plan.WEST_SEA) & ~grown(plateau, plan.RIM + 4) & (grid_x >= left) & (grid_x < right) & (grid_y >= first) & (grid_y < last)
     # au pied du cap, une bande de plage reste libre : on en fait le tour
-    grid[tide & (smooth_noise(4, 23) > 0.7)] = "C"
+    grid[tide & (smooth_noise(4, 23) > 0.7)] = "R"
     grid[cliffs(plateau, land)] = "C"
     border = np.minimum(SIZE - 1 - grid_x, np.where(grid_x > 120, np.minimum(grid_y, SIZE - 1 - grid_y), SIZE - 1 - grid_y)) + BROAD * 14
     grid[plateau & ((border < 5) | (BROAD + FINE > 0.5) & (grid_x > 90))] = "t"
@@ -162,11 +162,7 @@ def build():
     for route in plan.ROUTES:
         cells = paint(grid, route["points"], route["width"], "p")
         grid[grown(cells, 1) & (grid == "t")] = "g"
-    plain = grid.copy()
     lay_soils(grid)
-    x0, y0, x1, y1 = plan.WITNESS
-    outside = (grid_x < x0) | (grid_x >= x1) | (grid_y < y0) | (grid_y >= y1)
-    grid[outside] = np.where(np.isin(plain, list(FIELD_LETTERS.values())), "f", plain)[outside]
     paint(grid, plan.STREET["points"], plan.STREET["width"], "q")
     grid[village] = "q"
     for pier in plan.PIERS:                           # depuis la dernière case d'eau avant la plage du sud, vers le nord
@@ -185,14 +181,15 @@ def build():
             continue
         spot = np.s_[thing["y"]:thing["y"] + thing.get("h", 1), thing["x"]:thing["x"] + thing.get("l", 1)]
         name = thing.get("motif", "panneau")
-        if taken[spot].any() or np.isin(grid[spot], ["w", "~", "|"]).any() or (np.isin(grid[spot], ["C"]).any() and name != "cave_mouth"):
+        if taken[spot].any() or np.isin(grid[spot], ["w", "~", "|"]).any() or (np.isin(grid[spot], ["C", "R"]).any() and name != "cave_mouth"):
             raise SystemExit(f"Côte d'Opale : {name} ({thing['x']}, {thing['y']}) est sur un autre objet, dans l'eau ou dans la falaise")
         taken[spot] = True
         if name != "cave_mouth":
             grid[spot] = np.where(np.isin(grid[spot], ["t", "f", "v", "a"]), np.where(np.isin(grid[spot], ["v", "a"]), "s", "g"), grid[spot])
     walk = np.isin(grid, list(WALKED)) & ~taken
     lost = walk & ~reached(walk, plan.START)
-    grid[lost & np.isin(grid, ["g", "f", "p"])], grid[lost & np.isin(grid, ["s", "v"])] = "t", "C"
+    sandy = np.isin(grid, ["s", "v", "m", "k"])
+    grid[lost & ~sandy], grid[lost & sandy] = "t", "C"
     water = np.isin(grid, ["w", "|"])
     return {"grille": ["".join(row) for row in grid], "legende": LEGEND, "objets": objects, "zonesPeche": [
         {"id": "shore", "nom": "Bord de mer", "liste": "mer-bord", "rects": rows_of(water)},
@@ -219,7 +216,7 @@ def main():
         MAP_FILES[name].parent.mkdir(parents=True, exist_ok=True)
         MAP_FILES[name].write_text(json.dumps({"generee": GENERATED, **content}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     cells = "".join(made["grille"])
-    names = {"mer": "w~|", "plage et dunes": "svamk", "falaises et rochers": "C", "herbe et champs": "gfrblh", "bois": "t", "chemins": "p", "pavé": "q"}
+    names = {"mer": "w~|", "plage et dunes": "svamk", "falaises et rochers": "CR", "herbe et champs": "gfrblh", "bois": "t", "chemins": "p", "pavé": "q"}
     shares = ", ".join(f"{name} {sum(map(cells.count, letters)) / len(cells):.1%}" for name, letters in names.items())
     print(f"Côte d'Opale : {shares} ; {lost} cases fermées, hors d'atteinte")
 

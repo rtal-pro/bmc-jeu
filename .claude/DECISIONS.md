@@ -2532,7 +2532,7 @@ Ne vaut plus si : l'utilisateur ou Rodolphe rouvre la liste.
 
 Ne vaut plus si : l'utilisateur refuse ce plan, ou une même page doit contenir les deux zones.
 
-## D130 — Zone 2, jalon 2 : six sols de plus, d'abord sur un coin témoin ; le refuge ouvert sur la place (02/01/2027)
+## D130 — Zone 2, jalon 2 : six sols de plus ; le refuge ouvert sur la place (02/01/2027)
 
 - **Choisi par l'utilisateur** : le plan du jalon 1 est reçu ; il manquait un refuge au village.
 - **Le refuge** existait au plan, mais en retrait, fermé, sans panneau. Il échange sa place avec l'épicerie et donne sur la place. Son intérieur est une donnée du plan
@@ -2540,8 +2540,8 @@ Ne vaut plus si : l'utilisateur refuse ce plan, ou une même page doit contenir 
 - **Ses soins ne sont pas branchés** : les scènes livrées (D110, D115, D116) portent le nom, le portrait et la maison de Solange. À l'utilisateur de dire qui soigne ici.
 - **Les sols** (proposés par Claude, `art/pieces/opal_soils.py`) : pelouse rase et craie à nu, humeurs de l'herbe ; sable mouillé, humeur du sable ; galets, labour,
   chaume. Ceux du premier village restent. Le générateur les pose selon la falaise et l'eau (`SOIL_REACH`).
-- **Le témoin** : rien n'est posé hors de `WITNESS` (du cran aux champs) avant l'accord de l'utilisateur ; ce cadre disparaît ensuite.
+- **Le témoin**, du cran aux champs, est validé par l'utilisateur le 02/01/2027 : les sols sont posés sur toute la carte.
 - **Moteur, une retouche** : la mini-carte ignorait les carreaux à parité (D20) et montrait ces sols en noir ; elle les lit, au marais aussi.
 - Le générateur du marais ne prend que ses propres humeurs (`art/maps/soils.py`) ; sa carte ne change pas.
 
-Ne vaut plus si : l'utilisateur refuse le témoin, ou livre une scène de soin pour la Côte d'Opale.
+Ne vaut plus si : l'utilisateur refuse ces sols, ou livre une scène de soin pour la Côte d'Opale.

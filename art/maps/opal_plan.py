@@ -6,9 +6,10 @@ START = (117, 193)
 
 # Les deux rivages, du nord au sud-ouest : tout ce qui est à l'est et au sud est à terre. PLATEAU : le bord des hauteurs ; SHORE : le bord de l'eau.
 PLATEAU = [(114, 0), (96, 11), (80, 20), (66, 28), (60, 37), (66, 43), (84, 46), (102, 51), (113, 60), (114, 70), (108, 82), (101, 93), (92, 103), (80, 113),
-           (66, 123), (50, 131), (34, 136), (23, 142), (19, 150), (17, 159), (11, 169), (0, 182)]
+           (66, 123), (50, 131), (34, 136), (23, 142), (19, 150), (17, 159), (12, 169), (5, 180), (0, 186)]
 SHORE = [(102, 0), (86, 9), (70, 18), (54, 28), (49, 39), (51, 55), (60, 66), (74, 74), (81, 82), (77, 92), (69, 102), (57, 111), (43, 119), (27, 126),
-         (12, 136), (5, 149), (3, 161), (0, 168)]
+         (12, 136), (5, 149), (4, 161), (3, 172), (0, 184)]
+WEST_SEA = 3                          # le bord ouest de la carte reste de l'eau : le moteur plante des arbres au-delà d'une terre
 SHALLOW = 17                          # la largeur de l'eau claire, en cases
 # La craie du Blanc-Nez : la hauteur de son flanc sud selon x, en cases. Ailleurs, un liseré de RIM cases
 # (la vue ne montre que les parois tournées vers le bas).
@@ -24,8 +25,6 @@ FIELDS = [(150, 26, 172, 44, "plough"), (160, 52, 180, 70, "stubble"), (146, 148
           (64, 156, 84, 170, "stubble")]
 # Jusqu'où vont les sols peints autour des falaises et de l'eau, en cases : la craie à nu puis la pelouse rase sur le plateau, les galets au pied, le sable mouillé.
 SOIL_REACH = {"bare_chalk": 3, "turf": 9, "shingle": 3, "wet_sand": 5}
-# Le coin témoin du jalon 2 (D130) : les nouveaux sols ne sont posés que là (x0, y0, x1, y1), tant qu'il n'est pas validé.
-WITNESS = (64, 22, 183, 88)
 
 # Les chemins de terre : leurs points de passage et leur largeur.
 ROUTES = [
