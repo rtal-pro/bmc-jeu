@@ -884,7 +884,15 @@
     "lines": { "play": ["« Un p’tit 421, biloute ? »"] },
     "pastime": {
       "start": "jouer421", "panel": "des421",
-      "prize": { "code": "BMC-192", "wins": 3, "said": "« Chapeau, biloute ! »" }
+      "prize": { "code": "BMC-192", "wins": 3, "said": "« Chapeau, biloute ! »" },
+      "sayings": [
+        "« Ch’ti qui va à l’ducasse, i perd s’plache ! »",
+        "« I vaut miux rire que d’braire. »",
+        "« I vaut miux ête tiot maîte à s’mason que grand valet ché z’autes. »",
+        "« In n’incraisse pon chés pourchiaux à l’iau claire. »",
+        "« I n’y a nin d’sots métiers, i n’y a qu’des sottes gins ! »",
+        "« I vaut miux aller à l’porte d’un plaingneux qu’à l’porte d’un vinteux. »"
+      ]
     }
   }
 ]

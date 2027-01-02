@@ -2494,3 +2494,15 @@ Ne vaut plus si : les prix dépendent d'autre chose que l'honneur, ou la premiè
 Contrôles : `outils/check_lantern.js` ; son combat, `BEAST=193` avec `outils/check_prize_fight.js`.
 
 Ne vaut plus si : Lumibave reçoit ses propres poses ou une évolution ; la quête ne dépend plus de l'honneur.
+
+## D127 — Félix dit un dicton du Nord avant la partie (02/01/2027, choix de l'utilisateur)
+
+Sur la table du 421, un dicton tiré au hasard remplace « Gagne trois parties de suite pour obtenir Dédou… » (D123).
+
+- **Les dictons** sont dans la fiche de Félix (`sayings`, `levels/marsh/residents.json`). Ce sont de vrais dictons, relevés sur des sites du Nord ; Claude a fait
+  le choix des six. Leur orthographe varie d'un site à l'autre.
+- Le but reste dit par les étoiles « Série 0/3 » et par la fiche de dresseur (D124).
+
+Contrôle : `outils/check_prize.js`.
+
+Ne vaut plus si : la table annonce de nouveau son lot.

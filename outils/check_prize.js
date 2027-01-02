@@ -51,7 +51,9 @@ async (page, site) => {
   // La série : une victoire, puis un abandon.
   await load("sac=neuf&");
   await sit();
-  check(/pour obtenir Dédou/.test(await table.textContent()), "le défi n'est pas annoncé");
+  const saying = await table.locator(".welcome p").last().textContent();
+  check(/^« .+ »$/.test(saying), `pas de dicton (D127) : ${saying}`);
+  await shot("dicton");
   await play(true);
   check((await owned()).streak === 1, `une victoire : série ${(await owned()).streak}`);
   await again();
