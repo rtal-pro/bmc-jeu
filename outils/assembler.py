@@ -48,26 +48,28 @@ missing = [str(file.relative_to(ici)) for file in map_files.values() if not file
 if missing:
     sys.exit(f"cartes absentes (lancer {zone['mapMaker']}) : {', '.join(missing)}")
 maps = {name: json.loads(file.read_text(encoding="utf-8")) for name, file in map_files.items()}
-data_block += ('<script type="application/json" id="map-data">'
-               + json.dumps(maps, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/") + "</script>\n")
 data_block += levels.block()
+delivered = ('<script type="application/json" id="map-data">'
+             + json.dumps(maps, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/") + "</script>\n")
 import fight_screen                                      # noqa: E402  l'écran de combat (D45)
 fight = fight_screen.screen()
 import welcome_scene                                     # noqa: E402  l'arrivée d'une bestiole (D118)
-data_block += welcome_scene.block(fight)
-data_block += fight_screen.block(fight)
+delivered += welcome_scene.block(fight)
+delivered += fight_screen.block(fight)
 import bag_screen                                        # noqa: E402  le sac, le bestiaire et l'épicerie (D44, D46)
-data_block += bag_screen.block(fight)
+delivered += bag_screen.block(fight)
 import quest_book                                        # noqa: E402  les quêtes et leur journal (D59)
-data_block += quest_book.block()
+delivered += quest_book.block()
 import map_return                                        # noqa: E402  le retour à la carte (D84)
-data_block += map_return.block()
+delivered += map_return.block()
 import lesson                                            # noqa: E402  les leçons, à l'école et à la maison (D97, D100)
-data_block += lesson.block()
+delivered += lesson.block()
+import creature_names                                    # noqa: E402  les nouveaux noms des bestioles (D122)
+data_block += creature_names.rename_all(delivered)
 page = page.replace("<script>", data_block + "<script>", 1)
 import loading_screen                                    # noqa: E402  l'écran de chargement (D91), avant tout le reste
 import intro_screen                                      # noqa: E402  l'animation du début d'une partie (D103), par-dessus
-film = intro_screen.film()
+film = creature_names.rename(intro_screen.film())
 page = fight_screen.once(page, '<div id="app">', intro_screen.screen() + loading_screen.block(len(page) + len(film)) + film + '<div id="app">', "src/page/tete.html")
 sortie = ici / (sys.argv[1] if len(sys.argv) > 1 else "dist/bmc-jeu.html")
 sortie.parent.mkdir(parents=True, exist_ok=True)

@@ -46,7 +46,7 @@ async (page, site) => {
   const duel = () => page.evaluate(() => {
     const demo = window.__demo, hero = demo.partie.heros;
     window.__result = null;
-    demo.fight.open({ kind: { code: "BMC-001", name: "Marmotte d’eau" }, x: hero.x, y: hero.y, forme: 100, duel: { first: 0 } }, (result) => { window.__result = result; });
+    demo.fight.open({ kind: { code: "BMC-001", name: "Marmouille" }, x: hero.x, y: hero.y, forme: 100, duel: { first: 0 } }, (result) => { window.__result = result; });
   });
   // Le combat présente ses deux bestioles à la partie (rested, tired) : on les garde pour régler leur Forme. Branché dès que son cadre
   // paraît, avant qu'il ne démarre : plus tard, il aurait parfois déjà parlé.

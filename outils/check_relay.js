@@ -27,7 +27,7 @@ async (page, site) => {
       } });
     }).observe(document.getElementById("fight"), { childList: true, subtree: true });
     const duel = { first: 0, name: "Essai", level: 5, place: "bois" };
-    demo.fight.open({ kind: { code: "BMC-001", name: "Marmotte d’eau" }, x: hero.x, y: hero.y, forme: 100, duel }, () => {});
+    demo.fight.open({ kind: { code: "BMC-001", name: "Marmouille" }, x: hero.x, y: hero.y, forme: 100, duel }, () => {});
   });
   const element = await page.waitForSelector("#fight iframe", { state: "attached" }), frame = await element.contentFrame();
   await frame.waitForSelector("#passer:not([hidden])", { timeout: 30000 });

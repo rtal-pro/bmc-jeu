@@ -5,6 +5,7 @@ import base64, json, pathlib, re, zipfile
 
 import levels
 from added_creatures import added, book_frame, registry, still
+from creature_names import rename
 from kit import capture_icons
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -97,7 +98,7 @@ def starter_evolutions():
     levels_of = json.loads((ROOT / "src/core/evolution_levels.json").read_text(encoding="utf-8"))
     for pair in json.loads(archive.read("starter-pairs.json")):
         ours = levels_of[pair["from"]]
-        if (pair["threshold"], pair["name"], pair["evolution"]) != (ours["level"], ours["from"], ours["to"]):
+        if (pair["threshold"], rename(pair["name"]), pair["evolution"]) != (ours["level"], ours["from"], ours["to"]):
             raise SystemExit(f"évolution de {pair['name']} : la livraison dit {pair['evolution']} au niveau {pair['threshold']}, le jeu {ours}")
     return archive.read("BMC_StarterEvolution_V02.js").decode("utf-8")
 

@@ -23,7 +23,7 @@ async (page, site) => {
     Object.assign(profile, { team: [1, 2], starter: 1, bricks: 33 });
     window.__result = null;
     if (isDuel) {
-      const foe = { kind: { code: "BMC-001", name: "Marmotte d’eau" }, x: hero.x, y: hero.y, forme: 100, duel: { first: 1 } };
+      const foe = { kind: { code: "BMC-001", name: "Marmouille" }, x: hero.x, y: hero.y, forme: 100, duel: { first: 1 } };
       return demo.fight.open(foe, (result) => { window.__result = result; });
     }
     const actor = wildlife.invite(0, [[hero.x, hero.y + 1]], false);

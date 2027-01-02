@@ -2406,3 +2406,20 @@ Félix (`prize`, `levels/marsh/residents.json`).
 Contrôles : `outils/check_prize.js` (le gagner, le retrouver), `outils/check_prize_fight.js` (le combat).
 
 Ne vaut plus si : Dédou reçoit ses propres poses, ou une évolution.
+
+## D122 — Dix-sept bestioles changent de nom (02/01/2027, livraison de l'utilisateur)
+
+`zone 1/Mise-a-jour-noms.zip`, seule source de la liste (`bestiole/noms.js`), lue par `outils/creature_names.py`.
+
+- **Renommées** : Marmouille, Vasouille, Ventalon (trois des bestioles de départ), Taupiche, Brocroc, Perchouille, Picnoche, Barbilloute, et les formes du
+  Minot : Grainlion, Dunagriffe, Dunarque, Rusépine, Fourberoy, Caniculine, Caniculasse, Boulambard, Boulégant.
+- **Le nom seul change** : numéros, dessins, stats et parties enregistrées restent. « Brochet Crasse » devient « Brocroc Crasse ».
+- **Les livraisons gardent les anciens noms**, qui les relient entre elles pendant la fabrication ; `assembler.py` les change à la fin. Un nouveau nom
+  absent de la page arrête la fabrication. Nos propres fichiers écrivent les nouveaux.
+- **Proposé par Claude** : les noms changent aussi dans les quêtes, les leçons, l'évolution et les répliques, que la livraison ne couvrait pas.
+- **Restent** : l'attaque « Bond du brochet », et les noms communs (« la marmotte te suit », la perche du batelier).
+- Écarté : l'`index.html` joint. Il appelle un ancien moteur.
+
+Contrôle : la fabrication ; `outils/check_lessons.js` lit le nouveau nom de Ventalon.
+
+Ne vaut plus si : les livraisons elles-mêmes prennent les nouveaux noms.

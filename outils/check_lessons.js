@@ -8,7 +8,7 @@ async (page, site) => {
   page.on("pageerror", (error) => errors.push(error.message));
   await page.emulateMedia({ reducedMotion: "reduce" });
 
-  // Une partie après le prologue, avec un Cerf-volant blessé, de niveau 7, qui a mangé un trésor.
+  // Une partie après le prologue, avec un Ventalon blessé, de niveau 7, qui a mangé un trésor.
   const open = async (given) => {
     await page.goto(`${site.page}?sac=neuf&carte=marsh`);
     await ready();
@@ -69,7 +69,7 @@ async (page, site) => {
         return { bestiole: shown, painted: data.some((value, index) => index % 4 === 3 && value) };
       });
       check(painted, "la bestiole de la fiche n'a pas d'image");
-      check(bestiole.nom === "Cerf-volant" && bestiole.type === "Air" && bestiole.niveau === 7 && Math.abs(bestiole.forme - bestiole.formeMax / 2) <= 2, `la fiche : ${JSON.stringify(bestiole)}`);
+      check(bestiole.nom === "Ventalon" && bestiole.type === "Air" && bestiole.niveau === 7 && Math.abs(bestiole.forme - bestiole.formeMax / 2) <= 2, `la fiche : ${JSON.stringify(bestiole)}`);
       await page.evaluate((shown) => { window.__shown = shown; }, bestiole);
     }
     for (const key of keys) {

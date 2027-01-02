@@ -13,7 +13,7 @@ async (page, site) => {
     profile.creatures = [one, { id: 2, code: "BMC-003", level: 20, xp: 0, trust: 50 }];
     Object.assign(profile, { team: [1, 2], starter: 2 });
     const duel = { first: 0, name: "Essai", level: 20, place: "bois" };
-    demo.fight.open({ kind: { code: "BMC-001", name: "Marmotte d’eau" }, x: partie.heros.x, y: partie.heros.y, forme: 100, duel },
+    demo.fight.open({ kind: { code: "BMC-001", name: "Marmouille" }, x: partie.heros.x, y: partie.heros.y, forme: 100, duel },
       (result) => { window.__result = result; });
   }, CODE);
   const element = await page.waitForSelector("#fight iframe", { state: "attached" });

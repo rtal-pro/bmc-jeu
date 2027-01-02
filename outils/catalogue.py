@@ -138,7 +138,7 @@ def marsh_tabs(modules):
          "de l'estaminet, la postière, l'herboriste, le fumeur d'anguilles, les deux maraîchers, le faiseur de bacôves, "
          "la soigneuse, Pépère Marcel, le garde du marais et les quatre gardes des portes. Les quatre bateliers des "
          "bacôves (lot 10, D37) : Désiré le passeur, Zoé la maraîchère, Baptiste le pêcheur d'anguilles, Mémé Rosalie la "
-         "vannière. Et les quatre bestioles du premier départ (D38, D62) : Chiconou, Marmotte d'eau, Boule de vase, Cerf-volant.",
+         "vannière. Et les quatre bestioles du premier départ (D38, D62) : Chiconou, Marmouille, Vasouille, Ventalon.",
          [[[f"{figure}_{direction}_idle0" for direction in DIRECTIONS] for figure in people],
           [[f"{figure}_{direction}_idle0" for direction in DIRECTIONS] for figure in boatmen],
           [[f"chiconou_{direction}_idle0" for direction in DIRECTIONS], [f"chiconou_e_walk{frame}" for frame in range(8)],

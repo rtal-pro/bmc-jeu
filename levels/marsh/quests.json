@@ -195,16 +195,16 @@
       "giver": "pecheur-1",
       "ask": [
         "« Hé, min tiot ! Te sais tenir eune canne ? On va vir cha. »",
-        "« J’te lance un défi : eune Épinoche, eune Perche et un Brochet. Dins l’ordre qu’te veux. »",
+        "« J’te lance un défi : eune Picnoche, eune Perchouille et un Brocroc. Dins l’ordre qu’te veux. »",
         "« Après, te les r’lâches ou te les gardes, cha m’est égal. Ch’est l’prise qui compte ! »"
       ],
       "steps": [
         {
           "kind": "fish",
           "fish": [
-            { "code": "BMC-023", "name": "Épinoche" },
-            { "code": "BMC-022", "name": "Perche" },
-            { "code": "BMC-021", "name": "Brochet" }
+            { "code": "BMC-023", "name": "Picnoche" },
+            { "code": "BMC-022", "name": "Perchouille" },
+            { "code": "BMC-021", "name": "Brocroc" }
           ]
         },
         { "kind": "note" },
@@ -217,7 +217,7 @@
         }
       ],
       "waiting": [
-        "« Alors, chés trois poichons ? L’perche, ch’est par ichi. L’épinoche, au nord, passé l’moulin. L’brochet, au sud. »"
+        "« Alors, chés trois poichons ? L’Perchouille, ch’est par ichi. L’Picnoche, au nord, passé l’moulin. L’Brocroc, au sud. »"
       ],
       "reward": { "items": [["brick", 40], ["gaufre_lilloise", 2]] }
     },

@@ -4,6 +4,7 @@ import base64, io, json, pathlib, re, zipfile
 
 import fight_screen
 import levels
+from creature_names import rename
 from PIL import Image
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -40,7 +41,7 @@ def quest(name, one, cards, ours, people):
                 raise SystemExit(f"quête {name} : {len(step['ways'])} suites pour {len(card['choix'])} choix")
             step["ways"] = [{**way, "text": text} for way, text in zip(step["ways"], card["choix"])]
         for fish in step.get("fish", []):
-            if not any(fish["name"] in line for line in made["objectives"]):
+            if not any(fish["name"] in rename(line) for line in made["objectives"]):
                 raise SystemExit(f"quête {name} : {fish['name']} n'est pas dans ses objectifs")
         if step.get("team") == "equipe":
             codes = fight_screen.codes()

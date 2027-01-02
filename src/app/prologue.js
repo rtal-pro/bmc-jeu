@@ -233,7 +233,7 @@
       if (stage() !== 1 || !outside()) return made;
       if (place().prop && !(scene?.kind === "meet")) put(place().prop, place().x + 0.5, place().y + 0.7);
       if (scene?.kind !== "meet") return made;
-      // Elle bondit ; Cerf-volant descend de son arbre. Puis sa scène à elle, et elle attend.
+      // Elle bondit ; Ventalon descend de son arbre. Puis sa scène à elle, et elle attend.
       const { age, figure } = scene, share = Math.min(1, age / POP), greeting = age >= POP && age < POP + GREET;
       const nom = greeting ? `${figure}_greet${Math.floor((age - POP) / GREET_STEP)}` : figureFrame(figure, { dir: 0, mouv: null, pas: 0 }, time);
       const haut = figure === "cerf_volant" ? (1 - share) * 3.5 : Math.sin(Math.PI * share) * 0.8;
@@ -245,7 +245,7 @@
       step, sprites, listen, still, talk,
       halted: () => speech.choosing() || !!scene && !game.dialogue,
       start: () => talk(null, lines.wake),
-      // La première prise au ponton : la Marmotte d'eau s'en empare. Faux : ce n'est pas l'heure.
+      // La première prise au ponton : la Marmouille s'en empare. Faux : ce n'est pas l'heure.
       caught: (actor) => {
         if (stage() !== 1) return false;
         const { x, y } = actor;
