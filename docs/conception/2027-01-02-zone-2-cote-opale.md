@@ -9,6 +9,7 @@
 | Le village de décembre (62 × 58 cases) | Garder ses dessins, refaire entièrement le plan |
 | Le vrai lieu | Les deux caps : Blanc-Nez pour la craie, Gris-Nez pour le phare, un village de pêcheurs entre les deux |
 | La taille | Comme le marais, environ 200 × 200 cases |
+| L'entrée du village | Par l'est (demandé sur la première esquisse, où la route arrivait du nord) |
 
 ## Ce que dit déjà l'histoire
 
@@ -65,7 +66,10 @@ champs, 8 % de plage, 3 % de dunes, 3 % de falaises.
 
 - **La mer est en bas**, comme au premier village : c'est le seul sens qui montre la face des falaises.
 - **Trois descentes vers la plage** : le cran à l'ouest, le grand escalier sous la place, le sentier des dunes à l'est. On fait des boucles, sans demi-tour.
-- **Le bourg est sur la hauteur**, au milieu, à mi-chemin des deux caps.
+- **On arrive du marais par l'est**, comme on en sort par l'ouest (la porte de la Côte, zone 1). L'entrée du village ouvre sur une grand-rue pavée, bordée de
+  maisons, qui mène à la place ; la place donne sur l'escalier et la mer.
+- **Les façades restent tournées vers le bas de l'écran** : la vue ne montre qu'elles. C'est le plan du village qui tourne, pas les maisons.
+- **Le bourg est sur la hauteur**, à mi-chemin des deux caps.
 - **Proposé par Claude** : les fermes, les champs, l'épave, les maisons englouties visibles sous l'eau, et la place des grottes sous la craie.
 
 ## Ce qui peut coincer
