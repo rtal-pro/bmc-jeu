@@ -3,16 +3,14 @@
   // de pêche, le vérificateur des cartes, la position du joueur, le catalogue et le compteur d'images. `state` est l'état de la partie
   // (main.js) : l'Atelier en règle l'heure. Noms selon D7.
   function createWorkshop({ query, game, sources, state, keys, handle, save }) {
-    const panel = el("atelier"), opener = el("ouvrir"), hero = game.heros;
+    const panel = el("atelier"), hero = game.heros;
     const pressed = (button, on) => button.setAttribute("aria-pressed", String(on));
     const toggle = (open) => {
       if (open) showReport();
       panel.hidden = !open;
       el("app").classList.toggle("atelier-ouvert", open);
-      opener.setAttribute("aria-expanded", String(open));
-      opener.textContent = open ? "Fermer" : "Atelier";
     };
-    opener.addEventListener("click", () => toggle(panel.hidden));
+    el("ouvrir").addEventListener("click", () => toggle(true));
 
     // Aller d'un biome à l'autre (D19) : au départ de la première carte de chaque biome qui en a une, dehors. Seuls
     // les boutons des autres biomes se montrent : l'Atelier tient sur un écran d'iPad sans défiler.
@@ -136,5 +134,5 @@
       showMeter();
     });
 
-    return { toggle, showTravels, showHour, showPosition, layers, meter, showMeter, catalogueOpen: () => catalogue.isOpen };
+    return { toggle, isOpen: () => !panel.hidden, showTravels, showHour, showPosition, layers, meter, showMeter, catalogueOpen: () => catalogue.isOpen };
   }

@@ -23,7 +23,7 @@
     const etat = { ...memo, ...repris };
     const retenir = () => {
       try {
-        localStorage.setItem("bmc-jeu", JSON.stringify({ heure: Math.round(state.hour * 4) / 4, cours: state.running }));
+        localStorage.setItem("bmc-jeu", JSON.stringify({ heure: Math.round(state.hour * 4) / 4, cours: state.running, placeFolded: state.placeFolded }));
       } catch {
       }
     };
@@ -51,7 +51,7 @@
     const fresh = opensPrologue(q);                       // une partie neuve : le réveil, au matin (D62, src/app/prologue.js)
     const frozen = Number(q.get("t") ?? 0) * 60;
     const state = { hour: Number(q.get("h") ?? (fresh ? LEVEL.story.hour : etat.heure ?? 15.5)), running: q.get("fige") ? false : etat.cours ?? !calme,
-      frames: frozen, time: frozen / 60, letters: 0, tapped: null };
+      frames: frozen, time: frozen / 60, letters: 0, tapped: null, placeFolded: !!etat.placeFolded };
     const cam = { x: h.x + 0.5, y: h.y + 0.35 };
     // Les habitants du marais (lot 9, D35, src/core/residents.js), chacun déjà au poste de l'heure.
     addResidents(partie, SOURCES, state.hour);
@@ -79,6 +79,7 @@
     let annonceFin = 0;
     const entrees = new Entrees(el("manette"));
     const workshop = createWorkshop({ query: q, game: partie, sources: SOURCES, state, keys: entrees, handle: (event) => traiter(event), save: retenir });
+    createHeader({ state, save: retenir, workshop });
     const minimap = new Minimap(el("minimap"));
     const annonce = el("annonce");
     function annoncer(t) {

@@ -45,6 +45,7 @@ async (page, site) => {
   await ready();
   await page.waitForFunction(() => !LOADING.isOpen(), null, { timeout: 30000 });
   await page.evaluate(() => { window.__demo.partie.dialogue = null; });      // « Rejouer » attend la fin d'une parole
+  await page.locator("#settings").click();
   await page.locator("#restart").click();
   await Promise.all([page.waitForNavigation({ waitUntil: "commit" }), page.locator(".decision button", { hasText: "Tout recommencer" }).click()]);
   await page.waitForFunction(() => typeof INTRO === "object" && typeof LOADING === "object");

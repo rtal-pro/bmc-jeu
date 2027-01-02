@@ -1,7 +1,7 @@
 // src/page/fullscreen.js
 // Le plein écran du téléphone et de la tablette (D104). Changer de page en fait sortir : le jeu le demande donc lui-même, au premier
-// toucher, dès l'animation du début. Quitté par le joueur, il ne revient que par son bouton (#fullscreen). Un ordinateur n'est pas
-// concerné, ni un navigateur qui ne le permet pas (Safari sur iPhone).
+// toucher, dès l'animation du début. Quitté par le joueur, il ne revient que par son bouton (#fullscreen), dans
+// les réglages. Un ordinateur n'est pas concerné, ni un navigateur qui ne le permet pas (Safari sur iPhone).
 var FULLSCREEN = (() => {
   const root = document.documentElement, enabled = document.fullscreenEnabled || document.webkitFullscreenEnabled, usable = !!enabled && matchMedia("(pointer: coarse)").matches;
   const active = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
@@ -16,16 +16,13 @@ var FULLSCREEN = (() => {
   const leave = () => (document.exitFullscreen ?? document.webkitExitFullscreen).call(document);
   const first = (event) => {
     removeEventListener("pointerup", first, true);
-    if (!active() && !event.target.closest?.("#fullscreen")) enter();      // le bouton s'en charge lui-même
+    if (!active() && !event.target.closest?.("#settings")) enter();      // son bouton est dans ce menu, et s’en charge (D119)
   };
   if (usable && !window.__withoutLoading) addEventListener("pointerup", first, true);      // les contrôles jouent sans
-  // Le bouton du haut, une fois la page arrivée.
+  // Son bouton, dans les réglages (D119), une fois la page arrivée.
   function bind(button) {
     button.hidden = !usable;
-    const show = () => {
-      button.title = active() ? "Quitter le plein écran" : "Plein écran";
-      button.setAttribute("aria-label", button.title);
-    };
+    const show = () => { button.textContent = active() ? "Quitter le plein écran" : "Plein écran"; };
     button.addEventListener("click", () => {
       button.blur();
       if (active()) leave();

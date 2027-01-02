@@ -1,6 +1,6 @@
 // Le jeu sur un téléphone (D104) : le premier toucher demande le plein écran, une seule fois, et le bouton du haut aussi ; l'image du
 // jeu, l'animation du début et le combat vont jusqu'aux bords ; couché ou droit, ni l'en-tête ni le panneau des quêtes ne se
-// chevauchent avec les flèches, et la leçon des cadeaux y tient. Un ordinateur n'a pas le bouton et ne passe pas en plein écran.
+// chevauchent avec les flèches, l'encart du lieu se réduit au toucher et devant la jauge de pêche (D119), et la leçon des cadeaux y tient. Un ordinateur n'a pas le bouton et ne passe pas en plein écran.
 // Usage : node outils/run_page.cjs outils/check_phone.js
 async (page, site) => {
   const problems = [], errors = [], check = (ok, text) => ok || problems.push(text);
@@ -26,16 +26,61 @@ async (page, site) => {
 
   await phone.goto(`${site.page}?sac=neuf&carte=marsh`, { waitUntil: "commit" });
   await phone.waitForFunction(() => window.__pret && !LOADING.isOpen(), null, { timeout: 60000 });
+  await phone.locator("#settings").tap();
   await phone.locator("#fullscreen").tap();
   check(await asked(phone) === 1, `le bouton : ${await asked(phone)} demande(s) de plein écran`);
   for (const [width, height] of [[915, 412], [815, 360], [800, 300], [390, 844]]) {
     await phone.setViewportSize({ width, height });
     await phone.waitForTimeout(300);
-    const [game, title, full, restart, open, tracker, arrows] = await boxes(["#jeu", ".marque", "#fullscreen", "#restart", "#ouvrir", "#tracker", ".croix"]);
+    const [game, title, gear, map, tracker, arrows, buttons] = await boxes(["#jeu", ".marque", "#settings", "#minimap", "#tracker", ".croix", ".boutons"]);
     check(covers(game, width, height), `${width} × ${height} : l'image ne va pas jusqu'aux bords`);
-    check(title.right <= full.left && full.right <= restart.left && restart.right <= open.left && open.right <= width, `${width} × ${height} : l'en-tête se chevauche`);
+    check(title.right <= gear.left && gear.right <= width && gear.bottom <= map.top && map.bottom <= buttons.top, `${width} × ${height} : l'en-tête, la carte et les boutons se chevauchent`);
     check(tracker.bottom <= arrows.top, `${width} × ${height} : les quêtes passent sous les flèches (${tracker.bottom} / ${arrows.top})`);
   }
+  // L'encart du lieu : un toucher le réduit à son nom, et la partie suivante s'en souvient.
+  const details = () => phone.locator("#lecture").isVisible();
+  check(await details(), "l'encart du lieu part réduit");
+  await phone.locator("#place").tap();
+  check(!await details() && await phone.locator("#nomCarte").isVisible(), "l'encart ne se réduit pas au nom du lieu");
+  await phone.reload({ waitUntil: "commit" });
+  await phone.waitForFunction(() => window.__pret && !LOADING.isOpen(), null, { timeout: 60000 });
+  check(!await details(), "l'encart réduit ne le reste pas");
+  await phone.locator("#place").tap();
+  check(await details(), "l'encart ne se rouvre pas");
+  // Le menu se ferme quand on touche ailleurs ; Atelier ouvert, la roue dentée le referme.
+  const menu = () => phone.locator("#settingsMenu").isVisible();
+  await phone.locator("#settings").tap();
+  check(await menu() && await phone.locator("#restart").isVisible(), "la roue dentée n'ouvre pas le menu");
+  await phone.touchscreen.tap(195, 500);
+  check(!await menu(), "le menu reste ouvert quand on touche ailleurs");
+  await phone.locator("#settings").tap();
+  await phone.locator("#ouvrir").tap();
+  check(!await menu() && await phone.locator("#atelier").isVisible(), "l'Atelier ne s'ouvre pas depuis le menu");
+  await phone.locator("#settings").tap();
+  check(!await menu() && !await phone.locator("#atelier").isVisible(), "la roue dentée ne referme pas l'Atelier");
+  // À la pêche, la jauge est en haut d'un écran bas : l'encart se réduit à son nom ; un écran haut garde les deux.
+  const header = () => phone.evaluate(() => {
+    const { partie, actions, avance } = window.__demo, hero = partie.heros, space = partie.espaces[partie.espace], STEPS = [[0, 1], [0, -1], [-1, 0], [1, 0]];
+    const water = (x, y) => /eau/.test(space.cases[y * space.l + x]?.type) && !space.cases[y * space.l + x].decor;
+    if (!actions.angling.isOpen()) {
+      window.__demo.profile.equipped = "rod";
+      const free = (cell) => !cell.bloque && !cell.decor && !/eau|porte/.test(cell.type);
+      for (let index = 0, open = false; !open && index < space.cases.length; index++) {
+        const x = index % space.l, y = Math.floor(index / space.l), dir = STEPS.findIndex(([dx, dy]) => [1, 2, 3].every((far) => water(x + dx * far, y + dy * far)));
+        if (dir < 0 || !free(space.cases[index])) continue;
+        Object.assign(hero, { x, y, dir, mouv: null, etagePrec: space.cases[index].etage });
+        avance(60);
+        avance(20, null, true, true);
+        open = actions.angling.isOpen();
+      }
+    }
+    return [actions.angling.isOpen(), document.getElementById("lecture").offsetHeight > 0];
+  });
+  await phone.setViewportSize({ width: 915, height: 412 });
+  const fished = await header();
+  await phone.setViewportSize({ width: 390, height: 844 });
+  const upright = await header();
+  check(`${[fished, upright]}` === "true,false,true,true", `l'encart du lieu à la pêche : ${JSON.stringify([fished, upright])}`);
   // La leçon des cadeaux, couché (D107) : à chaque page, tout est dans l'écran.
   await phone.setViewportSize({ width: 815, height: 360 });
   await phone.evaluate(() => BMCAdoption.ouvrir());

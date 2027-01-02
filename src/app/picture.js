@@ -96,6 +96,7 @@
       speech.draw(said, state.letters);
       el("quick").style.display = said || meeting.isOpen() ? "none" : "";
       el("quick").classList.toggle("efface", angling.isOpen());                   // jamais retiré : un doigt peut encore tenir l’appât
+      el("entete").classList.toggle("fishing", angling.isOpen());                // écran bas : la jauge prend le haut, l'encart du lieu se réduit (D119)
       el("minimap").classList.toggle("cache", !!said);
       const reading = lecture(space, hero.x, hero.y, hero.etagePrec);
       workshop.showPosition(space);

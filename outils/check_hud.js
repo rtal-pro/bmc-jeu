@@ -48,6 +48,7 @@ async (page, site) => {
     await page.waitForTimeout(200);
     if (await page.$eval("#minimap", (element) => element.getBoundingClientRect().width) !== 160) problems.push(`${name} : la mini-carte ne se referme pas`);
     // L'Atelier : le compteur, la mesure raccourcie, les voyages, sans défiler.
+    await page.click("#settings");
     await page.click("#ouvrir");
     await page.waitForTimeout(1300);
     seen.fps = await page.$eval("#fps", (element) => element.textContent);
@@ -74,7 +75,7 @@ async (page, site) => {
     seen.atelierAfter = await page.$eval("#atelier", (element) => element.scrollHeight - element.clientHeight);
     if (seen.atelierAfter > 0) problems.push(`${name} : après les voyages, l'Atelier défile de ${seen.atelierAfter} points`);
     seen.after = await page.evaluate(() => ({ space: window.__demo.partie.espace, x: window.__demo.partie.heros.x, y: window.__demo.partie.heros.y }));
-    await page.click("#ouvrir");
+    await page.click("#settings");
     // Dedans : la mini-carte se cache (l'épicerie, par sa porte).
     await page.goto(`${site.page}?carte=opal-coast-village&h=12&fige=1&x=52&y=18&z=4&d=0`);
     await page.waitForFunction(() => window.__pret === true);

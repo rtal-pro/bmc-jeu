@@ -70,6 +70,7 @@ async (page, site) => {
     await page.setViewportSize({ width, height });
     await page.goto(`${site.page}?carte=opal-coast-village&x=52&y=18&z=4&d=0&h=12&n=${Date.now()}`);
     await page.waitForFunction(() => window.__pret === true, null, { timeout: 15000 });
+    await page.locator("#settings").click();
     await page.locator("#ouvrir").click();
     // 1. La position du joueur, dehors.
     const outside = await readout();
@@ -113,6 +114,7 @@ async (page, site) => {
     // 5. Dans le marais (lot 2) : le catalogue s'ouvre sur ses sols, et ses onglets tiennent comme ceux de la côte.
     await page.goto(`${site.page}?h=12&fige=1&n=${Date.now()}`);
     await page.waitForFunction(() => window.__pret === true, null, { timeout: 30000 });
+    await page.locator("#settings").click();
     await page.locator("#ouvrir").click();
     await page.locator("#openCatalogue").click();
     if ((await pressedTab()) !== "Terres") problems.push(`${orientation} : dans le marais, le catalogue s'ouvre sur ${await pressedTab()}`);

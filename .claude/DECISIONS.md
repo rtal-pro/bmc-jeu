@@ -2355,3 +2355,19 @@ Ne vaut plus si : une nouvelle version de la relève arrive ; changer de bestiol
 Contrôle : `outils/check_welcome.js`.
 
 Ne vaut plus si : une nouvelle version de la scène arrive ; une nouvelle zone a ses propres bestioles.
+
+## D119 — Le haut de l'écran est dégagé : un encart qui se réduit, une roue dentée (02/01/2027)
+
+Demandé, capture à l'appui : sur téléphone, l'encart du lieu passait par-dessus la jauge de pêche, qu'on ne voyait plus.
+
+- **L'encart du lieu** (`src/app/header.js`) : le toucher le réduit au nom du lieu, le toucher encore le rend entier. Le jeu s'en souvient.
+- **Une roue dentée**, seule en haut à droite, ouvre les trois boutons : plein écran (au doigt seulement), Rejouer, Atelier. Le menu se ferme dès qu'on
+  choisit ou qu'on touche ailleurs. Atelier ouvert, elle le referme. Remplace les boutons de D18, D82 et D104, dont les effets ne changent pas.
+- **La mini-carte, au doigt** : 144 points de côté au lieu de 160 (90 %), et plus haut, sous la roue dentée quand le téléphone est couché. Sur un écran
+  très bas, elle rétrécit pour ne pas toucher les boutons. À la souris, rien ne change.
+- **Proposé par Claude** : pendant la pêche, sur un écran bas, l'encart se réduit de lui-même. Entier, il recouvrirait encore la jauge.
+- Écarté : cacher tout le haut de l'écran pendant la pêche.
+
+Contrôle : `outils/check_phone.js`.
+
+Ne vaut plus si : le jeu reçoit un vrai écran de réglages ; la jauge de pêche change de place.

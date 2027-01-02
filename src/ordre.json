@@ -78,6 +78,7 @@
   "app/mesure.js",
   "app/minimap.js",
   "app/workshop.js",
+  "app/header.js",
   "app/picture.js",
   "app/demo.js",
   "app/main.js",
