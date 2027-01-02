@@ -60,6 +60,7 @@ node outils/run_page.cjs outils/check_refuge_team.js          # ranger son équi
 node outils/run_page.cjs outils/check_defeat.js               # toute l'équipe tombée face à une sauvage : Solange recueille Quinquin (D116)
 node outils/run_page.cjs outils/check_relay.js                # changer de bestiole en combat : le film, la riposte, les maux, après un K.-O. (D117)
 node outils/run_page.cjs outils/check_welcome.js              # l'arrivée d'une bestiole : la scène, sa fiche la première fois, équipe pleine (D118)
+node outils/run_page.cjs outils/check_pastime.js              # le 421 de Félix : une partie entière, au doigt et au clavier (D120)
 node outils/run_page.cjs outils/check_map_return.js    # le retour à la carte, après de vrais combats : gagné, perdu, quitté, duel (D84)
 node outils/run_page.cjs outils/check_levels.js        # les niveaux : 3 au départ, 1 à 3 pour les sauvages du marais (D92, D96)
 node outils/run_page.cjs outils/check_lessons.js       # les leçons des habitants : proposées, jouées jusqu'au bout, avec les vraies valeurs (D97, D100 à D102)

@@ -1,0 +1,13 @@
+/* src/page/pastime_fit.css — D120 : le 421 de Félix sur un écran bas. Les deux mains côte à côte, le titre sur une ligne : on lance sans défiler. */
+@media(max-height:560px){
+body #des421{width:min(620px,94vw);max-height:96dvh;padding:8px 12px;line-height:1.25}
+body #des421>small{display:none}
+body #des421 h2{display:inline-block;margin:0 14px 0 0;font-size:20px}
+body #des421>b::after{content:"\A";white-space:pre}
+body #des421 p{margin:5px 0}
+body #des421 section{display:inline-block;box-sizing:border-box;width:calc(50% - 8px);min-height:112px;margin:5px 4px;padding:6px;vertical-align:top}
+body #des421 .die{font-size:40px}
+body #des421 button:not(.die){margin:3px 5px;padding:8px 12px}
+body #des421 details{display:inline-block;padding:4px 10px}
+body #des421 details[open]{display:block}
+}

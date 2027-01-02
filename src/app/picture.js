@@ -4,7 +4,7 @@
   // aucune règle : le pas de jeu est dans main.js. Noms selon D7 ; les clés de la scène sont celles du moteur.
   function createPicture(context) {
     const { renderer, canvas, overlay, game, profile, state, camera, particles, calm, ambience, lightOf, viewBox, workshop, keys } = context;
-    const { companion, alone, loot, stashes, decors, wildlife, bait, actions, meeting, prologue, talks, speech, satchelView, minimap, tracker } = context;
+    const { companion, alone, loot, stashes, decors, wildlife, bait, actions, meeting, prologue, pastime, talks, speech, satchelView, minimap, tracker } = context;
     const { angling } = actions, hero = game.heros, pen = overlay.getContext("2d"), showSign = createActionSign(overlay);
     let lastReading = "", lastSprites = [];
 
@@ -32,8 +32,8 @@
       for (const npc of game.pnjs) {
         if (npc.espace !== game.espace || !npc.tenue) continue;
         const spot = position(npc), x = spot.x + 0.5, y = spot.y + 0.86;          // un habitant entre deux cases (D35)
-        sprites.push({ nom: figureFrame(npc.tenue, npc, time), x, y, ombre: true, reflet: true });
-        if (!game.dialogue && (questCalls(profile, npc.id) || prologue.calls(npc.id)))
+        sprites.push({ nom: figureFrame(npc.tenue, npc, time), teinte: npc.routine?.resident.tint, x, y, ombre: true, reflet: true });
+        if (!game.dialogue && (questCalls(profile, npc.id) || prologue.calls(npc.id) || pastime.calls(npc.id)))
           sprites.push({ nom: "bulle", x, y: y - 1.9 + Math.sin(time * 3) * 0.05, tri: 1e6 });
         // La nuit, une lumière suit les gardes des portes, comme la lampe du héros (src/app/ambiance.js), s'ils sont près
         // de l'écran : les lampes du jeu sont comptées (src/rendu/frame.js).

@@ -2371,3 +2371,18 @@ Demandé, capture à l'appui : sur téléphone, l'encart du lieu passait par-des
 Contrôle : `outils/check_phone.js`.
 
 Ne vaut plus si : le jeu reçoit un vrai écran de réglages ; la jauge de pêche change de place.
+
+## D120 — Félix joue au 421, au Poney Fringant (02/01/2027, livraison de l'utilisateur)
+
+`zone 1/Ajout-Felix-421.zip`, seule source, lue par `outils/lesson.py` ; `src/app/pastime.js` ouvre le jeu.
+
+- **Félix** se tient en bas à gauche de l'estaminet, à toute heure, sans bouger. Lui parler ouvre le 421 : sa scène parle pour lui. Le jeu attend dessous.
+- **Rien ne s'y gagne ni ne s'y perd** : on joue pour l'honneur. Une partie quittée est oubliée.
+- **Son image** est celle de Gaston le charron, teintée comme dans la livraison (« tint », `levels/marsh/residents.json`).
+- **Proposé par Claude** : la bulle « ! » s'efface après la première partie ; la livraison la laissait toujours, comme une quête jamais finie.
+- **Téléphone couché** (`src/page/pastime_fit.css`) : les deux mains côte à côte ; les boutons tombaient sous le bord de l'écran.
+- Écarté : la page et le moteur joints au zip. Ils viennent d'une ancienne version du jeu et auraient effacé tout ce qui a été fait depuis.
+
+Contrôle : `outils/check_pastime.js`.
+
+Ne vaut plus si : on peut miser des briques ; Félix reçoit son propre dessin.

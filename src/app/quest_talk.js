@@ -2,7 +2,7 @@
   // Les quêtes dans la partie (D59) : l'habitant dit ce que sa quête lui fait dire et donne quand il a fini ; une plante
   // attendue entre au sac au lieu de son butin ; une bestiole surgit parfois de la récolte. Les règles sont dans src/core/quests.js.
   function createQuestTalk(context) {
-    const { game, profile, wildlife, loot, actions, fight, speech, satchelView, prologue, lesson, care, challenge, say, save } = context, hero = game.heros;
+    const { game, profile, wildlife, loot, actions, fight, speech, satchelView, prologue, lesson, care, challenge, pastime, say, save } = context, hero = game.heros;
     const STAY = 900;                              // une bestiole surgie de la récolte reste un quart de minute
     const beasts = createQuestBeast(context);
     let finish = null, teach = null, guests = [], chest = null;
@@ -12,8 +12,8 @@
       const who = pnjEn(game, hero.x + DX[hero.dir], hero.y + DY[hero.dir])?.id;
       teach = null;
       if (prologue.listen(who)) return;
-      const defy = challenge.after(who);
-      if (defy) {                                  // sa scène parle pour lui (D112)
+      const defy = challenge.after(who) ?? pastime.after(who);
+      if (defy) {                                  // sa scène parle pour lui (D112, D120)
         game.dialogue = null;
         return void defy();
       }

@@ -219,7 +219,7 @@
         continue;
       }
       if (npc.espace === null) continue;
-      if (game.trame < routine.wait || awaitedByHero(game, npc)) {
+      if (routine.resident.fixed || game.trame < routine.wait || awaitedByHero(game, npc)) {      // fixed : il ne quitte pas sa place (D120)
         lookAround(game, npc);
         continue;
       }

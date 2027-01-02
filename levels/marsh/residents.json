@@ -873,5 +873,16 @@
       "module": "BMCEmile", "foe": { "code": "BMC-191", "level": 8 }, "place": "bois",
       "told": ["emile-enigmes", "emile-duel", "emile-bestiole"]
     }
+  },
+  {
+    "id": "felix421",
+    "nom": "Félix, le joueur de dés",
+    "face": null,
+    "tenue": "marsh_wheelwright",
+    "tint": [0.52, 1, 1],
+    "fixed": true,
+    "schedule": [{ "from": 0, "post": { "map": "estaminet-bas", "x": 1, "y": 8 }, "lines": "play" }],
+    "lines": { "play": ["« Un p’tit 421, biloute ? »"] },
+    "pastime": { "start": "jouer421", "panel": "des421" }
   }
 ]

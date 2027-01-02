@@ -66,6 +66,7 @@
   "app/lesson.js",
   "app/care.js",
   "app/challenge.js",
+  "app/pastime.js",
   "app/quest_talk.js",
   "app/quest_icons.js",
   "app/quest_list.js",
