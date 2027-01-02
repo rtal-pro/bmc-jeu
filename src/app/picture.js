@@ -32,7 +32,7 @@
       for (const npc of game.pnjs) {
         if (npc.espace !== game.espace || !npc.tenue) continue;
         const spot = position(npc), x = spot.x + 0.5, y = spot.y + 0.86;          // un habitant entre deux cases (D35)
-        sprites.push({ nom: figureFrame(npc.tenue, npc, time), teinte: npc.routine?.resident.tint, x, y, ombre: true, reflet: true });
+        sprites.push({ nom: figureFrame(npc.tenue, npc, time), x, y, ombre: true, reflet: true });
         if (!game.dialogue && (questCalls(profile, npc.id) || prologue.calls(npc.id) || pastime.calls(npc.id)))
           sprites.push({ nom: "bulle", x, y: y - 1.9 + Math.sin(time * 3) * 0.05, tri: 1e6 });
         // La nuit, une lumière suit les gardes des portes, comme la lampe du héros (src/app/ambiance.js), s'ils sont près

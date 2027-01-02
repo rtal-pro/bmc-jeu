@@ -1,4 +1,4 @@
-"""Les habitants du marais (lot 9, D35) : 27 personnages peints comme ceux de la côte (art/pieces/characters.py,
+"""Les habitants du marais (lot 9, D35) : des personnages peints comme ceux de la côte (art/pieces/characters.py,
 D16), qui marchent au pas (RESIDENT_POSES). Leurs noms sont les tenues que leur donne la distribution
 (levels/marsh/residents.json). Aucun objet tenu : chacun se reconnaît à son habit, ses cheveux et sa barbe.
 """
@@ -43,6 +43,9 @@ OUTFITS = {
     # L'estaminet : Jojo, gilet sombre, long tablier blanc, moustache noire.
     "marsh_innkeeper": (ADULT_MAN, Outfit(top="felt", bottom="suit_dark", apron="linen", hat="none", hat_ramp="felt",
                                           hair="hair_black", beard="hair_black", beard_style="moustache", hem=-2.0, shoes="rubber")),
+    # Félix, le joueur de dés (D120) : les couleurs de sa teinte livrée, sur les habits seulement.
+    "marsh_dice_player": (ADULT_MAN, Outfit(top="teal_cloth", bottom="moss_wool", hat="cap", hat_ramp="moss_wool", hair="hair_black",
+                                            beard="hair_black", hem=-2.0, shoes="felt", buttons=False)),
     # La poste : Raymonde, uniforme bleu, casquette.
     "marsh_postwoman": (ADULT_WOMAN, Outfit(top="boat_blue", bottom="navy_wool", skirt=True, hat="cap", hat_ramp="navy_wool",
                                             hair="hair_brown", hair_style="bun", hem=-2.0, shoes="rubber")),

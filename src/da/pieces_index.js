@@ -120,6 +120,7 @@
     {"figure":"marsh_apprentice","poses":{"idle":4,"blink":1,"walk":8},"l":2,"h":2,"ax":1,"ay":1.85},
     {"figure":"marsh_baker","poses":{"idle":4,"blink":1,"walk":8},"l":2,"h":2,"ax":1,"ay":1.85},
     {"figure":"marsh_innkeeper","poses":{"idle":4,"blink":1,"walk":8},"l":2,"h":2,"ax":1,"ay":1.85},
+    {"figure":"marsh_dice_player","poses":{"idle":4,"blink":1,"walk":8},"l":2,"h":2,"ax":1,"ay":1.85},
     {"figure":"marsh_postwoman","poses":{"idle":4,"blink":1,"walk":8},"l":2,"h":2,"ax":1,"ay":1.85},
     {"figure":"marsh_herbalist","poses":{"idle":4,"blink":1,"walk":8},"l":2,"h":2,"ax":1,"ay":1.85},
     {"figure":"marsh_smoker","poses":{"idle":4,"blink":1,"walk":8},"l":2,"h":2,"ax":1,"ay":1.85},
