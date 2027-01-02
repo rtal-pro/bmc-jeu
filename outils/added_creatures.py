@@ -18,6 +18,7 @@ BLOWS = (REST, READY, STRIKE, CAST)
 STEPS, JOY, BREATH = (READY, REST, STRIKE, REST) * 2, (READY, WIN, WIN, WIN, REST, WIN, WIN, WIN), (REST,) * 7 + (BLINK,)
 BOOK_ROWS = ((STEPS, True), (STEPS, False), (JOY, False), (BREATH, False), (BREATH, True))
 SHRUNK = 0.92                                          # les bestioles du labo posent leurs pieds plus haut que celles du carnet
+SINGLE = 352                                           # le côté d'un dessin unique : celui de sa livraison, le moteur en lit 360 au plus (D121)
 MARGIN = round(CELL * (1 - SHRUNK) / 2, 2)
 OUT_OF_DRAW = {"rencontre": "Évolution seule", "categorie": "Évolution"}
 
@@ -63,10 +64,11 @@ def added():
     out = carnet()
     for one in json.loads((ROOT / "art/sources/added_creatures.json").read_text(encoding="utf-8")):
         archive = zipfile.ZipFile(ROOT / one["archive"])
-        if one.get("motion"):                          # sa fiche est ici : sa livraison n'a que ses dessins (D112)
+        if one.get("motion") or one.get("still"):      # sa fiche est ici : sa livraison n'a que ses dessins (D112), ou un seul (D121)
             record = {"version": 20, "essai": True, "types": one["record"]["t"], "rang": one["record"]["rarete"], "categorie": "Base",
                       "zone": registry()["BMC-005"]["zone"], "stade": 1, "origine": "—", "evolution": "—", "nomStatut": "Proposé", **one["record"], "code": one["code"]}
-            out.append({**one, "record": record, "atlas": strip(archive, one["motion"])})
+            drawn = {"atlas": strip(archive, one["motion"])} if one.get("motion") else both_sides(archive, one["still"], record)
+            out.append({**one, "record": record, **drawn})
             continue
         out.append({**one, "record": {**json.loads(archive.read(one["record"])), "code": one["code"]}, "atlas": archive.read(one["atlas"])})
     return out
@@ -89,6 +91,19 @@ def strip(archive, motion):
     out = io.BytesIO()
     made.save(out, "PNG", optimize=True)
     return out.getvalue()
+
+
+def both_sides(archive, name, record):
+    """Son seul dessin, tourné vers la gauche, et son reflet : l'image de toutes ses poses, comme une planche de Silurne (D50)."""
+    from PIL import Image, ImageOps
+    drawn = Image.open(io.BytesIO(archive.read(name))).convert("RGBA").resize((SINGLE, SINGLE), Image.LANCZOS)
+    made, out = Image.new("RGBA", (2 * SINGLE, SINGLE)), io.BytesIO()
+    made.paste(drawn, (0, 0))
+    made.paste(ImageOps.mirror(drawn), (SINGLE, 0))
+    made.save(out, "PNG", optimize=True)
+    cases = {f"{pose}_{side}": [column * SINGLE, 0] for pose in ("repos", "attaque") for column, side in enumerate(("gauche", "droite"))}
+    del record["version"]                              # 20 : une planche animée du carnet, ce qu'il n'a pas
+    return {"record": {**record, "atlas": {"largeurCase": SINGLE, "hauteurCase": SINGLE, "cases": cases}}, "atlas": out.getvalue()}
 
 
 def data_url(data):

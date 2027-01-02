@@ -11,7 +11,7 @@ DELIVERIES = {"BMC_Ecole_Integration_V02.zip": "BMC_Ecole_Affinites_V02.js", "BM
               "BMC_Adoption_Integration_V01.zip": "BMC_Adoption_V01.js",
               "BMC_Soins_Maman_V01.zip": "BMC_Soins_Maman_V01.js",
               "BMC_Emile_Enigmes_V01.zip": "BMC_Emile_Enigmes_V01.js",
-              "Ajout-Felix-421.zip": "bestiole/421.js"}
+              "Ajout-Felix-421-Dedou.zip": "bestiole/421.js"}
 
 
 # la défaite (D116) : elle reprend la scène de soin du refuge avec ses images, et une image par bestiole, que le jeu lui donne déjà
@@ -34,7 +34,15 @@ def refuge_scenes():
     return [f"const REFUGE_ART={art[0]};", *shared]
 
 
+def prize(script):
+    """Le 421 montre le lot gagné : son image est celle que le jeu lui donne avec la série (D121, src/app/pastime.js)."""
+    if script.count("window.dedou.image") != 1:
+        raise SystemExit("le 421 (D121) : il ne montre plus son lot au même endroit")
+    return script.replace("window.dedou.image", "saveWins.image")
+
+
 def block():
     fit = "".join(f'<style>\n{(ROOT / "src/page" / name).read_text(encoding="utf-8")}</style>\n' for name in ("lesson_fit.css", "care_fit.css", "challenge_fit.css", "pastime_fit.css"))      # les écrans bas (D107, D110, D112)
     scripts = [*refuge_scenes(), *(read(name, script) for name, script in DELIVERIES.items())]
+    scripts[-1] = prize(scripts[-1])
     return fit + "".join(f"<script>\n{script}</script>\n" for script in scripts)

@@ -7,6 +7,7 @@ body #des421>b::after{content:"\A";white-space:pre}
 body #des421 p{margin:5px 0}
 body #des421 section{display:inline-block;box-sizing:border-box;width:calc(50% - 8px);min-height:112px;margin:5px 4px;padding:6px;vertical-align:top}
 body #des421 .die{font-size:40px}
+body #des421 img{width:64px}
 body #des421 button:not(.die){margin:3px 5px;padding:8px 12px}
 body #des421 details{display:inline-block;padding:4px 10px}
 body #des421 details[open]{display:block}

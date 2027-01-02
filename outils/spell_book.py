@@ -30,6 +30,8 @@ def stronger(spells, book, stage):
 
 
 def borrowed(forms, lender, rank):
+    if isinstance(lender, dict):                       # son nom, son type, son icône, sur le modèle d'un sort de « of » (D121)
+        return {**forms[f"BMC-{lender['of']}"]["spells"][rank], **{key: value for key, value in lender.items() if key != "of"}}
     code, *name = [lender] if isinstance(lender, str) else lender
     spell = forms[f"BMC-{code}"]["spells"][rank]
     return {**spell, "name": name[0]} if name else spell
@@ -51,7 +53,7 @@ def own(one, book, forms):
     spells += forms[one["from"]]["spells"][4:] if one.get("from") else [borrowed(forms, lender, rank) for rank, lender in enumerate(one["learns"], 4)]
     spells = stronger(spells, book, record["stade"])
     immune = [status for kind in record["types"].split("/") for status in book["rules"]["defaultImmunity"][kind]]
-    return {"spells": spells, "immunities": immune[:book["rules"]["immunityLimit"]]}
+    return {"spells": spells, "immunities": one.get("immunities", immune[:book["rules"]["immunityLimit"]])}
 
 
 def spell_book(records, new):
