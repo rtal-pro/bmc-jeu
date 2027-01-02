@@ -2425,7 +2425,7 @@ Ne vaut plus si : les livraisons elles-mêmes prennent les nouveaux noms.
 
 ## D123 — La table du 421, animée (02/01/2027, livraison de l'utilisateur)
 
-Livrée d'abord par `zone 1/Interface-421-animee.zip` ; la table vient maintenant de D124, lue par `outils/lesson.py`. Elle remplace l'ancienne table ; les règles et le défi ne changent pas.
+`zone 1/Interface-421-animee.zip`, seule source du jeu de dés, lue par `outils/lesson.py`. Elle remplace l'ancienne table ; les règles et le défi ne changent pas.
 
 - **La table** : tapis vert, dés en volume qui roulent, pot et jetons dessinés, étoiles de la série, page de règles. Qui demande moins d'animations à son
   appareil voit les dés se poser sans rouler.
@@ -2438,19 +2438,71 @@ Contrôles : `outils/check_pastime.js`, `outils/check_prize.js`.
 
 Ne vaut plus si : Félix reçoit un vrai portrait.
 
-## D124 — Les habitants accueillent Quinquin selon son honneur (02/01/2027, livraison de l'utilisateur)
+## D124 — La fiche de dresseur et le guide de l'honneur (02/01/2027, livraison de l'utilisateur)
 
-`zone 1/Dialogues-honneur-zone-1.zip`, seule source des répliques (`marshGreetings`, lues par `outils/greetings.py`) et de la table du 421 (`outils/lesson.py`).
+`zone 1/Lumibave-quete-interactive.zip` (la dernière livraison, qui la reprend, D126), seule source, lue par `outils/trainer_card.py` ; `src/app/trainer_card.js` lui donne les chiffres de la partie.
 
-- **Cinq rangs**, de 20 en 20 points : Braconnier, Captureur, Aventurier, Ami des bestioles, Protecteur des bestioles. L'honneur est le respect que le jeu
-  tient déjà (`profile.wild.respect`, départ à 50, +2 une espèce adoptée, −2 capturée) ; la sauvegarde ne change pas.
-- **Vingt-cinq habitants** disent une phrase d'accueil avant leurs paroles du moment, quête comprise. Au rang Aventurier, rien ne s'ajoute.
-- **Félix** a une réplique à chaque rang, sur l'accueil du 421. La table tient mieux sur un écran bas.
-- **Inchangé** : pendant le prologue, ceux qui y jouent un rôle gardent leurs seules répliques. Son choix compte : adopter mène à 60, Ami des bestioles ;
-  capturer à 35, Captureur (D62).
-- Écarté : le moteur joint au zip, fait pour une ancienne version. Il contient aussi une fiche « Profil » dans le sac, un encart « Honneur » à la rencontre
-  d'une bestiole et quatre phrases de Papa sur l'honneur, que la notice ne présente pas comme nouveaux : le jeu ne les a pas.
+- **La fiche** : un onglet « Profil » dans le sac. Honneur et rang, bestioles adoptées et capturées, équipe, victoires, et deux défis : le 421 de Félix et la
+  cueillette de Solange (`trainer`, `levels/marsh/level.json`).
+- **L'honneur** est le respect que le jeu comptait déjà sans le montrer (`profile.wild.respect`) : ses règles ne changent pas. Cinq rangs, de Braconnier à
+  Protecteur des bestioles. Chaque rencontre le montre, avec un guide à ouvrir, et dit s'il vient de bouger.
+- **Papa** l'explique en donnant l'épuisette : quatre répliques livrées en patois, mises dans le français qu'il parle maintenant.
+- **Les victoires** se comptent depuis cette version. La première bestiole et les cadeaux (Samarou, Dédou) ne sont ni adoptés ni capturés.
+- **Proposé par Claude** : toutes les victoires comptent, duels compris, et un duel de plusieurs bestioles compte une fois ; l'équipe est sur six (D77), la
+  livraison disait cinq ; le guide dit aussi que la première bestiole fait passer l'honneur à 60 ou à 35, ce que la livraison oubliait.
+- Écarté : le reste du moteur joint, d'une ancienne version.
 
-Contrôles : la fabrication (un habitant inconnu ou une réplique qui manque l'arrête) ; `outils/check_pastime.js`.
+Contrôles : `outils/check_trainer_card.js` ; `outils/check_prize_fight.js` pour le compte des victoires.
 
-Ne vaut plus si : l'honneur reçoit d'autres paliers ; une autre zone a ses propres accueils.
+Ne vaut plus si : l'honneur et le respect se séparent, ou la fiche suit d'autres défis.
+
+## D125 — L'honneur change l'accueil des habitants et les prix de Ginette (02/01/2027, livraison de l'utilisateur)
+
+`zone 1/Remises-Ginette.zip`, seule source de l'épicerie ; l'accueil est lu dans la livraison suivante, qui le reprend (D126). Le tout par `outils/trainer_card.py`.
+
+- **Les remises** : 10 % dès 60 d'honneur, 20 % dès 80, sur tous les achats ; chaque prix est arrondi à la brique. La revente ne change pas. Ginette l'annonce,
+  l'ancien prix reste barré, et le guide de l'honneur le dit. Le script de l'épicerie livré remplace celui de la maquette.
+- **Toutes les épiceries du jeu**, dans chaque zone, suivent la même règle avec le même honneur (choix de l'utilisateur, 02/01/2027). Rien à refaire pour une
+  nouvelle : un habitant de rôle `grocer` ouvre le même étal. Le guide de l'honneur dit « Dans chaque épicerie ».
+- **L'accueil** : 26 habitants du marais disent d'abord ce qu'ils pensent de Quinquin, selon son rang, puis ce qu'ils avaient à dire. Au rang Aventurier
+  (40 à 59), rien de plus, sauf Félix. La famille, le Minot, les pêcheurs, le caïd et Émile n'en ont pas dans la livraison.
+- **Pendant le prologue** : pas d'accueil, l'histoire parle seule.
+- **Proposé par Claude** : Félix dit son accueil à sa table, à la place de « Assieds-te, biloute ! » ; la table livrée (D123) ne le prévoyait pas.
+- **À savoir** : adopter sa première bestiole donne 60 d'honneur, donc la remise de 10 % dès le début ; la capturer donne 35.
+- Écarté : la page et le moteur joints, d'une ancienne version.
+
+Contrôle : `outils/check_honor.js`.
+
+Ne vaut plus si : les prix dépendent d'autre chose que l'honneur, ou la première bestiole ne le change plus.
+
+## D126 — La lanterne du marais, et Lumibave (02/01/2027, livraison de l'utilisateur)
+
+`zone 1/Lumibave-quete-interactive.zip`, seule source du dessin, des lueurs et de la scène d'approche (`outils/lesson.py`) ; la fiche de dresseur et l'accueil
+(D124, D125) y sont lus aussi. La quête est dans `levels/marsh/quests.json` (`lantern`), la bestiole dans `art/sources/added_creatures.json`.
+
+- **La quête** : à 80 d'honneur, Léon ; puis Albert, Mémère Germaine, trois lueurs autour de la cabane dans n'importe quel ordre, et Léon de 18 h à minuit.
+  Commencée, elle continue même si l'honneur baisse. Ses répliques et ses consignes sont celles de la livraison.
+- **L'approche** : cinq pas, un par signal vert, puis la main tendue. Un pas de travers fait recommencer l'approche, sans perdre les lueurs.
+- **Lumibave**, type Farfelu, ses douze attaques et leurs icônes : comme livrés. Un seul dessin, comme Dédou (D121). Il arrive au niveau de la première bestiole.
+- **Léon reste à sa cabane jusqu'à minuit** ; il rentrait à 22 h.
+- **Numéro 193** : la livraison disait 192, déjà pris par Dédou.
+- **Proposé par Claude** : c'est une vraie quête du jeu (D59), qui se prend ou se refuse (D69), avec son suivi à l'écran et sa page au sac, en plus du défi
+  livré au profil ; son résumé et sa récompense écrite sont de Claude. Le dessin garde ses proportions ; la livraison l'aplatissait dans un carré.
+- **Moteur** : deux genres d'étapes de plus (`lights`, `approach`, `src/app/quest_hunt.js`) et une condition d'honneur (`honor`).
+- Écarté : l'`index.html`, le moteur et `dedou.js` joints, d'une ancienne version.
+
+Contrôles : `outils/check_lantern.js` ; son combat, `BEAST=193` avec `outils/check_prize_fight.js`.
+
+Ne vaut plus si : Lumibave reçoit ses propres poses ou une évolution ; la quête ne dépend plus de l'honneur.
+
+## D127 — Félix dit un dicton du Nord avant la partie (02/01/2027, choix de l'utilisateur)
+
+Sur la table du 421, un dicton tiré au hasard remplace « Gagne trois parties de suite pour obtenir Dédou… » (D123).
+
+- **Les dictons** sont dans la fiche de Félix (`sayings`, `levels/marsh/residents.json`). Ce sont de vrais dictons, relevés sur des sites du Nord ; Claude a fait
+  le choix des six. Leur orthographe varie d'un site à l'autre.
+- Le but reste dit par les étoiles « Série 0/3 » et par la fiche de dresseur (D124).
+
+Contrôle : `outils/check_prize.js`.
+
+Ne vaut plus si : la table annonce de nouveau son lot.

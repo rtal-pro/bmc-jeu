@@ -4,7 +4,7 @@
   function createQuestTalk(context) {
     const { game, profile, wildlife, loot, actions, fight, speech, satchelView, prologue, lesson, care, challenge, pastime, say, save } = context, hero = game.heros;
     const STAY = 900;                              // une bestiole surgie de la récolte reste un quart de minute
-    const beasts = createQuestBeast(context);
+    const beasts = createQuestBeast(context), hunt = createQuestHunt(context, give);
     let finish = null, teach = null, guests = [], chest = null;
 
     const lessonOf = (who) => lesson.after(who, () => give(openShop()), care.open, () => satchelView.toggle(true, "bestiaire", "refuge"));
@@ -12,18 +12,19 @@
       const who = pnjEn(game, hero.x + DX[hero.dir], hero.y + DY[hero.dir])?.id;
       teach = null;
       if (prologue.listen(who)) return;
-      const greeting = greetingOf(profile, who), defy = challenge.after(who) ?? pastime.after(who, greeting);
+      const defy = challenge.after(who) ?? pastime.after(who);
       if (defy) {                                  // sa scène parle pour lui (D112, D120)
         game.dialogue = null;
         return void defy();
       }
-      const talk = questTalk(profile, who);
+      const talk = questTalk(profile, who, context.hour());
       finish = talk?.finish ?? null;
       teach = finish && finish !== openShop ? null : lessonOf(who);     // une quête passe avant sa leçon (D97)
       if (teach) finish = null;
       if (talk?.lines) game.dialogue.lignes = talk.lines;
       else if (talk?.hint) game.dialogue.lignes = [...game.dialogue.lignes, ...talk.hint];
-      if (greeting) game.dialogue.lignes = [`« ${greeting} »`, ...game.dialogue.lignes];      // avant tout le reste (D124)
+      const greeting = TRAINER_CARD.marshGreeting(who, profile.wild.respect);      // d'abord ce qu'il pense de Quinquin (D125)
+      if (greeting) game.dialogue.lignes = [`« ${greeting} »`, ...game.dialogue.lignes];
     }
     function receive() {
       if (!finish) {
@@ -35,6 +36,7 @@
       finish = null;
       give(given);
       if (given.duel) offer(given.duel);
+      else if (given.approach) hunt.open(given.approach);
       else if (given.proposed) propose(given.proposed);
     }
     // Une quête se prend ou se refuse (D69) ; refusée, l'habitant la proposera encore. Celle qu'on suit reste à l'écran, sauf demande.
@@ -118,7 +120,7 @@
       const { cases, l: width } = game.espaces[game.espace];
       return /eau/.test(cases[hero.y * width + hero.x].type);
     }
-    function hunt() {
+    function treasure() {
       if (game.espace !== game.espaceDe[LEVEL.map] || hero.mouv || actions.busy()) return;
       const close = ({ x, y }, far) => Math.max(Math.abs(hero.x - x), Math.abs(hero.y - y)) <= far;
       for (const [id, one] of Object.entries(profile.quests)) {
@@ -147,7 +149,7 @@
     }
     function follow() {
       if (game.dialogue || profile.clock % 20) return;
-      hunt();
+      treasure();
       if (game.dialogue) return;
       for (const id of advanceAlone(profile, near)) if (questStep(profile, id).kind !== "gather") say(questObjective(profile, id));
     }
@@ -179,6 +181,7 @@
     function step() {
       follow();
       beasts.step();
+      if (!game.dialogue) hunt.step();
       guests = guests.filter((guest) => {
         if (!wildlife.all().includes(guest.actor)) return false;
         if (guest.actor.held || --guest.left > 0) return true;
@@ -186,5 +189,5 @@
         return false;
       });
     }
-    return { listen, receive, reap, fished, hauled, sprites, step };
+    return { listen, receive, reap, fished, hauled, sprites, step, overlay: hunt.overlay, hunting: hunt.isOpen };
   }

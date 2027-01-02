@@ -79,6 +79,7 @@
           if (state.contact) Object.assign(actor, { temper: state.contact.agressivite, wary: state.contact.verrou });
           actor.forme = Math.ceil(100 * rival.forme / rival.formeMax);
           const result = !state.termine ? "left" : state.issue ? "recruited" : state.gagnant === 0 ? "won" : "lost";
+          if (result === "won" && !actor.duel?.more) countWin(profile);
           const show = () => {
             close();
             onEnd(result);

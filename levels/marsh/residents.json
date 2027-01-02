@@ -768,12 +768,12 @@
     "tenue": "marsh_keeper",
     "light": false,
     "schedule": [
+      { "from": 0, "post": null },
       { "from": 6, "post": { "landmark": "cabane-garde", "dx": 0, "dy": 0 }, "lines": "work" },
       { "from": 12, "post": null },
       { "from": 14, "post": { "landmark": "cabane-garde", "dx": 0, "dy": 0 }, "lines": "work" },
       { "from": 18, "post": { "landmark": "cabane-garde", "dx": -3, "dy": 1 }, "lines": "round" },
-      { "from": 20, "post": { "landmark": "cabane-garde", "dx": 3, "dy": -2 }, "lines": "round" },
-      { "from": 22, "post": null }
+      { "from": 20, "post": { "landmark": "cabane-garde", "dx": 3, "dy": -2 }, "lines": "round" }
     ],
     "lines": {
       "work": [
@@ -884,7 +884,15 @@
     "lines": { "play": ["« Un p’tit 421, biloute ? »"] },
     "pastime": {
       "start": "jouer421", "panel": "des421",
-      "prize": { "code": "BMC-192", "wins": 3, "said": "« Chapeau, biloute ! »" }
+      "prize": { "code": "BMC-192", "wins": 3, "said": "« Chapeau, biloute ! »" },
+      "sayings": [
+        "« Ch’ti qui va à l’ducasse, i perd s’plache ! »",
+        "« I vaut miux rire que d’braire. »",
+        "« I vaut miux ête tiot maîte à s’mason que grand valet ché z’autes. »",
+        "« In n’incraisse pon chés pourchiaux à l’iau claire. »",
+        "« I n’y a nin d’sots métiers, i n’y a qu’des sottes gins ! »",
+        "« I vaut miux aller à l’porte d’un plaingneux qu’à l’porte d’un vinteux. »"
+      ]
     }
   }
 ]

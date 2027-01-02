@@ -9,6 +9,7 @@
   "zone": "Z1",
   "shelter": "refuge",
   "questBook": "zone 1/BMC_Quetes_Z01_V03.zip",
+  "trainer": { "dice": "felix421", "harvest": "don-solange", "hunt": "lantern" },
   "biome": {
     "fond": "marsh_mud",
     "hors": { "sol": "marsh_meadow", "decor": "marsh_alder", "etage": 3 },

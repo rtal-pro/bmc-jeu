@@ -39,5 +39,26 @@
       {"of": "006", "name": "Secoue le cornet", "kind": "Farfelu", "id": "danse"},
       {"of": "006", "name": "Quatre deux un", "element": "Farfelu", "id": "de"}
     ]
+  },
+  {
+    "code": "BMC-193",
+    "archive": "zone 1/Lumibave-quete-interactive.zip",
+    "still": "bestiole/lumibave.png",
+    "record": {
+      "n": "Lumibave", "t": "Farfelu", "s": [48, 10, 15, 12, 13, 8], "rarete": "Commune", "rencontre": "Offerte", "role": "Protection",
+      "moves": ["Coup de coquille", "Bave phosphorescente", "Rempart de roseaux", "Reflet trompeur"], "eff": ["couenne", "counter"]
+    },
+    "immunities": [],
+    "icons": ["de", "eclair", "bouclier", "changer"],
+    "learns": [
+      {"of": "006", "name": "Étincelle de vase", "kind": "Farfelu", "id": "cible"},
+      {"of": "006", "name": "Sous la feuille", "id": "bouchon"},
+      {"of": "006", "name": "Gelée de lune", "id": "verrou"},
+      {"of": "006", "name": "Roulade nacrée", "kind": "Farfelu", "id": "gant"},
+      {"of": "006", "name": "Pluie de lucioles", "kind": "Farfelu", "id": "bas"},
+      {"of": "006", "name": "Retour de flamme", "kind": "Farfelu", "id": "coeur"},
+      {"of": "006", "name": "Abri flottant", "kind": "Farfelu", "id": "danse"},
+      {"of": "006", "name": "Phare du marais", "element": "Farfelu", "id": "de"}
+    ]
   }
 ]

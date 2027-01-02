@@ -37,6 +37,11 @@
       const away = (spot) => Math.hypot(spot.x - hero.x, spot.y - hero.y);
       return spots.sort((one, other) => away(one) - away(other))[0] ?? null;
     }
+    function closest(spots) {
+      const hero = game.heros, away = (spot) => Math.hypot(spot.x - hero.x, spot.y - hero.y);
+      const [best] = [...spots].sort((one, other) => away(one) - away(other));
+      return best ? { x: best.x + 0.5, y: best.y + 0.5 } : null;
+    }
     function resident(id) {
       const one = game.pnjs.find((other) => other.id === id);
       if (!one?.espace) return null;
@@ -49,6 +54,7 @@
       const missing = (step.needs ?? []).filter((need) => itemCount(profile, need.item) < need.count).map((need) => need.decor), beast = questBeast(profile, id);
       if (step.near) return nearestDecor(step.near);
       const spot = beast ? { x: profile.quests[id].at?.[0] ?? step.x, y: profile.quests[id].at?.[1] ?? step.y } : step.clues ? questClue(profile, id) : ["haul", "dig"].includes(step.kind) ? step : null;
+      if (step.lights) return game.espace === game.espaceDe[LEVEL.map] ? closest(lightsLeft(profile, id)) : null;
       if (spot) return game.espace === game.espaceDe[LEVEL.map] ? { x: spot.x + 0.5, y: spot.y + 0.5 } : null;
       if (step.fish) return nearestWater(step.fish.filter(({ code }) => !profile.quests[id].fished?.includes(code)).map(({ code }) => code));
       return missing.length ? nearestDecor(missing) : resident(step.who ?? QUESTS[id].giver);

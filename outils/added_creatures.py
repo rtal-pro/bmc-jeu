@@ -96,7 +96,11 @@ def strip(archive, motion):
 def both_sides(archive, name, record):
     """Son seul dessin, tourné vers la gauche, et son reflet : l'image de toutes ses poses, comme une planche de Silurne (D50)."""
     from PIL import Image, ImageOps
-    drawn = Image.open(io.BytesIO(archive.read(name))).convert("RGBA").resize((SINGLE, SINGLE), Image.LANCZOS)
+    drawn = Image.open(io.BytesIO(archive.read(name))).convert("RGBA")
+    # ses proportions gardées, les pieds en bas (D126)
+    fitted = ImageOps.contain(drawn, (SINGLE, SINGLE), Image.LANCZOS)
+    drawn = Image.new("RGBA", (SINGLE, SINGLE))
+    drawn.paste(fitted, ((SINGLE - fitted.width) // 2, SINGLE - fitted.height))
     made, out = Image.new("RGBA", (2 * SINGLE, SINGLE)), io.BytesIO()
     made.paste(drawn, (0, 0))
     made.paste(ImageOps.mirror(drawn), (SINGLE, 0))

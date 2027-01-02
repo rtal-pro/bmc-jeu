@@ -7,6 +7,7 @@ import levels
 from added_creatures import added, book_frame, registry, still
 from creature_names import rename
 from kit import capture_icons
+from trainer_card import grocery
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SCREENS = ROOT / "zone 1/BMC, les écrans du jeu (1).zip"
@@ -117,6 +118,7 @@ def unseen(name, kept):
 def screen(kept):
     archive = zipfile.ZipFile(SCREENS)
     texts = {name: archive.read(name).decode("utf-8") for name in ("index.html", "jeu.css", *SCRIPTS)}
+    texts["boutique.js"] = grocery()                   # l'épicerie aux remises remplace celle de la maquette (D125)
     for name, patches in PATCHES.items():
         for old, new in patches:
             if texts[name].count(old) != 1:
