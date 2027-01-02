@@ -2437,3 +2437,21 @@ Ne vaut plus si : les livraisons elles-mêmes prennent les nouveaux noms.
 Contrôles : `outils/check_pastime.js`, `outils/check_prize.js`.
 
 Ne vaut plus si : Félix reçoit un vrai portrait.
+
+## D124 — La fiche de dresseur et le guide de l'honneur (02/01/2027, livraison de l'utilisateur)
+
+`zone 1/Fiche-dresseur.zip`, seule source, lue par `outils/trainer_card.py` ; `src/app/trainer_card.js` lui donne les chiffres de la partie.
+
+- **La fiche** : un onglet « Profil » dans le sac. Honneur et rang, bestioles adoptées et capturées, équipe, victoires, et deux défis : le 421 de Félix et la
+  cueillette de Solange (`trainer`, `levels/marsh/level.json`).
+- **L'honneur** est le respect que le jeu comptait déjà sans le montrer (`profile.wild.respect`) : ses règles ne changent pas. Cinq rangs, de Braconnier à
+  Protecteur des bestioles. Chaque rencontre le montre, avec un guide à ouvrir, et dit s'il vient de bouger.
+- **Papa** l'explique en donnant l'épuisette : quatre répliques livrées en patois, mises dans le français qu'il parle maintenant.
+- **Les victoires** se comptent depuis cette version. La première bestiole et les cadeaux (Samarou, Dédou) ne sont ni adoptés ni capturés.
+- **Proposé par Claude** : toutes les victoires comptent, duels compris, et un duel de plusieurs bestioles compte une fois ; l'équipe est sur six (D77), la
+  livraison disait cinq ; le guide dit aussi que la première bestiole fait passer l'honneur à 60 ou à 35, ce que la livraison oubliait.
+- Écarté : le reste du moteur joint, d'une ancienne version.
+
+Contrôles : `outils/check_trainer_card.js` ; `outils/check_prize_fight.js` pour le compte des victoires.
+
+Ne vaut plus si : l'honneur et le respect se séparent, ou la fiche suit d'autres défis.

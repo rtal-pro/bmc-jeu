@@ -125,7 +125,12 @@
       frame.addEventListener("load", () => {
         const view = frame?.contentDocument;
         if (!view) return;
+        const card = TRAINER_CARD.installTrainerCard(view, profile);
         view.addEventListener("keydown", (event) => {
+          if (card.open) {                                   // Échap ferme la fiche, et laisse le sac ouvert
+            if (event.code === "KeyI") card.close();
+            return;
+          }
           const typing = /INPUT|SELECT/.test(event.target.tagName);
           if (event.code === "Escape" || event.code === "KeyI" && !typing) onClose();
         });

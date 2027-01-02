@@ -81,6 +81,8 @@ async (page, site) => {
   check(await frame.evaluate(() => !!document.querySelector("#terrain.termine")), "le combat ne se gagne pas");
   await shot("victoire");
   const gained = await page.evaluate((code) => window.__demo.profile.creatures.find((one) => one.code === code), CODE);
+  await page.waitForFunction(() => window.__result, null, { timeout: 20000 }).catch(() => problems.push("le combat ne se ferme pas"));
+  check(await page.evaluate(() => window.__demo.profile.records.battleWins) === 1, "la victoire ne compte pas dans la fiche de dresseur (D124)");
   check(gained.xp > 0 || gained.level > 20, `aucune expérience : ${JSON.stringify(gained)}`);
   return { ok: !problems.length && !errors.length, problems, errors, told, gained };
 }

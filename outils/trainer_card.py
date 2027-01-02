@@ -1,0 +1,32 @@
+"""La fiche de dresseur et le guide de l'honneur (D124), lus dans leur zip, seule source. La livraison est un ancien moteur entier : on n'y prend que ces
+deux morceaux, avec leurs noms de rangs. src/app/trainer_card.js leur donne les chiffres de la partie. Les retouches sont vérifiées."""
+import pathlib, re, zipfile
+
+from fight_screen import once
+
+DELIVERY = pathlib.Path(__file__).resolve().parent.parent / "zone 1/Fiche-dresseur.zip"
+PATCHES = [
+    ('/5")}', '/"+TEAM_MOST)}'),                                   # six dans l'équipe (D77)
+    ("${window.dedou.image}", "${prizeImage()}"),
+    # l'adoption ou la capture de la première bestiole compte déjà, plus fort que les suivantes (src/app/prologue.js)
+    ("Tu commences à <b>50 sur 100</b>.", "Il commence à <b>50 sur 100</b>. Ta première bestiole le fait passer à 60 si tu l’adoptes, à 35 si tu la captures."),
+    ("<b>+2 à l’adoption.</b>", "Ensuite, <b>+2 à l’adoption.</b>"),
+]
+
+
+def between(text, start, end):
+    if text.count(start) != 1 or text.count(end) != 1:
+        raise SystemExit(f"fiche de dresseur (D124) : passage introuvable dans {DELIVERY.name} : {start}")
+    return text[text.index(start):text.index(end)]
+
+
+def block():
+    engine = zipfile.ZipFile(DELIVERY).read("bestiole/jeu-98ab15cc7d.js").decode("utf-8")
+    script = (between(engine, "  const honorRanks = ", "  function trainerStats(") + between(engine, "  function installTrainerCard(", "  function createBagScreen(")
+              + between(engine, "  function createHonorGuide(", "  function createMeeting("))
+    # « ligne » est déjà, dans le sac, une quête de la liste (src/page/bag_quests.css)
+    script = re.sub(r"(?<=\.)ligne\b|(?<=class=\")ligne\b", "mesure", script)
+    for old, new in PATCHES:
+        script = once(script, old, new, DELIVERY.name)
+    return ("<script>\nwindow.BMCFiche = ({ PIECE_IMAGES, TEAM_MOST, teamOf, bagImage, prizeImage, trainerStats }) => {\n"
+            + script + "  return { installTrainerCard, createHonorGuide, honorRank };\n};\n</script>\n")
