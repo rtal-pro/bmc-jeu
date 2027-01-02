@@ -1,1 +1,26 @@
-[]
+[
+  {
+    "id": "responsable",
+    "nom": "La responsable du refuge",
+    "tenue": "meuniere",
+    "role": "keeper",
+    "light": false,
+    "schedule": [
+      {
+        "from": 0,
+        "post": {
+          "map": "refuge-bas",
+          "x": 5,
+          "y": 3
+        },
+        "lines": "work"
+      }
+    ],
+    "lines": {
+      "work": [
+        "Elle a observé les mêmes tremblements chez les bestioles de toutes les familles, même chez celles qui se précipitaient autrefois à l’eau.",
+        "« Nos bestioles ont peur de quelque chose, au large. »"
+      ]
+    }
+  }
+]

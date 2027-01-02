@@ -195,6 +195,8 @@ def opal_tabs(modules):
         ("sols", "Sols", "Les sols du dehors : sable, chemin, herbe, et le pavé de la place. Chaque sol a ses carreaux "
          "pleins et ses carreaux de bord, qui se raccordent à leurs voisins.",
          [terrain("opal_sand"), terrain("opal_path"), terrain("opal_grass"), terrain("cobble_square")]),
+        ("sols-zone-2", "Sols de la zone 2", "Ce que la zone 2 ajoute : pelouse rase et craie à nu des falaises, galets, sable mouillé, "
+         "labour et chaume.", [terrain(name) for name in ("opal_turf", "opal_bare_chalk", "opal_shingle", "opal_wet_sand", "opal_plough", "opal_stubble")]),
         ("falaise", "Falaise", "La falaise de craie : ses carreaux de roche qui se raccordent, l'escalier taillé "
          "et l'entrée de grotte.", [terrain("opal_rock"), [[name] for name in cliff_parts]]),
         ("plantes", "Plantes", "Les trois arbres et l'argousier des dunes, les touffes, l'oyat et les fleurs des "

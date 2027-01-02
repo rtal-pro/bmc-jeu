@@ -131,7 +131,8 @@ def test_moods_stay_inside_their_base():
     ceux du carreau du sol de base de mêmes coins (sinon elle bave sur le sol voisin). La relation humeur → sol de
     base est écrite une seule fois, dans la pièce Python, et l'index la porte (« humeurDe »)."""
     moods = piece_index.moods(INDEX)
-    assert len(moods) == 8, moods                        # dont le pavé herbu (tâche 36) et son second rang (tâche 41)
+    # huit au marais, dont le pavé herbu (tâche 36) et son second rang (tâche 41) ; trois sur la Côte d'Opale (D130)
+    assert len(moods) == 11, moods
     kinds = piece_index.grounds(INDEX)
     spills = []
     for mood, base in moods.items():

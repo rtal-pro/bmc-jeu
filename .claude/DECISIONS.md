@@ -2507,7 +2507,7 @@ Contrôle : `outils/check_prize.js`.
 
 Ne vaut plus si : la table annonce de nouveau son lot.
 
-## D128 — La Côte d'Opale, zone 2, se fait par jalons ; le premier est son plan jouable (02/01/2027, choix de l'utilisateur)
+## D129 — La Côte d'Opale, zone 2, se fait par jalons ; le premier est son plan jouable (02/01/2027, choix de l'utilisateur)
 
 - **Choisi par l'utilisateur** : les deux caps, 200 × 200 cases, les dessins du premier village gardés et son plan refait ; l'entrée au sud, la sortie à l'est,
   la mer au nord-ouest ; un travail par jalons, comme Rodolphe pour le marais. Leur liste : `docs/conception/2027-01-02-zone-2-cote-opale.md`.
@@ -2515,10 +2515,24 @@ Ne vaut plus si : la table annonce de nouveau son lot.
   zone nomme le sien (`mapMaker`, `level.json`), ce que D75 laissait à régler à la deuxième zone. Les deux partagent ce qui ne dépend d'aucun lieu (`terrain.py`).
 - **Un seul étage** : c'est la falaise qui barre le passage, pas la hauteur.
 - **Y jouer** : `BMC_LEVEL=opal python3 -I outils/assembler.py dist/opal.html`. Le jeu publié reste celui du marais (`levels/start.json`).
-- **Provisoire** : les panneaux « Ici, … » tiennent la place de ce qui n'est pas dessiné ; les portes sont fermées ; ni habitant, ni quête, ni bestiole sauvage ;
+- **Provisoire** : les panneaux « Ici, … » tiennent la place de ce qui n'est pas dessiné ; les portes sont fermées, sauf celle du refuge (D130) ; ni quête, ni bestiole sauvage ;
   `zone` vaut `Z1` dans `level.json`, pour que le combat garde les bestioles du marais tant que celles de la côte ne sont pas livrées.
 - **Hors de la zone, deux retouches d’une ligne**, compte demandé par la marche à suivre : sans joueur de dés, pas de table du 421 (`outils/lesson.py`) ; sans
   défis de zone (`trainer`, `level.json`), pas d’onglet Profil au sac (`src/app/bag_screen.js`). Le marais ne change pas.
 - L'ancien village (`src/biomes/opal_coast.js`) reste tant que les contrôles s'en servent (`outils/replay.mjs`, `outils/walk_village.js`).
 
 Ne vaut plus si : l'utilisateur refuse ce plan, ou une même page doit contenir les deux zones.
+
+## D130 — Zone 2, jalon 2 : six sols de plus, d'abord sur un coin témoin ; le refuge ouvert sur la place (02/01/2027)
+
+- **Choisi par l'utilisateur** : le plan du jalon 1 est reçu ; il manquait un refuge au village.
+- **Le refuge** existait au plan, mais en retrait, fermé, sans panneau. Il échange sa place avec l'épicerie et donne sur la place. Son intérieur est une donnée du plan
+  (`INTERIORS`, `art/maps/opal_plan.py`). La responsable du document y dit ses deux répliques, mot pour mot (`levels/opal/residents.json`).
+- **Ses soins ne sont pas branchés** : les scènes livrées (D110, D115, D116) portent le nom, le portrait et la maison de Solange. À l'utilisateur de dire qui soigne ici.
+- **Les sols** (proposés par Claude, `art/pieces/opal_soils.py`) : pelouse rase et craie à nu, humeurs de l'herbe ; sable mouillé, humeur du sable ; galets, labour,
+  chaume. Ceux du premier village restent. Le générateur les pose selon la falaise et l'eau (`SOIL_REACH`).
+- **Le témoin** : rien n'est posé hors de `WITNESS` (du cran aux champs) avant l'accord de l'utilisateur ; ce cadre disparaît ensuite.
+- **Moteur, une retouche** : la mini-carte ignorait les carreaux à parité (D20) et montrait ces sols en noir ; elle les lit, au marais aussi.
+- Le générateur du marais ne prend que ses propres humeurs (`art/maps/soils.py`) ; sa carte ne change pas.
+
+Ne vaut plus si : l'utilisateur refuse le témoin, ou livre une scène de soin pour la Côte d'Opale.

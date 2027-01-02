@@ -47,9 +47,9 @@
       this.pieceColours.set(name, colour);
       return colour;
     }
-    // Le carreau plein d'un sol peint (art/piece_index.py) : avec coins, sans coins, ou l'une de ses variantes.
+    // Le carreau plein d'un sol peint (art/piece_index.py) : avec coins, à parité (D20), sans coins, ou l'une de ses variantes.
     terrainColour(habillage, terrain) {
-      for (const name of [`${terrain}_15_0`, `${terrain}_15`, `${terrain}_15b`]) {
+      for (const name of [`${terrain}_15_0`, `${terrain}_15_0_0`, `${terrain}_15`, `${terrain}_15b`]) {
         const colour = this.pieceColour(habillage, name);
         if (colour) return colour;
       }

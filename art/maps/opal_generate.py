@@ -1,5 +1,6 @@
-"""Le générateur de la Côte d'Opale (zone 2), D128 : il lit le plan de masse (opal_plan.py) et écrit la carte fine dans la grammaire du jeu (D1).
-Sortie : art/out/maps/opal.json. Il partage avec le marais ce qui ne dépend d'aucun lieu (terrain.py : le bruit, les tampons), jamais son plan (D74).
+"""Le générateur de la Côte d'Opale (zone 2), D129 : il lit le plan de masse (opal_plan.py) et écrit la carte fine dans la grammaire
+du jeu (D1). Sorties : art/out/maps/opal.json et opal_interiors.json. Il partage
+avec le marais ce qui ne dépend d'aucun lieu (terrain.py : le bruit, les tampons), jamais son plan (D74).
 Toute la terre est au même étage : c'est la falaise qui barre le passage. Une case où l'on ne pourrait pas arriver à pied se couvre d'arbres ou de roche.
 Déterministe : le même plan donne la même carte. Usage : python3 -I art/maps/opal_generate.py"""
 import json
@@ -15,16 +16,18 @@ sys.path.insert(0, str(MAPS))
 import opal_plan as plan                              # noqa: E402
 from terrain import SIZE, grid_x, grid_y, smooth_noise, stamp_core   # noqa: E402
 
-MAP_FILE = ROOT / json.loads((ROOT / "levels/opal/level.json").read_text(encoding="utf-8"))["maps"]["opal"]
+MAP_FILES = {name: ROOT / path for name, path in json.loads((ROOT / "levels/opal/level.json").read_text(encoding="utf-8"))["maps"].items()}
 GENERATED = "Carte générée par art/maps/opal_generate.py depuis art/maps/opal_plan.py : ne pas la modifier ; retoucher le plan, puis relancer."
 NORTH, SOUTH = 1, 0                                   # les sens du jeu (src/core/types.js)
 LEGEND = {
     "g": {"sol": "opal_grass"}, "f": {"sol": "opal_grass", "decor": "opal_tall_grass"}, "t": {"sol": "opal_grass", "decor": "opal_tree"},
     "p": {"sol": "opal_path"}, "q": {"sol": "cobble_square"}, "s": {"sol": "opal_sand"}, "v": {"sol": "opal_sand", "decor": "opal_marram"},
     "a": {"sol": "opal_sand", "decor": "opal_buckthorn"}, "C": {"sol": "opal_rock"},
-    "w": {"sol": "eau"}, "~": {"sol": "eau_profonde"}, "|": {"sol": "eau", "decor": "opal_pier"},
+    "r": {"sol": "opal_turf"}, "b": {"sol": "opal_bare_chalk"}, "m": {"sol": "opal_wet_sand"}, "k": {"sol": "opal_shingle"}, "l": {"sol": "opal_plough"},
+    "h": {"sol": "opal_stubble"}, "w": {"sol": "eau"}, "~": {"sol": "eau_profonde"}, "|": {"sol": "eau", "decor": "opal_pier"},
 }
-WALKED = "gfpqsv|"
+WALKED = "gfpqsv|rbmklh"
+FIELD_LETTERS = {"plough": "l", "stubble": "h"}
 BROAD, FINE = smooth_noise(14, 21) - 0.5, smooth_noise(5, 22) - 0.5
 
 
@@ -33,9 +36,9 @@ def curve(points, step=12):
     spots, out = np.array(points, float), []
     for i in range(len(spots) - 1):
         before, here, there, after = spots[max(i - 1, 0)], spots[i], spots[i + 1], spots[min(i + 2, len(spots) - 1)]
-        for t in np.linspace(0, 1, max(step, int(np.hypot(*(there - here)) * 3)), endpoint=False):
+        for along in np.linspace(0, 1, max(step, int(np.hypot(*(there - here)) * 3)), endpoint=False):
             bend, turn = 2 * before - 5 * here + 4 * there - after, 3 * here - before - 3 * there + after
-            out.append(0.5 * (2 * here + (there - before) * t + bend * t ** 2 + turn * t ** 3))
+            out.append(0.5 * (2 * here + (there - before) * along + bend * along ** 2 + turn * along ** 3))
     return [*out, spots[-1]]
 
 
@@ -101,8 +104,8 @@ def rows_of(mask):
     rects, open_runs = [], {}
     for y in range(SIZE + 1):
         edges = np.flatnonzero(np.diff(np.concatenate([[0], mask[y].astype(int), [0]]))) if y < SIZE else []
-        runs = {(int(a), int(b)) for a, b in zip(edges[::2], edges[1::2])}
-        rects += [{"x": a, "y": top, "l": b - a, "h": y - top} for (a, b), top in open_runs.items() if (a, b) not in runs]
+        runs = {(int(first), int(last)) for first, last in zip(edges[::2], edges[1::2])}
+        rects += [{"x": first, "y": top, "l": last - first, "h": y - top} for (first, last), top in open_runs.items() if (first, last) not in runs]
         open_runs = {run: open_runs.get(run, y) for run in runs}
     return sorted(rects, key=lambda one: (one["y"], one["x"]))
 
@@ -129,10 +132,28 @@ def nature():
     return grid
 
 
+def lay_soils(grid):
+    """Les sols peints que le lieu commande (D130) : chacun autour d'une falaise ou de l'eau, sa largeur ondulée par un bruit doux."""
+    cliff, sea = grid == "C", np.isin(grid, ["w", "~", "|"])
+    wave = BROAD * 2 + FINE                              # de -1,5 à 1,5
+    def near(mask, reach):
+        """Les cases à moins de `reach` cases du masque, plus ou moins un tiers."""
+        rings = [mask]
+        for _ in range(reach * 2):
+            rings.append(grown(rings[-1], 1))
+        away = (2 * reach + 1) - np.sum(rings, axis=0)   # 0 sur le masque, puis la distance
+        return (away > 0) & (away <= reach * (1 + 0.45 * wave)) | grown(mask, 1) & ~mask
+    lawn, beach = np.isin(grid, ["g", "f"]), grid == "s"
+    reach = plan.SOIL_REACH
+    for where, letter in ((lawn & near(cliff, reach["turf"]), "r"), (lawn & near(cliff, reach["bare_chalk"]) & (wave > -0.25), "b"),
+                          (beach & near(sea, reach["wet_sand"]), "m"), (beach & near(cliff, reach["shingle"]), "k")):
+        grid[where] = letter
+
+
 def build():
     grid = nature()
-    for x0, y0, x1, y1 in plan.FIELDS:
-        grid[y0:y1, x0:x1] = "f"
+    for x0, y0, x1, y1, crop in plan.FIELDS:
+        grid[y0:y1, x0:x1] = FIELD_LETTERS[crop]
     village = filled(plan.SQUARE)
     clear = grown(village, 8)
     for _, x, y, width, height in plan.BUILDINGS:     # autour d'une maison, de l'herbe rase : le toit de la suivante ne cache pas sa porte
@@ -141,6 +162,11 @@ def build():
     for route in plan.ROUTES:
         cells = paint(grid, route["points"], route["width"], "p")
         grid[grown(cells, 1) & (grid == "t")] = "g"
+    plain = grid.copy()
+    lay_soils(grid)
+    x0, y0, x1, y1 = plan.WITNESS
+    outside = (grid_x < x0) | (grid_x >= x1) | (grid_y < y0) | (grid_y >= y1)
+    grid[outside] = np.where(np.isin(plain, list(FIELD_LETTERS.values())), "f", plain)[outside]
     paint(grid, plan.STREET["points"], plan.STREET["width"], "q")
     grid[village] = "q"
     for pier in plan.PIERS:                           # depuis la dernière case d'eau avant la plage du sud, vers le nord
@@ -150,9 +176,13 @@ def build():
     objects = [{"genre": "depart", "x": plan.START[0], "y": plan.START[1], "dir": NORTH}]
     objects += [{"genre": "batiment", "motif": name, "x": x, "y": y, "l": width, "h": height} for name, x, y, width, height in plan.BUILDINGS]
     objects += [{"genre": "meuble", "motif": name, "x": x, "y": y, "l": width, "h": height} for name, x, y, width, height in plan.FURNITURE]
+    objects += [{"genre": "porte", "nom": name, "x": x, "y": y, "vers": {"carte": inside, "x": plan.ENTRY[0], "y": plan.ENTRY[1], "dir": NORTH}}
+                for name, x, y, inside in plan.DOORS]
     objects += [{"genre": "panneau", "x": x, "y": y, "texte": [text]} for x, y, text in plan.SIGNS]
     taken = np.zeros((SIZE, SIZE), dtype=bool)
     for thing in objects[1:]:
+        if thing["genre"] == "porte":                 # elle est dans la façade
+            continue
         spot = np.s_[thing["y"]:thing["y"] + thing.get("h", 1), thing["x"]:thing["x"] + thing.get("l", 1)]
         name = thing.get("motif", "panneau")
         if taken[spot].any() or np.isin(grid[spot], ["w", "~", "|"]).any() or (np.isin(grid[spot], ["C"]).any() and name != "cave_mouth"):
@@ -169,12 +199,27 @@ def build():
         {"id": "open-sea", "nom": "Le large", "liste": "mer-large", "rects": rows_of(grid == "~")}]}, int(lost.sum())
 
 
+def interiors():
+    """Les intérieurs du plan. Leur sortie rend devant la porte par où l'on est entré."""
+    rooms = []
+    for room in plan.INTERIORS:
+        [(door_x, door_y)] = [(x, y) for _, x, y, inside in plan.DOORS if inside == room["id"]]
+        exit_to = {"carte": "opal", "x": door_x, "y": door_y + 1, "dir": SOUTH}
+        put = lambda kind, things, **more: [{"genre": kind, "motif": name, "x": x, "y": y, "l": width, "h": height, **more} for name, x, y, width, height in things]
+        rooms.append({"id": room["id"], "nom": room["name"], "interieur": True, "grille": plan.ROOM,
+                      "legende": {"#": {"sol": room["wall"]}, ".": {"sol": room["floor"]}}, "zonesPeche": [],
+                      "objets": [{"genre": "porte", "nom": "sortie", "x": plan.ENTRY[0], "y": plan.ENTRY[1] + 1, "vers": exit_to}, *put("tapis", room["rug"]),
+                                 *put("meuble", room["furniture"]), *put("meuble", room["on_wall"], mural=True)]})
+    return {"cartes": rooms}
+
+
 def main():
     made, lost = build()
-    MAP_FILE.parent.mkdir(parents=True, exist_ok=True)
-    MAP_FILE.write_text(json.dumps({"generee": GENERATED, **made}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    for name, content in (("opal", made), ("opal_interiors", interiors())):
+        MAP_FILES[name].parent.mkdir(parents=True, exist_ok=True)
+        MAP_FILES[name].write_text(json.dumps({"generee": GENERATED, **content}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     cells = "".join(made["grille"])
-    names = {"mer": "w~|", "plage et dunes": "sva", "falaises et rochers": "C", "herbe et champs": "gf", "bois": "t", "chemins": "p", "pavé": "q"}
+    names = {"mer": "w~|", "plage et dunes": "svamk", "falaises et rochers": "C", "herbe et champs": "gfrblh", "bois": "t", "chemins": "p", "pavé": "q"}
     shares = ", ".join(f"{name} {sum(map(cells.count, letters)) / len(cells):.1%}" for name, letters in names.items())
     print(f"Côte d'Opale : {shares} ; {lost} cases fermées, hors d'atteinte")
 

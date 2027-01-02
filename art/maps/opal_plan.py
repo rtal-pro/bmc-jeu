@@ -1,4 +1,4 @@
-"""Le plan de masse de la Côte d'Opale (zone 2), D128 : la seule source de la carte, écrite et retouchée à la main. Le générateur
+"""Le plan de masse de la Côte d'Opale (zone 2), D129 : la seule source de la carte, écrite et retouchée à la main. Le générateur
 (opal_generate.py) en tire la carte fine de 200 × 200 cases. Cahier : docs/conception/2027-01-02-zone-2-cote-opale.md. Coordonnées en cases :
 x vers l'est, y vers le sud, (0, 0) au nord-ouest. La mer est au nord-ouest ; on arrive du marais par le sud et on repart par l'est."""
 
@@ -19,7 +19,13 @@ GRIS_NEZ_EAST = 48                    # … jusqu'au Gris-Nez, à l'ouest de cet
 DUNES = {"y": (78, 128), "reach": 12}          # les dunes : ces rangs, et cette distance au plateau
 ROCKS = {"x": (0, 46), "y": (118, 172)}        # les rochers de marée, au pied du Gris-Nez
 
-FIELDS = [(150, 26, 172, 44), (160, 52, 180, 70), (146, 148, 170, 166), (160, 116, 182, 132), (64, 156, 84, 170)]      # x0, y0, x1, y1
+# Les parcelles : x0, y0, x1, y1, puis ce qui y pousse.
+FIELDS = [(150, 26, 172, 44, "plough"), (160, 52, 180, 70, "stubble"), (146, 148, 170, 166, "stubble"), (160, 116, 182, 132, "plough"),
+          (64, 156, 84, 170, "stubble")]
+# Jusqu'où vont les sols peints autour des falaises et de l'eau, en cases : la craie à nu puis la pelouse rase sur le plateau, les galets au pied, le sable mouillé.
+SOIL_REACH = {"bare_chalk": 3, "turf": 9, "shingle": 3, "wet_sand": 5}
+# Le coin témoin du jalon 2 (D130) : les nouveaux sols ne sont posés que là (x0, y0, x1, y1), tant qu'il n'est pas validé.
+WITNESS = (64, 22, 183, 88)
 
 # Les chemins de terre : leurs points de passage et leur largeur.
 ROUTES = [
@@ -39,10 +45,21 @@ ROUTES = [
 SQUARE = [(113, 92), (128, 88), (142, 91), (144, 104), (132, 110), (116, 108), (110, 101)]
 STREET = {"width": 5, "points": [(128, 106), (128, 120), (128, 132), (128, 144)]}
 BUILDINGS = [
-    ("house_mairie", 114, 81, 8, 5), ("house_epicerie", 130, 81, 6, 5), ("house_refuge", 147, 88, 6, 5), ("house_atelier", 147, 105, 7, 5),
+    ("house_mairie", 114, 81, 8, 5), ("house_refuge", 130, 84, 6, 5), ("house_epicerie", 147, 88, 6, 5), ("house_atelier", 147, 105, 7, 5),
     ("house_maison_rouge", 118, 114, 5, 4), ("house_maison_bleue", 118, 123, 5, 4), ("house_maison_jaune", 118, 132, 5, 4),
     ("house_maison_sud_est", 133, 114, 5, 5), ("house_maison_blanche_est", 133, 125, 5, 3), ("house_maisonnette", 133, 133, 4, 4),
     ("house_maison_gardien", 39, 153, 4, 4), ("lighthouse", 27, 147, 3, 3),
+]
+# Les portes ouvertes : la case du seuil, sous le dessin de la porte, et l'intérieur où elle mène (INTERIORS) ; on y arrive en ENTRY.
+DOORS = [("Refuge", 133, 88, "refuge-bas")]
+ENTRY = (4, 6)
+# Les intérieurs. Tous ont la même pièce de 8 cases sur 6 ; `wall` et `floor` sont leurs sols (src/tilesets/interior.js), `rug` leurs tapis.
+ROOM = ["##########", *["#........#"] * 6, "####.#####"]
+INTERIORS = [
+    {"id": "refuge-bas", "name": "Refuge", "wall": "plaster_wall", "floor": "terracotta_floor", "rug": [("oval_rug", 3, 4, 3, 2)],
+     "on_wall": [("wall_window", 2, 0, 1, 1), ("wall_shelf", 6, 0, 2, 1)],
+     "furniture": [("creature_basket", 1, 1, 1, 1), ("creature_basket", 2, 1, 1, 1), ("medicine_cabinet", 4, 1, 1, 1), ("water_tub", 6, 1, 2, 1),
+                   ("hay_bale", 8, 1, 1, 1), ("hay_bale", 8, 2, 1, 1), ("creature_basket", 1, 3, 1, 1), ("potted_hydrangea", 8, 5, 1, 1)]},
 ]
 FURNITURE = [
     ("stall_grocery", 118, 95, 2, 1), ("barrels", 120, 95, 1, 1), ("stall_fish", 135, 95, 2, 1), ("fish_crates", 137, 95, 1, 1),
@@ -56,6 +73,7 @@ FURNITURE = [
 PIERS = [{"x": 66, "length": 22}, {"x": 50, "length": 18}]
 # Les lieux qui attendent leur dessin : un panneau dit ce qui viendra là. « Provisoire », comme la carte en blocs gris.
 SIGNS = [
+    (131, 89, "Refuge des bestioles."),
     (121, 188, "Vers le marais, au sud."), (132, 147, "Le village. La place du marché est au bout de la grand-rue."), (194, 86, "Vers Gravelines, à l'est."),
     (72, 31, "Le cap Blanc-Nez. Ici, l'obélisque."), (82, 66, "Le grand flanc de craie et ses deux grottes."), (117, 72, "Le cran : il descend à la plage."),
     (106, 101, "Ici, le grand escalier vers la plage."), (36, 145, "Le cap Gris-Nez et son phare."), (13, 139, "Les rochers et les flaques. Ici, les phoques."),
