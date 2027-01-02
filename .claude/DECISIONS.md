@@ -2572,6 +2572,7 @@ Ne vaut plus si : l'utilisateur refuse ces sols, ou livre une scène de soin pou
   de l'eau ou passent sous un ponton. Écarté : les peindre dans le calcul de l'eau, qui aurait demandé une image de plus au rendu.
 - **Moteur, une retouche** (`src/rendu/carres.js`) : la marge des carrés dessinés supposait des dessins de 4 cases au plus ; chaque couche de sol garde maintenant celle
   de son plus grand dessin, pour qu'une maison de 6 cases ne manque pas au bord de l'écran. Au marais, rien ne change à l'image.
-- **Provisoire** : le témoin tient dans `SEA_WITNESS`, entre les deux pontons ; l'ancienne eau reste ailleurs, jusqu'à la réponse de l'utilisateur.
+- **Le témoin**, entre les deux pontons, est validé par l'utilisateur le 02/01/2027 : la mer est posée sur toute la côte. Varech et rochers s'y sèment au hasard
+  dans l'eau claire (`SEABED_SCATTER`), les rochers seuls au pied du Gris-Nez.
 
 Ne vaut plus si : l'utilisateur refuse ces eaux ou ce fond de mer.

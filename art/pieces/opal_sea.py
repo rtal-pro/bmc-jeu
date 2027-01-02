@@ -134,6 +134,8 @@ PIECES = [
     Piece("opal_sunken_street", 4, 4, 0, 0, False, sunken_street),
     Piece("opal_kelp_a", 2, 2, 0, 0, False, kelp(651, [(14, 56, 34), (34, 50, 40), (26, 34, 26)])),
     Piece("opal_kelp_b", 3, 2, 0, 0, False, kelp(671, [(16, 44, 30), (40, 56, 42), (64, 46, 32), (52, 34, 24)])),
+    Piece("opal_kelp_c", 2, 3, 0, 0, False, kelp(681, [(18, 86, 46), (38, 74, 38), (20, 54, 30), (40, 44, 26)])),
     Piece("opal_sunken_rocks_a", 3, 2, 0, 0, False, sunken_rocks(691, [(26, 30, 20, 13), (58, 40, 18, 11), (62, 20, 11, 8)])),
     Piece("opal_sunken_rocks_b", 2, 2, 0, 0, False, sunken_rocks(701, [(28, 36, 21, 14), (46, 20, 10, 8)])),
+    Piece("opal_sunken_rocks_c", 3, 3, 0, 0, False, sunken_rocks(711, [(30, 62, 23, 15), (66, 54, 17, 12), (52, 28, 15, 11), (22, 34, 8, 6)])),
 ]

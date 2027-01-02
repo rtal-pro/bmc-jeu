@@ -12,7 +12,6 @@ SHORE = [(102, 0), (86, 9), (70, 18), (54, 28), (49, 39), (51, 55), (60, 66), (7
 WEST_SEA = 3                          # le bord ouest de la carte reste de l'eau : le moteur plante des arbres au-delà d'une terre
 SHALLOW = 17                          # la largeur de l'eau claire, en cases
 SHORE_WATER = 6                       # dont celle où l'on voit le sable, contre le rivage
-SEA_WITNESS = (40, 76, 82, 116)       # le rivage témoin du jalon 3 (D132) : x0, y0, x1, y1 ; la nouvelle mer ne se pose que là
 # La craie du Blanc-Nez : la hauteur de son flanc sud selon x, en cases. Ailleurs, un liseré de RIM cases
 # (la vue ne montre que les parois tournées vers le bas).
 CHALK_FACE = [(58, 9), (66, 14), (84, 16), (104, 12), (114, 4)]
@@ -80,6 +79,9 @@ SEABED = [
     ("opal_kelp_a", 57, 104), ("opal_kelp_b", 67, 92), ("opal_kelp_a", 72, 90), ("opal_kelp_b", 46, 98), ("opal_kelp_a", 51, 101), ("opal_kelp_b", 69, 80),
     ("opal_kelp_a", 47, 104), ("opal_kelp_b", 42, 105),
 ]
+# Le reste du fond se sème au hasard dans l'eau claire : un essai par maille de `step` cases, sa chance de réussir, et ce qui y vient ; ROCKS n'a que des rochers.
+SEABED_SCATTER = {"step": 6, "chance": 0.6, "rocks": ["opal_sunken_rocks_a", "opal_sunken_rocks_b", "opal_sunken_rocks_c"],
+                  "kelp": ["opal_kelp_a", "opal_kelp_b", "opal_kelp_c"]}
 # Les lieux qui attendent leur dessin : un panneau dit ce qui viendra là. « Provisoire », comme la carte en blocs gris.
 SIGNS = [
     (131, 89, "Refuge des bestioles."),

@@ -26,11 +26,11 @@ LEGEND = {
     "p": {"sol": "opal_path"}, "q": {"sol": "cobble_square"}, "s": {"sol": "opal_sand"}, "v": {"sol": "opal_sand", "decor": "opal_marram"},
     "a": {"sol": "opal_sand", "decor": "opal_buckthorn"}, "C": {"sol": "opal_rock"}, "R": {"sol": "opal_rock"},
     "r": {"sol": "opal_turf"}, "b": {"sol": "opal_bare_chalk"}, "m": {"sol": "opal_wet_sand"}, "k": {"sol": "opal_shingle"}, "l": {"sol": "opal_plough"},
-    "h": {"sol": "opal_stubble"}, "w": {"sol": "eau"}, "~": {"sol": "eau_profonde"}, "|": {"sol": "eau", "decor": "opal_pier"},
-    "c": {"sol": "opal_shore_water"}, "e": {"sol": "opal_clear_sea"}, "o": {"sol": "opal_open_sea"}, "i": {"sol": "opal_clear_sea", "decor": "opal_pier"},
+    "h": {"sol": "opal_stubble"}, "c": {"sol": "opal_shore_water"}, "w": {"sol": "opal_clear_sea"}, "~": {"sol": "opal_open_sea"},
+    "|": {"sol": "opal_clear_sea", "decor": "opal_pier"},
 }
-WALKED = "gfpqsv|irbmklh"
-SEA = ["w", "~", "|", "c", "e", "o", "i"]
+WALKED = "gfpqsv|rbmklh"
+SEA = ["c", "w", "~", "|"]
 FIELD_LETTERS = {"plough": "l", "stubble": "h"}
 BROAD, FINE = smooth_noise(14, 21) - 0.5, smooth_noise(5, 22) - 0.5
 
@@ -154,23 +154,34 @@ def lay_soils(grid):
         grid[where] = letter
 
 
-def lay_sea(grid):
-    """La mer du jalon 3 (D132), dans le rivage témoin : le sable vu sous l'eau contre la plage, l'eau claire, puis le large."""
-    x0, y0, x1, y1 = plan.SEA_WITNESS
-    window = (grid_x >= x0) & (grid_x < x1) & (grid_y >= y0) & (grid_y < y1)
-    near = grown(~np.isin(grid, SEA), plan.SHORE_WATER)
-    for where, letter in ((grid == "~", "o"), ((grid == "w") & ~near, "e"), ((grid == "w") & near, "c"), (grid == "|", "i")):
-        grid[where & window] = letter
-
-
 def seabed(grid):
-    """Ce qu'on voit au fond de la mer : des tapis, qui ne bloquent rien. Chacun doit tenir tout entier dans l'eau."""
-    laid = []
-    for name, x, y in plan.SEABED:
+    """Ce qu'on voit au fond de la mer (D132) : des tapis, qui ne bloquent rien. Ceux du plan, qui doivent tenir tout entiers dans l'eau, puis ceux
+    que l'on sème dans l'eau claire, à une case au moins du rivage et l'un de l'autre."""
+    laid, sea, free = [], np.isin(grid, ["c", "w", "~"]), ~grown(~np.isin(grid, ["c", "w"]), 1)
+
+    def lay(name, x, y):
         width, height = PIECE_SIZES[name]
-        if not np.isin(grid[y:y + height, x:x + width], ["c", "e", "o"]).all():
-            raise SystemExit(f"Côte d'Opale : {name} ({x}, {y}) dépasse de la mer ou passe sous un ponton")
         laid.append({"genre": "tapis", "motif": name, "x": x, "y": y, "l": width, "h": height})
+        free[max(y - 1, 0):y + height + 1, max(x - 1, 0):x + width + 1] = False
+
+    def fits(cells, name, x, y):
+        width, height = PIECE_SIZES[name]
+        return x + width <= SIZE and y + height <= SIZE and cells[y:y + height, x:x + width].all()
+
+    for name, x, y in plan.SEABED:
+        if not fits(sea, name, x, y):
+            raise SystemExit(f"Côte d'Opale : {name} ({x}, {y}) dépasse de la mer ou passe sous un ponton")
+        lay(name, x, y)
+    sown, rng = plan.SEABED_SCATTER, np.random.default_rng(24)
+    (left, right), (first, last) = plan.ROCKS["x"], plan.ROCKS["y"]
+    for top in range(0, SIZE, sown["step"]):
+        for start in range(0, SIZE, sown["step"]):
+            (x, y), chance, kind, pick = rng.integers(0, sown["step"], 2) + (start, top), rng.random(), rng.random(), rng.random()
+            rocky = left <= x < right and first <= y < last or kind < 0.35
+            names = sown["rocks" if rocky else "kelp"]
+            name = names[int(pick * len(names))]
+            if chance < sown["chance"] and fits(free, name, x, y):
+                lay(name, int(x), int(y))
     return laid
 
 
@@ -192,7 +203,7 @@ def build():
     for pier in plan.PIERS:                           # depuis la dernière case d'eau avant la plage du sud, vers le nord
         column = np.flatnonzero(np.isin(grid[:, pier["x"]], ["w", "~"]))
         grid[column[-1] - pier["length"] + 1:column[-1] + 1, pier["x"]] = "|"
-    lay_sea(grid)
+    grid[(grid == "w") & grown(~np.isin(grid, SEA), plan.SHORE_WATER)] = "c"     # contre le rivage, on voit le sable (D132)
 
     objects = [{"genre": "depart", "x": plan.START[0], "y": plan.START[1], "dir": NORTH}]
     objects += [{"genre": "batiment", "motif": name, "x": x, "y": y, "l": width, "h": height} for name, x, y, width, height in plan.BUILDINGS]
@@ -215,11 +226,11 @@ def build():
     lost = walk & ~reached(walk, plan.START)
     sandy = np.isin(grid, ["s", "v", "m", "k"])
     grid[lost & ~sandy], grid[lost & sandy] = "t", "C"
-    water, open_sea = np.isin(grid, ["w", "|", "c", "e", "i"]), np.isin(grid, ["~", "o"])
+    water = np.isin(grid, ["c", "w", "|"])
     objects += seabed(grid)
     return {"grille": ["".join(row) for row in grid], "legende": LEGEND, "objets": objects, "zonesPeche": [
         {"id": "shore", "nom": "Bord de mer", "liste": "mer-bord", "rects": rows_of(water)},
-        {"id": "open-sea", "nom": "Le large", "liste": "mer-large", "rects": rows_of(open_sea)}]}, int(lost.sum())
+        {"id": "open-sea", "nom": "Le large", "liste": "mer-large", "rects": rows_of(grid == "~")}]}, int(lost.sum())
 
 
 def interiors():
