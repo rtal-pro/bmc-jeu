@@ -2,13 +2,13 @@
   // La rencontre (D42) : le joueur a engagé une bestiole, elle s'arrête, et il choisit. Les choix, leurs mots et leur habillage
   // sont ceux de son pack de pêche (sources/peche/hud.js) ; adopter et capturer suivent les règles de la V18 : l'épuisette
   // ne tient qu'à 50 % de Forme ou moins, et l'essayer ferme l'adoption. Combattre ouvre son écran (D45). Équipe pleine, la nouvelle
-  // attend une réponse (D77) : au refuge, ou à la place d'une autre. context : { game, profile, wildlife, actions, fight, mapReturn, welcoming, sow }.
+  // attend une réponse (D77) : au refuge, ou à la place d'une autre. L'honneur s'y lit et s'y explique (D124). context : { game, profile, wildlife, actions, fight, mapReturn, welcoming, sow }.
   function createMeeting(context) {
     const { game, profile, wildlife, actions, fight, mapReturn, welcoming, sow } = context, hero = game.heros;
     const panel = el("meeting"), card = createMeetingCard(panel, profile), text = panel.querySelector(".texte"), buttons = panel.querySelector(".choix-rencontre");
     const FOODS = LEVEL_DATA.common.things.filter((thing) => thing.categorie === "nourriture" && thing.types);
     let met = null, feeding = false, drawn = "", arrival = null, picking = false;      // arrival : celle qui vient d'arriver, équipe pleine
-    const wild = profile.wild;
+    const wild = profile.wild, honor = createHonor(panel, wild);
 
     // La bestiole d'une quête mène à ses choix (actor.quest, src/app/quest_beast.js) ; ils reviennent ici avec un geste tout choisi, deed (D72).
     function open(actor, surprised = false, deed = null) {
@@ -24,6 +24,7 @@
       if (surprised) actor.temper = Math.max(0, actor.temper - WILD.surprise);
       met = actor;
       feeding = false;
+      honor.start();
       game.trajet = null;
       const known = profile.creatures.filter((one) => one.code === actor.kind.code).length;
       say(actor.fished ? `${actor.kind.name} est au bout de ta ligne ! Que fais-tu ?`
@@ -91,7 +92,7 @@
       met.outcome = "recruited";
       met.gone = true;
       if (!profile.team.includes(one.id)) arrival = one;
-      say(`${met.kind.name} est ${how} ! ${arrival ? "Ton équipe est au complet. Que fais-tu d’elle ?" : "Elle rejoint ton équipe."}`);
+      say(`${met.kind.name} est ${how} !${honor.change()} ${arrival ? "Ton équipe est au complet. Que fais-tu d’elle ?" : "Elle rejoint ton équipe."}`);
     }
     // Recrutée sur la carte : sa scène passe par-dessus (D118) ; au combat, elle est déjà passée.
     function greet(one, how) {
@@ -172,6 +173,7 @@
       panel.hidden = false;
       const busy = actions.busy();
       card(met);
+      honor.update();
       const made = picking ? [...teamOf(profile).map((id) => [`out:${id}`, nameOf(recordOf(profile, id))]), ["keep", "Retour"]]
         : arrival ? [["take", "La prendre dans l’équipe"], ["refuge", "L’envoyer au refuge"]]
         : met.gone ? [["quit", "Continuer"]]
@@ -199,7 +201,9 @@
       refresh();
     });
     addEventListener("keydown", (event) => {
-      if (event.code === "Escape" && met && !fight.isOpen() && !actions.busy()) leave();
+      if (event.code !== "Escape" || !met || fight.isOpen() || actions.busy()) return;
+      if (honor.isOpen()) honor.fold();
+      else leave();
     });
     return { open, close, refresh, isOpen: () => !!met, state: () => met && { name: met.kind.name, temper: met.temper, text: text.textContent, feeding } };
   }

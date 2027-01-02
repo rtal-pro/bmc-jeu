@@ -280,7 +280,7 @@ def screen():
     carnet = {f"img/b/{int(records[i]['code'][4:])}.png": str(sheets["acteurs"][i][0]["idle"][0][0]) for i in kept if records[i].get("version") == 20}
     return {"page": page, "carnet": carnet, "sheets": sources, "scenes": scenes, "quinquin": quinquin, "minot": minot["sheet"], "trainers": trainers.sheets(), "music": music,
             "numbers": {records[i]["code"]: i for i in kept + foes}, "foes": {records[i]["contre"]: {"code": records[i]["code"], "name": records[i]["n"]} for i in foes}, "stats": stats(records, kept, texts["moteur"]),
-            "icons": icons(texts["jeu"], book["forms"]), "engine": engine, "evolve": evolution(), "book": book,
+            "icons": icons(texts["jeu"], book["forms"]), "engine": engine, "evolve": evolution(), "book": book, "ranks": ranks(texts["rencontres"]),
             "fighters": {int(records[i]["code"][4:]): {key: records[i][key] for key in ("n", "code", "t", "s", "rang", "types")} for i in kept}}
 
 
@@ -304,6 +304,15 @@ def evolution():
     """Le niveau où chaque bestiole évolue (D52, src/core/evolution_levels.json), par code."""
     made = json.loads((ROOT / "src/core/evolution_levels.json").read_text(encoding="utf-8"))
     return {code: one["level"] for code, one in made.items()}
+
+
+def ranks(script):
+    """Les cinq rangs de l'honneur (D124), du plus bas au plus haut : la rencontre, sur la carte, montre ceux de son labo."""
+    found = re.search(r"const titres=\[(.*?)\];", script)
+    names = re.findall(r"'([^']+)'", found.group(1)) if found else []
+    if len(names) != 5:
+        raise SystemExit("écran de combat : les cinq rangs de l'honneur ne sont plus dans le labo")
+    return names
 
 
 def icons(script, forms):
@@ -331,5 +340,5 @@ def stats(records, kept, engine):
 
 
 def block(made):
-    made = {key: value for key, value in made.items() if key not in ("icons", "book", "evolve", "carnet")}      # ceux-là partent avec le sac (bag_screen.py)
+    made = {key: value for key, value in made.items() if key not in ("icons", "book", "evolve", "carnet", "ranks")}      # ceux-là partent avec le sac (bag_screen.py)
     return '<script type="application/json" id="fight-screen">' + json.dumps(made, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c") + "</script>\n"

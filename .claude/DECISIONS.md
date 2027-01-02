@@ -2437,3 +2437,18 @@ Ne vaut plus si : les livraisons elles-mêmes prennent les nouveaux noms.
 Contrôles : `outils/check_pastime.js`, `outils/check_prize.js`.
 
 Ne vaut plus si : Félix reçoit un vrai portrait.
+
+## D124 — L'honneur se voit et s'explique dans la rencontre (02/01/2027, livraison de l'utilisateur)
+
+`Honneur-zone-1.zip`, un moteur entier déjà fabriqué. Comparé à celui livré avec Félix (D121), il n'ajoute que ceci, repris à la main.
+
+- **L'honneur est le respect des bestioles** qui comptait déjà (`profile.wild.respect`, D42, D45) : aucune règle ne change, il devient visible.
+- **Dans la rencontre** (`src/wild/honor.js`) : la note et le rang, et un guide à toucher, qui prend la place des choix. Échap le ferme d'abord.
+  Une nouvelle espèce recrutée annonce son gain ou sa perte.
+- **Papa l'explique** en quatre répliques de plus, quand il donne l'épuisette ; écrites en français, comme le reste de sa quête.
+- **Les cinq rangs** sont lus dans son labo de combat (`ranks`, `outils/fight_screen.py`), qui avait les mêmes.
+- **Proposé par Claude** : le guide dit « 60 si tu as adopté ta première bestiole, 35 si tu l'as capturée ». La livraison disait « tu commences à 50 »,
+  ce que le début de partie contredit. Équipe pleine après un combat, le gain s'affiche aussi.
+- Écarté : le zip dans `zone 1/` et son moteur. Il vient d'une ancienne version du jeu, et la fabrication n'y lit rien.
+
+Ne vaut plus si : l'honneur change d'autres règles que l'humeur et l'adoption ; le début de partie donne une autre note.

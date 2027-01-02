@@ -194,6 +194,16 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .choix-rencontre button[data-id="fight"], .choix-rencontre button:active { border-image-source: var(--dore); color: #151523; }
 .choix-rencontre button:disabled, .choix-rencontre .ferme { opacity: 0.5; }
 @media (max-height: 560px) { .rencontre { padding: 7px 10px; bottom: 8px; } .rencontre .carte { grid-template-columns: 78px minmax(0, 1fr); gap: 2px 12px; } .rencontre canvas { width: 78px; height: 78px; } .rencontre .texte { font-size: 14px; } .choix-rencontre { grid-auto-rows: 42px; min-height: 88px; gap: 4px; margin-top: 6px; } .choix-rencontre button { min-height: 40px; font-size: 14px; } }
+/* L’honneur et son guide, dans la rencontre (D124) : ouvert, il prend la place des choix, et l’encart défile. */
+#meeting { max-height: calc(100dvh - 32px); overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; }
+.honneur { margin-top: 8px; font-size: 14px; background: #041e2a; border-radius: 7px; } .honneur[open] + .choix-rencontre { display: none; }
+.honneur summary, .honneur li { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; }
+.honneur summary, .honneur button { cursor: pointer; color: #ffdc76; } .honneur summary span { font-size: 12px; color: #bce9ee; text-decoration: underline; }
+.honneur .guide { padding: 0 12px 12px; line-height: 1.4; } .honneur p { margin: 8px 0; } .honneur b { color: #ffdc76; } .honneur ol { padding: 0; margin: 0; }
+.honneur li { padding: 4px 8px; justify-content: start; border-radius: 5px; } .honneur li span { min-width: 68px; font-variant-numeric: tabular-nums; }
+.honneur [aria-current="true"] { background: #ffd264; color: #16232a; }
+.honneur button { padding: 9px; width: 100%; border: 1px solid #e4ad55; background: #123d4c; border-radius: 6px; font: inherit; }
+@media (max-width: 450px) { .honneur summary { font-size: 13px; } .honneur summary span { font-size: 11px; } }
 /* L’encart de parole (D66) : le portrait, ce qu’il dit, et les réponses dessous. */
 #dialogue { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 16px; align-items: center; pointer-events: none; }
 #dialogue .visage { width: 128px; height: 128px; border-radius: 8px; background: var(--planche) 0 0 / 600% 700% no-repeat, linear-gradient(#1f6f80, #3f97a0); box-shadow: 0 0 0 2px #ffcf52, 0 0 0 4px #071820; image-rendering: pixelated; }

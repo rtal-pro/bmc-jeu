@@ -59,6 +59,7 @@
   "wild/creatures.js",
   "wild/bait.js",
   "wild/meeting_card.js",
+  "wild/honor.js",
   "wild/meeting.js",
   "wild/approach.js",
   "app/great_tree.js",

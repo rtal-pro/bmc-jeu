@@ -184,4 +184,4 @@ def block(fight):
     made = screen({*fight["fighters"], GROCER})
     data = json.dumps(fight["fighters"], ensure_ascii=False, separators=(",", ":"))
     made["page"] = made["page"].replace("<!--moteur-->", f"<script>const Registre={data};\n{fight.pop('engine')}</script>", 1)
-    return '<script type="application/json" id="bag-screen">' + json.dumps({**made, "stats": fight["stats"], "names": {f"BMC-{number:03}": one["n"] for number, one in fight["fighters"].items()}, "frame": book_frame(), "sheets": fight["carnet"], "icons": fight["icons"], "book": fight["book"], "evolve": fight["evolve"], **training(made["codes"])}, ensure_ascii=False).replace("<", "\\u003c") + "</script>\n"
+    return '<script type="application/json" id="bag-screen">' + json.dumps({**made, "stats": fight["stats"], "names": {f"BMC-{number:03}": one["n"] for number, one in fight["fighters"].items()}, "frame": book_frame(), "sheets": fight["carnet"], "icons": fight["icons"], "book": fight["book"], "evolve": fight["evolve"], "ranks": fight["ranks"], **training(made["codes"])}, ensure_ascii=False).replace("<", "\\u003c") + "</script>\n"
