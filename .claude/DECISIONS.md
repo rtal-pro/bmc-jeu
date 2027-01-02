@@ -2506,3 +2506,12 @@ Sur la table du 421, un dicton tiré au hasard remplace « Gagne trois parties d
 Contrôle : `outils/check_prize.js`.
 
 Ne vaut plus si : la table annonce de nouveau son lot.
+
+## D128 — La zone 1 a son compte de quêtes secondaires (02/01/2027, choix de l'utilisateur)
+
+Le marais s'arrête à douze quêtes secondaires (`levels/marsh/quests.json`), plus les énigmes d'Émile (D112) et le 421 de Félix (D120).
+
+- **Pas de nouvelle quête secondaire** dans la zone 1, et Claude n'en propose pas.
+- **Restent possibles** : corriger ou retoucher celles qui existent, continuer la quête principale, et les quêtes des autres zones (D74).
+
+Ne vaut plus si : l'utilisateur ou Rodolphe rouvre la liste.
