@@ -3,7 +3,7 @@
 .plaque{display:inline-flex;align-items:center;gap:.5cqw;padding:.35cqw .9cqw;border-radius:.5cqw;background:linear-gradient(#0f5a68,#073642);box-shadow:0 0 0 .14cqw #ffcf52,0 0 0 .3cqw #071820,inset 0 .14cqw #ffffff40;color:#fff8e0;font:400 max(14px,1.45cqw)/1.2 Marais,monospace}
 .plaque [data-pic]{width:1.5em;height:1.5em}
 .plaque[data-t=Flotte]{background:linear-gradient(#2384d6,#0f4683)}.plaque[data-t=Verdure]{background:linear-gradient(#4a9c38,#205a21)}.plaque[data-t=Gadoue]{background:linear-gradient(#a0683a,#5c3519)}.plaque[data-t=Air]{background:linear-gradient(#4fa9c4,#235f78)}
-.plaque.or{background:linear-gradient(#ffec82,#ffca39);color:#151523}
+.plaque.or{background:linear-gradient(#ffec82,#ffca39);color:#151523;text-shadow:none}
 .plaque.xp i{display:block;width:8cqw;min-width:70px;height:.7em;border-radius:3px;background:#162631;box-shadow:0 0 0 1.5px #041316;overflow:hidden}.plaque.xp u{display:block;height:100%;background:linear-gradient(#8ff0ff 40%,#2fb4e0 40%)}
 #statsPrise div,#movesPrise>span{display:flex;align-items:center;gap:.6cqw;border:1px solid #2f5f66;border-left-width:1px}#statsPrise b{margin-left:auto;color:#ffcf52}#statsPrise [data-pic]{width:1.35em;height:1.35em}#movesPrise [data-pic]{background:none;padding:0;border:0;width:2em;height:2em}
 #imagePrise{border-radius:.6cqw;background:linear-gradient(#1f6f80,#3f97a0 78%,#5c9c50 78%,#3c7a3c);box-shadow:0 0 0 .14cqw #ffcf52,0 0 0 .3cqw #071820}
