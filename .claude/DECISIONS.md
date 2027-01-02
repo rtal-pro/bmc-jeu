@@ -2425,7 +2425,7 @@ Ne vaut plus si : les livraisons elles-mêmes prennent les nouveaux noms.
 
 ## D123 — La table du 421, animée (02/01/2027, livraison de l'utilisateur)
 
-`zone 1/Interface-421-animee.zip`, seule source du jeu de dés, lue par `outils/lesson.py`. Elle remplace l'ancienne table ; les règles et le défi ne changent pas.
+Livrée d'abord par `zone 1/Interface-421-animee.zip` ; la table vient maintenant de D124, lue par `outils/lesson.py`. Elle remplace l'ancienne table ; les règles et le défi ne changent pas.
 
 - **La table** : tapis vert, dés en volume qui roulent, pot et jetons dessinés, étoiles de la série, page de règles. Qui demande moins d'animations à son
   appareil voit les dés se poser sans rouler.
@@ -2437,3 +2437,20 @@ Ne vaut plus si : les livraisons elles-mêmes prennent les nouveaux noms.
 Contrôles : `outils/check_pastime.js`, `outils/check_prize.js`.
 
 Ne vaut plus si : Félix reçoit un vrai portrait.
+
+## D124 — Les habitants accueillent Quinquin selon son honneur (02/01/2027, livraison de l'utilisateur)
+
+`zone 1/Dialogues-honneur-zone-1.zip`, seule source des répliques (`marshGreetings`, lues par `outils/greetings.py`) et de la table du 421 (`outils/lesson.py`).
+
+- **Cinq rangs**, de 20 en 20 points : Braconnier, Captureur, Aventurier, Ami des bestioles, Protecteur des bestioles. L'honneur est le respect que le jeu
+  tient déjà (`profile.wild.respect`, départ à 50, +2 une espèce adoptée, −2 capturée) ; la sauvegarde ne change pas.
+- **Vingt-cinq habitants** disent une phrase d'accueil avant leurs paroles du moment, quête comprise. Au rang Aventurier, rien ne s'ajoute.
+- **Félix** a une réplique à chaque rang, sur l'accueil du 421. La table tient mieux sur un écran bas.
+- **Inchangé** : pendant le prologue, ceux qui y jouent un rôle gardent leurs seules répliques. Son choix compte : adopter mène à 60, Ami des bestioles ;
+  capturer à 35, Captureur (D62).
+- Écarté : le moteur joint au zip, fait pour une ancienne version. Il contient aussi une fiche « Profil » dans le sac, un encart « Honneur » à la rencontre
+  d'une bestiole et quatre phrases de Papa sur l'honneur, que la notice ne présente pas comme nouveaux : le jeu ne les a pas.
+
+Contrôles : la fabrication (un habitant inconnu ou une réplique qui manque l'arrête) ; `outils/check_pastime.js`.
+
+Ne vaut plus si : l'honneur reçoit d'autres paliers ; une autre zone a ses propres accueils.

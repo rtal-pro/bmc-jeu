@@ -7,12 +7,12 @@
   function createPastime(profile, save) {
     const players = LEVEL.residents.filter((one) => one.pastime), playerOf = (who) => players.find((one) => one.id === who);
 
-    // Ce qui s'ouvre quand on parle à cet habitant ; null s'il ne joue à rien.
-    function after(who) {
+    // Ce qui s'ouvre quand on parle à cet habitant ; null s'il ne joue à rien. greeting : sa réplique d'accueil (D124).
+    function after(who, greeting) {
       const player = playerOf(who);
-      return player ? () => open(player) : null;
+      return player ? () => open(player, greeting) : null;
     }
-    function open({ id, pastime: { start, prize } }) {
+    function open({ id, pastime: { start, prize } }, greeting) {
       if (calls(id)) {
         profile.story.told.push(id);
         save();
@@ -27,7 +27,7 @@
         return said;
       };
       keep.image = bagImage(`img/b/${Number(prize.code.slice(4))}.svg`);
-      window[start](known ? streak : 0, keep);
+      window[start](known ? streak : 0, keep, greeting ?? void 0);      // sans accueil, celui du jeu
     }
     // Au niveau de sa première bestiole. Équipe pleine, elle attend au refuge (D77).
     function give({ code, said }) {

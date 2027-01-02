@@ -2,7 +2,7 @@
 maison, la grande sœur et la fiche d'une bestiole, Grand-père et la confiance (D100), puis les
 cadeaux d'adoption (D107). Le jeu les lance dans src/app/lesson.js. Et les soins de Solange (D110)
 et de Maman (D111), lancés par src/app/care.js, comme la défaite de Quinquin (D116) ; les énigmes d'Émile (D112), par src/app/challenge.js ;
-le 421 de Félix (D120, D123), par src/app/pastime.js."""
+le 421 de Félix (D120, D123, D124), par src/app/pastime.js."""
 import base64, json, pathlib, re, zipfile
 
 import levels
@@ -13,7 +13,7 @@ DELIVERIES = {"BMC_Ecole_Integration_V02.zip": "BMC_Ecole_Affinites_V02.js", "BM
               "BMC_Adoption_Integration_V01.zip": "BMC_Adoption_V01.js",
               "BMC_Soins_Maman_V01.zip": "BMC_Soins_Maman_V01.js",
               "BMC_Emile_Enigmes_V01.zip": "BMC_Emile_Enigmes_V01.js",
-              "Interface-421-animee.zip": "bestiole/421.js"}
+              "Dialogues-honneur-zone-1.zip": "bestiole/421.js"}
 
 
 # la défaite (D116) : elle reprend la scène de soin du refuge avec ses images, et une image par bestiole, que le jeu lui donne déjà

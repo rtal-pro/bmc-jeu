@@ -64,6 +64,8 @@ import map_return                                        # noqa: E402  le retour
 delivered += map_return.block()
 import lesson                                            # noqa: E402  les leçons, à l'école et à la maison (D97, D100)
 delivered += lesson.block()
+import greetings                                         # noqa: E402  l'accueil des habitants selon l'honneur (D124)
+delivered += greetings.block()
 import creature_names                                    # noqa: E402  les nouveaux noms des bestioles (D122)
 data_block += creature_names.rename_all(delivered)
 page = page.replace("<script>", data_block + "<script>", 1)

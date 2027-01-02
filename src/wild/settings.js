@@ -24,4 +24,6 @@
   }
   // Adopter (règles de la V18) : ce que chaque rôle a d'agressivité au départ ; un rôle inconnu vaut 48.
   var TEMPER = { "Attaque": 61, "Protection": 45, "Vitesse": 53, "Soutien": 35, "Perturbation": 57 };
-  var tierBonus = (value) => 5 * (Math.min(4, Math.floor(value / 20)) - 2);
+  // Les cinq paliers, de 0 à 4, du respect (l'honneur de Quinquin, D124) comme de l'humeur.
+  var respectTier = (value) => Math.min(4, Math.floor(value / 20));
+  var tierBonus = (value) => 5 * (respectTier(value) - 2);

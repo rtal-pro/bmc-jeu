@@ -12,7 +12,7 @@
       const who = pnjEn(game, hero.x + DX[hero.dir], hero.y + DY[hero.dir])?.id;
       teach = null;
       if (prologue.listen(who)) return;
-      const defy = challenge.after(who) ?? pastime.after(who);
+      const greeting = greetingOf(profile, who), defy = challenge.after(who) ?? pastime.after(who, greeting);
       if (defy) {                                  // sa scène parle pour lui (D112, D120)
         game.dialogue = null;
         return void defy();
@@ -23,6 +23,7 @@
       if (teach) finish = null;
       if (talk?.lines) game.dialogue.lignes = talk.lines;
       else if (talk?.hint) game.dialogue.lignes = [...game.dialogue.lignes, ...talk.hint];
+      if (greeting) game.dialogue.lignes = [`« ${greeting} »`, ...game.dialogue.lignes];      // avant tout le reste (D124)
     }
     function receive() {
       if (!finish) {
