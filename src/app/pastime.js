@@ -22,7 +22,7 @@
       const keep = (wins) => {
         if (profile.records[id] === prize.wins) return "";
         profile.records[id] = wins;
-        const said = wins === prize.wins ? give(prize) : "";
+        const said = wins === prize.wins ? `${prize.said} ${giveBeast(profile, prize.code)}` : "";
         save();
         return said;
       };
@@ -30,12 +30,12 @@
       keep.image = bagImage(`img/b/${Number(prize.code.slice(4))}.svg`);
       window[start](known ? streak : 0, keep);
     }
-    // Au niveau de sa première bestiole. Équipe pleine, elle attend au refuge (D77).
-    function give({ code, said }) {
-      const gift = recruit(profile, code, (starterOf(profile) ?? leaderOf(profile)).level);
-      if (!profile.wild.seen.includes(code)) profile.wild.seen.push(code);
-      return `${said} ${BAG_SCREEN.names[code]} ${profile.team.includes(gift.id) ? "rejoint ton équipe !" : "t’attend au refuge : ton équipe est au complet."}`;
-    }
     const calls = (who) => !!playerOf(who) && !profile.story.told.includes(who);
     return { after, calls, isOpen: () => players.some(({ pastime }) => el(pastime.panel).open) };
+  }
+  // Une bestiole donnée, au niveau de la première de Quinquin ; rend ce qu'on en dit. Équipe pleine, elle attend au refuge (D77).
+  function giveBeast(profile, code) {
+    const gift = recruit(profile, code, (starterOf(profile) ?? leaderOf(profile)).level);
+    if (!profile.wild.seen.includes(code)) profile.wild.seen.push(code);
+    return `${BAG_SCREEN.names[code]} ${profile.team.includes(gift.id) ? "rejoint ton équipe !" : "t’attend au refuge : ton équipe est au complet."}`;
   }

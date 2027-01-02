@@ -1,8 +1,10 @@
-// Le combat de Dédou (D121), par les vrais boutons : ses quatre premières attaques, la relève, la victoire et son expérience.
+// Le combat de Dédou (D121), et celui de Lumibave (D126) avec BEAST=193, par les vrais boutons : ses quatre premières attaques, la relève, la victoire et son expérience.
 // Usage : node outils/run_page.cjs outils/check_prize_fight.js
 // SHOTS=<dossier> : des captures, sur ordinateur et téléphone.
 async (page, site) => {
-  const CODE = "BMC-192", problems = [], errors = [], check = (ok, text) => ok || problems.push(text);
+  const [CODE, NAMES] = process.env.BEAST === "193"
+    ? ["BMC-193", "Coup de coquille,Bave phosphorescente,Rempart de roseaux,Reflet trompeur"] : ["BMC-192", "Coup de dé,Double six,Face cachée,Ricochet"];
+  const problems = [], errors = [], check = (ok, text) => ok || problems.push(text);
   page.on("pageerror", (error) => errors.push(error.message));
   page.setDefaultTimeout(20000);
   const shot = (name) => process.env.SHOTS && page.screenshot({ path: site.path.join(process.env.SHOTS, `prize_${name}.png`) });
@@ -61,7 +63,7 @@ async (page, site) => {
     await ready();
     await page.waitForTimeout(600);
   }
-  check(told.join() === ["Coup de dé", "Double six", "Face cachée", "Ricochet"].join(), `attaques : ${told}`);
+  check(told.join() === NAMES, `attaques : ${told}`);
   for (const index of [1, 0]) {                                      // il sort, puis revient
     await heal();
     await frame.click("#equipeInactive");

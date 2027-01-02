@@ -438,6 +438,67 @@
         "pecheur-3": ["« Eune photo du village d’avant… Garde-l’ bin, min tiot. Des comme cha, y in a pus. »"]
       },
       "reward": { "items": [["brick", 80], ["gaufre_lilloise", 3], ["old_photo", 1]] }
+    },
+    "lantern": {
+      "giver": "leon",
+      "honor": 80,
+      "title": "La lanterne du marais",
+      "find": "Retrouve Léon près de sa cabane entre 6 h et midi ou de 14 h à minuit.",
+      "ask": [
+        "« Quinquin, j’ai besoin d’un protecteur qui sait tenir sa langue. »",
+        "« Hier soir, une lanterne a traversé l’iau à contre-courant. Et dessous… pas d’barque ! »",
+        "« Albert a retrouvé une drôle de trace sur sa bacôve. Va le voir au chantier avant 20 h. »"
+      ],
+      "summary": "Une lanterne a traversé l’eau à contre-courant, sans barque dessous. Léon te confie l’affaire.",
+      "objectives": [
+        "Examine la bacôve avec Albert au chantier entre 6 h et 20 h.",
+        "Montre le mouchoir à Mémère Germaine à l’herboristerie entre 7 h et 20 h.",
+        "Cherche trois traces autour de la cabane de Léon.",
+        "Rejoins Léon près de sa cabane pendant sa ronde, de 18 h à minuit."
+      ],
+      "steps": [
+        {
+          "kind": "talk",
+          "who": "albert",
+          "lines": [
+            "« La lanterne de Léon ? Regarde sur le banc. Elle a laissé un ruban d’argent. »",
+            "« J’ai frotté toute la matinée. À peine le soleil couché, ça brillait à nouveau ! »",
+            "« Tiens, j’en ai gardé sur ce mouchoir. Montre-le à Mémère Germaine à l’herboristerie. »"
+          ]
+        },
+        {
+          "kind": "talk",
+          "who": "memere-germaine",
+          "lines": [
+            "« Oh, min fiu… Ch’est de la bave de Lumibave ! Sa coquille éclaire le chemin des petits perdus. »",
+            "« Avec sa grosse lampe, Léon l’éblouit. Dis-lui de l’éteindre pendant sa ronde, de 18 h à minuit. »",
+            "« Avant ça, cherche trois traces près de sa cabane. Marche sur les lueurs du chemin, de la prairie et du canal. »"
+          ]
+        },
+        {
+          "kind": "lights",
+          "scene": "lanternHunt",
+          "sign": { "beast": "BMC-193" },
+          "lights": [
+            { "x": 161, "y": 53, "text": "Cherche sur le chemin à l’ouest de la cabane. Marche sur la lueur." },
+            { "x": 165, "y": 56, "text": "Cherche dans l’herbe au sud de la cabane. Marche sur la lueur." },
+            { "x": 169, "y": 54, "text": "Cherche sur la rive du canal à l’est. Marche sur la lueur." }
+          ]
+        },
+        {
+          "kind": "approach",
+          "scene": "lanternHunt",
+          "hours": [18, 24],
+          "early": ["« Reviens près d’ma cabane de 18 h à minuit. On essaiera ton idée à la tombée du jour. »"],
+          "lines": [
+            "« Éteindre ma lampe ? Bon, j’te fais confiance… »",
+            "Deux points dorés s’allument au ras de l’eau. Une coquille lumineuse glisse entre les roseaux.",
+            "« Doucement, biloute. Dès qu’il lève ses antennes, arrête-toi. »"
+          ]
+        }
+      ],
+      "rewardText": "L’amitié de Lumibave.",
+      "reward": { "beast": "BMC-193" }
     }
   }
 }

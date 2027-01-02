@@ -85,6 +85,7 @@
       }
       pen.setTransform(ratio, 0, 0, ratio, 0, 0);
       dessinerCalque(pen, width, height, renderer.vue, space, workshop.layers, state.tapped, state.time);
+      talks.overlay(pen, renderer.vue, calm ? 0 : state.time);
       drawActionOverlay(pen, renderer.vue, at, actions.gauges());
       showSign(renderer.vue, actionLabel(), hero.dir === SUD);
       tracker.draw(pen, renderer.vue, at, state.time, !!game.dialogue || meeting.isOpen() || prologue.halted() || angling.isOpen());

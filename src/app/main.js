@@ -163,7 +163,7 @@
     const lesson = createLesson(partie, profile, speech, prologue.talk, () => saveSatchel());
     const challenge = createChallenge(partie, profile, fight, annoncer, () => saveSatchel());
     const pastime = createPastime(profile, () => saveSatchel());
-    const talks = createQuestTalk({ lesson, care, challenge, pastime, prologue, fight, meeting, speech, game: partie, profile, wildlife, loot, actions, satchelView, say: annoncer, save: () => saveSatchel() });
+    const talks = createQuestTalk({ lesson, care, challenge, pastime, prologue, fight, meeting, speech, game: partie, profile, wildlife, loot, actions, satchelView, hour: () => state.hour, say: annoncer, save: () => saveSatchel() });
     const bait = createBait({ game: partie, wildlife, actions, sow: semer, say: annoncer });
     dressBaitButton(baitButton, bait, hab);
     const tracker = createQuestTracker(partie, profile, questIcons, (page) => satchelView.toggle(true, "quetes", page), prologue.goal);
@@ -310,7 +310,7 @@
     workshop.meter.ready(performance.now());
     workshop.showMeter();
     function boucle(t) {
-      if (LOADING.isOpen() || welcoming.isOpen() || workshop.catalogueOpen() || satchelView.isOpen() || fight.isOpen() || lesson.isOpen() || care.isOpen() || challenge.isOpen() || pastime.isOpen()) {
+      if (LOADING.isOpen() || welcoming.isOpen() || workshop.catalogueOpen() || satchelView.isOpen() || fight.isOpen() || lesson.isOpen() || care.isOpen() || challenge.isOpen() || pastime.isOpen() || talks.hunting()) {
         dernier = t;
         return;
       }

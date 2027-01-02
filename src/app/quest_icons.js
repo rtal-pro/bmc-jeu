@@ -22,8 +22,9 @@
     function icon({ decor, item, who, beast }) {
       const cell = QUEST_BOOK.faces?.cells[who];
       // Une sauvage a son portrait seul (img/b) et ses poses à part (img/a) ; une bestiole de départ, une planche de poses.
-      const number = beast && Number(beast.slice(4)), alone = beast && bagImage(`img/a/${number}.png`);
-      const node = beast ? cut(bagImage(`img/b/${number}.png`), alone ? "center" : `0 ${EVOLVED_ROWS[0] * 100 / 3}%`, alone ? "contain" : "800% 400%")
+      const number = beast && Number(beast.slice(4)), single = beast && bagImage(`img/b/${number}.svg`);      // un seul dessin (D121, D126)
+      const alone = beast && (single || bagImage(`img/a/${number}.png`));
+      const node = beast ? cut(single || bagImage(`img/b/${number}.png`), alone ? "center" : `0 ${EVOLVED_ROWS[0] * 100 / 3}%`, alone ? "contain" : "800% 400%")
         : cell !== void 0 ? cut(QUEST_BOOK.faces.sheet, `${cell % 6 * 20}% ${Math.floor(cell / 6) * 100 / 6}%`, "600% 700%")
         : decor || item ? piece(decor ?? itemPicture(item), 64) : null;
       node?.classList.add("cible");

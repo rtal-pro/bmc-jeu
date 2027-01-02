@@ -2440,7 +2440,7 @@ Ne vaut plus si : Félix reçoit un vrai portrait.
 
 ## D124 — La fiche de dresseur et le guide de l'honneur (02/01/2027, livraison de l'utilisateur)
 
-`zone 1/Remises-Ginette.zip` (il reprend la première livraison et la remplace, D125), seule source, lue par `outils/trainer_card.py` ; `src/app/trainer_card.js` lui donne les chiffres de la partie.
+`zone 1/Lumibave-quete-interactive.zip` (la dernière livraison, qui la reprend, D126), seule source, lue par `outils/trainer_card.py` ; `src/app/trainer_card.js` lui donne les chiffres de la partie.
 
 - **La fiche** : un onglet « Profil » dans le sac. Honneur et rang, bestioles adoptées et capturées, équipe, victoires, et deux défis : le 421 de Félix et la
   cueillette de Solange (`trainer`, `levels/marsh/level.json`).
@@ -2458,10 +2458,12 @@ Ne vaut plus si : l'honneur et le respect se séparent, ou la fiche suit d'autre
 
 ## D125 — L'honneur change l'accueil des habitants et les prix de Ginette (02/01/2027, livraison de l'utilisateur)
 
-`zone 1/Remises-Ginette.zip`, seule source, lue par `outils/trainer_card.py`.
+`zone 1/Remises-Ginette.zip`, seule source de l'épicerie ; l'accueil est lu dans la livraison suivante, qui le reprend (D126). Le tout par `outils/trainer_card.py`.
 
 - **Les remises** : 10 % dès 60 d'honneur, 20 % dès 80, sur tous les achats ; chaque prix est arrondi à la brique. La revente ne change pas. Ginette l'annonce,
   l'ancien prix reste barré, et le guide de l'honneur le dit. Le script de l'épicerie livré remplace celui de la maquette.
+- **Toutes les épiceries du jeu**, dans chaque zone, suivent la même règle avec le même honneur (choix de l'utilisateur, 02/01/2027). Rien à refaire pour une
+  nouvelle : un habitant de rôle `grocer` ouvre le même étal. Le guide de l'honneur dit « Dans chaque épicerie ».
 - **L'accueil** : 26 habitants du marais disent d'abord ce qu'ils pensent de Quinquin, selon son rang, puis ce qu'ils avaient à dire. Au rang Aventurier
   (40 à 59), rien de plus, sauf Félix. La famille, le Minot, les pêcheurs, le caïd et Émile n'en ont pas dans la livraison.
 - **Pendant le prologue** : pas d'accueil, l'histoire parle seule.
@@ -2472,3 +2474,23 @@ Ne vaut plus si : l'honneur et le respect se séparent, ou la fiche suit d'autre
 Contrôle : `outils/check_honor.js`.
 
 Ne vaut plus si : les prix dépendent d'autre chose que l'honneur, ou la première bestiole ne le change plus.
+
+## D126 — La lanterne du marais, et Lumibave (02/01/2027, livraison de l'utilisateur)
+
+`zone 1/Lumibave-quete-interactive.zip`, seule source du dessin, des lueurs et de la scène d'approche (`outils/lesson.py`) ; la fiche de dresseur et l'accueil
+(D124, D125) y sont lus aussi. La quête est dans `levels/marsh/quests.json` (`lantern`), la bestiole dans `art/sources/added_creatures.json`.
+
+- **La quête** : à 80 d'honneur, Léon ; puis Albert, Mémère Germaine, trois lueurs autour de la cabane dans n'importe quel ordre, et Léon de 18 h à minuit.
+  Commencée, elle continue même si l'honneur baisse. Ses répliques et ses consignes sont celles de la livraison.
+- **L'approche** : cinq pas, un par signal vert, puis la main tendue. Un pas de travers fait recommencer l'approche, sans perdre les lueurs.
+- **Lumibave**, type Farfelu, ses douze attaques et leurs icônes : comme livrés. Un seul dessin, comme Dédou (D121). Il arrive au niveau de la première bestiole.
+- **Léon reste à sa cabane jusqu'à minuit** ; il rentrait à 22 h.
+- **Numéro 193** : la livraison disait 192, déjà pris par Dédou.
+- **Proposé par Claude** : c'est une vraie quête du jeu (D59), qui se prend ou se refuse (D69), avec son suivi à l'écran et sa page au sac, en plus du défi
+  livré au profil ; son résumé et sa récompense écrite sont de Claude. Le dessin garde ses proportions ; la livraison l'aplatissait dans un carré.
+- **Moteur** : deux genres d'étapes de plus (`lights`, `approach`, `src/app/quest_hunt.js`) et une condition d'honneur (`honor`).
+- Écarté : l'`index.html`, le moteur et `dedou.js` joints, d'une ancienne version.
+
+Contrôles : `outils/check_lantern.js` ; son combat, `BEAST=193` avec `outils/check_prize_fight.js`.
+
+Ne vaut plus si : Lumibave reçoit ses propres poses ou une évolution ; la quête ne dépend plus de l'honneur.
