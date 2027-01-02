@@ -2374,14 +2374,13 @@ Ne vaut plus si : le jeu reçoit un vrai écran de réglages ; la jauge de pêch
 
 ## D120 — Félix joue au 421, au Poney Fringant (02/01/2027, livraison de l'utilisateur)
 
-`zone 1/Ajout-Felix-421-Dedou.zip` (il remplace le premier zip, D121), seule source, lue par `outils/lesson.py` ; `src/app/pastime.js` ouvre le jeu.
+Livré d'abord par `zone 1/Ajout-Felix-421-Dedou.zip` (D121) ; le jeu de dés vient maintenant de D123, lu par `outils/lesson.py` ; `src/app/pastime.js` ouvre le jeu.
 
 - **Félix** se tient en bas à gauche de l'estaminet, à toute heure, sans bouger. Lui parler ouvre le 421 : sa scène parle pour lui. Le jeu attend dessous.
 - **Aucune brique ne s'y gagne ni ne s'y perd**. Trois victoires de suite donnent une bestiole : D121.
 - **Son image** (`marsh_dice_player`, `art/pieces/marsh_characters.py`) : la livraison teintait Gaston le charron en vert, peau comprise. L'utilisateur a
   choisi un visage normal : il a sa propre tenue, aux mêmes couleurs, sur les habits seulement.
 - **Proposé par Claude** : la bulle « ! » s'efface après la première partie ; la livraison la laissait toujours, comme une quête jamais finie.
-- **Téléphone couché** (`src/page/pastime_fit.css`) : les deux mains côte à côte ; les boutons tombaient sous le bord de l'écran.
 - Écarté : la page et le moteur joints au zip. Ils viennent d'une ancienne version du jeu et auraient effacé tout ce qui a été fait depuis.
 
 Contrôle : `outils/check_pastime.js`.
@@ -2390,7 +2389,7 @@ Ne vaut plus si : on peut miser des briques ; Félix reçoit un autre dessin.
 
 ## D121 — Dédou, le lot de Félix (02/01/2027, livraison de l'utilisateur)
 
-`zone 1/Ajout-Felix-421-Dedou.zip`, seule source du jeu de dés et du dessin ; sa fiche est dans `art/sources/added_creatures.json`, le lot dans celle de
+`zone 1/Ajout-Felix-421-Dedou.zip`, seule source du dessin (son jeu de dés est remplacé par D123) ; sa fiche est dans `art/sources/added_creatures.json`, le lot dans celle de
 Félix (`prize`, `levels/marsh/residents.json`).
 
 - **Le défi** : trois victoires de suite au 421 donnent Dédou, type Farfelu, une seule fois. Une défaite, ou un abandon après le premier lancer, remet la
@@ -2423,3 +2422,18 @@ Ne vaut plus si : Dédou reçoit ses propres poses, ou une évolution.
 Contrôle : la fabrication ; `outils/check_lessons.js` lit le nouveau nom de Ventalon.
 
 Ne vaut plus si : les livraisons elles-mêmes prennent les nouveaux noms.
+
+## D123 — La table du 421, animée (02/01/2027, livraison de l'utilisateur)
+
+`zone 1/Interface-421-animee.zip`, seule source du jeu de dés, lue par `outils/lesson.py`. Elle remplace l'ancienne table ; les règles et le défi ne changent pas.
+
+- **La table** : tapis vert, dés en volume qui roulent, pot et jetons dessinés, étoiles de la série, page de règles. Qui demande moins d'animations à son
+  appareil voit les dés se poser sans rouler.
+- **Quitter en pleine partie se confirme**, aussi avec Échap : la partie, et la série, seraient perdues.
+- **Proposé par Claude** : le portrait de Félix est sa tenue du jeu (D120) ; la livraison montrait celle du charron. Son gros plan, prévu par la livraison,
+  était bridé par une règle de notre page.
+- **Téléphone** : elle a sa propre mise en page ; `pastime_fit.css` (D120) est supprimé. Les règles, plus longues, défilent sur un téléphone couché.
+
+Contrôles : `outils/check_pastime.js`, `outils/check_prize.js`.
+
+Ne vaut plus si : Félix reçoit un vrai portrait.

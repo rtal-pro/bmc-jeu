@@ -6,6 +6,7 @@ async (page, site) => {
   const CODE = "BMC-192", KEY = "bmc-jeu-sac-2", problems = [], errors = [], check = (ok, text) => ok || problems.push(text);
   page.on("pageerror", (error) => errors.push(error.message));
   page.setDefaultTimeout(20000);
+  await page.emulateMedia({ reducedMotion: "reduce" });                // les dés se posent sans rouler : check_pastime.js les regarde
   const shot = (name) => process.env.SHOTS && page.screenshot({ path: site.path.join(process.env.SHOTS, `prize_${name}.png`) });
   const load = async (query) => {
     await page.goto(`${site.page}?${query}carte=estaminet-bas&x=3&y=8&h=20&compagnon=0`);
@@ -39,7 +40,7 @@ async (page, site) => {
     for (let i = 0; i < 90; i++) {
       const text = await table.textContent();
       if (text.includes("Partie terminée")) return text;
-      const next = ["start421", "next421", "stop421", "roll421"];
+      const next = text.includes("Le défi de Félix") ? ["start421"] : ["next421", "stop421", "roll421"];
       for (const id of next) if (await button(id).count()) { await button(id).click(); break; }
     }
     problems.push("la partie ne finit pas");
@@ -50,12 +51,14 @@ async (page, site) => {
   // La série : une victoire, puis un abandon.
   await load("sac=neuf&");
   await sit();
-  check(/confie une bestiole/.test(await table.textContent()), "le défi n'est pas annoncé");
+  check(/pour obtenir Dédou/.test(await table.textContent()), "le défi n'est pas annoncé");
   await play(true);
   check((await owned()).streak === 1, `une victoire : série ${(await owned()).streak}`);
   await again();
   await button("roll421").click();
-  await page.keyboard.press("Escape");
+  await button("leave421").click();
+  check(/remise à zéro/.test(await table.textContent()), "l'abandon ne prévient pas");
+  await button("quit421").click();
   check((await owned()).streak === 0, `abandon : série ${(await owned()).streak}`);
   // Une défaite aussi ; puis deux victoires, la partie rechargée, et la troisième.
   await sit();
@@ -72,7 +75,7 @@ async (page, site) => {
   const before = await page.evaluate(() => window.__demo.profile.creatures.map((one) => one.level));
   await load("");
   await sit();
-  check(/2\/3/.test(await table.textContent()), "la série ne survit pas au rechargement");
+  check(/Série 2\/3/.test(await table.textContent()), "la série ne survit pas au rechargement");
   const said = await play(true), won = await owned();
   check(/rejoint ton équipe/.test(said) && /Dédou/.test(said), `annonce : ${said.slice(0, 200)}`);
   check(won.count === 1 && won.inTeam && won.seen && won.level === (before[0] ?? won.level), `reçu : ${JSON.stringify(won)}`);

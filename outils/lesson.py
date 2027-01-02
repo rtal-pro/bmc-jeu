@@ -2,8 +2,10 @@
 maison, la grande sœur et la fiche d'une bestiole, Grand-père et la confiance (D100), puis les
 cadeaux d'adoption (D107). Le jeu les lance dans src/app/lesson.js. Et les soins de Solange (D110)
 et de Maman (D111), lancés par src/app/care.js, comme la défaite de Quinquin (D116) ; les énigmes d'Émile (D112), par src/app/challenge.js ;
-le 421 de Félix (D120), par src/app/pastime.js."""
-import pathlib, re, zipfile
+le 421 de Félix (D120, D123), par src/app/pastime.js."""
+import base64, json, pathlib, re, zipfile
+
+import levels
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 ZONE = ROOT / "zone 1"
@@ -11,7 +13,7 @@ DELIVERIES = {"BMC_Ecole_Integration_V02.zip": "BMC_Ecole_Affinites_V02.js", "BM
               "BMC_Adoption_Integration_V01.zip": "BMC_Adoption_V01.js",
               "BMC_Soins_Maman_V01.zip": "BMC_Soins_Maman_V01.js",
               "BMC_Emile_Enigmes_V01.zip": "BMC_Emile_Enigmes_V01.js",
-              "Ajout-Felix-421-Dedou.zip": "bestiole/421.js"}
+              "Interface-421-animee.zip": "bestiole/421.js"}
 
 
 # la défaite (D116) : elle reprend la scène de soin du refuge avec ses images, et une image par bestiole, que le jeu lui donne déjà
@@ -34,15 +36,20 @@ def refuge_scenes():
     return [f"const REFUGE_ART={art[0]};", *shared]
 
 
-def prize(script):
-    """Le 421 montre le lot gagné : son image est celle que le jeu lui donne avec la série (D121, src/app/pastime.js)."""
-    if script.count("window.dedou.image") != 1:
-        raise SystemExit("le 421 (D121) : il ne montre plus son lot au même endroit")
-    return script.replace("window.dedou.image", "saveWins.image")
+def dice_table(script):
+    """La table du 421 (D123) : le lot qu'elle montre est celui que le jeu donne avec la série (D121, src/app/pastime.js), et Félix y porte sa
+    tenue du jeu (D120) ; la livraison avait pris celle du charron."""
+    player = next(one for one in json.loads(levels.source("level/residents.json").read_text(encoding="utf-8")) if one.get("pastime"))
+    face = base64.b64encode((ROOT / f"art/out/{player['tenue']}_s_idle0.png").read_bytes()).decode("ascii")
+    made, found = re.subn(r'(const portraits=\["[^"]+",)"[^"]+"(?=\])', rf'\1"data:image/png;base64,{face}"', script)
+    close_up = "#des421 .portrait img{"                # notre page bride les images à la largeur de leur cadre : Félix y perdait son gros plan
+    if found != 1 or "window.dedou.image" not in script or script.count(close_up) != 1:
+        raise SystemExit("le 421 (D123) : ses portraits ou son lot ne sont plus au même endroit")
+    return made.replace("window.dedou", "saveWins").replace(close_up, close_up + "max-width:none;")
 
 
 def block():
-    fit = "".join(f'<style>\n{(ROOT / "src/page" / name).read_text(encoding="utf-8")}</style>\n' for name in ("lesson_fit.css", "care_fit.css", "challenge_fit.css", "pastime_fit.css"))      # les écrans bas (D107, D110, D112)
+    fit = "".join(f'<style>\n{(ROOT / "src/page" / name).read_text(encoding="utf-8")}</style>\n' for name in ("lesson_fit.css", "care_fit.css", "challenge_fit.css"))      # les écrans bas (D107, D110, D112)
     scripts = [*refuge_scenes(), *(read(name, script) for name, script in DELIVERIES.items())]
-    scripts[-1] = prize(scripts[-1])
+    scripts[-1] = dice_table(scripts[-1])
     return fit + "".join(f"<script>\n{script}</script>\n" for script in scripts)
