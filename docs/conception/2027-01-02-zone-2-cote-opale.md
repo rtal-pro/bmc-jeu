@@ -81,9 +81,9 @@ Choix de l'utilisateur (02/01/2027) : la carte se fait par jalons, comme Rodolph
 |---|---|---|
 | 0 | **L'esquisse** vue de haut : entrée au sud, sortie à l'est, mer au nord-ouest. | **Reçu le 02/01/2027.** |
 | 1 | **Le plan jouable**, habillé avec les dessins du premier village. Un panneau annonce ce qui n'a pas encore de dessin. | **Reçu le 02/01/2027.** |
-| 2 | **Les sols** : un coin témoin, du cran aux champs (pelouse rase, craie à nu, galets, sable mouillé, labour, chaume), puis toute la carte. | Deux fois : le témoin, **reçu le 02/01/2027**, puis l'ensemble. |
+| 2 | **Les sols** : un coin témoin, du cran aux champs (pelouse rase, craie à nu, galets, sable mouillé, labour, chaume), puis toute la carte. | Le témoin puis l'ensemble, **reçus le 02/01/2027.** |
 | 2 bis | **Le refuge** (demandé par l'utilisateur le 02/01/2027) : sur la place, ouvert, avec sa responsable. Ses soins restent à décider. | Une visite. |
-| 3 | **La mer** : un bout de rivage témoin, puis l'eau claire, le large et les maisons englouties vues sous l'eau. | Deux fois. |
+| 3 | **La mer** : un bout de rivage témoin, puis l'eau claire, le large et les maisons englouties vues sous l'eau. | Deux fois. Le témoin, entre les deux pontons, attend sa validation. |
 | 4 | **La végétation** : dunes, pelouse rase, haies, bois. | Le dessin, la densité. |
 | 5 | **Les deux falaises**, le grand ouvrage de la zone : un pan de craie témoin, puis le Blanc-Nez, le Gris-Nez, le cran et le grand escalier. | Deux fois. |
 | 6 | **Les bâtiments** : ceux du village gardés, leurs portes et leurs intérieurs, les fermes en plus. | Une visite. |

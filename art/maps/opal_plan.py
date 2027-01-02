@@ -11,6 +11,8 @@ SHORE = [(102, 0), (86, 9), (70, 18), (54, 28), (49, 39), (51, 55), (60, 66), (7
          (12, 136), (5, 149), (4, 161), (3, 172), (0, 184)]
 WEST_SEA = 3                          # le bord ouest de la carte reste de l'eau : le moteur plante des arbres au-delà d'une terre
 SHALLOW = 17                          # la largeur de l'eau claire, en cases
+SHORE_WATER = 6                       # dont celle où l'on voit le sable, contre le rivage
+SEA_WITNESS = (40, 76, 82, 116)       # le rivage témoin du jalon 3 (D132) : x0, y0, x1, y1 ; la nouvelle mer ne se pose que là
 # La craie du Blanc-Nez : la hauteur de son flanc sud selon x, en cases. Ailleurs, un liseré de RIM cases
 # (la vue ne montre que les parois tournées vers le bas).
 CHALK_FACE = [(58, 9), (66, 14), (84, 16), (104, 12), (114, 4)]
@@ -70,12 +72,20 @@ FURNITURE = [
 ]
 # Les pontons (art/pieces/opal_pier.py) vont du nord au sud : leur colonne de départ, sur la plage, et leur longueur sur l'eau.
 PIERS = [{"x": 66, "length": 22}, {"x": 50, "length": 18}]
+# Le fond de la mer (art/pieces/opal_sea.py), vu à travers l'eau : le coin haut gauche de chaque dessin.
+SEABED = [
+    ("opal_sunken_street", 56, 99), ("opal_sunken_street", 59, 95), ("opal_sunken_maison_rouge", 52, 95), ("opal_sunken_maison_bleue", 60, 89),
+    ("opal_sunken_maisonnette", 60, 100), ("opal_sunken_walls", 68, 88), ("opal_sunken_walls", 53, 103), ("opal_sunken_rocks_a", 68, 83),
+    ("opal_sunken_rocks_b", 57, 93), ("opal_sunken_rocks_a", 45, 101), ("opal_sunken_rocks_b", 73, 86), ("opal_sunken_rocks_b", 46, 107),
+    ("opal_kelp_a", 57, 104), ("opal_kelp_b", 67, 92), ("opal_kelp_a", 72, 90), ("opal_kelp_b", 46, 98), ("opal_kelp_a", 51, 101), ("opal_kelp_b", 69, 80),
+    ("opal_kelp_a", 47, 104), ("opal_kelp_b", 42, 105),
+]
 # Les lieux qui attendent leur dessin : un panneau dit ce qui viendra là. « Provisoire », comme la carte en blocs gris.
 SIGNS = [
     (131, 89, "Refuge des bestioles."),
     (121, 188, "Vers le marais, au sud."), (132, 147, "Le village. La place du marché est au bout de la grand-rue."), (194, 86, "Vers Gravelines, à l'est."),
     (72, 31, "Le cap Blanc-Nez. Ici, l'obélisque."), (82, 66, "Le grand flanc de craie et ses deux grottes."), (117, 72, "Le cran : il descend à la plage."),
     (106, 101, "Ici, le grand escalier vers la plage."), (36, 145, "Le cap Gris-Nez et son phare."), (13, 139, "Les rochers et les flaques. Ici, les phoques."),
-    (68, 105, "Au large, sous l'eau : les premières maisons du village."), (36, 124, "Ici, l'épave."), (153, 50, "Ici, une ferme et son moulin."),
+    (68, 105, "Sous l'eau, entre les deux pontons : les premières maisons du village."), (36, 124, "Ici, l'épave."), (153, 50, "Ici, une ferme et son moulin."),
     (158, 145, "Ici, une ferme."), (86, 176, "Ici, une ferme."),
 ]

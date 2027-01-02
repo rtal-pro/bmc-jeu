@@ -2560,3 +2560,18 @@ Ne vaut plus si : l'utilisateur refuse ce plan, ou une même page doit contenir 
 - Le générateur du marais ne prend que ses propres humeurs (`art/maps/soils.py`) ; sa carte ne change pas.
 
 Ne vaut plus si : l'utilisateur refuse ces sols, ou livre une scène de soin pour la Côte d'Opale.
+
+## D132 — Zone 2, jalon 3 : trois eaux, et un fond de mer posé en tapis (02/01/2027)
+
+- **Choisi par l'utilisateur** : le jalon 2 est reçu, sols compris. Un rivage témoin d'abord, comme pour les sols (D130).
+- **Trois eaux** (proposées par Claude, `levels/opal/tileset.js`) : contre la plage on voit le sable, puis l'eau claire et ses herbiers, puis le large. Le
+  générateur les pose selon la distance au rivage (`SHORE_WATER`, `SHALLOW`).
+- **Le village englouti** (proposé par Claude, `art/pieces/opal_sea.py`) : trois maisons du village, leur toit crevé, des murets, une rue, le varech et des rochers. Ce
+  sont les dessins mêmes de `houses.py`, assombris comme le demande la charte : retoucher une maison retouche sa jumelle sous l'eau.
+- **Des tapis à demi transparents** : l'eau du moteur bouge à travers eux ; ils ne bloquent rien. Le plan les place (`SEABED`), le générateur refuse ceux qui dépassent
+  de l'eau ou passent sous un ponton. Écarté : les peindre dans le calcul de l'eau, qui aurait demandé une image de plus au rendu.
+- **Moteur, une retouche** (`src/rendu/carres.js`) : la marge des carrés dessinés supposait des dessins de 4 cases au plus ; chaque couche de sol garde maintenant celle
+  de son plus grand dessin, pour qu'une maison de 6 cases ne manque pas au bord de l'écran. Au marais, rien ne change à l'image.
+- **Provisoire** : le témoin tient dans `SEA_WITNESS`, entre les deux pontons ; l'ancienne eau reste ailleurs, jusqu'à la réponse de l'utilisateur.
+
+Ne vaut plus si : l'utilisateur refuse ces eaux ou ce fond de mer.

@@ -10,3 +10,9 @@
   paintedTerrain("opal_shingle", { nom: "galets", coins: true });
   paintedTerrain("opal_plough", { nom: "labour", coins: true, traces: [0.25, 0.18, 0.15] });
   paintedTerrain("opal_stubble", { nom: "chaume", coins: true });
+
+  // La mer du jalon 3 (D132) : contre la plage on voit le sable, puis l'eau claire et ses herbiers, puis le large. Son fond est peint
+  // par art/pieces/opal_sea.py et posé en tapis par la carte.
+  waterSoil("opal_shore_water", { nom: "eau du rivage", eau: { peu: "#9fe8d3", profond: "#4dbcc0", clarte: 0.9, ecume: 1 } });
+  waterSoil("opal_clear_sea", { nom: "eau claire", eau: { peu: "#62cdc6", profond: "#2a8aa6", clarte: 0.5, ecume: 1, herbier: 0.3 } });
+  waterSoil("opal_open_sea", { nom: "le large", profond: true, eau: { peu: "#2f86a4", profond: "#173f70", clarte: 0, ecume: 1 } });

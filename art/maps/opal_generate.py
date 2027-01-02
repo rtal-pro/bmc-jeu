@@ -12,12 +12,14 @@ from PIL import Image, ImageDraw
 
 MAPS = pathlib.Path(__file__).resolve().parent
 ROOT = MAPS.parent.parent
-sys.path.insert(0, str(MAPS))
+sys.path[:0] = [str(MAPS), str(MAPS.parent)]
 import opal_plan as plan                              # noqa: E402
+import piece_index                                    # noqa: E402
 from terrain import SIZE, grid_x, grid_y, smooth_noise, stamp_core   # noqa: E402
 
 MAP_FILES = {name: ROOT / path for name, path in json.loads((ROOT / "levels/opal/level.json").read_text(encoding="utf-8"))["maps"].items()}
 GENERATED = "Carte générée par art/maps/opal_generate.py depuis art/maps/opal_plan.py : ne pas la modifier ; retoucher le plan, puis relancer."
+PIECE_SIZES = {entry["nom"]: (entry["l"], entry["h"]) for entry in piece_index.read(ROOT / "src/da/pieces_index.js") if "nom" in entry}
 NORTH, SOUTH = 1, 0                                   # les sens du jeu (src/core/types.js)
 LEGEND = {
     "g": {"sol": "opal_grass"}, "f": {"sol": "opal_grass", "decor": "opal_tall_grass"}, "t": {"sol": "opal_grass", "decor": "opal_tree"},
@@ -25,8 +27,10 @@ LEGEND = {
     "a": {"sol": "opal_sand", "decor": "opal_buckthorn"}, "C": {"sol": "opal_rock"}, "R": {"sol": "opal_rock"},
     "r": {"sol": "opal_turf"}, "b": {"sol": "opal_bare_chalk"}, "m": {"sol": "opal_wet_sand"}, "k": {"sol": "opal_shingle"}, "l": {"sol": "opal_plough"},
     "h": {"sol": "opal_stubble"}, "w": {"sol": "eau"}, "~": {"sol": "eau_profonde"}, "|": {"sol": "eau", "decor": "opal_pier"},
+    "c": {"sol": "opal_shore_water"}, "e": {"sol": "opal_clear_sea"}, "o": {"sol": "opal_open_sea"}, "i": {"sol": "opal_clear_sea", "decor": "opal_pier"},
 }
-WALKED = "gfpqsv|rbmklh"
+WALKED = "gfpqsv|irbmklh"
+SEA = ["w", "~", "|", "c", "e", "o", "i"]
 FIELD_LETTERS = {"plough": "l", "stubble": "h"}
 BROAD, FINE = smooth_noise(14, 21) - 0.5, smooth_noise(5, 22) - 0.5
 
@@ -150,6 +154,26 @@ def lay_soils(grid):
         grid[where] = letter
 
 
+def lay_sea(grid):
+    """La mer du jalon 3 (D132), dans le rivage témoin : le sable vu sous l'eau contre la plage, l'eau claire, puis le large."""
+    x0, y0, x1, y1 = plan.SEA_WITNESS
+    window = (grid_x >= x0) & (grid_x < x1) & (grid_y >= y0) & (grid_y < y1)
+    near = grown(~np.isin(grid, SEA), plan.SHORE_WATER)
+    for where, letter in ((grid == "~", "o"), ((grid == "w") & ~near, "e"), ((grid == "w") & near, "c"), (grid == "|", "i")):
+        grid[where & window] = letter
+
+
+def seabed(grid):
+    """Ce qu'on voit au fond de la mer : des tapis, qui ne bloquent rien. Chacun doit tenir tout entier dans l'eau."""
+    laid = []
+    for name, x, y in plan.SEABED:
+        width, height = PIECE_SIZES[name]
+        if not np.isin(grid[y:y + height, x:x + width], ["c", "e", "o"]).all():
+            raise SystemExit(f"Côte d'Opale : {name} ({x}, {y}) dépasse de la mer ou passe sous un ponton")
+        laid.append({"genre": "tapis", "motif": name, "x": x, "y": y, "l": width, "h": height})
+    return laid
+
+
 def build():
     grid = nature()
     for x0, y0, x1, y1, crop in plan.FIELDS:
@@ -168,6 +192,7 @@ def build():
     for pier in plan.PIERS:                           # depuis la dernière case d'eau avant la plage du sud, vers le nord
         column = np.flatnonzero(np.isin(grid[:, pier["x"]], ["w", "~"]))
         grid[column[-1] - pier["length"] + 1:column[-1] + 1, pier["x"]] = "|"
+    lay_sea(grid)
 
     objects = [{"genre": "depart", "x": plan.START[0], "y": plan.START[1], "dir": NORTH}]
     objects += [{"genre": "batiment", "motif": name, "x": x, "y": y, "l": width, "h": height} for name, x, y, width, height in plan.BUILDINGS]
@@ -181,7 +206,7 @@ def build():
             continue
         spot = np.s_[thing["y"]:thing["y"] + thing.get("h", 1), thing["x"]:thing["x"] + thing.get("l", 1)]
         name = thing.get("motif", "panneau")
-        if taken[spot].any() or np.isin(grid[spot], ["w", "~", "|"]).any() or (np.isin(grid[spot], ["C", "R"]).any() and name != "cave_mouth"):
+        if taken[spot].any() or np.isin(grid[spot], SEA).any() or (np.isin(grid[spot], ["C", "R"]).any() and name != "cave_mouth"):
             raise SystemExit(f"Côte d'Opale : {name} ({thing['x']}, {thing['y']}) est sur un autre objet, dans l'eau ou dans la falaise")
         taken[spot] = True
         if name != "cave_mouth":
@@ -190,10 +215,11 @@ def build():
     lost = walk & ~reached(walk, plan.START)
     sandy = np.isin(grid, ["s", "v", "m", "k"])
     grid[lost & ~sandy], grid[lost & sandy] = "t", "C"
-    water = np.isin(grid, ["w", "|"])
+    water, open_sea = np.isin(grid, ["w", "|", "c", "e", "i"]), np.isin(grid, ["~", "o"])
+    objects += seabed(grid)
     return {"grille": ["".join(row) for row in grid], "legende": LEGEND, "objets": objects, "zonesPeche": [
         {"id": "shore", "nom": "Bord de mer", "liste": "mer-bord", "rects": rows_of(water)},
-        {"id": "open-sea", "nom": "Le large", "liste": "mer-large", "rects": rows_of(grid == "~")}]}, int(lost.sum())
+        {"id": "open-sea", "nom": "Le large", "liste": "mer-large", "rects": rows_of(open_sea)}]}, int(lost.sum())
 
 
 def interiors():
@@ -216,7 +242,7 @@ def main():
         MAP_FILES[name].parent.mkdir(parents=True, exist_ok=True)
         MAP_FILES[name].write_text(json.dumps({"generee": GENERATED, **content}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     cells = "".join(made["grille"])
-    names = {"mer": "w~|", "plage et dunes": "svamk", "falaises et rochers": "CR", "herbe et champs": "gfrblh", "bois": "t", "chemins": "p", "pavé": "q"}
+    names = {"mer": "".join(SEA), "plage et dunes": "svamk", "falaises et rochers": "CR", "herbe et champs": "gfrblh", "bois": "t", "chemins": "p", "pavé": "q"}
     shares = ", ".join(f"{name} {sum(map(cells.count, letters)) / len(cells):.1%}" for name, letters in names.items())
     print(f"Côte d'Opale : {shares} ; {lost} cases fermées, hors d'atteinte")
 
